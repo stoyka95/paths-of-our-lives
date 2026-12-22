@@ -14,6 +14,7 @@ import { NeutralToneMapping, NoToneMapping } from 'three';
 import { Life } from './life/Life.tsx';
 import { CameraDirector } from './stage/CameraDirector.tsx';
 import { tick } from './stage/clock.ts';
+import { Labels } from './stage/Labels.tsx';
 import { QualityGuard } from './stage/QualityGuard.tsx';
 import { QUALITY } from './stage/quality.ts';
 import { Sun } from './stage/Sun.tsx';
@@ -50,6 +51,7 @@ export function GameScene({ board, traffic, seats, children }: GameSceneProps) {
       <Life />
       <Cars traffic={traffic} />
       <Pins traffic={traffic} />
+      <Labels traffic={traffic} />
       {children}
       {hasEffects && (
         <EffectComposer multisampling={0}>

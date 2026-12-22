@@ -1,0 +1,97 @@
+import type { PlayerColor } from '@paths/engine';
+import { useText } from '../i18n/index.ts';
+import { Icon } from './Icon.tsx';
+import type { IconName } from './icons.ts';
+import { PlayerBadge } from './PlayerBadge.tsx';
+import { PLAYER_LOOKS } from './players.ts';
+import { Stat } from './Stat.tsx';
+
+interface PlayerPlateProps {
+  name: string;
+  color: PlayerColor;
+  seat: number;
+  cash: number;
+  happiness: number;
+  knowledge: number;
+  tokens: number;
+  loans: number;
+  isActive?: boolean;
+  isBot?: boolean;
+  isRetired?: boolean;
+  /** Od pěti hráčů: jen jméno a tři čísla. */
+  isShort?: boolean;
+  /** Co hráč právě dělá, když hrají všichni najednou. */
+  status?: 'CHOOSING' | 'DONE' | undefined;
+  onOpen?: (() => void) | undefined;
+}
+
+/** Registrační značka hráče: pruh v jeho barvě, jméno a hodnoty. */
+export function PlayerPlate(props: PlayerPlateProps) {
+  const { name, color, seat, isActive, isBot, isRetired, isShort, status, onOpen } = props;
+  const text = useText();
+  const { color: band, text: onBand } = PLAYER_LOOKS[color];
+  const role: IconName | null = isRetired ? 'sunset' : isBot ? 'robot' : null;
+  return (
+    <button
+      type="button"
+      onClick={onOpen}
+      aria-label={text('hud.life', { name })}
+      data-active={isActive}
+      className="plate flex min-w-0 items-stretch rounded-plate border-2 border-ink bg-paper text-left text-ink text-value"
+    >
+      <span
+        className="flex w-[2em] shrink-0 flex-col items-center justify-center gap-[0.15em] rounded-l-[4px]"
+        style={{ background: band, color: onBand }}
+      >
+        <PlayerBadge color={color} seat={seat} className="size-[1.45em]" />
+        {role && !isShort && <Icon name={role} className="size-[0.8em]" />}
+      </span>
+      <span
+        className={`flex min-w-0 flex-1 flex-col px-[0.55em] ${isShort ? 'py-[0.1em]' : 'py-[0.25em]'}`}
+      >
+        <span className="flex items-center justify-between gap-[0.5em]">
+          <span className="truncate pt-[0.12em] font-bold leading-tight">{name}</span>
+          <Activity status={status} />
+          {!isShort && <Tokens count={props.tokens} loans={props.loans} />}
+        </span>
+        <span className="flex items-center justify-between gap-[0.4em] leading-tight">
+          <Stat pillar="cash" value={props.cash} isShort={isShort} />
+          <Stat pillar="happiness" value={props.happiness} isShort={isShort} />
+          <Stat pillar="knowledge" value={props.knowledge} isShort={isShort} />
+        </span>
+      </span>
+    </button>
+  );
+}
+
+function Activity({ status }: { status: PlayerPlateProps['status'] }) {
+  const text = useText();
+  if (!status) return null;
+  return status === 'DONE' ? (
+    <Icon name="check" label={text('hud.done')} className="size-[0.8em] text-wealth" />
+  ) : (
+    <Icon
+      name="card"
+      label={text('hud.choosing')}
+      className="choosing size-[0.8em] text-sign-blue"
+    />
+  );
+}
+
+function Tokens({ count, loans }: { count: number; loans: number }) {
+  const text = useText();
+  return (
+    <span className="flex shrink-0 items-center gap-[0.5em] font-semibold text-detail tabular-nums">
+      {loans > 0 && (
+        <span className="flex items-center gap-[0.2em]">
+          <Icon name="loan" label={text('pillar.loans')} />
+          <span className="pt-[0.12em]">{loans}</span>
+        </span>
+      )}
+      <span className="flex items-center gap-[0.2em]">
+        <Icon name="token" label={text('pillar.tokens')} className="size-[1em] text-sign-blue" />
+        <span className="pt-[0.12em]">{count}</span>
+      </span>
+    </span>
+  );
+}

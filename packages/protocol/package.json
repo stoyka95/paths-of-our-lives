@@ -9,5 +9,8 @@
   },
   "dependencies": {
     "@paths/engine": "workspace:*"
+  },
+  "devDependencies": {
+    "@paths/content": "workspace:*"
   }
 }

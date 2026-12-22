@@ -42,6 +42,29 @@ export function overviewDistance(aspect: number, pitch: number): number {
   return Math.max(byWidth, byHeight);
 }
 
+interface Spot {
+  x: number;
+  z: number;
+}
+
+/** Záběr, do kterého se vejdou všechna místa; `null`, když jsou příliš daleko od sebe. */
+function around(spots: readonly Spot[], narrow: number, shift: number): Framing | null {
+  if (spots.length === 0) return null;
+  const xs = spots.map((spot) => spot.x);
+  const zs = spots.map((spot) => spot.z);
+  const [left, right] = [Math.min(...xs), Math.max(...xs)];
+  const [near, far] = [Math.min(...zs), Math.max(...zs)];
+  const span = Math.max(right - left, (far - near) * 1.4);
+  if (span > MAX_GROUP_SPAN) return null;
+  const distance = Math.max(30, span * (1.15 + shift) + 20) * narrow;
+  return {
+    target: new Vector3((left + right) / 2 + distance * shift, 0, (near + far) / 2),
+    distance,
+    pitch: 46,
+    yaw: 0,
+  };
+}
+
 function frame(shot: Shot, traffic: Traffic, aspect: number, time: number): Framing {
   const narrow = aspect < 1 ? 1.35 : 1;
   switch (shot.mode) {
@@ -59,19 +82,17 @@ function frame(shot: Shot, traffic: Traffic, aspect: number, time: number): Fram
     }
     case 'GROUP': {
       const poses = shot.playerIds.flatMap((id) => traffic.poseOf(id, time) ?? []);
-      if (poses.length === 0) break;
-      const xs = poses.map((pose) => pose.x);
-      const zs = poses.map((pose) => pose.z);
-      const [left, right] = [Math.min(...xs), Math.max(...xs)];
-      const [near, far] = [Math.min(...zs), Math.max(...zs)];
-      const span = Math.max(right - left, (far - near) * 1.4);
-      if (span > MAX_GROUP_SPAN) break;
-      return {
-        target: new Vector3((left + right) / 2, 0, (near + far) / 2),
-        distance: Math.max(30, span * 1.15 + 20) * narrow,
-        pitch: 46,
-        yaw: 0,
-      };
+      const framing = around(poses, narrow, 0);
+      if (framing) return framing;
+      break;
+    }
+    case 'RANGE': {
+      const pose = traffic.poseOf(shot.playerId, time);
+      const spots = shot.nodes.flatMap((id) => traffic.layout[id] ?? []);
+      // Vpravo stojí cedule s volbami, proto se výběr posune do levé části obrazu.
+      const framing = pose && around([pose, ...spots], narrow, aspect > 1.2 ? 0.16 : 0);
+      if (framing) return framing;
+      break;
     }
     case 'JUNCTION': {
       const node = traffic.layout[shot.node];
@@ -95,13 +116,17 @@ function frame(shot: Shot, traffic: Traffic, aspect: number, time: number): Fram
         yaw: 0,
       };
     }
-    case 'FINISH':
+    case 'FINISH': {
+      const yaw = 14 + Math.sin(time * 0.06) * 16;
+      const angle = (yaw * Math.PI) / 180;
+      const lift = shot.isCovered ? 17 : 0;
       return {
-        target: new Vector3(12, 1.5, 153),
+        target: new Vector3(12 + Math.sin(angle) * lift, 1.5, 153 + Math.cos(angle) * lift),
         distance: 44 * narrow,
         pitch: 25,
-        yaw: 14 + Math.sin(time * 0.06) * 16,
+        yaw,
       };
+    }
     case 'TITLE':
       return {
         target: new Vector3(76, 1, 132),

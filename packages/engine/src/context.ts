@@ -61,7 +61,7 @@ export function nodeAt(ctx: Context, player: Player): BoardNode {
 }
 
 /** V párty režimu a v turbu hrají všichni najednou a profese i domy jsou neomezené. */
-export function isSimultaneous(state: GameState): boolean {
+export function isSimultaneous(state: Pick<GameState, 'config'>): boolean {
   return state.config.mode === 'PARTY' || state.config.houseRules.turbo;
 }
 
@@ -141,13 +141,16 @@ export function change(
   }
 }
 
-export function repaymentPrice(state: GameState, player: Player, takenAtRound: number): number {
+type LoanTerms = Pick<GameState, 'config' | 'round'>;
+type Borrower = Pick<Player, 'loans' | 'retirement'>;
+
+export function repaymentPrice(state: LoanTerms, player: Borrower, takenAtRound: number): number {
   if (!state.config.houseRules.hardEconomy) return LOAN_REPAYMENT;
   const until = player.retirement?.round ?? state.round;
   return LOAN_REPAYMENT + 10 * Math.floor(Math.max(0, until - takenAtRound) / 5);
 }
 
-export function loansTotal(state: GameState, player: Player): number {
+export function loansTotal(state: LoanTerms, player: Borrower): number {
   return player.loans.reduce(
     (sum, loan) => sum + repaymentPrice(state, player, loan.takenAtRound),
     0,

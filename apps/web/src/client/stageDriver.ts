@@ -1,0 +1,184 @@
+import {
+  type Board,
+  type Decision,
+  type GameView,
+  isSimultaneous,
+  type NodeId,
+  type PlayerView,
+} from '@paths/engine';
+import type { Beat, Change } from '@paths/protocol';
+import { sceneClock } from '../scene/stage/clock.ts';
+import { type CarView, type Passenger, type Shot, useStage } from '../scene/stage/store.ts';
+import type { Traffic } from '../scene/stage/traffic.ts';
+import { signed } from '../ui/format.ts';
+import type { StageDriver } from './EventPlayer.ts';
+import { progressAt, shownDecision } from './shown.ts';
+
+const POPUP_MS = 1800;
+
+const passengersOf = (player: PlayerView): Passenger[] => [
+  ...(player.partner ? (['PARTNER'] as const) : []),
+  ...Array.from({ length: player.children }, () => 'CHILD' as const),
+  ...Array.from({ length: player.pets }, () => 'PET' as const),
+];
+
+const carOf = (player: PlayerView): CarView => ({
+  id: player.id,
+  seat: player.seat,
+  color: player.color,
+  vehicle: player.vehicle,
+  passengers: passengersOf(player),
+});
+
+/** Převádí stav hry na to, co má scéna ukazovat: auta, záběr, denní dobu a značky. */
+export function createStageDriver(board: Board, traffic: Traffic, isLocal: boolean): StageDriver {
+  let popupId = 0;
+
+  const placeCars = (view: GameView) => {
+    traffic.finish();
+    for (const player of view.players) traffic.park(player.id, player.seat, player.position);
+  };
+
+  const show = (view: GameView, shot: Shot, focusId: string | null, activeIds: string[]) => {
+    const focus = view.players.find((player) => player.id === focusId);
+    const { cars } = useStage.getState();
+    const next = view.players.map(carOf);
+    useStage.setState({
+      shot,
+      activeIds,
+      // Beze změny posádky se auta nesmí stavět znovu.
+      ...(JSON.stringify(cars) === JSON.stringify(next) ? {} : { cars: next }),
+      ...(focus ? { progress: progressAt(board, focus.position) } : {}),
+    });
+  };
+
+  return {
+    sync(view, beat, choice) {
+      placeCars(view);
+      const decision = choice ?? (beat ? null : shownDecision(view, isLocal));
+      const focusId = focusOf(view, beat, decision);
+      const shot = shotOf(view, beat, decision, focusId) ?? useStage.getState().shot;
+      show(view, shot, focusId, activeOf(view, beat, decision));
+      useStage.setState({ targets: targetsOf(decision) });
+    },
+
+    drive(beat, view) {
+      const seatOf = (id: string) => view.players.find((player) => player.id === id)?.seat ?? 0;
+      const moves = beat.moves.map((move) => ({ ...move, seat: seatOf(move.playerId) }));
+      const ids = moves.map((move) => move.playerId);
+      const [only] = ids;
+      const shot: Shot =
+        only && ids.length === 1
+          ? { mode: 'FOLLOW', playerId: only }
+          : { mode: 'GROUP', playerIds: ids };
+      show(view, shot, null, ids);
+      const target = moves.length === 1 ? moves[0]?.path.at(-1) : undefined;
+      useStage.setState({
+        targets: [],
+        ...(target ? { progress: progressAt(board, target) } : {}),
+      });
+      const plans = traffic.drive(moves, sceneClock.time);
+      return {
+        duration: Math.max(...plans.map((plan) => plan.end)),
+        marks: plans.flatMap((plan, i) =>
+          plan.marks.map((at, j) => ({
+            at,
+            playerId: plan.playerId,
+            node: moves[i]?.path[j] as NodeId,
+          })),
+        ),
+      };
+    },
+
+    popup(playerId, node, change) {
+      popupId += 1;
+      const id = popupId;
+      const { text, isGain } = labelOf(change);
+      useStage.setState(({ popups }) => ({
+        popups: [...popups, { id, node, playerId, text, isGain }],
+      }));
+      setTimeout(
+        () =>
+          useStage.setState(({ popups }) => ({
+            popups: popups.filter((popup) => popup.id !== id),
+          })),
+        POPUP_MS,
+      );
+    },
+  };
+}
+
+function labelOf({ effect }: Change): { text: string; isGain: boolean } {
+  const { cash = 0, happiness = 0 } = effect;
+  if (cash !== 0) return { text: signed(cash, 'K'), isGain: cash > 0 };
+  return { text: signed(happiness), isGain: happiness > 0 };
+}
+
+function targetsOf(decision: Decision | null) {
+  if (decision?.kind !== 'ADJUST') return [];
+  const byNode = new Map<NodeId, string>();
+  for (const { params } of decision.options) {
+    // Před zastávkou vedou různé hodnoty na totéž políčko, platí nejmenší číslo.
+    const node = params?.node === undefined ? null : (String(params.node) as NodeId);
+    const value = Number(params?.value);
+    if (node && value < Number(byNode.get(node) ?? Number.POSITIVE_INFINITY)) {
+      byNode.set(node, String(value));
+    }
+  }
+  return [...byNode].map(([node, label]) => ({ node, label }));
+}
+
+function focusOf(view: GameView, beat: Beat | null, decision: Decision | null): string | null {
+  const onTurn = isSimultaneous(view) ? null : (view.batch[0] ?? null);
+  if (beat?.kind === 'spin' && beat.spins.length === 1) return beat.spins[0]?.playerId ?? onTurn;
+  if (beat?.kind === 'news' && beat.items.length === 1) return beat.items[0]?.playerId ?? onTurn;
+  if (beat) return onTurn;
+  return onTurn ?? decision?.playerId ?? null;
+}
+
+function activeOf(view: GameView, beat: Beat | null, decision: Decision | null): string[] {
+  if (view.phase === 'SETUP' || view.phase === 'FINISHED') return [];
+  if (!isSimultaneous(view)) return view.batch;
+  if (decision) return [decision.playerId];
+  if (beat) return [];
+  return view.pending.map((candidate) => candidate.playerId);
+}
+
+/** Záběr podle DESIGN.md kap. 6; `null` nechá kameru, kde je. */
+function shotOf(
+  view: GameView,
+  beat: Beat | null,
+  decision: Decision | null,
+  focusId: string | null,
+): Shot | null {
+  if (view.phase === 'FINISHED' && !beat) return { mode: 'FINISH', isCovered: true };
+  if (beat?.kind === 'finish') return { mode: 'FINISH' };
+  if (view.phase === 'SETUP') return { mode: 'TITLE' };
+  if (beat?.kind === 'round') return isSimultaneous(view) ? { mode: 'OVERVIEW' } : null;
+
+  const focus = view.players.find((player) => player.id === focusId);
+  if (!focus) return beat?.kind === 'quiet' ? null : groupShot(view);
+  if (decision?.kind === 'ROUTE' || decision?.kind === 'LEARNING') {
+    return { mode: 'JUNCTION', node: focus.position };
+  }
+  if (decision?.kind === 'ADJUST') {
+    const nodes = targetsOf(decision).map((target) => target.node);
+    return { mode: 'RANGE', playerId: focus.id, nodes };
+  }
+  if (beat?.kind === 'news') {
+    const [item] = beat.items;
+    if (item?.event.type === 'MET') return { mode: 'TILE', node: item.event.nodeId };
+    return { mode: 'TILE', node: focus.position };
+  }
+  if (beat?.kind === 'spin' && beat.purpose !== 'MOVE') return null;
+  if (beat?.kind === 'quiet') return null;
+  if (decision && decision.kind !== 'PREP' && decision.kind !== 'MENTEE') {
+    return { mode: 'TILE', node: focus.position };
+  }
+  return { mode: 'FOLLOW', playerId: focus.id };
+}
+
+const groupShot = (view: GameView): Shot => ({
+  mode: 'GROUP',
+  playerIds: view.players.filter((player) => player.retirement === null).map((player) => player.id),
+});

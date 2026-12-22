@@ -64,9 +64,11 @@ async function capture(
         problems.push(`plátno je prázdné nebo jednobarevné (barev: ${colors})`);
       }
     }
+    // Obrazovky se načítají až při otevření, prázdná stránka by prošla bez povšimnutí.
+    await page.locator('main').waitFor({ timeout: READY_TIMEOUT_MS });
     await page.evaluate(() => document.fonts.ready);
     const file = join(OUTPUT, `${name}-${size}.png`);
-    await page.screenshot({ path: file });
+    await page.screenshot({ path: file, fullPage: scenario.isFull ?? false });
     console.info(`${problems.length === 0 ? 'OK   ' : 'CHYBA'} ${file}`);
   } catch (error) {
     problems.push(error instanceof Error ? error.message : String(error));

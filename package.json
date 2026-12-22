@@ -15,6 +15,7 @@
     "test": "vitest run",
     "check": "pnpm typecheck && pnpm lint && pnpm test",
     "perf": "pnpm --filter @paths/screenshots run perf",
+    "play": "pnpm --filter @paths/screenshots run play",
     "shots": "pnpm --filter @paths/screenshots run shots"
   },
   "devDependencies": {

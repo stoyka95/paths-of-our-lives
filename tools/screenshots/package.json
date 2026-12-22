@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "perf": "node src/perf.ts",
+    "play": "node src/play.ts",
     "shots": "node src/shots.ts",
     "typecheck": "tsc -p ."
   },

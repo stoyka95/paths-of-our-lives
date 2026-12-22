@@ -3,6 +3,8 @@ export interface Scenario {
   sizes: readonly Size[];
   /** U 3D scén se čeká na window.__sceneReady a kontroluje se plátno. */
   scene: boolean;
+  /** Snímek celé stránky, ne jen okna. */
+  isFull?: boolean;
 }
 
 export type Size = keyof typeof SIZES;
@@ -19,7 +21,11 @@ const scene = (fixture: string, sizes: readonly Size[] = ['table']): Scenario =>
 });
 
 export const scenarios: Readonly<Record<string, Scenario>> = {
-  home: { path: '/', sizes: ['table', 'phone'], scene: false },
+  home: { path: '/', sizes: ['table'], scene: true },
+  'home-phone': { path: '/', sizes: ['phone'], scene: false },
+  'ui-parts': { path: '/dev/ui?part=parts', sizes: ['table'], scene: false },
+  'ui-decisions': { path: '/dev/ui?part=decisions', sizes: ['table'], scene: false, isFull: true },
+  lobby: { path: '/local', sizes: ['table'], scene: true },
   'overview-8': scene('overview-8'),
   'same-tile-8': scene('same-tile-8'),
   'follow-morning': scene('follow-morning'),

@@ -208,3 +208,21 @@ Obsah v této fázi: **startovní sada** (4 profese na obor, aby v komorním re�
 - [ ] **T5.8 [S] Vydání pro místní síť.** Spuštění jedním příkazem, zálohy na disk, `README.md` česky a anglicky. Závisí: T5.4.
   - DoD: na čistém klonu se hra spustí podle návodu; restart partii nezničí.
 - [ ] **KB5.** Verze 1.0.
+
+---
+
+## Fáze 6: Velká verze
+
+Přání uživatele z 22. 12. 2026: po dokončení verze 1.0 špičková grafika (vzory Cities: Skylines, Manor Lords, The Game of Life 2) a rozsáhlejší, delší hra. Ovládání zůstane stejně jednoduché. Hra běží v prohlížeči na integrované grafice, proto se vzorům blíží stylem, světlem a detaily, ne počtem polygonů.
+
+- [ ] **T6.1 [A] Návrh velké verze.** Co se prodlouží a čím (větší mapa, víc životních etap, nové události), jak dlouhá má partie být a jak zůstane jednoduchá. Závisí: KB5.
+  - DoD: nové kapitoly v `RULES.md` a `DESIGN.md`, vyvážení ověřené simulací, volba krátké i dlouhé hry; uživatel návrh schválil.
+- [ ] **T6.2 [A] Světlo a materiály.** Prostředí pro odrazy, měkčí stíny, obloha s mraky, počasí a roční doby, bohatší povrchy. Závisí: T6.1.
+  - DoD: snímky před a po; `pnpm perf` drží limity v kvalitě `medium`, novinky navíc jsou v `high`.
+- [ ] **T6.3 [A] Živé město.** Provoz, chodci s cílem, stavby, které během hry rostou podle voleb hráčů. Závisí: T6.2.
+  - DoD: město v posledním kole vypadá znatelně jinak než v prvním; limity platí.
+- [ ] **T6.4 [S] Detailní modely.** Budovy, vozidla a postavy s víc detaily a úrovněmi podle vzdálenosti. Závisí: T6.2.
+  - DoD: snímky zblízka i z přehledu; limity platí.
+- [ ] **T6.5 [A] Delší hra.** Pravidla z T6.1 v enginu, obsah a boti. Závisí: T6.1.
+  - DoD: `pnpm balance` v pásmech; hotové partie všech velikostí v prohlížeči.
+- [ ] **KB6.** Velká verze.

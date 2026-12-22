@@ -18,13 +18,13 @@ interface Hour {
 const HOURS: readonly Hour[] = [
   {
     t: 0,
-    elevation: 24,
-    sun: '#ffd9ad',
+    elevation: 34,
+    sun: '#ffe2bd',
     sky: '#cfe0f6',
     haze: '#f6e3d0',
     ground: '#c9c2a4',
-    sunPower: 3.2,
-    skyPower: 1.45,
+    sunPower: 3.9,
+    skyPower: 1.75,
     night: 0,
   },
   {
@@ -34,8 +34,8 @@ const HOURS: readonly Hour[] = [
     sky: '#d5e9f7',
     haze: '#d9ecf6',
     ground: '#c6cfae',
-    sunPower: 3.3,
-    skyPower: 1.35,
+    sunPower: 3.55,
+    skyPower: 1.5,
     night: 0,
   },
   {

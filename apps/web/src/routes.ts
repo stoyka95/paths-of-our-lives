@@ -4,6 +4,7 @@ export type Route =
   | { screen: 'table'; code: string }
   | { screen: 'controller'; code: string }
   | { screen: 'devScene' }
+  | { screen: 'devUi' }
   | { screen: 'notFound' };
 
 const ROOM_PATH = /^\/(table|play)\/([A-Za-z0-9]{5})$/;
@@ -12,6 +13,7 @@ export function matchRoute(pathname: string, isDev: boolean): Route {
   const path = pathname.length > 1 ? pathname.replace(/\/$/, '') : pathname;
   if (path === '/') return { screen: 'home' };
   if (path === '/local') return { screen: 'local' };
+  if (path === '/dev/ui' && isDev) return { screen: 'devUi' };
   if (path === '/dev/scene' && isDev) return { screen: 'devScene' };
 
   const room = ROOM_PATH.exec(path);

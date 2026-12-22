@@ -25,8 +25,11 @@ export type Shot =
   | { mode: 'FOLLOW'; playerId: string }
   | { mode: 'GROUP'; playerIds: readonly string[] }
   | { mode: 'JUNCTION'; node: NodeId }
+  /** Auto a políčka, mezi kterými hráč vybírá. */
+  | { mode: 'RANGE'; playerId: string; nodes: readonly NodeId[] }
   | { mode: 'TILE'; node: NodeId }
-  | { mode: 'FINISH' }
+  /** `isCovered`: spodní polovinu obrazu zakrývá vyúčtování. */
+  | { mode: 'FINISH'; isCovered?: boolean }
   | { mode: 'TITLE' };
 
 export interface Popup {
@@ -34,7 +37,12 @@ export interface Popup {
   node: NodeId;
   playerId: string;
   text: string;
-  tone: 'wealth' | 'happiness' | 'knowledge' | 'loss' | 'plain';
+  isGain: boolean;
+}
+
+export interface Target {
+  node: NodeId;
+  label: string;
 }
 
 interface StageStore {
@@ -43,7 +51,7 @@ interface StageStore {
   /** Kdo je na tahu; jeho auto má značku nad střechou. */
   activeIds: readonly string[];
   /** Políčka, kam se dá právě dojet. */
-  targets: readonly { node: NodeId; label: string }[];
+  targets: readonly Target[];
   shot: Shot;
   /** Postup životem 0 až 1, řídí denní dobu. */
   progress: number;

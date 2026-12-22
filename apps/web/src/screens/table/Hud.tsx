@@ -1,0 +1,121 @@
+import { type Board, type GameView, isSimultaneous } from '@paths/engine';
+import { progressAt } from '../../client/shown.ts';
+import { keyOf, useText } from '../../i18n/index.ts';
+import { DayArc } from '../../ui/DayArc.tsx';
+import { Icon } from '../../ui/Icon.tsx';
+import type { IconName } from '../../ui/icons.ts';
+import { PlayerPlate } from '../../ui/PlayerPlate.tsx';
+
+interface TopBarProps {
+  view: GameView;
+  board: Board;
+  onMenu: () => void;
+}
+
+/** Portál nad mapou: den jako cesta životem, číslo kola a nabídka. */
+export function TopBar({ view, board, onMenu }: TopBarProps) {
+  const text = useText();
+  const players = view.players.map(({ id, color, seat, position }) => ({
+    id,
+    color,
+    seat,
+    progress: progressAt(board, position),
+  }));
+  return (
+    <header className="flex w-full items-center gap-6 rounded-sign bg-sign-blue px-5 py-2 text-paper">
+      <div className="min-w-0 flex-1">
+        <DayArc players={players} />
+      </div>
+      <p className="pt-1 font-bold text-value tabular-nums">
+        {view.round === 0 ? text('hud.setup') : text('hud.round', { round: view.round })}
+      </p>
+      <button
+        type="button"
+        onClick={onMenu}
+        aria-label={text('hud.menu')}
+        className="flex size-14 cursor-pointer items-center justify-center rounded-button bg-paper text-ink hover:bg-sign-yellow"
+      >
+        <Icon name="gear" className="size-8" />
+      </button>
+    </header>
+  );
+}
+
+const SHORT_FROM = 5;
+
+interface PlatesProps {
+  view: GameView;
+  /** Právě se přehrává; kdo vybírá, se neukazuje. */
+  isPlaying: boolean;
+  onOpen: (playerId: string) => void;
+}
+
+export function Plates({ view, isPlaying, onOpen }: PlatesProps) {
+  const isShort = view.players.length >= SHORT_FROM;
+  const waiting = new Set(view.pending.map((decision) => decision.playerId));
+  const showsStatus = isSimultaneous(view) && !isPlaying && waiting.size > 0;
+  return (
+    <div className="grid flex-1 grid-cols-[repeat(4,minmax(0,24rem))] gap-3 portrait:grid-cols-2">
+      {view.players.map((player) => (
+        <PlayerPlate
+          key={player.id}
+          name={player.name}
+          color={player.color}
+          seat={player.seat}
+          cash={player.cash}
+          happiness={player.happiness}
+          knowledge={player.knowledge}
+          tokens={player.tokens}
+          loans={player.loans.length}
+          isShort={isShort}
+          isBot={player.control === 'BOT'}
+          isRetired={player.retirement !== null}
+          isActive={view.phase !== 'SETUP' && !isSimultaneous(view) && view.batch[0] === player.id}
+          status={showsStatus ? (waiting.has(player.id) ? 'CHOOSING' : 'DONE') : undefined}
+          onOpen={() => onOpen(player.id)}
+        />
+      ))}
+    </div>
+  );
+}
+
+/** Dočasné žluté značení: co právě platí pro celý svět. */
+export function WorldNotice({ view }: { view: GameView }) {
+  const text = useText();
+  const { trend, finalStretch } = view;
+  const notices: { icon: IconName; title: string; detail: string }[] = [];
+  if (finalStretch) {
+    notices.push({
+      icon: 'flag',
+      title: text('hud.finalStretch', { rounds: finalStretch.roundsLeft }),
+      detail: '',
+    });
+  }
+  if (trend) {
+    notices.push({
+      icon: 'trend',
+      title: text('hud.trendLeft', {
+        trend: text(keyOf('trend', trend.id)),
+        rounds: Math.max(1, trend.endsAfterRound - view.round + 1),
+      }),
+      detail: text(keyOf('trend', trend.id, 'how')),
+    });
+  }
+  if (notices.length === 0) return null;
+  return (
+    <aside className="flex w-[25rem] shrink-0 flex-col gap-2 portrait:w-full">
+      {notices.map(({ icon, title, detail }) => (
+        <div
+          key={title}
+          className="flex items-start gap-3 rounded-button border-2 border-ink bg-sign-yellow px-3 py-2 text-ink"
+        >
+          <Icon name={icon} className="mt-1 size-7" />
+          <p className="min-w-0 pt-0.5 text-detail leading-snug">
+            <strong className="block">{title}</strong>
+            {detail}
+          </p>
+        </div>
+      ))}
+    </aside>
+  );
+}

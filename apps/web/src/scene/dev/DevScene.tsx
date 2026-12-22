@@ -1,11 +1,11 @@
 import { useMemo } from 'react';
 import { GameScene } from '../GameScene.tsx';
+import { SceneReady } from '../SceneReady.tsx';
 import { sceneClock } from '../stage/clock.ts';
 import type { Quality } from '../stage/quality.ts';
 import { useStage } from '../stage/store.ts';
 import { fixtures } from './fixtures.ts';
 import { Overload } from './Overload.tsx';
-import { SceneReady } from './SceneReady.tsx';
 import { SceneStats } from './SceneStats.tsx';
 import { Showroom } from './Showroom.tsx';
 
