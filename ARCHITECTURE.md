@@ -183,6 +183,9 @@ Všechny zprávy validuje Zod a nesou `v: 1`. Klient s jinou verzí dostane `VER
 | `game:start`      | `{}`                                                           | hostitel                |
 | `game:decide`     | `{ decisionId, optionId }`                                     | hráč                    |
 | `game:pause`      | `{ paused }`                                                   | hostitel                |
+| `game:settled`    | `{ seq }`: animace dohrály, limit může začít běžet             | hlavní obrazovka        |
+| `game:sync`       | `{}`: chci celý stav                                           | kdokoli v místnosti     |
+| `game:again`      | `{}`: zpět do lobby se stejnými hráči                          | hostitel                |
 
 Hráče server pozná podle soketu. `playerId` uvnitř zprávy nikdy nepřijímá. Akce `TIMEOUT` a `SET_CONTROL` z klienta poslat nejdou.
 
@@ -193,14 +196,18 @@ Hostitel je ten, kdo má `hostToken`. Hraje-li se bez televize, má ho zakládaj
 | Zpráva        | Obsah                                                               |
 | :------------ | :------------------------------------------------------------------ |
 | `lobby:state` | hráči, barvy, připravenost, konfigurace                             |
-| `game:update` | `{ version, events, view, timer: { deadline, serverNow } \| null }` |
-| `game:sync`   | `{ version, view, timer }` bez událostí, po připojení               |
+| `game:update` | `{ seq, events, view, decided?, timer, isPaused, sync }`; `sync` = celý stav bez událostí, po připojení |
 | `presence`    | `{ playerId, status: 'ONLINE' \| 'AWAY' \| 'BOT' }`                 |
+| `game:timer`  | `{ timer, isPaused }` beze změny stavu hry                          |
 | `room:closed` | `{ reason }`                                                        |
 
 Potvrzení je `{ ok: true, ... }` nebo `{ ok: false, code }`. Kódy: `VERSION_MISMATCH`, `ROOM_NOT_FOUND`, `ROOM_FULL`, `COLOR_TAKEN`, `GAME_RUNNING`, `BAD_TOKEN`, `NOT_HOST`, `STALE_DECISION`, `ILLEGAL_OPTION`, `RATE_LIMITED`.
 
-Server posílá vždy celý ořezaný `view`, ne rozdíl. Očekávaná velikost je jednotky KB, což se ověří ve fázi 3; rozdílové zprávy by přidaly složitost bez znatelného přínosu. `version` roste o 1. Chybí-li klientovi číslo, požádá o `game:sync`.
+Přesné tvary všech zpráv jsou v `packages/protocol/src/messages.ts`.
+
+**Tempo.** Po každé změně server spočítá délku animací (`toBeats` a `secondsOf`) a limit i tahy botů spustí až po ní. Pošle-li hlavní obrazovka `game:settled` s aktuálním `seq`, začne hned; nepošle-li ho, počká server nejvýš o 2 sekundy déle.
+
+Server posílá vždy celý ořezaný `view`, ne rozdíl. Očekávaná velikost je jednotky KB, což se ověří ve fázi 3; rozdílové zprávy by přidaly složitost bez znatelného přínosu. `seq` roste o 1. Chybí-li klientovi číslo, požádá o `game:sync`.
 
 ### Co kdo vidí
 

@@ -8,6 +8,9 @@
     "typecheck": "tsc -p ."
   },
   "dependencies": {
+    "@paths/content": "workspace:*",
+    "@paths/engine": "workspace:*",
+    "@paths/protocol": "workspace:*",
     "socket.io": "~4.8.4"
   },
   "devDependencies": {
