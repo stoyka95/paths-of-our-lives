@@ -109,19 +109,19 @@ Obsah v této fázi: **startovní sada** (4 profese na obor, aby v komorním re�
   - DoD: snímky ve všech úrovních kvality; `pnpm perf` v limitu; pohyb neodvádí pozornost od auta na tahu.
 - [x] **T2.8 [A] Kamera.** `CameraDirector` a stavy z D 6. Závisí: T2.5.
   - DoD: snímek každého stavu; auto na tahu je v záběru a větší než 60 px; omezený pohyb funguje.
-- [ ] **T2.9 [S] Prvky rozhraní.** `Sign`, `ChoiceButton`, `Stat`, `PlayerPlate`, `Timer`, `DayArc`, `Gantry`. Závisí: KB1.
+- [x] **T2.9 [S] Prvky rozhraní.** `Sign`, `ChoiceButton`, `Stat`, `PlayerPlate`, `Timer`, `DayArc`, `Gantry`. Závisí: KB1.
   - DoD: stránka `/dev/ui` se všemi stavy; snímek; ovládání klávesnicí.
-- [ ] **T2.10 [S] Kolo štěstí.** Točení tahem, tlačítkem i mezerníkem, dojede na předem daný výsledek. Závisí: T2.9.
+- [x] **T2.10 [S] Kolo štěstí.** Točení tahem, tlačítkem i mezerníkem, dojede na předem daný výsledek. Závisí: T2.9.
   - DoD: test: výsledná výseč odpovídá hodnotě pro všech 10 čísel; varianta pro omezený pohyb.
-- [ ] **T2.11 [A] Klient a přehrávač událostí.** `GameClient`, `LocalClient`, store, `EventPlayer`, AR 6. Závisí: T2.8.
+- [x] **T2.11 [A] Klient a přehrávač událostí.** `GameClient`, `LocalClient`, store, `EventPlayer`, AR 6. Závisí: T2.8.
   - DoD: partie botů se přehraje od začátku do konce; HUD se nemění před dojezdem auta; skrytá karta doběhne do správného stavu.
-- [ ] **T2.12 [S] Obrazovky rozhodnutí.** Zobrazení každého druhu `Decision` ze startovní sady. Závisí: T2.9, T2.11.
+- [x] **T2.12 [S] Obrazovky rozhodnutí.** Zobrazení každého druhu `Decision` ze startovní sady. Závisí: T2.9, T2.11.
   - DoD: `/dev/ui` ukáže každý druh; test, že žádný druh nemá prázdné zobrazení.
-- [ ] **T2.13 [S] Lokální lobby a příprava.** Jména, barvy, vozidla, boti, domácí pravidla, sen s předáním zařízení. Závisí: T2.12.
+- [x] **T2.13 [S] Lokální lobby a příprava.** Jména, barvy, vozidla, boti, domácí pravidla, sen s předáním zařízení. Závisí: T2.12.
   - DoD: Playwright založí hru 2 lidí a 2 botů a dojde k prvnímu hodu.
-- [ ] **T2.14 [S] Výsledky.** Postupné vyúčtování a pořadí. Závisí: T2.12.
+- [x] **T2.14 [S] Výsledky.** Postupné vyúčtování a pořadí. Závisí: T2.12.
   - DoD: snímek pro 4 i 8 hráčů; součty odpovídají enginu.
-- [ ] **T2.15 [A] Průchod celou hrou.** Oprava všeho, co brání dohrání. Závisí: T2.13, T2.14.
+- [x] **T2.15 [A] Průchod celou hrou.** Oprava všeho, co brání dohrání. Závisí: T2.13, T2.14.
   - DoD: Playwright dohraje celou partii přes UI bez chyby v konzoli; všechny povinné snímky prošly kontrolou z D 10.
 - [ ] **KB2: hratelné lokální MVP.** Uživatel si zahraje; jeho poznámky se zapíšou jako úkoly.
 
@@ -129,31 +129,31 @@ Obsah v této fázi: **startovní sada** (4 profese na obor, aby v komorním re�
 
 ## Fáze 3: Multiplayer a mobilní ovladač
 
-- [ ] **T3.1 [S] Protokol.** Zod schémata všech zpráv z AR 7, `v: 1`. Závisí: KB2.
+- [x] **T3.1 [S] Protokol.** Zod schémata všech zpráv z AR 7, `v: 1`. Závisí: KB2.
   - DoD: test platných i neplatných zpráv každého typu.
-- [ ] **T3.2 [A] Místnosti a sezení.** Kódy, tokeny, hostitel, lobby, limity. Závisí: T3.1.
+- [x] **T3.2 [A] Místnosti a sezení.** Kódy, tokeny, hostitel, lobby, limity. Závisí: T3.1.
   - DoD: testy plné místnosti, obsazené barvy, cizího tokenu, překročení limitu.
-- [ ] **T3.3 [A] Hra na serveru.** Fronta akcí, `game:update`, ořezané pohledy, časovače, boti. Závisí: T3.2.
+- [x] **T3.3 [A] Hra na serveru.** Fronta akcí, `game:update`, ořezané pohledy, časovače, boti. Závisí: T3.2.
   - DoD: 8 testovacích klientů dohraje partii; žádný nedostal cizí tajný údaj; změřená velikost `view` je zapsaná v `PROGRESS.md`.
 - [x] **T3.4 [S] `SocketClient`.** Stejné rozhraní jako `LocalClient`, posun hodin, `game:sync`. Závisí: T3.3.
   - DoD: stejná sada testů projde pro oba klienty.
-- [ ] **T3.5 [S] Lobby na TV a QR.** Místní adresa, přepnutí adresy, kód. Závisí: T3.4.
+- [x] **T3.5 [S] Lobby na TV a QR.** Místní adresa, přepnutí adresy, kód. Závisí: T3.4.
   - DoD: snímek; přečtený QR dá správnou adresu, nikdy `localhost`.
-- [ ] **T3.6 [S] Připojení z mobilu.** Kód, jméno, barva, vozidlo, chybové stavy. Závisí: T3.5.
+- [x] **T3.6 [S] Připojení z mobilu.** Kód, jméno, barva, vozidlo, chybové stavy. Závisí: T3.5.
   - DoD: snímky 390×844 všech stavů z D 7.
-- [ ] **T3.7 [A] Mobilní ovladač.** Kolo, rozhodnutí, Můj život, Sen, vibrace, Wake Lock. Závisí: T3.6.
+- [x] **T3.7 [A] Mobilní ovladač.** Kolo, rozhodnutí, Můj život, Sen, vibrace, Wake Lock. Závisí: T3.6.
   - DoD: snímky; ovládací balíček do 200 KB po kompresi a bez Three.js (test velikosti).
-- [ ] **T3.8 [A] Párty režim na TV.** Simultánní jízda, přehled rozhodování, 8 značek, loterie. Závisí: T3.7.
+- [x] **T3.8 [A] Párty režim na TV.** Simultánní jízda, přehled rozhodování, 8 značek, loterie. Závisí: T3.7.
   - DoD: snímky `overview-8` a `table-party-resolve`; kolo 8 botů trvá do 45 s.
-- [ ] **T3.9 [A] Odpojení a návrat.** Všechny řádky tabulky z AR 7. Závisí: T3.3.
+- [x] **T3.9 [A] Odpojení a návrat.** Všechny řádky tabulky z AR 7. Závisí: T3.3.
   - DoD: test každého řádku včetně restartu serveru.
 - [x] **T3.10 [S] Online hra bez TV.** Stůl i ovladač v jednom okně. Závisí: T3.7.
   - DoD: dva prohlížeče v Playwrightu dohrají partii.
-- [ ] **T3.11 [S] Týmový mód.** R 15. Závisí: T3.8.
+- [x] **T3.11 [S] Týmový mód.** R 15. Závisí: T3.8.
   - DoD: test součtů; výsledky ukazují dvojice.
 - [ ] **T3.12 [S] Spuštění hry na gauči.** `pnpm host`, jeden port, návod v `README.md`. Závisí: T3.8.
   - DoD: skutečný telefon na stejné Wi-Fi se připojí přes QR (ověří uživatel).
-- [ ] **T3.13 [A] Bezpečnostní kontrola serveru.** Vstupy, tokeny, limity, závislosti. Závisí: T3.9.
+- [x] **T3.13 [A] Bezpečnostní kontrola serveru.** Vstupy, tokeny, limity, závislosti. Závisí: T3.9.
   - DoD: zapsané nálezy, závažné opravené s testem.
 - [ ] **KB3.** Partie na TV s telefony v místní síti.
 

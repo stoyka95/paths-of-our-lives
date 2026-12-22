@@ -1,6 +1,6 @@
 import { content } from '@paths/content';
 import { chooseForBot } from '@paths/engine';
-import type { GameUpdate, RoomConfig } from '@paths/protocol';
+import type { GameUpdate, RoomConfig, RoomUpdate } from '@paths/protocol';
 import { startServer } from '@paths/server';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import type { GameClient } from '../../src/client/GameClient.ts';
@@ -164,11 +164,16 @@ describe('spojení se serverem', () => {
 
   test('na požádání přijde celý stav bez událostí', async () => {
     const { client } = await openRoom();
-    const updates: GameUpdate[] = [];
-    client.subscribe((update) => updates.push(update));
+    const room: Room = client;
+    const updates: RoomUpdate[] = [];
+    room.subscribe((update) => updates.push(update));
     await client.ask('game:sync', {});
-    await vi.waitFor(() => expect(updates).toHaveLength(2));
-    expect(updates[1]).toMatchObject({ sync: true, events: [], seq: updates[0]?.seq });
+    // Boti mezitím můžou odehrát další tahy, proto se hledá přímo odpověď na žádost.
+    const answers = () => updates.slice(1).filter((update) => update.sync);
+    await vi.waitFor(() => expect(answers()).toHaveLength(1));
+    const [answer] = answers();
+    const before = updates.findLast((update) => !update.sync && update.seq <= (answer?.seq ?? 0));
+    expect(answer).toMatchObject({ events: [], seq: before?.seq });
   });
 
   test('do neexistující místnosti se nevstoupí', async () => {

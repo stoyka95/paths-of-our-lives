@@ -33,9 +33,12 @@ export function railSamples(): readonly Vector3[] {
 
 export function distanceToRail(x: number, z: number): number {
   if (x < 130 || z < 10) return 99;
-  let best = 99;
-  for (const point of samples) best = Math.min(best, Math.hypot(point.x - x, point.z - z));
-  return best;
+  let best = 99 * 99;
+  for (const point of samples) {
+    const [dx, dz] = [point.x - x, point.z - z];
+    best = Math.min(best, dx * dx + dz * dz);
+  }
+  return Math.sqrt(best);
 }
 
 /** Poloha na trati ve vzdálenosti `s` od tunelu. */

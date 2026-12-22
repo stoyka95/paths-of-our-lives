@@ -86,7 +86,7 @@ Komorní i párty režim používají **stejný automat**. Liší se jen velikos
 ```text
 SETUP                 tajný sen, startovní cesta, obor; pak první profese (všichni najednou)
   -> začátek kola     trendy, rozdělení na dávky
-  -> PREP             tempo práce, splátka půjček, roztočení, volitelný žeton; hráč v důchodu volí svěřence
+  -> PREP             tempo práce, splátka půjček, hod dvěma kostkami, volitelný žeton; hráč v důchodu volí svěřence
   -> pohyb            všechna auta dávky a efekty průjezdu (bez vstupu hráče)
   -> RESOLVE          rozhodnutí na políčku, u každého hráče v dávce nezávisle
   -> INTERACT         fronta událostí mezi hráči: projekt, prodej domu, loterie, setkání
@@ -94,7 +94,7 @@ SETUP                 tajný sen, startovní cesta, obor; pak první profese (v�
   -> konec kola       Závěrečná rovinka, kontrola konce -> nové kolo, FORCED_RETIREMENT, nebo FINISHED
 ```
 
-Roztočení i žeton patří do `PREP`, aby hráč viděl svůj hod hned a nečekal na ostatní.
+Hod i žeton patří do `PREP`, aby hráč viděl svůj hod hned a nečekal na ostatní.
 
 Pravidla automatu:
 
@@ -108,14 +108,14 @@ Pravidla automatu:
 | Časový limit                        | Komorní | Párty a turbo |
 | :---------------------------------- | ------: | ------------: |
 | `SETUP`                             |    60 s |          45 s |
-| `PREP` + `SPIN`                     |    30 s |          10 s |
+| `PREP` s hodem                       |    30 s |          10 s |
 | `ADJUST`                            |    15 s |           6 s |
 | `RESOLVE`                           |    45 s |          20 s |
 | Pozvánka k projektu, výměna koníčků |    15 s |          10 s |
 | Nabídka domu ostatním               |     5 s |           5 s |
 | Loterie                             |    15 s |          10 s |
 
-Limity jsou v konfiguraci místnosti a dají se vypnout pro hru na jednom zařízení.
+Limity platí jen na serveru, na jednom zařízení se hraje bez nich. Opakovaná volba v `PREP` nebo u nemovitosti limit neprodlouží, platí původní konec.
 
 ## 5. Pohyb
 
@@ -194,7 +194,7 @@ Připočte se bonus K políčka. Lízne se vrchní karta z balíčku akcí (kap.
 
 ### 8.3 Nemovitost
 
-Hráč může v jednom zastavení provést v libovolném pořadí každou z těchto akcí: jeden nákup, jeden prodej, a renovaci každého vlastněného domu, který renovaný není. Výchozí: nic.
+Hráč může v jednom zastavení provést v libovolném pořadí každou z těchto akcí: jeden nákup, jeden prodej, a renovaci každého vlastněného domu, který renovaný není. Dům koupený v tomto zastavení v něm nejde hned prodat. Výchozí: nic.
 
 - **Nákup:** nabídnou se 2 karty domů. Cena = cena z tabulky, bonus `HOUSE_10` `pct(cena, 90)`, trend Realitní boom `pct(cena, 125)`. Hráč ihned získá H a K uvedené u domu. Uloží se `paidPrice` a `boughtAtRound`.
 - **Renovace:** stojí `pct(cena z tabulky, 20)`, každý dům jednou. Solární panely: +`pct(cena z tabulky, 40)` k prodejní ceně (obor `SCI` platí za panely `pct(cena renovace, 50)`). Zahrada nebo bazén: +4 H. Pracovna nebo knihovna: +4 K.
@@ -603,6 +603,8 @@ Dopady jednotlivých voleb v duelu, kde je 50 % ideál:
 | :-------------------------------------- | :--------------------------------------- | :--------------------------------------- |
 | Souběžná nabídka domu                   | nerozhoduje rychlost, ale nejnižší jmění | latence sítě by jinak vybírala vítěze    |
 | Pohyb dvěma kostkami místo kola         | hod je zajímavější, kolo zůstává na zvláštní chvíle | přání uživatele 22. 12. 2026; kvůli rychlejšímu pohybu má plán o 16 políček víc |
+| 1 bod Bohatství stojí 25K               | původně 20K                              | s delší cestou je výplat víc a peníze by převážily |
+| `JOB` začíná na úrovni 1                | náskok jen v penězích a tempu            | s delším plánem by přímá práce vyhrávala nejčastěji |
 | Růst cen domů                           | 2 % za kolo, nejvýš 25 %                 | bez růstu by se brzký nákup nevyplatil   |
 | Kurz začíná na úrovni 2                 | náskok oproti univerzitě                 | bez toho vyhrávala univerzita 76 % duelů |
 | Děti stojí 5K při výplatě               | trvalý kompromis peníze a Štěstí         | jinak by rodina neměla nevýhodu          |

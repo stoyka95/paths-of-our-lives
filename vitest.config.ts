@@ -9,7 +9,14 @@ export default defineConfig({
       'apps/server',
       'apps/web',
     ].map((root) => ({
-      test: { name: root, root, include: ['test/**/*.test.ts'], environment: 'node' },
+      test: {
+        name: root,
+        root,
+        include: ['test/**/*.test.ts'],
+        environment: 'node',
+        // Některé testy odehrají stovky partií; na vytíženém počítači nestačí výchozích 5 s.
+        testTimeout: 30_000,
+      },
     })),
   },
 });

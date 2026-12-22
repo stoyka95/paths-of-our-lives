@@ -76,31 +76,33 @@ export function heightAt(x: number, z: number): number {
   return pond < 0 ? Math.max(-1.6, pond * 0.5) - 0.35 : land;
 }
 
-const regionSamples = ROAD_IDS.map((id) => ({
-  region: REGION_OF[id],
-  points: sampleSegment(id, 6),
-}));
+const REGIONS: readonly Region[] = [...new Set(ROAD_IDS.map((id) => REGION_OF[id]))];
+
+/** Body cest každé čtvrti za sebou: x, z, x, z… */
+const regionPoints = REGIONS.map((region) =>
+  Float64Array.from(
+    ROAD_IDS.filter((id) => REGION_OF[id] === region).flatMap((id) =>
+      sampleSegment(id, 6).flatMap(({ x, z }) => [x, z]),
+    ),
+  ),
+);
 
 const linear = Object.fromEntries(
   Object.entries(GROUND).map(([key, hex]) => [key, new Color(hex)]),
 ) as Record<keyof typeof GROUND, Color>;
 
 export function regionWeights(x: number, z: number): Map<Region, number> {
-  const nearest = new Map<Region, number>();
-  for (const { region, points } of regionSamples) {
-    let best = nearest.get(region) ?? Number.POSITIVE_INFINITY;
-    for (const point of points) best = Math.min(best, Math.hypot(point.x - x, point.z - z));
-    nearest.set(region, best);
-  }
-  const weights = new Map<Region, number>();
-  let total = 0;
-  for (const [region, distance] of nearest) {
-    const weight = 1 / (distance + 4) ** 4;
-    weights.set(region, weight);
-    total += weight;
-  }
-  for (const [region, weight] of weights) weights.set(region, weight / total);
-  return weights;
+  const raw = regionPoints.map((points) => {
+    let best = Number.POSITIVE_INFINITY;
+    for (let i = 0; i < points.length; i += 2) {
+      const dx = (points[i] ?? 0) - x;
+      const dz = (points[i + 1] ?? 0) - z;
+      best = Math.min(best, dx * dx + dz * dz);
+    }
+    return 1 / (Math.sqrt(best) + 4) ** 4;
+  });
+  const total = raw.reduce((sum, weight) => sum + weight, 0);
+  return new Map(REGIONS.map((region, i) => [region, (raw[i] ?? 0) / total]));
 }
 
 export function regionAt(x: number, z: number): Region {

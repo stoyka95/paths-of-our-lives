@@ -54,6 +54,7 @@ export const cs = {
   'hud.setup': 'Příprava',
   'hud.trendLeft': '{trend}, ještě {rounds}×',
   'hud.menu': 'Nabídka',
+  'hud.partner': 'Ve dvojici s {name}',
   'hud.life': 'Život: {name}',
   'hud.onTurn': 'Hraje {name}',
   'hud.choosing': 'Vybírá',
@@ -99,6 +100,7 @@ export const cs = {
   'join.start': 'Začít hru',
   'join.watch': 'Jen se dívat',
   'result.place': 'Tvoje místo: {place}.',
+  'result.placeTeam': 'Místo vaší dvojice: {place}.',
   'result.wait': 'Výsledky právě odkrývá hlavní obrazovka.',
   'tab.game': 'Hra',
   'tab.life': 'Můj život',
@@ -360,6 +362,7 @@ export const cs = {
   'reason.tease': 'Škádlení',
 
   'result.title': 'Kam jsme dojeli',
+  'result.and': '{names} a\u00a0{last}',
   'result.winner': 'Vítězí {names}',
   'result.netWorth': 'Čisté jmění',
   'result.family': 'Rodina se počítá do štěstí',

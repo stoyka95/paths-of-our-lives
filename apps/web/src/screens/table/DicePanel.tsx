@@ -105,18 +105,26 @@ function Sum({ roll, dice, color, name }: SumProps) {
       clearInterval(tumble);
     };
   }, [roll.seconds]);
-  const face = (index: 0 | 1) =>
-    isOpen ? dice[index] : ((turn * (index + 2) + index * 3) % 6) + 1;
+  const face = (index: 0 | 1) => ((turn * (index + 2) + index * 3) % 6) + 1;
   return (
-    <output className={`flex flex-col items-center gap-2 py-2 ${isOpen ? 'result-sign' : ''}`}>
-      <span
-        className={`pt-[0.08em] font-extrabold text-result leading-none tabular-nums ${isOpen ? '' : 'invisible'}`}
-      >
-        {roll.value}
-      </span>
-      <span className="flex items-center gap-3 font-bold text-title">
-        <DieFace value={face(0)} color={color} />
-        <DieFace value={face(1)} color={color} />
+    <output
+      className={`relative flex flex-col items-center gap-2 py-2 ${isOpen ? 'result-sign' : ''}`}
+    >
+      {/* Místo pro součet drží panel stejně vysoký; než dopadnou, vyplní ho velké kostky. */}
+      {!isOpen && (
+        <span className="absolute inset-0 flex items-center justify-center gap-4 text-result">
+          <DieFace value={face(0)} color={color} />
+          <DieFace value={face(1)} color={color} />
+        </span>
+      )}
+      <span className={isOpen ? 'contents' : 'invisible contents'}>
+        <span className="pt-[0.08em] font-extrabold text-result leading-none tabular-nums">
+          {roll.value}
+        </span>
+        <span className="flex items-center gap-3 font-bold text-title">
+          <DieFace value={dice[0]} color={color} />
+          <DieFace value={dice[1]} color={color} />
+        </span>
       </span>
       {isOpen && (
         <span className="sr-only">{text('dice.result', { name, value: roll.value })}</span>

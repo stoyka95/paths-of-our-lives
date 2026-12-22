@@ -1,9 +1,10 @@
 import type { FinalResult, GameView, PlayerView } from '@paths/engine';
 import { useEffect, useState } from 'react';
+import { standings } from '../../game/standing.ts';
 import { useText } from '../../i18n/index.ts';
 import { PlayerBadge } from '../../ui/PlayerBadge.tsx';
 import { Sign } from '../../ui/Sign.tsx';
-import { COLUMN_NAMES, COLUMNS, pointsIn, REVEAL_MS } from '../table/Results.tsx';
+import { COLUMN_NAMES, COLUMNS, pointsIn, REVEAL_MS, winnersText } from '../table/Results.tsx';
 
 interface OwnResultProps {
   view: GameView;
@@ -23,15 +24,16 @@ export function OwnResult({ view, result, player }: OwnResultProps) {
   if (!isOpen || !own) {
     return <Sign title={text('result.title')} body={text('result.wait')} icon="sunset" />;
   }
-  const isWinner = result.winners.includes(player.id);
-  const names = result.winners
-    .map((id) => view.players.find((candidate) => candidate.id === id)?.name ?? '')
-    .join(', ');
+  const all = standings(view, result);
+  const standing = all.find(({ members }) => members.some(({ id }) => id === player.id));
+  const isTeamGame = view.config.teams;
   return (
     <Sign
-      title={text('result.place', { place: result.ranking.indexOf(player.id) + 1 })}
-      body={text('result.winner', { names })}
-      icon={isWinner ? 'crown' : 'sunset'}
+      title={text(isTeamGame ? 'result.placeTeam' : 'result.place', {
+        place: standing?.place ?? 0,
+      })}
+      body={winnersText(text, all)}
+      icon={standing?.isWinner ? 'crown' : 'sunset'}
       badge={<PlayerBadge color={player.color} seat={player.seat} className="size-[1.6em]" />}
       className="big-news"
     >
@@ -39,12 +41,19 @@ export function OwnResult({ view, result, player }: OwnResultProps) {
         {COLUMNS.map((column) => (
           <div
             key={column}
-            className="flex justify-between border-sky border-t-2 py-2.5 text-body first:border-0 last:font-extrabold last:text-choice"
+            className="flex justify-between border-sky border-t-2 py-2.5 text-body first:border-0 data-total:font-extrabold data-total:text-choice"
+            data-total={column === 'total' || undefined}
           >
             <dt>{text(COLUMN_NAMES[column])}</dt>
             <dd>{pointsIn(column, own)}</dd>
           </div>
         ))}
+        {isTeamGame && (
+          <div className="flex justify-between border-sky border-t-2 py-2.5 font-extrabold text-choice">
+            <dt>{text('result.team')}</dt>
+            <dd>{standing?.total}</dd>
+          </div>
+        )}
       </dl>
     </Sign>
   );

@@ -153,6 +153,8 @@ describe('15 vyúčtování', () => {
     choose(ctx, ['zoo', 'zoo', 'zoo', 'zoo']);
     seat(ctx, 3).knowledge = 50;
     expect(scoreGame(content, ctx.state).winners).toEqual(['p1', 'p3']);
+    const { ranking } = scoreGame(content, ctx.state);
+    expect(ranking).toEqual(['p1', 'p3', 'p0', 'p2']);
     const even = sandbox(2);
     choose(even, ['zoo', 'zoo']);
     expect(scoreGame(content, even.state).winners).toEqual(['p0', 'p1']);

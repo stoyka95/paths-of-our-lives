@@ -64,20 +64,20 @@ paths-of-our-lives/
         index.ts                 jediný veřejný vstup
       test/
     content/                     data z RULES.md: profese, domy, karty, sny, úseky mapy
-    protocol/                    Zod schémata zpráv a z nich odvozené typy
+    protocol/                    Zod schémata zpráv, převod událostí na scény (beats) a jejich délky
   apps/
     web/
       src/
-        client/                  GameClient, LocalClient, SocketClient
-        store/                   Zustand: pohled, fronta událostí, stav UI
-        scene/                   vše pro R3F: road, vehicles, city, camera, light, wheel
+        client/                  GameClient, LocalClient, Room, EventPlayer, stageDriver, store
+        game/                    popisy rozhodnutí a zpráv, konečné pořadí, uložená hra
+        scene/                   vše pro R3F: road, world, tiles, houses, vehicles, dice, life, stage
         assets3d/                manifest a <Model>
-        screens/                 home, lobby, table, controller, results
+        screens/                 local, room, table a úvod
         ui/                      sdílené komponenty a tokeny
         i18n/                    cs.ts, en.ts, výběr jazyka
       public/models/             budoucí .glb
     server/
-      src/                       index, rooms, timers, sessions, snapshots
+      src/                       main, server, room, game, messages, limits, snapshots, lan
   tools/
     balance/                     simulace vyvážení nad skutečným enginem
     screenshots/                 Playwright scénáře a výstup shots/
@@ -134,7 +134,9 @@ Jeden proces Node.js. Místnosti jsou v paměti, místnost je `{ code, hostToken
 - **Časovače:** server po každém kroku spočítá, jak dlouho klient přehrává události (tabulka délek v `packages/protocol`), a teprve pak spustí limit pro `pending`. Limit posílá jako absolutní `deadline` spolu s `serverNow`, klient si opraví posun hodin.
 - **Boti:** po náhodné prodlevě 500 až 1200 ms. Rozhodují nad `viewFor(...)`, takže nemohou podvádět.
 - **Zálohy:** po každém kole a při ukončení procesu (`SIGTERM`) se stav zapíše do `data/rooms/<code>.json`, po restartu se načte. Úklid po 24 hodinách.
-- **Limity:** kód místnosti má 5 znaků z abecedy bez zaměnitelných znaků (`0O1IL`), nejvýš 20 pokusů o připojení za minutu z jedné IP, nejvýš 10 zpráv za sekundu ze soketu, zpráva nejvýš 4 KB. Prázdná místnost zanikne po 30 minutách.
+- **Původ:** připojí se jen stránka, jejíž `Origin` odpovídá hlavičce `Host`; cizí web spojení nedostane.
+- **Prázdná hra:** odejdou-li všechna zařízení, partie stojí a čeká, boti ji sami nedohrají.
+- **Limity** (`limits.ts`): kód místnosti má 5 znaků z abecedy bez zaměnitelných znaků (`0O1IL`), nejvýš 20 pokusů o připojení za minutu z jedné IP, nejvýš 10 zpráv za sekundu ze soketu, zpráva nejvýš 4 KB. Prázdná místnost zanikne po 30 minutách.
 
 ## 6. Klient
 
@@ -147,11 +149,15 @@ interface GameClient {
 ```
 
 - `LocalClient` spouští engine v prohlížeči: hra na jednom zařízení a proti botům, bez serveru (fáze 2).
-- `SocketClient` mluví se serverem (fáze 3). UI rozdíl nepozná.
+- `Room` mluví se serverem (fáze 3). Stejná sada testů běží pro oba klienty, UI rozdíl nepozná.
 
-**Tok na hlavní obrazovce:** zpráva → fronta událostí → `EventPlayer` přehrává animace → teprve po dokončení se do store zapíše nový `view`. Čísla na HUD se proto nezmění dřív, než auto dojede. Když se fronta zpozdí o víc než 6 sekund nebo je karta prohlížeče skrytá, zbytek se přeskočí a rovnou se ukáže cílový stav.
+**Tok na hlavní obrazovce:** zpráva → fronta událostí → `toBeats` je seskupí do scén (`Beat`: jízda, zpráva, přehled) → `EventPlayer` je přehrává jednu po druhé přes `StageDriver` a `applyBeat` po každé posune zobrazený stav → nakonec se zapíše skutečný `view` a pošle se `settled`. Mobil používá `quietDriver`: stejné tempo bez scény, aby neprozradil výsledek dřív než televize. Čísla na HUD se proto nezmění dřív, než auto dojede. Když se fronta zpozdí o víc než 6 sekund nebo je karta prohlížeče skrytá, zbytek se přeskočí a rovnou se ukáže cílový stav.
 
 **Pravidla pro výkon:** poloha aut a kamery se mění v `useFrame` přes ref, nikdy přes React stav. Store se čte selektory. Ovladač v mobilu nesmí načíst Three.js: `screens/table` je samostatný dynamický import a kontroluje se velikost balíčku.
+
+**Načtení mapy.** Svět se staví jednou na hlavním vlákně, proto musí být rychlý: vzdálenost k silnici se hledá v mřížce, ne ve všech bodech. `Picture` nechá všechny shadery přeložit předem na pozadí a do té doby nic nekreslí; jinak by se stránka při prvním otevření na několik sekund zasekla.
+
+**Záběry.** `CameraDirector` řídí kameru podle `shot` ve `stage/store.ts` (celá mapa, sledování auta, křižovatka, parcela domu, titul).
 
 **Adresy:**
 
@@ -162,6 +168,7 @@ interface GameClient {
 | `/table/:code`           | hlavní obrazovka, TV nebo PC          |
 | `/play/:code`            | mobilní ovladač; sem vede QR kód      |
 | `/dev/scene?fixture=...` | pevné stavy pro snímky, jen ve vývoji |
+| `/dev/ui?part=...`       | prvky rozhraní, karty, kostky, výsledky; jen ve vývoji |
 
 V online hře bez společné televize má hráč na počítači obrazovku stolu i svůj ovladač v jednom okně.
 
@@ -195,19 +202,19 @@ Hostitel je ten, kdo má `hostToken`. Hraje-li se bez televize, má ho zakládaj
 
 | Zpráva        | Obsah                                                               |
 | :------------ | :------------------------------------------------------------------ |
-| `lobby:state` | hráči, barvy, připravenost, konfigurace                             |
+| `lobby:state` | hráči, barvy, připravenost, konfigurace, `you` (kdo jsem já)        |
 | `game:update` | `{ seq, events, view, decided?, timer, isPaused, sync }`; `sync` = celý stav bez událostí, po připojení |
 | `presence`    | `{ playerId, status: 'ONLINE' \| 'AWAY' \| 'BOT' }`                 |
 | `game:timer`  | `{ timer, isPaused }` beze změny stavu hry                          |
 | `room:closed` | `{ reason }`                                                        |
 
-Potvrzení je `{ ok: true, ... }` nebo `{ ok: false, code }`. Kódy: `VERSION_MISMATCH`, `ROOM_NOT_FOUND`, `ROOM_FULL`, `COLOR_TAKEN`, `GAME_RUNNING`, `BAD_TOKEN`, `NOT_HOST`, `STALE_DECISION`, `ILLEGAL_OPTION`, `RATE_LIMITED`.
+Potvrzení je `{ ok: true, ... }` nebo `{ ok: false, code }`. Dvojice se dají hrát jen ve 4, 6 nebo 8 lidech, jinak `NOT_ENOUGH_PLAYERS`; vyhodit hráče jde jen v lobby. Kódy: `VERSION_MISMATCH`, `ROOM_NOT_FOUND`, `ROOM_FULL`, `COLOR_TAKEN`, `GAME_RUNNING`, `BAD_TOKEN`, `NOT_HOST`, `STALE_DECISION`, `ILLEGAL_OPTION`, `RATE_LIMITED`.
 
 Přesné tvary všech zpráv jsou v `packages/protocol/src/messages.ts`.
 
 **Tempo.** Po každé změně server spočítá délku animací (`toBeats` a `secondsOf`) a limit i tahy botů spustí až po ní. Pošle-li hlavní obrazovka `game:settled` s aktuálním `seq`, začne hned; nepošle-li ho, počká server nejvýš o 2 sekundy déle.
 
-Server posílá vždy celý ořezaný `view`, ne rozdíl. Očekávaná velikost je jednotky KB, což se ověří ve fázi 3; rozdílové zprávy by přidaly složitost bez znatelného přínosu. `seq` roste o 1. Chybí-li klientovi číslo, požádá o `game:sync`.
+Server posílá vždy celý ořezaný `view`, ne rozdíl. Pro 8 hráčů má průměrně 10,5 KB, nejvýš 16,7 KB; rozdílové zprávy by přidaly složitost bez znatelného přínosu. `seq` roste o 1. Chybí-li klientovi číslo, požádá o `game:sync`.
 
 ### Co kdo vidí
 

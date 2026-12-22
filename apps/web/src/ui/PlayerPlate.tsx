@@ -22,6 +22,8 @@ interface PlayerPlateProps {
   isShort?: boolean;
   /** Co hráč právě dělá, když hrají všichni najednou. */
   status?: 'CHOOSING' | 'DONE' | undefined;
+  /** S kým se sčítají body. */
+  partner?: { name: string; color: PlayerColor; seat: number } | undefined;
   onOpen?: (() => void) | undefined;
 }
 
@@ -50,7 +52,10 @@ export function PlayerPlate(props: PlayerPlateProps) {
         className={`flex min-w-0 flex-1 flex-col px-[0.55em] ${isShort ? 'py-[0.1em]' : 'py-[0.25em]'}`}
       >
         <span className="flex items-center justify-between gap-[0.5em]">
-          <span className="truncate pt-[0.12em] font-bold leading-tight">{name}</span>
+          <span className="flex min-w-0 items-center gap-[0.3em]">
+            <span className="truncate pt-[0.12em] font-bold leading-tight">{name}</span>
+            {props.partner && <Partner {...props.partner} />}
+          </span>
           <Activity status={status} />
           {!isShort && <Tokens count={props.tokens} loans={props.loans} />}
         </span>
@@ -61,6 +66,19 @@ export function PlayerPlate(props: PlayerPlateProps) {
         </span>
       </span>
     </button>
+  );
+}
+
+function Partner({ name, color, seat }: NonNullable<PlayerPlateProps['partner']>) {
+  const text = useText();
+  const label = text('hud.partner', { name });
+  return (
+    <span role="img" aria-label={label} title={label} className="flex shrink-0 items-center">
+      <span aria-hidden className="pt-[0.12em] font-semibold text-detail text-ink-soft">
+        +
+      </span>
+      <PlayerBadge color={color} seat={seat} className="size-[0.95em]" />
+    </span>
   );
 }
 

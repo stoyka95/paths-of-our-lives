@@ -1,22 +1,13 @@
 import type { Board } from '@paths/engine';
-import { Canvas, useFrame, useThree } from '@react-three/fiber';
-import {
-  EffectComposer,
-  HueSaturation,
-  N8AO,
-  SMAA,
-  ToneMapping,
-  Vignette,
-} from '@react-three/postprocessing';
-import { ToneMappingMode } from 'postprocessing';
-import { type ReactNode, useLayoutEffect } from 'react';
-import { NeutralToneMapping, NoToneMapping } from 'three';
+import { Canvas, useFrame } from '@react-three/fiber';
+import type { ReactNode } from 'react';
 import { Dice } from './dice/Dice.tsx';
 import { Houses } from './houses/Houses.tsx';
 import { Life } from './life/Life.tsx';
 import { CameraDirector } from './stage/CameraDirector.tsx';
 import { tick } from './stage/clock.ts';
 import { Labels } from './stage/Labels.tsx';
+import { Picture } from './stage/Picture.tsx';
 import { QualityGuard } from './stage/QualityGuard.tsx';
 import { QUALITY } from './stage/quality.ts';
 import { Sun } from './stage/Sun.tsx';
@@ -45,7 +36,6 @@ export function GameScene({ board, traffic, seats, children }: GameSceneProps) {
     >
       <Clock />
       <QualityGuard />
-      <Tone isDirect={!hasEffects} />
       <CameraDirector traffic={traffic} />
       <Sun shadowSize={shadowSize} />
       <World board={board} seats={seats} />
@@ -57,26 +47,9 @@ export function GameScene({ board, traffic, seats, children }: GameSceneProps) {
       <Labels traffic={traffic} />
       <Dice />
       {children}
-      {hasEffects && (
-        <EffectComposer multisampling={0}>
-          <N8AO aoRadius={2.2} distanceFalloff={0.6} intensity={2.4} quality="low" halfRes />
-          <SMAA />
-          <ToneMapping mode={ToneMappingMode.NEUTRAL} />
-          <HueSaturation saturation={0.05} />
-          <Vignette offset={0.35} darkness={0.32} />
-        </EffectComposer>
-      )}
+      <Picture key={hasEffects ? 'effects' : 'direct'} hasEffects={hasEffects} />
     </Canvas>
   );
-}
-
-/** Bez efektů převádí barvy přímo vykreslovač, s efekty až poslední průchod. */
-function Tone({ isDirect }: { isDirect: boolean }) {
-  const { gl } = useThree();
-  useLayoutEffect(() => {
-    gl.toneMapping = isDirect ? NeutralToneMapping : NoToneMapping;
-  }, [gl, isDirect]);
-  return null;
 }
 
 /** Běží první, aby celá scéna v jednom snímku viděla stejný čas. */

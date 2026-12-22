@@ -22,7 +22,8 @@ await mkdir(OUTPUT, { recursive: true });
 
 const isMap = mode === 'map';
 // Dvě mapy vykreslované najednou hrají zhruba poloviční rychlostí.
-const LIMIT_MS = isMap ? 150_000 : 75_000;
+// Osm hráčů má dvakrát víc kol k přehrání než čtyři.
+const LIMIT_MS = isMap || Number(humans) + Number(bots) > 4 ? 170_000 : 75_000;
 const people = Array.from({ length: Number(humans) }, (_, i) => NAMES[i] ?? `Hráč ${i + 1}`);
 
 /** Každé zařízení má vlastní úložiště, jinak by si klíče k místnosti přepsala. */

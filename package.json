@@ -19,6 +19,7 @@
     "online": "pnpm --filter @paths/screenshots run online",
     "perf": "pnpm --filter @paths/screenshots run perf",
     "play": "pnpm --filter @paths/screenshots run play",
+    "rooms": "pnpm --filter @paths/screenshots run rooms",
     "shots": "pnpm --filter @paths/screenshots run shots"
   },
   "devDependencies": {

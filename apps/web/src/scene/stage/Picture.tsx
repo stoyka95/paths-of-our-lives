@@ -1,0 +1,108 @@
+import { useFrame, useThree } from '@react-three/fiber';
+import {
+  EffectComposer,
+  HueSaturation,
+  N8AO,
+  SMAA,
+  ToneMapping,
+  Vignette,
+} from '@react-three/postprocessing';
+import { type EffectComposer as Composer, ToneMappingMode } from 'postprocessing';
+import { useLayoutEffect, useRef, useState } from 'react';
+import {
+  type Camera,
+  Material,
+  Mesh,
+  NeutralToneMapping,
+  NoToneMapping,
+  PlaneGeometry,
+  Scene,
+  type WebGLRenderer,
+  WebGLRenderTarget,
+} from 'three';
+
+/** Do té doby se zvolí kvalita, připojí efekty a na místo se postaví auta. */
+const FRAMES_FIRST = 3;
+
+/**
+ * Převod barev a v nejvyšší kvalitě i zastínění koutů a doladění obrazu.
+ * Než se shadery přeloží, nekreslí se nic: první snímek by na ně čekal a celá stránka by se
+ * i s nabídkou na několik sekund zasekla.
+ */
+export function Picture({ hasEffects }: { hasEffects: boolean }) {
+  const { gl, scene, camera } = useThree();
+  const composer = useRef<Composer>(null);
+  const frames = useRef(0);
+  const [isReady, setReady] = useState(false);
+
+  useLayoutEffect(() => {
+    gl.toneMapping = hasEffects ? NoToneMapping : NeutralToneMapping;
+  }, [gl, hasEffects]);
+
+  useFrame(
+    () => {
+      if (isReady) return;
+      frames.current += 1;
+      if (frames.current === FRAMES_FIRST) prepare(gl, scene, camera, composer.current);
+      else if (frames.current > FRAMES_FIRST && isCompiled(gl)) setReady(true);
+    },
+    // Kladné pořadí přebírá kreslení od knihovny, takže se zatím nekreslí.
+    isReady ? 0 : 1,
+  );
+
+  if (!hasEffects) return null;
+  return (
+    <EffectComposer ref={composer} multisampling={0} enabled={isReady}>
+      <N8AO aoRadius={2.2} distanceFalloff={0.6} intensity={2.4} quality="low" halfRes />
+      <SMAA />
+      <ToneMapping mode={ToneMappingMode.NEUTRAL} />
+      <HueSaturation saturation={0.05} />
+      <Vignette offset={0.35} darkness={0.32} />
+    </EffectComposer>
+  );
+}
+
+/** Zadá grafické kartě překlad všech shaderů najednou. Na výsledek se nečeká. */
+function prepare(gl: WebGLRenderer, scene: Scene, camera: Camera, composer: Composer | null): void {
+  if (!composer) {
+    gl.compile(scene, camera);
+    return;
+  }
+  const quads = new Scene();
+  const plane = new PlaneGeometry();
+  for (const material of materialsIn(composer.passes)) quads.add(new Mesh(plane, material));
+  // Varianta shaderu závisí i na tom, jestli se kreslí na obrazovku, nebo do mezikroku.
+  const target = new WebGLRenderTarget(1, 1);
+  gl.compile(quads, camera);
+  gl.setRenderTarget(target);
+  gl.compile(quads, camera);
+  gl.compile(scene, camera);
+  gl.setRenderTarget(null);
+  target.dispose();
+  plane.dispose();
+}
+
+const MAX_DEPTH = 3;
+
+/** Průchody drží materiály v různě pojmenovaných vlastnostech, proto se projdou všechny. */
+function materialsIn(value: unknown, depth = 0, found = new Set<Material>()): Set<Material> {
+  if (value instanceof Material) found.add(value);
+  else if (depth <= MAX_DEPTH && (Array.isArray(value) || isPlainHolder(value, depth))) {
+    for (const inner of Object.values(value)) materialsIn(inner, depth + 1, found);
+  }
+  return found;
+}
+
+/** Samotná scéna a kamera se přeskočí, ty se překládají zvlášť. */
+const isPlainHolder = (value: unknown, depth: number): value is object =>
+  typeof value === 'object' &&
+  value !== null &&
+  !(value instanceof Element) &&
+  (depth <= 1 || !('isScene' in value || 'isCamera' in value));
+
+/** Starší prohlížeče na dotaz neodpoví; tam se shadery dopřeloží při prvním použití. */
+const isCompiled = (gl: WebGLRenderer): boolean =>
+  (gl.info.programs ?? []).every((program) => {
+    const isReady: unknown = Reflect.get(program, 'isReady');
+    return typeof isReady !== 'function' || isReady.call(program) === true;
+  });

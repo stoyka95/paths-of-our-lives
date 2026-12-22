@@ -1,5 +1,6 @@
 import { type Board, type GameView, isSimultaneous } from '@paths/engine';
 import { progressAt } from '../../client/shown.ts';
+import { partnerOf } from '../../game/standing.ts';
 import { keyOf, useText } from '../../i18n/index.ts';
 import { DayArc } from '../../ui/DayArc.tsx';
 import { Icon } from '../../ui/Icon.tsx';
@@ -72,6 +73,7 @@ export function Plates({ view, isPlaying, onOpen }: PlatesProps) {
           isRetired={player.retirement !== null}
           isActive={view.phase !== 'SETUP' && !isSimultaneous(view) && view.batch[0] === player.id}
           status={showsStatus ? (waiting.has(player.id) ? 'CHOOSING' : 'DONE') : undefined}
+          partner={partnerOf(view, player.id) ?? undefined}
           onOpen={() => onOpen(player.id)}
         />
       ))}

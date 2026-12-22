@@ -25,6 +25,7 @@ export { type DreamProgress, dreamProgress } from './dreams.ts';
 export { marketPrice, netWorth } from './houses.ts';
 export { lotteryDistance } from './interactions.ts';
 export { pct } from './money.ts';
+export { teamsOf } from './scoring.ts';
 export type * from './types.ts';
 export { viewFor } from './view.ts';
 

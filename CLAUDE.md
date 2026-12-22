@@ -88,8 +88,11 @@ Příkazy s uvedenou fází vzniknou až v ní. Po prvním `pnpm install` je pro
 | `pnpm test <cesta>`   | vybrané testy                         |
 | `pnpm shots [scénář]` | snímky do `tools/screenshots/shots/`  |
 | `pnpm perf`           | kontrola limitů vykreslování          |
-| `pnpm balance`        | simulace vyvážení (fáze 4)            |
-| `pnpm host`           | hra na gauči v místní síti (fáze 3)   |
+| `pnpm play`           | dohraje celou partii na jednom zařízení |
+| `pnpm online tv 2 1 40` | partie přes server: `tv` nebo `map`, lidé, boti, zrychlení |
+| `pnpm rooms [cs\|en]` | snímky stavů místnosti a ovladače      |
+| `pnpm balance`        | simulace vyvážení                     |
+| `pnpm host`           | hra na gauči v místní síti            |
 
 Vývoj běží na Windows. Skripty v `package.json` musí fungovat i v PowerShellu, proto složitější skripty piš v TypeScriptu, ne v shellu.
 

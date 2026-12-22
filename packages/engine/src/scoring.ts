@@ -92,15 +92,21 @@ function compare(a: readonly number[], b: readonly number[]): number {
   return 0;
 }
 
+/** Kdo hraje spolu: v týmovém módu sedí dvojice proti sobě, jinak je každý sám. */
+export function teamsOf(ids: readonly PlayerId[], isTeamGame: boolean): PlayerId[][] {
+  if (!isTeamGame) return ids.map((id) => [id]);
+  const half = ids.length / 2;
+  return ids.slice(0, half).map((id, i) => [id, ...ids.slice(i + half, i + half + 1)]);
+}
+
 function rank(
   state: GameState,
   results: Readonly<Record<PlayerId, PlayerResult>>,
 ): Pick<FinalResult, 'ranking' | 'winners'> {
-  const n = state.players.length;
-  const ids = state.players.map((player) => player.id);
-  const groups = state.config.teams
-    ? ids.slice(0, n / 2).map((id, i) => [id, ids[i + n / 2] as PlayerId])
-    : ids.map((id) => [id]);
+  const groups = teamsOf(
+    state.players.map((player) => player.id),
+    state.config.teams,
+  );
   const scored = groups
     .map((members) => ({
       members,

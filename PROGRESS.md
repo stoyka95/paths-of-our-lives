@@ -4,17 +4,13 @@ Slouží k návratu do práce po `/clear`. Drž ho krátký: část **Teď** se 
 
 ## Teď
 
-- **Fáze:** 2 a 3 zároveň (větev `phase-2`), KB2 zatím nesloučený
-- **Další úkol:** dokončit T2.15 a KB2, potom T3.4 až T3.13 a KB3
-- **Rozpracováno:** hra na jednom zařízení, server, místnosti a mobilní ovladač fungují; chybí část testů, kontrola snímků a dokumenty
-- **Stav `pnpm check`:** prochází, 399 testů
+- **Fáze:** 3 dokončená kromě ověření na skutečném telefonu (T3.12, udělá uživatel); následuje fáze 4
+- **Další úkol:** T4.11 časová osa života, T4.8 zobrazení trendů, T4.12 korektura; obsah a pravidla fáze 4 už v enginu jsou, zbývá je zkontrolovat a zaškrtnout
+- **Stav `pnpm check`:** prochází, 404 testů
 - **Co potřebuje vědět další session:**
-  1. `pnpm online tv 2 1 40` i `pnpm online map 2 1 80` (dva prohlížeče bez televize, 105 kliknutí, 94 s) dohrály celou partii až k výsledkům bez chyby v konzoli.
-  2. `pnpm play` dohrál celou partii na jednom zařízení až k výsledkům (93 kliknutí, 54 s).
-  3. Přehlídka aut stojí na `COUNTRY:12`, kde nic nezakrývá výhled.
-  4. T3.4 splněn: `clients.test.ts` pouští stejnou sadu na `LocalClient` i `Room` proti skutečnému serveru. `bundle.test.ts` hlídá velikost ovladače.
-  5. Neprohlédnuté: domovská obrazovka a stavy místnosti na mobilu, angličtina, výsledky pro 4 a 8 hráčů, tablet, dům více vlastníků.
-  6. Dokumenty: `RULES.md` kap. 3, 4, 8.3 a 17, `DESIGN.md` kap. 2, 3 a 7 (karty, kostky, ovladač), `ARCHITECTURE.md` (role, `limits.ts`, domy, tempo), příkazy v `CLAUDE.md`, zaškrtnutí v `TASKS.md`, `README.md`.
+  1. Celé partie dohrají skripty `pnpm play`, `pnpm online map 2 1 80` a `pnpm online tv 2 6 80`; stavy místnosti fotí `pnpm rooms cs`.
+  2. Návod pro hráče je v `README.md`.
+  3. Neprohlédnuté: tablet na výšku, dům více vlastníků, nejdelší karta na televizi.
 
 ## Přání uživatele
 
@@ -64,6 +60,8 @@ Zásadní rozhodnutí z návrhu jsou v `ARCHITECTURE.md` kap. 11 a `RULES.md` ka
 | 2026-12-22 | Zpráva `view` pro 8 hráčů | průměr 10,5 KB, nejvýš 16,7 KB | JSON bez komprese |
 | 2026-12-22 | Balíček zkušební 3D scény | 250 KB | po kompresi, `vite build` |
 | 2026-12-22 | `pnpm shots`, 4 snímky | 12 s | softwarové WebGL |
+| 2026-12-22 | První zobrazení mapy, kvalita `high` / `medium` | 3,5 s / 3,0 s (dřív 7,3 s / 5,0 s), nejdelší zásek stránky 1,3 s (dřív 6,5 s) | nový profil prohlížeče, `vite build` |
+| 2026-12-22 | Kolo 8 hráčů v párty režimu | průměr 24 s, nejvýš 31 s | `pace.test.ts` |
 | 2026-12-22 | Přehled mapy, 8 aut, kvalita `medium` | 87 volání, 296 tisíc trojúhelníků, 11 ms | Intel UHD, 1920×1080 |
 | 2026-12-22 | Sledování auta, kvalita `medium` | 39 až 51 volání, 6 až 7 ms | Intel UHD, 1920×1080 |
 
@@ -78,6 +76,19 @@ Ověřeno: které testy a snímky, s výsledkem.
 Odchylky: co je jinak než v zadání a proč; jinak "žádné".
 Dál: co by měl vědět další úkol.
 ```
+
+### 2026-12-22  T3.1 až T3.13  Server, místnosti a mobily
+Hotovo: místnosti s kódem a QR, mobilní ovladač, online hra bez televize, párty režim pro 8 hráčů, dvojice, odpojení a návrat, zálohy, `pnpm host`, `README.md`.
+Ověřeno: celé partie 3 i 8 hráčů přes server ve skutečném prohlížeči bez chyby; 8 klientů v testu a žádný nedostal cizí tajemství; všechny stavy místnosti česky i anglicky prohlédnuté.
+Bezpečnost (T3.13): vstupy hlídá Zod, klíče se ukládají jen jako otisk, cizí web se nepřipojí, limity zpráv i pokusů mají testy, `pnpm audit --prod` bez nálezů. Závažný nález žádný.
+Odchylky: displej mobilu nejde nechat trvale svítit, prohlížeč to dovolí jen na zabezpečené adrese. `HOST_LEFT` se nikdy neposílá, hra bez hostitele čeká.
+Dál: na skutečném telefonu ověří uživatel.
+
+### 2026-12-22  T2.9 až T2.15  Rozhraní a hra na jednom zařízení
+Hotovo: karty rozhodnutí, 3D kostky, kolo pro zvláštní chvíle, přehrávač událostí, lobby, výsledky, domy hráčů na mapě.
+Ověřeno: celá partie přes rozhraní bez chyby v konzoli; test, že každý druh rozhodnutí má úplný text v obou jazycích.
+Odchylky: místo kola se jezdí na dvě kostky (přání uživatele), proto delší plán a 25K za bod.
+Dál: fáze 4.
 
 ### 2026-12-22  T2.1 až T2.8, T2.16 až T2.18  3D svět
 Hotovo: silnice, políčka, pět vozidel s posádkou, osm čtvrtí, voda, denní světlo, tramvaj, vlak, lodě, chodci, kamera, tři úrovně kvality, `pnpm perf`.

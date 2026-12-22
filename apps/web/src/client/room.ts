@@ -94,7 +94,8 @@ type RoomSocket = Socket<ServerEvents, AnyEvents>;
 /** Hlavní obrazovka jen ukazuje; ovladač patří hráči; mapa na jednom zařízení je obojí. */
 export type RoomRole = 'SCREEN' | 'CONTROLLER' | 'BOTH';
 
-const REPLY_TIMEOUT_MS = 6000;
+// Rezerva i na chvíli, kdy pomalejší zařízení zrovna staví mapu.
+const REPLY_TIMEOUT_MS = 10_000;
 
 /** Spojení s místností na serveru. Pro obrazovku se chová stejně jako hra v prohlížeči. */
 export class Room implements GameClient {

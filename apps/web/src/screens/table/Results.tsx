@@ -1,6 +1,7 @@
 import type { FinalResult, GameView, Pillar, PlayerResult, PlayerView } from '@paths/engine';
 import { type ReactNode, useEffect, useState } from 'react';
-import { keyOf, type TextKey, useText } from '../../i18n/index.ts';
+import { type Standing, standings } from '../../game/standing.ts';
+import { keyOf, type Text, type TextKey, useText } from '../../i18n/index.ts';
 import { money } from '../../ui/format.ts';
 import { Icon } from '../../ui/Icon.tsx';
 import type { IconName } from '../../ui/icons.ts';
@@ -56,6 +57,15 @@ export function pointsIn(column: Column, result: PlayerResult): number {
   }
 }
 
+export function winnersText(text: Text, all: readonly Standing[]): string {
+  const names = all
+    .filter(({ isWinner }) => isWinner)
+    .flatMap(({ members }) => members.map(({ name }) => name));
+  const last = names.pop() ?? '';
+  const joined = names.length === 0 ? last : text('result.and', { names: names.join(', '), last });
+  return text('result.winner', { names: joined });
+}
+
 /** Závěrečné vyúčtování: sloupec po sloupci, pořadí až nakonec. */
 export function Results({ view, result, onAgain, onHome }: ResultsProps) {
   const text = useText();
@@ -67,23 +77,18 @@ export function Results({ view, result, onAgain, onHome }: ResultsProps) {
     return () => clearInterval(timer);
   }, [isDone]);
 
-  const order = isDone ? result.ranking : view.players.map((player) => player.id);
-  const rows = order.flatMap((id) => {
-    const player = view.players.find((candidate) => candidate.id === id);
-    const own = result.players[id];
-    return player && own ? [{ player, own }] : [];
-  });
-  const winners = result.winners
-    .map((id) => view.players.find((player) => player.id === id)?.name ?? '')
-    .join(', ');
-  const isCrowded = rows.length > 4;
+  const isTeamGame = view.config.teams;
+  const all = standings(view, result);
+  const seatOf = ({ members }: Standing) => members[0]?.seat ?? 0;
+  const groups = isDone ? all : all.toSorted((a, b) => seatOf(a) - seatOf(b));
+  const isCrowded = view.players.length > 4;
 
   return (
     <div className="absolute inset-0 flex items-end justify-center p-6 portrait:items-center">
       <Sign
         className="max-h-full w-full max-w-[104rem]"
         isHero={isDone}
-        title={isDone ? text('result.winner', { names: winners }) : text('result.title')}
+        title={isDone ? winnersText(text, all) : text('result.title')}
         icon={isDone ? 'crown' : 'sunset'}
       >
         <div className="min-h-0 overflow-auto rounded-button bg-paper text-ink">
@@ -92,22 +97,38 @@ export function Results({ view, result, onAgain, onHome }: ResultsProps) {
               <tr className="border-sky border-b-2 text-detail text-ink-soft">
                 <th className="p-3" />
                 {COLUMNS.map((column) => (
-                  <Heading key={column} column={column} />
+                  <Heading key={column} name={COLUMN_NAMES[column]} />
                 ))}
+                {isTeamGame && <Heading name="result.team" />}
               </tr>
             </thead>
-            <tbody>
-              {rows.map(({ player, own }) => (
-                <Row
-                  key={player.id}
-                  player={player}
-                  own={own}
-                  revealed={revealed}
-                  isWinner={isDone && result.winners.includes(player.id)}
-                  isCrowded={isCrowded}
-                />
-              ))}
-            </tbody>
+            {groups.map((group) => (
+              <tbody
+                key={seatOf(group)}
+                className={`border-sky border-b-2 last:border-b-0 ${isDone && group.isWinner ? 'bg-sign-yellow' : ''}`}
+              >
+                {group.members.map((player, i) => (
+                  <Row
+                    key={player.id}
+                    player={player}
+                    own={result.players[player.id]}
+                    revealed={revealed}
+                    isCrowded={isCrowded}
+                  >
+                    {isTeamGame && i === 0 && (
+                      <td
+                        rowSpan={group.members.length}
+                        className="border-sky border-l-2 px-5 text-right align-middle font-extrabold text-title"
+                      >
+                        <span className={isDone ? 'reveal block' : 'invisible block'}>
+                          {group.total}
+                        </span>
+                      </td>
+                    )}
+                  </Row>
+                ))}
+              </tbody>
+            ))}
           </table>
         </div>
         <div className="flex flex-wrap gap-3">
@@ -137,23 +158,23 @@ function Action({ onClick, children }: { onClick: () => void; children: ReactNod
   );
 }
 
-function Heading({ column }: { column: Column }) {
+function Heading({ name }: { name: TextKey }) {
   const text = useText();
-  return (
-    <th className="px-3 pt-3 pb-1.5 text-right font-semibold">{text(COLUMN_NAMES[column])}</th>
-  );
+  return <th className="px-3 pt-3 pb-1.5 text-right font-semibold">{text(name)}</th>;
 }
 
 interface RowProps {
   player: PlayerView;
-  own: PlayerResult;
+  own: PlayerResult | undefined;
   revealed: number;
-  isWinner: boolean;
   isCrowded: boolean;
+  /** Společný součet dvojice přes oba řádky. */
+  children?: ReactNode;
 }
 
-function Row({ player, own, revealed, isWinner, isCrowded }: RowProps) {
+function Row({ player, own, revealed, isCrowded, children }: RowProps) {
   const text = useText();
+  if (!own) return null;
   const details: Partial<Record<Column, ReactNode>> = {
     wealth: money(own.netWorth),
     awards: (
@@ -170,10 +191,7 @@ function Row({ player, own, revealed, isWinner, isCrowded }: RowProps) {
     dream: text(keyOf('dream', own.dreamId)),
   };
   return (
-    <tr
-      className={`border-sky border-b-2 last:border-b-0 ${isWinner ? 'bg-sign-yellow' : ''}`}
-      data-winner={isWinner}
-    >
+    <tr>
       <th className={`text-left font-bold text-choice ${isCrowded ? 'px-4 py-1' : 'px-4 py-3'}`}>
         <span className="flex items-center gap-3">
           <PlayerBadge color={player.color} seat={player.seat} />
@@ -197,6 +215,7 @@ function Row({ player, own, revealed, isWinner, isCrowded }: RowProps) {
           </span>
         </td>
       ))}
+      {children}
     </tr>
   );
 }

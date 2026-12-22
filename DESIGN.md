@@ -24,8 +24,25 @@ Laťka: kterýkoli snímek hry má obstát jako obrázek na titulní stránce. �
 | `ink-soft`    | `#54657A` | vedlejší text (kontrast 5,2 na `sky`)   |
 | `sky`         | `#E8F0F5` | pozadí obrazovek                        |
 | `paper`       | `#FFFFFF` | panely, text na modré                   |
-| `sign-blue`   | `#0A5AA8` | cedule, hlavní tlačítko (bílý text 6,9) |
+| `mist`        | `#EAF1F6` | podklad voleb uvnitř karty              |
+| `sign-blue`   | `#1560BD` | cedule, portál nad mapou (bílý text 6,1) |
 | `sign-yellow` | `#FFC933` | právě teď hraje, výběr (text `ink` 9,5) |
+
+### Tóny karet
+
+Záhlaví karty má barvu podle toho, čeho se týká; stejný tón mají políčka na mapě. Bílý text má na všech kontrast aspoň 4,5.
+
+| Token         | Hodnota   | Použití                         |
+| :------------ | :-------- | :------------------------------ |
+| `tone-sky`    | `#1560BD` | cesta, akce, kostky             |
+| `tone-home`   | `#A35A22` | nemovitosti                     |
+| `tone-family` | `#CC3F2C` | rodina, svatba                  |
+| `tone-work`   | `#47627F` | kariéra                         |
+| `tone-money`  | `#1B7D50` | výplata                         |
+| `tone-study`  | `#6D47C0` | studium, sen                    |
+| `tone-free`   | `#0C7680` | volný čas, setkání              |
+| `tone-sunset` | `#B9500C` | důchod, pauza, výsledky         |
+| `tone-bill`   | `#43536A` | výdaje, půjčky                  |
 
 ### Pilíře
 
@@ -58,9 +75,9 @@ Barva je vždy doplněná číslem a tvarem, aby byla rozlišitelná i při poru
 | :-------- | :---------- | :----------------------------------- |
 | `PAYDAY`  | `#1F7A4D`   | mince                                |
 | `ACTION`  | `#0A5AA8`   | karta                                |
-| `HOUSE`   | `#8A5A2B`   | dům                                  |
+| `HOUSE`   | `#A2642A`   | dům                                  |
 | `CAREER`  | `#54657A`   | kufřík                               |
-| `FAMILY`  | `#C2412D`   | dvě postavy                          |
+| `FAMILY`  | `#D2543F`   | dvě postavy                          |
 | `LOTTERY` | `#6B46B8`   | kolo štěstí                          |
 | `EXPENSE` | `#1F2A37`   | účtenka                              |
 | `STOP`    | `#C81E2B`   | osmiúhelník přes celou šířku silnice |
@@ -88,10 +105,11 @@ Jediná rodina: **Overpass** (variabilní, vychází z amerického dálničního
 
 | Role            | Hlavní obrazovka (1080p) | Mobil            | Řez |
 | :-------------- | :----------------------- | :--------------- | :-- |
-| Výsledek kola   | 160 px                   | 96 px            | 800 |
-| Nadpis cedule   | 48 px                    | 28 px            | 700 |
-| Volba, tlačítko | 32 px                    | 20 px            | 600 |
-| Hodnoty hráče   | 28 px                    | 22 px            | 600 |
+| Výsledek hodu   | 160 px                   | 96 px            | 800 |
+| Slavnostní nadpis | 80 px                  | 44 px            | 800 |
+| Nadpis karty    | 44 px                    | 28 px            | 800 |
+| Volba, tlačítko | 30 px                    | 20 px            | 700 |
+| Hodnoty hráče   | 26 px                    | 22 px            | 600 |
 | Text            | 28 px                    | 17 px, řádek 1,5 | 400 |
 
 Na hlavní obrazovce není nic menší než 24 px, na mobilu nic menší než 15 px. Texty se píší běžnou větou, bez verzálek. Řádek textu má nejvýš 60 znaků.
@@ -251,16 +269,17 @@ Pravidla:
 
 | Prvek          | Popis                                                                                         |
 | :------------- | :-------------------------------------------------------------------------------------------- |
-| `Sign`         | modrá cedule s tenkou bílou linkou uvnitř okraje, poloměr 14. Nese otázku nebo událost        |
+| `Sign`         | karta: barevné záhlaví (tón, ikona v kroužku, obrys krajiny) a světlé tělo s volbami, poloměr 26 |
 | `Gantry`       | portál se dvěma cedulemi vedle sebe pro volbu trasy; šipky míří tam, kam cesta opravdu vede   |
-| `ChoiceButton` | bílá deska, text volby a pod ním dopady (ikona, znaménko, číslo). Vybraná má žlutý okraj 4 px |
+| `ChoiceButton` | bílá klávesa s viditelnou hranou, při stisku se zamáčkne. Vlevo ikona, text volby, dopady ve štítcích (ikona, znaménko, číslo). Vybraná má žlutý okraj |
 | `Stat`         | ikona pilíře, číslo; změna se na 1,2 s ukáže vedle čísla se znaménkem                         |
 | `PlayerPlate`  | „registrační značka" hráče: tvar s číslem, jméno, hodnoty                                     |
 | `DayArc`       | oblouk slunce od rána do večera, na něm značky hráčů; ukazuje postup životem                  |
 | `Timer`        | ubývající linka na okraji cedule; posledních 5 s i číslo                                      |
-| `Wheel`        | kolo 1 až 10                                                                                  |
+| `FlatDice`     | dvě kostky v barvě hráče; na kartě letí velké, po dopadu se zmenší vedle součtu               |
+| `Wheel`        | kolo 1 až 10; jen loterie, povýšení, dítě a setkání                                           |
 
-Stíny pod panely nejsou. Hloubku odlišuje barva plochy a linka. Poloměry: cedule 14, tlačítka 10, značky hráčů 6.
+Karta má jeden měkký stín, který ji odlepí od mapy; uvnitř karty stíny nejsou. Tlačítka mají místo stínu tmavší spodní hranu jako klávesa. Poloměry: karta 26, tlačítko 18, značka hráče 11.
 
 ### Hlavní obrazovka (TV, PC)
 
@@ -299,12 +318,12 @@ Na výšku, ovladatelný jedním palcem, bez 3D scény. Vždy jedna věc na obra
 | 240K   12   9   ooo  |   | 240K   12   9   ooo  |   | 240K   12   9   oo   |
 |                      |   |                      |   |                      |
 |                      |   | Padlo 6              |   | Letní festival       |
-|      [ kolo ]        |   |                      |   |                      |
+|     [ kostky ]       |   |                      |   |                      |
 |                      |   | [5] Výdaje           |   | [ Koupit lístek    ] |
 | Tempo: plné nasazení |   | [6] Akce             |   | [ -20K  +3 štěstí  ] |
 | [ Upravit ]          |   | [7] Výplatní den     |   |                      |
-|                      |   | [ Točit znovu ]      |   | [ Prodávat tam     ] |
-| [     Roztočit     ] |   | [ Jet o 6 políček  ] |   | [ +35K             ] |
+|                      |   | [ Hodit znovu ]      |   | [ Prodávat tam     ] |
+| [ Hodit kostkami   ] |   | [ Jet o 6 políček  ] |   | [ +35K             ] |
 |----------------------|   |----------------------|   |----------------------|
 | Hra  Můj život  Sen  |   | Hra  Můj život  Sen  |   | Hra  Můj život  Sen  |
 +----------------------+   +----------------------+   +----------------------+
@@ -316,7 +335,7 @@ Strom rolí: záhlaví s hodnotami a žetony, tělo podle aktuálního `Decision
 - **Můj život:** profese a plat, dluhy, domy, rodina, koníček, rys. Prázdné položky říkají, jak je získat, například „Zatím bez koníčku. Nabídne ti ho akční karta."
 - **Sen:** zakrytý, odkryje se podržením, ukazuje postup.
 
-Dotykové plochy mají nejméně 48 × 48 px s mezerou 8. Kolem lze zatočit tahem i tlačítkem. Nový úkol ohlásí krátká vibrace. Obrazovka nezhasíná, pokud to prohlížeč dovolí (Wake Lock).
+Dotykové plochy mají nejméně 48 × 48 px s mezerou 8. Kostky se hodí tahem i tlačítkem. Záhlaví má barvu hráče a přechází do světlé lišty s hodnotami. Nový úkol ohlásí krátká vibrace. Obrazovka nezhasíná, pokud to prohlížeč dovolí (Wake Lock).
 
 ### Další obrazovky
 
@@ -347,9 +366,9 @@ Rozhraní je česky a anglicky, jazyk se volí na úvodu a na mobilu zvlášť p
 ### Přístupnost
 
 - Kontrast textu nejméně 4,5 : 1, velkého 3 : 1.
-- Ovládání klávesnicí: mezerník točí, čísla 1 až 4 vybírají volbu, Tab prochází, viditelný obrys 3 px.
+- Ovládání klávesnicí: mezerník hází, čísla 1 až 4 vybírají volbu, Tab prochází, viditelný obrys 3 px.
 - Informace nikdy nenese jen barva nebo zvuk.
-- `prefers-reduced-motion` vypne přejezdy kamery, náklon aut a točení kola nahradí rychlým odkrytím.
+- `prefers-reduced-motion` vypne přejezdy kamery, náklon aut a let kostek i točení kola nahradí rychlým odkrytím.
 
 ## 8. Pohyb a zvuk
 

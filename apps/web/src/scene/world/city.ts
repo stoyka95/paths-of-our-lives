@@ -619,14 +619,20 @@ const NATURE: Readonly<Record<Region, number>> = {
 
 function plant(city: CityBuilder, random: Random, plan: CityPlan): void {
   const spacing = 2.9;
+  // Stavby už se nemění, natočení proto stačí spočítat jednou.
+  const blocks = city.placements.map((other) => ({
+    ...other,
+    cos: Math.cos(other.rotation),
+    sin: Math.sin(other.rotation),
+    margin: other.houseId ? PLOT_MARGIN : 0,
+  }));
   const isClear = (x: number, z: number, gap: number) =>
-    city.placements.every((other) => {
+    blocks.every((other) => {
       const [dx, dz] = [x - other.x, z - other.z];
-      const [cos, sin] = [Math.cos(other.rotation), Math.sin(other.rotation)];
-      const reach = other.houseId ? gap + PLOT_MARGIN : gap;
+      const reach = gap + other.margin;
       return (
-        Math.abs(dx * cos - dz * sin) > other.w / 2 + reach ||
-        Math.abs(dx * sin + dz * cos) > other.d / 2 + reach
+        Math.abs(dx * other.cos - dz * other.sin) > other.w / 2 + reach ||
+        Math.abs(dx * other.sin + dz * other.cos) > other.d / 2 + reach
       );
     });
   for (let gx = -60; gx < 330; gx += spacing) {

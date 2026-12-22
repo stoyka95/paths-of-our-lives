@@ -55,6 +55,7 @@ export const en: Dictionary = {
   'hud.setup': 'Getting ready',
   'hud.trendLeft': '{trend}, {rounds} more',
   'hud.menu': 'Menu',
+  'hud.partner': 'Paired with {name}',
   'hud.life': 'Life: {name}',
   'hud.onTurn': '{name} is playing',
   'hud.choosing': 'Choosing',
@@ -100,6 +101,7 @@ export const en: Dictionary = {
   'join.start': 'Start the game',
   'join.watch': 'Just watch',
   'result.place': 'Your place: {place}',
+  'result.placeTeam': 'Your pair’s place: {place}',
   'result.wait': 'The main screen is revealing the results.',
   'tab.game': 'Game',
   'tab.life': 'My life',
@@ -363,6 +365,7 @@ export const en: Dictionary = {
   'reason.tease': 'Teasing',
 
   'result.title': 'Where we ended up',
+  'result.and': '{names} and {last}',
   'result.winner': 'Winner: {names}',
   'result.netWorth': 'Net worth',
   'result.family': 'Family counts towards happiness',

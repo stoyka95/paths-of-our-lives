@@ -149,35 +149,65 @@ function roundCorner(
 // ---- Vzdálenost od silnice ----
 
 const CELL = 8;
-const samples = new Map<string, RoadPoint[]>();
 
-function fillGrid(): void {
-  if (samples.size > 0) return;
-  for (const segment of ROAD_IDS) {
-    for (const sample of sampleSegment(segment, 1)) {
-      const key = `${Math.floor(sample.x / CELL)},${Math.floor(sample.z / CELL)}`;
-      samples.set(key, [...(samples.get(key) ?? []), sample]);
-    }
-  }
+interface Grid {
+  left: number;
+  top: number;
+  columns: number;
+  rows: number;
+  /** Souřadnice bodů osy v buňce: x, z, x, z… */
+  cells: readonly number[][];
 }
 
-/** Vzdálenost bodu od nejbližší osy silnice, přesná do `limit`. */
+let grid: Grid | null = null;
+
+function buildGrid(): Grid {
+  const points = ROAD_IDS.flatMap((segment) => sampleSegment(segment, 1)).map(({ x, z }) => ({
+    x,
+    z,
+    column: Math.floor(x / CELL),
+    row: Math.floor(z / CELL),
+  }));
+  const left = Math.min(...points.map(({ column }) => column));
+  const top = Math.min(...points.map(({ row }) => row));
+  const columns = Math.max(...points.map(({ column }) => column)) - left + 1;
+  const rows = Math.max(...points.map(({ row }) => row)) - top + 1;
+  const cells = Array.from({ length: columns * rows }, (): number[] => []);
+  for (const { x, z, column, row } of points) {
+    cells[(row - top) * columns + column - left]?.push(x, z);
+  }
+  return { left, top, columns, rows, cells };
+}
+
+/**
+ * Vzdálenost bodu od nejbližší osy silnice, přesná do `limit`.
+ * Při stavbě světa se volá statisíckrát, proto bez alokací a odmocnin uvnitř smyčky.
+ */
 export function distanceToRoad(x: number, z: number, limit = 48): number {
-  fillGrid();
+  grid ??= buildGrid();
+  const { left, top, columns, rows, cells } = grid;
   const reach = Math.ceil(limit / CELL);
-  const cx = Math.floor(x / CELL);
-  const cz = Math.floor(z / CELL);
-  let best = limit;
+  const column = Math.floor(x / CELL) - left;
+  const row = Math.floor(z / CELL) - top;
+  let best = limit * limit;
   for (let ring = 0; ring <= reach; ring++) {
-    if ((ring - 1) * CELL > best) break;
-    for (let i = -ring; i <= ring; i++) {
-      for (let j = -ring; j <= ring; j++) {
-        if (Math.max(Math.abs(i), Math.abs(j)) !== ring) continue;
-        for (const sample of samples.get(`${cx + i},${cz + j}`) ?? []) {
-          best = Math.min(best, Math.hypot(sample.x - x, sample.z - z));
+    const near = (ring - 1) * CELL;
+    if (near > 0 && near * near > best) break;
+    for (let j = Math.max(0, row - ring); j <= Math.min(rows - 1, row + ring); j++) {
+      // Uvnitř kruhu už se hledalo, z prostředních řad zbývají jen oba kraje.
+      const isEdge = Math.abs(j - row) === ring;
+      const step = isEdge || ring === 0 ? 1 : 2 * ring;
+      for (let i = column - ring; i <= column + ring; i += step) {
+        if (i < 0 || i >= columns) continue;
+        const cell = cells[j * columns + i];
+        if (!cell) continue;
+        for (let k = 0; k < cell.length; k += 2) {
+          const dx = (cell[k] ?? 0) - x;
+          const dz = (cell[k + 1] ?? 0) - z;
+          best = Math.min(best, dx * dx + dz * dz);
         }
       }
     }
   }
-  return best;
+  return Math.sqrt(best);
 }

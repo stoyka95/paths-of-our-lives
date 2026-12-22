@@ -9,8 +9,10 @@ import {
   viewFor,
 } from '@paths/engine';
 import { type ReactNode, useMemo, useState } from 'react';
+import { OwnResult } from '../screens/room/OwnResult.tsx';
 import { DecisionSign } from '../screens/table/DecisionSign.tsx';
 import { DicePanel } from '../screens/table/DicePanel.tsx';
+import { Results } from '../screens/table/Results.tsx';
 import { ChoiceButton } from '../ui/ChoiceButton.tsx';
 import { DayArc } from '../ui/DayArc.tsx';
 import { FlatDice } from '../ui/FlatDice.tsx';
@@ -58,10 +60,14 @@ const noop = () => {};
 export default function DevUi() {
   const samples = useMemo(collectSamples, []);
   const only = new URLSearchParams(window.location.search).get('part');
+  if (only === 'results') return <Finished />;
   return (
     <main data-screen="table" className="min-h-dvh bg-[#a9c79a] p-6">
-      {only !== 'decisions' && <Parts />}
-      {only !== 'parts' && (
+      {(only === null || only === 'parts') && <Parts />}
+      {(only === null || only === 'dice') && (
+        <Rolling sample={samples.find(({ decision }) => decision.kind === 'PREP')} />
+      )}
+      {(only === null || only === 'decisions') && (
         <div className="columns-3 gap-6">
           {samples.map(({ view, decision }) => (
             <div key={decision.kind} className="mb-6 break-inside-avoid">
@@ -75,6 +81,64 @@ export default function DevUi() {
         </div>
       )}
     </main>
+  );
+}
+
+/** Závěrečná tabulka: ?part=results&seats=8&teams. */
+function Finished() {
+  const params = new URLSearchParams(window.location.search);
+  const view = useMemo(
+    () => playToEnd(Number(params.get('seats') ?? 4), params.has('teams')),
+    [params.get, params.has],
+  );
+  if (!view.result) return null;
+  const phone = params.get('phone');
+  const player = view.players.find(({ id }) => id === phone);
+  return (
+    <main data-screen={player ? 'controller' : 'table'} className="relative h-dvh bg-[#a9c79a]">
+      {player ? (
+        <OwnResult view={view} result={view.result} player={player} />
+      ) : (
+        <Results view={view} result={view.result} onHome={noop} onAgain={noop} />
+      )}
+    </main>
+  );
+}
+
+function playToEnd(count: number, teams: boolean): GameView {
+  const seats = PLAYER_COLORS.slice(0, count).map((color, i) => ({
+    name: ['Ema', 'Bartoloměj', 'Kristýna', 'Jan', 'Žofie', 'Maxmilián', 'Eva', 'Tom'][i] ?? '',
+    color,
+    vehicle: 'ev' as const,
+    control: 'BOT' as const,
+  }));
+  const houseRules = { turbo: false, hardEconomy: false, chaos: false, teasing: true };
+  let { state } = createGame(content, { teams, houseRules }, seats, 'results');
+  for (let decision = state.pending[0]; decision; decision = state.pending[0]) {
+    const { playerId, id: decisionId } = decision;
+    const view = viewFor(state, playerId);
+    const optionId = chooseForBot(content, view, decision, 'NORMAL', 'results');
+    const result = apply(content, state, { type: 'DECIDE', playerId, decisionId, optionId });
+    if (!result.ok) break;
+    state = result.value.state;
+  }
+  return viewFor(state, 'TABLE');
+}
+
+/** Panel ve chvíli, kdy kostky letí, a hned potom. */
+function Rolling({ sample }: { sample: Sample | undefined }) {
+  if (!sample) return null;
+  const { view, decision } = sample;
+  const { playerId } = decision;
+  const roll = { playerId, value: 9, dice: [6, 3] satisfies [number, number] };
+  return (
+    <div className="mb-8 flex items-start gap-6">
+      {[600, 0].map((seconds) => (
+        <div key={seconds} className="w-[38rem]">
+          <DicePanel view={view} decision={null} roll={{ ...roll, key: `${seconds}`, seconds }} />
+        </div>
+      ))}
+    </div>
   );
 }
 
