@@ -1,0 +1,12 @@
+node_modules/
+dist/
+.vite/
+coverage/
+data/
+shots/
+test-results/
+playwright-report/
+*.log
+.env*
+.DS_Store
+.claude/settings.local.json

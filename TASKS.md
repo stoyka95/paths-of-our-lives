@@ -1,0 +1,210 @@
+# TASKS.md: backlog
+
+## Jak s tímto souborem pracovat
+
+- Pracuje se vždy na jednom úkolu, shora dolů. Úkol smí začít, až jsou hotové úkoly v řádku „Závisí".
+- Hotovo znamená splněné **DoD** daného úkolu a společný checklist z `CLAUDE.md`.
+- Číslo úkolu je jen název. Platí pořadí v souboru.
+- Nápady mimo zadání patří do `PROGRESS.md`, část Nápady, ne do kódu.
+- Na konci každé fáze je kontrolní bod (KB). Po něm se čeká na souhlas uživatele.
+
+Značky řešitele: **[A]** architekt (hlavní model), **[S]** Sonnet, **[H]** Haiku.
+Odkaz `R 7` znamená kapitolu 7 v `RULES.md`, `D` je `DESIGN.md`, `AR` je `ARCHITECTURE.md`.
+
+---
+
+## Fáze 0: Základ projektu
+
+- [ ] **T0.1 [A] Repozitář a workspaces.** `git init`, `.gitignore`, `.editorconfig`, `.nvmrc`, pnpm workspaces, `tsconfig.base.json` se `strict`, `noUncheckedIndexedAccess` a `exactOptionalPropertyTypes`, prázdné balíčky podle AR 3.
+  - DoD: `pnpm install` a `pnpm typecheck` skončí bez chyby na čistém klonu.
+- [ ] **T0.2 [S] Biome.** Formát, lint, zákaz `any`, zákaz importů proti směru závislostí z AR 3. Závisí: T0.1.
+  - DoD: `pnpm lint` projde; dočasný `import 'three'` v `packages/engine` lint shodí (vyzkoušet a vrátit).
+- [ ] **T0.3 [S] Vitest.** Konfigurace pro všechny balíčky, `fast-check`. Závisí: T0.1.
+  - DoD: `pnpm test` spustí aspoň jeden skutečný test v `engine`, `content` i `server`.
+- [ ] **T0.4 [S] Kostra webu.** Vite, React, Tailwind 4 s tokeny z D 2 a D 3, písmo Overpass, prázdné adresy z AR 6, čeština a angličtina podle AR 4. Závisí: T0.1.
+  - DoD: `pnpm dev` zobrazí úvod; „Příliš žluťoučký kůň" se vykreslí písmem Overpass (ověřeno snímkem).
+- [ ] **T0.5 [A] Zkušební 3D scéna.** `/dev/scene` s plochou, krychlí, sluncem, stínem a `window.__sceneReady`. Závisí: T0.4.
+  - DoD: scéna běží v prohlížeči bez chyb v konzoli.
+- [ ] **T0.6 [A] Skript na snímky.** `pnpm shots [scénář]` podle AR 8: Playwright, softwarové WebGL, zmrazený čas, složka `shots/`. Závisí: T0.5.
+  - DoD: vznikne PNG 1920×1080 i 390×844; skript skončí chybou při chybě v konzoli nebo jednobarevném plátně (vyzkoušet na schválně rozbité scéně).
+- [ ] **T0.7 [S] Kostra serveru.** Socket.IO, `GET /health`, web i server spouští `pnpm dev`. Závisí: T0.4.
+  - DoD: test se připojí klientem a dostane potvrzení na `ping`.
+- [ ] **T0.8 [S] Společná kontrola a CI.** `pnpm check` = typy, lint, testy. GitHub Actions spouští totéž. Závisí: T0.2, T0.3, T0.7.
+  - DoD: `pnpm check` projde lokálně; po založení repozitáře projde i CI.
+- [ ] **KB0.** Ukázat strukturu, snímek zkušební scény a výsledek `pnpm check`.
+
+---
+
+## Fáze 1: Herní jádro
+
+Obsah v této fázi: **startovní sada** (4 profese na obor, aby v komorním režimu vyšla na každého, 4 domy, 8 karet Volba, 2 projekty, všechny výdaje, sny `threejobs`, `twodegrees`, `fullhouse`). Zbytek doplní fáze 4.
+
+- [ ] **T1.1 [A] Typy enginu.** Všechny modely z AR 4. Závisí: KB0.
+  - DoD: typy se zkompilují, `index.ts` vyváží jen veřejné rozhraní.
+- [ ] **T1.2 [S] Peníze a náhoda.** `pct`, `sfc32`, oddělené proudy, `spin()`. Závisí: T1.1.
+  - DoD: testy `pct` včetně hranic zaokrouhlení; 100 000 hodů, každé číslo 9,5 až 10,5 %; stejný seed dá stejnou řadu.
+- [ ] **T1.3 [S] Startovní obsah.** Data startovní sady a úseky mapy z R 3. Závisí: T1.1.
+  - DoD: test jedinečných id a shody čísel s tabulkami v `RULES.md`.
+- [ ] **T1.4 [S] Stavba grafu.** Sestavení `Board` z úseků, křižovatky, turbo varianta. Závisí: T1.3.
+  - DoD: 143 políček a `START`; nejkratší cesta 95, nejdelší 102; každé políčko vede do cíle.
+- [ ] **T1.5 [A] Kostra automatu.** Fáze z R 4, `apply`, `Decision`, `TIMEOUT`, dávky pro oba režimy, rozhodnutí zatím prázdná. Závisí: T1.4.
+  - DoD: partie 2 i 8 hráčů projde koly jen přes `TIMEOUT`; neplatná akce vrátí `RuleError` a stav nezmění.
+- [ ] **T1.6 [S] Pohyb a žetony.** R 5, `previewMoves`. Závisí: T1.5.
+  - DoD: testy: STOP zastaví pohyb, -1 z hodu 1 nejde, +1 z hodu 10 dá 11, nejvýš 1 žeton za tah, strop 6.
+- [ ] **T1.7 [S] Půjčky.** R 7 včetně náročnější ekonomiky. Závisí: T1.5.
+  - DoD: schodek 50 = 1 půjčka, 51 = 2; splátka po 5 kolech 70K; property test: hotovost nikdy záporná.
+- [ ] **T1.8 [S] Příprava hry.** R 2: sny, cesty, školné, obor, první profese. Závisí: T1.7.
+  - DoD: test každé cesty; rozdání snů 8 hráčům podle pravidla o opakování (se zkušebním balíčkem 14 karet).
+- [ ] **T1.9 [A] Výplata, povýšení, tempo práce.** R 6 v přesném pořadí. Závisí: T1.8.
+  - DoD: test každého kroku výpočtu; zastavení vyplatí starý plat a pak povýší; úroveň 6 dá 20K.
+- [ ] **T1.10 [S] Bonusy oborů a profesí.** R 9 a R 10. Závisí: T1.9.
+  - DoD: aspoň jeden test na každý bonus, `VOLATILE` a `ART` s pevným hodem.
+- [ ] **T1.11 [S] Akční karty.** R 8.2 typ Volba, balíček a zamíchání. Závisí: T1.9.
+  - DoD: test výchozí volby a vyčerpání balíčku.
+- [ ] **T1.12 [S] Výdaje a rodina.** R 8.5 a R 8.7. Závisí: T1.9.
+  - DoD: testy dvojčat, plného auta, darů v obou režimech a pořadí slev.
+- [ ] **T1.13 [A] Nemovitosti bez renovací.** Nákup, tržní cena, prodej bance i hráči, R 8.3. Závisí: T1.9.
+  - DoD: test růstu ceny se stropem, limitu 6 půjček, výběru kupce podle jmění a shody.
+- [ ] **T1.14 [S] Kariérní políčko.** R 8.4 včetně firmy. Závisí: T1.10.
+  - DoD: test každé volby i jejích podmínek; obsazená profese se v komorním režimu nenabídne.
+- [ ] **T1.15 [S] Zastávky.** Promoce, svatba, okruh, vzdělávání, R 8.8. Závisí: T1.14.
+  - DoD: test obou voleb každé zastávky a návaznosti trasy.
+- [ ] **T1.16 [A] Události mezi hráči.** Fronta `INTERACT`: projekty, loterie, setkání, R 8.2, 8.6, 8.9. Závisí: T1.12, T1.13.
+  - DoD: testy shody v loterii, odmítnutí projektu, setkání tří hráčů; pořadí doručení akcí nemění výsledek.
+- [ ] **T1.17 [S] Důchod a konec hry.** Styl, pořadí, důchodové kolo, mentor, Závěrečná rovinka, R 13. Závisí: T1.15, T1.16.
+  - DoD: testy 4 hráčů i 8 hráčů; rovinka trvá přesně 3 kola s dvojnásobným pohybem.
+- [ ] **T1.18 [S] Vyúčtování.** R 15, startovní sny, ocenění, rozhodnutí shody. Závisí: T1.17.
+  - DoD: příklad z R 15 dá W 41, H 44, K 30; testy shody u hvězd i medailí.
+- [ ] **T1.19 [A] Skrytí tajností.** `viewFor` podle AR 7. Závisí: T1.18.
+  - DoD: test celé partie: v cizím `view` není sen, náhoda ani pořadí balíčku.
+- [ ] **T1.20 [A] Boti.** Tři úrovně, rozhodují nad `GameView`. Závisí: T1.19.
+  - DoD: těžký bot porazí lehkého v duelu aspoň v 60 % z 1000 partií; rozhodnutí do 5 ms.
+- [ ] **T1.21 [S] Zátěžové testy.** 200 partií botů v každém režimu a s každým pravidlem, property testy z AR 8. Závisí: T1.20.
+  - DoD: žádná chyba, žádná partie nad 60 kol, běh do 60 s.
+- [ ] **KB1.** Výpis jedné partie botů v terminálu, přehled testů proti kapitolám `RULES.md`.
+
+---
+
+## Fáze 2: 3D svět a lokální hra
+
+- [ ] **T2.1 [A] Silnice.** Křivky z D 5, geometrie, čáry, stání, výpočet středů políček. Závisí: KB1.
+  - DoD: test rozvržení (rozteč 6 až 9, poloměr, odstup úseků); snímek celé mapy.
+- [ ] **T2.2 [S] Desky políček.** Barvy a ikony z D 2, instancované. Závisí: T2.1.
+  - DoD: snímek zblízka, ikony 5 nejbližších políček čitelné.
+- [ ] **T2.3 [A] Asset Loader.** Manifest, `<Model>`, náhradní procedurální verze, D 9. Závisí: T2.1.
+  - DoD: test: neexistující `.glb` ukáže procedurální model a hra pokračuje; záměna jednoho záznamu vymění model.
+- [ ] **T2.4 [S] Pět vozidel.** Procedurální modely s kotvami, barvou a cestujícími. Závisí: T2.3.
+  - DoD: snímek všech 5 vozidel v 8 barvách, prázdných i plných.
+- [ ] **T2.16 [A] Vizuální vzor.** Jedna čtvrť (pobřeží) v konečné kvalitě: světlo při západu slunce, materiály, zkosené hrany, zastínění koutů, voda, stromy, silnice a dvě auta. Závisí: T2.2, T2.4.
+  - DoD: tři snímky prošly všemi body D 10; limity z AR 9 dodržené; **uživatel vzhled schválil**. Teprve pak se tvoří další čtvrti.
+- [ ] **T2.17 [S] Hlídání výkonu.** `pnpm perf` podle AR 9. Závisí: T2.16.
+  - DoD: vypíše volání a trojúhelníky; schválně přetížená scéna skončí chybou.
+- [ ] **T2.5 [A] Plánovač jízdy.** `planMoves`, stání, pruhy, odstupy. Závisí: T2.1.
+  - DoD: 1000 náhodných kol bez protnutí obrysů aut; snímek `same-tile-8`.
+- [ ] **T2.6 [S] Čtvrti a budovy.** Generátor s pevným seedem, 8 čtvrtí, poznávací znaky, v kvalitě schváleného vzoru. Závisí: T2.16.
+  - DoD: žádná stavba blíž než 5 od osy silnice (test); snímek každé čtvrti.
+- [ ] **T2.7 [A] Světlo dne.** Průběh podle `t`, stíny, mlha, D 4. Závisí: T2.6.
+  - DoD: snímky `follow-morning` a `follow-evening`, zřetelně odlišné a čitelné.
+- [ ] **T2.18 [S] Živé město.** Vítr, voda, tramvaj, větrník, mraky, večerní okna, D 5. Závisí: T2.6, T2.7.
+  - DoD: snímky ve všech úrovních kvality; `pnpm perf` v limitu; pohyb neodvádí pozornost od auta na tahu.
+- [ ] **T2.8 [A] Kamera.** `CameraDirector` a stavy z D 6. Závisí: T2.5.
+  - DoD: snímek každého stavu; auto na tahu je v záběru a větší než 60 px; omezený pohyb funguje.
+- [ ] **T2.9 [S] Prvky rozhraní.** `Sign`, `ChoiceButton`, `Stat`, `PlayerPlate`, `Timer`, `DayArc`, `Gantry`. Závisí: KB1.
+  - DoD: stránka `/dev/ui` se všemi stavy; snímek; ovládání klávesnicí.
+- [ ] **T2.10 [S] Kolo štěstí.** Točení tahem, tlačítkem i mezerníkem, dojede na předem daný výsledek. Závisí: T2.9.
+  - DoD: test: výsledná výseč odpovídá hodnotě pro všech 10 čísel; varianta pro omezený pohyb.
+- [ ] **T2.11 [A] Klient a přehrávač událostí.** `GameClient`, `LocalClient`, store, `EventPlayer`, AR 6. Závisí: T2.8.
+  - DoD: partie botů se přehraje od začátku do konce; HUD se nemění před dojezdem auta; skrytá karta doběhne do správného stavu.
+- [ ] **T2.12 [S] Obrazovky rozhodnutí.** Zobrazení každého druhu `Decision` ze startovní sady. Závisí: T2.9, T2.11.
+  - DoD: `/dev/ui` ukáže každý druh; test, že žádný druh nemá prázdné zobrazení.
+- [ ] **T2.13 [S] Lokální lobby a příprava.** Jména, barvy, vozidla, boti, domácí pravidla, sen s předáním zařízení. Závisí: T2.12.
+  - DoD: Playwright založí hru 2 lidí a 2 botů a dojde k prvnímu hodu.
+- [ ] **T2.14 [S] Výsledky.** Postupné vyúčtování a pořadí. Závisí: T2.12.
+  - DoD: snímek pro 4 i 8 hráčů; součty odpovídají enginu.
+- [ ] **T2.15 [A] Průchod celou hrou.** Oprava všeho, co brání dohrání. Závisí: T2.13, T2.14.
+  - DoD: Playwright dohraje celou partii přes UI bez chyby v konzoli; všechny povinné snímky prošly kontrolou z D 10.
+- [ ] **KB2: hratelné lokální MVP.** Uživatel si zahraje; jeho poznámky se zapíšou jako úkoly.
+
+---
+
+## Fáze 3: Multiplayer a mobilní ovladač
+
+- [ ] **T3.1 [S] Protokol.** Zod schémata všech zpráv z AR 7, `v: 1`. Závisí: KB2.
+  - DoD: test platných i neplatných zpráv každého typu.
+- [ ] **T3.2 [A] Místnosti a sezení.** Kódy, tokeny, hostitel, lobby, limity. Závisí: T3.1.
+  - DoD: testy plné místnosti, obsazené barvy, cizího tokenu, překročení limitu.
+- [ ] **T3.3 [A] Hra na serveru.** Fronta akcí, `game:update`, ořezané pohledy, časovače, boti. Závisí: T3.2.
+  - DoD: 8 testovacích klientů dohraje partii; žádný nedostal cizí tajný údaj; změřená velikost `view` je zapsaná v `PROGRESS.md`.
+- [ ] **T3.4 [S] `SocketClient`.** Stejné rozhraní jako `LocalClient`, posun hodin, `game:sync`. Závisí: T3.3.
+  - DoD: stejná sada testů projde pro oba klienty.
+- [ ] **T3.5 [S] Lobby na TV a QR.** Místní adresa, přepnutí adresy, kód. Závisí: T3.4.
+  - DoD: snímek; přečtený QR dá správnou adresu, nikdy `localhost`.
+- [ ] **T3.6 [S] Připojení z mobilu.** Kód, jméno, barva, vozidlo, chybové stavy. Závisí: T3.5.
+  - DoD: snímky 390×844 všech stavů z D 7.
+- [ ] **T3.7 [A] Mobilní ovladač.** Kolo, rozhodnutí, Můj život, Sen, vibrace, Wake Lock. Závisí: T3.6.
+  - DoD: snímky; ovládací balíček do 200 KB po kompresi a bez Three.js (test velikosti).
+- [ ] **T3.8 [A] Párty režim na TV.** Simultánní jízda, přehled rozhodování, 8 značek, loterie. Závisí: T3.7.
+  - DoD: snímky `overview-8` a `table-party-resolve`; kolo 8 botů trvá do 45 s.
+- [ ] **T3.9 [A] Odpojení a návrat.** Všechny řádky tabulky z AR 7. Závisí: T3.3.
+  - DoD: test každého řádku včetně restartu serveru.
+- [ ] **T3.10 [S] Online hra bez TV.** Stůl i ovladač v jednom okně. Závisí: T3.7.
+  - DoD: dva prohlížeče v Playwrightu dohrají partii.
+- [ ] **T3.11 [S] Týmový mód.** R 15. Závisí: T3.8.
+  - DoD: test součtů; výsledky ukazují dvojice.
+- [ ] **T3.12 [S] Spuštění hry na gauči.** `pnpm host`, jeden port, návod v `README.md`. Závisí: T3.8.
+  - DoD: skutečný telefon na stejné Wi-Fi se připojí přes QR (ověří uživatel).
+- [ ] **T3.13 [A] Bezpečnostní kontrola serveru.** Vstupy, tokeny, limity, závislosti. Závisí: T3.9.
+  - DoD: zapsané nálezy, závažné opravené s testem.
+- [ ] **KB3.** Partie na TV s telefony v místní síti.
+
+---
+
+## Fáze 4: Obsah
+
+- [ ] **T4.1 [H] Všechny profese.** Zbylých 12 ze 40. Závisí: KB3.
+  - DoD: test shody s tabulkami R 10; texty v `cs.ts` i `en.ts`.
+- [ ] **T4.2 [H] Všechny karty voleb, projekty a domy.** R 14. Závisí: KB3.
+  - DoD: 24 voleb, 5 projektů, 12 domů; test úplnosti textů v obou jazycích; nejdelší karta v obou jazycích se vejde na TV i mobil (snímek).
+- [ ] **T4.3 [S] Koníčky.** Karta, bonusy, výměna při setkání. Závisí: T4.2.
+  - DoD: test každého koníčku a výměny s odmítnutím.
+- [ ] **T4.4 [S] Renovace v enginu.** R 8.3, sleva oboru `SCI`. Závisí: T4.2.
+  - DoD: test tří typů, ceny a prodeje renovovaného domu jinému hráči.
+- [ ] **T4.5 [S] Domy a renovace ve 3D.** 12 typů, tři vylepšení, vlajka hráče. Závisí: T4.4.
+  - DoD: snímek všech domů ve čtyřech stavech.
+- [ ] **T4.6 [S] Všechny sny.** 14 podmínek a průběžný postup. Závisí: T4.4.
+  - DoD: test splnění i nesplnění každého snu.
+- [ ] **T4.7 [S] Osobnostní rysy.** Body stylu a 4 perky. Závisí: T4.2.
+  - DoD: test získání, jedinečnosti a účinku.
+- [ ] **T4.8 [S] Globální trendy.** 5 trendů, časování, chaos mód, zobrazení. Závisí: T4.4.
+  - DoD: test účinku každého trendu a intervalu 6 až 8 kol; závěrečné vyúčtování trend ignoruje.
+- [ ] **T4.9 [S] Domácí pravidla.** Turbo, náročnější ekonomika, škádlivé karty. Závisí: T4.8.
+  - DoD: partie botů s každou kombinací; turbo skončí průměrně do 22 kol.
+- [ ] **T4.10 [A] Vyvážení nad skutečným enginem.** `tools/balance`, pásma z R 16. Závisí: T4.6, T4.7, T4.8.
+  - DoD: `pnpm balance` vypíše tabulku; hodnoty v pásmech vyvážení i napínavosti; případné změny čísel nejdřív v `RULES.md`.
+- [ ] **T4.11 [S] Časová osa života.** Vtipná rekapitulace z událostí partie. Závisí: T4.6.
+  - DoD: 20 náhodných partií dá česky i anglicky správné věty bez prázdných míst.
+- [ ] **T4.12 [S] Korektura textů.** Všechny texty v obou jazycích podle D 7. Závisí: T4.11.
+  - DoD: jednotné názvy tlačítek a pojmů; uživatel schválil výběr 20 karet.
+- [ ] **KB4.** Uživatel odehraje celou partii s plným obsahem.
+
+---
+
+## Fáze 5: Vzhled, zvuk, výkon
+
+- [ ] **T5.1 [A] Vizuální revize.** Projít všechny snímky podle D 10 a sepsat opravy. Závisí: KB4.
+  - DoD: seznam nálezů jako nové úkoly, nejvýš 10.
+- [ ] **T5.2 [S] Slavnostní okamžiky.** Povýšení, nový člen rodiny, splněný sen, závěr. Závisí: T5.1.
+  - DoD: délky podle D 8; varianta pro omezený pohyb.
+- [ ] **T5.3 [S] Zvuky.** Správce zvuku, hlasitost, ztlumení, seznam zdrojů a licencí. Závisí: KB4.
+  - DoD: hra funguje bez zvukových souborů; každý soubor má uvedenou licenci.
+- [ ] **T5.4 [A] Výkon.** Měření na skutečném zařízení, úrovně kvality, AR 9. Závisí: T5.1.
+  - DoD: naměřené hodnoty před a po v `PROGRESS.md`; cíle splněné, nebo popsaná odchylka.
+- [ ] **T5.5 [S] Kontrola `.glb`.** `pnpm assets:check`, komprese, návod na výměnu. Závisí: T2.3.
+  - DoD: skript zachytí špatný rozměr, chybějící kotvu a překročený limit.
+- [ ] **T5.6 [A] První skutečný model.** Jedno vozidlo v `.glb` přes manifest. Závisí: T5.5.
+  - DoD: změna jen v `manifest.ts` a `public/models`; snímek; licence zapsaná.
+- [ ] **T5.7 [S] Přístupnost.** Klávesnice, kontrast, čtečka na ovladači. Závisí: T5.1.
+  - DoD: celá partie na ovladači jde odehrát klávesnicí; automatická kontrola bez závažných chyb.
+- [ ] **T5.8 [S] Vydání pro místní síť.** Spuštění jedním příkazem, zálohy na disk, `README.md` česky a anglicky. Závisí: T5.4.
+  - DoD: na čistém klonu se hra spustí podle návodu; restart partii nezničí.
+- [ ] **KB5.** Verze 1.0.

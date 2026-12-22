@@ -1,0 +1,420 @@
+# DESIGN.md: vizuální, 3D a UX specifikace
+
+## 1. Hlavní myšlenka
+
+**Život jako jeden den na cestě.** Mapa vypadá jako čistý architektonický model regionu. Kdo vyjíždí z kampusu, jede ranním světlem; centrum má dopoledne, předměstí poledne, venkov pozdní odpoledne a na pobřeží do důchodu dojíždí při západu slunce. Čas dne je zároveň ukazatel postupu životem.
+
+Z toho plynou tři pravidla:
+
+1. **Město je tiché, hráči jsou barevní.** Budovy a krajina mají světlé, málo syté barvy. Syté barvy patří jen vozidlům, políčkům a UI.
+2. **Rozhraní mluví jazykem dopravního značení.** Karty jsou cedule, křižovatka je portál nad silnicí, písmo vychází z dálničního písma. Je to čitelné z gauče a patří to k tématu.
+3. **Odvážné je světlo, zbytek je klidný.** Krása vzniká světlem, materiály, kompozicí a živým městem, ne množstvím efektů. Každý efekt musí nést informaci nebo oživovat mapu.
+
+Laťka: kterýkoli snímek hry má obstát jako obrázek na titulní stránce. „Low-poly" neznamená hrubé: tvary jsou jednoduché, ale mají zkosené hrany, promyšlené proporce a sladěné barvy.
+
+Čemu se vyhnout: neony, skleněné panely, tmavý režim jako výchozí vzhled, fotorealistické textury, drobné dekorace bez významu, emoji místo ikon.
+
+## 2. Barvy
+
+### Základ
+
+| Token | Hodnota | Použití |
+| :-- | :-- | :-- |
+| `ink` | `#1F2A37` | text, tmavé ikony |
+| `ink-soft` | `#54657A` | vedlejší text (kontrast 5,2 na `sky`) |
+| `sky` | `#E8F0F5` | pozadí obrazovek |
+| `paper` | `#FFFFFF` | panely, text na modré |
+| `sign-blue` | `#0A5AA8` | cedule, hlavní tlačítko (bílý text 6,9) |
+| `sign-yellow` | `#FFC933` | právě teď hraje, výběr (text `ink` 9,5) |
+
+### Pilíře
+
+Každý pilíř má barvu, ikonu a slovo, nikdy jen barvu.
+
+| Pilíř | Token | Hodnota | Kontrast na bílé | Ikona |
+| :-- | :-- | :-- | --: | :-- |
+| Bohatství | `wealth` | `#1F7A4D` | 5,3 | mince |
+| Štěstí | `happiness` | `#C2412D` | 5,1 | srdce |
+| Znalosti | `knowledge` | `#6B46B8` | 6,6 | kniha |
+
+### Hráči
+
+Barva je vždy doplněná číslem a tvarem, aby byla rozlišitelná i při poruše barvocitu.
+
+| Místo | Barva | Hodnota | Text na barvě | Tvar štítku |
+| --: | :-- | :-- | :-- | :-- |
+| 1 | červená | `#D42B3A` | bílá | kruh |
+| 2 | modrá | `#1D6FE0` | bílá | čtverec |
+| 3 | žlutá | `#F5BD1F` | `ink` | trojúhelník |
+| 4 | zelená | `#1C9A5B` | `ink`, jen 24 px a víc | kosočtverec |
+| 5 | fialová | `#7C45D6` | bílá | pětiúhelník |
+| 6 | oranžová | `#EE6C1A` | `ink` | šestiúhelník |
+| 7 | tyrkysová | `#0B9FA8` | `ink` | kapka |
+| 8 | růžová | `#E560A8` | `ink` | hvězda |
+
+### Políčka na silnici
+
+| Typ | Barva desky | Ikona |
+| :-- | :-- | :-- |
+| `PAYDAY` | `#1F7A4D` | mince |
+| `ACTION` | `#0A5AA8` | karta |
+| `HOUSE` | `#8A5A2B` | dům |
+| `CAREER` | `#54657A` | kufřík |
+| `FAMILY` | `#C2412D` | dvě postavy |
+| `LOTTERY` | `#6B46B8` | kolo štěstí |
+| `EXPENSE` | `#1F2A37` | účtenka |
+| `STOP` | `#C81E2B` | osmiúhelník přes celou šířku silnice |
+
+Bonus `A1` a `A2` ukazuje malá kniha s číslem na desce.
+
+### Krajina a čtvrti
+
+| Čtvrť | Úseky | Terén | Budovy | Poznávací znak |
+| :-- | :-- | :-- | :-- | :-- |
+| Kampus | `JOB`, `COURSE`, `UNI` | `#CFE0CF` | `#F1E4DC` cihlový nádech | knihovna s věží, hřiště |
+| Centrum | `CITY1` | `#D9DEE2` | `#F3F5F6` | radnice, tramvaj |
+| Finanční čtvrť | `CITY2` | `#D3DAE0` | `#DCE7EE` sklo | tři věže |
+| Předměstí | `FAMILY` | `#C6DEC2` | `#F6EFE3`, střechy `#D9A38F` | řadové domky, park |
+| Technologický park | `URBAN` | `#CFDDDD` | `#E6EEF0` | nízké haly, solární střechy |
+| Příměstí | `MID`, `STUDY`, `WORK` | `#CBDDC4` | `#EFEFEA` | škola, nádraží |
+| Venkov | `COUNTRY` | `#D6DDB0` | `#F4EBDD` | pole, stodola, větrník |
+| Pobřeží | `COAST` | `#E9DFC4` | `#FFFFFF` | maják, molo, voda `#9CCBD6` |
+
+Silnice `#3E4A59`, čáry `#FFFFFF`, parkovací stání `#4B586A`.
+
+## 3. Písmo
+
+Jediná rodina: **Overpass** (variabilní, vychází z amerického dálničního písma, má českou diakritiku). Čísla vždy `tabular-nums`.
+
+| Role | Hlavní obrazovka (1080p) | Mobil | Řez |
+| :-- | :-- | :-- | :-- |
+| Výsledek kola | 160 px | 96 px | 800 |
+| Nadpis cedule | 48 px | 28 px | 700 |
+| Volba, tlačítko | 32 px | 20 px | 600 |
+| Hodnoty hráče | 28 px | 22 px | 600 |
+| Text | 28 px | 17 px, řádek 1,5 | 400 |
+
+Na hlavní obrazovce není nic menší než 24 px, na mobilu nic menší než 15 px. Texty se píší běžnou větou, bez verzálek. Řádek textu má nejvýš 60 znaků.
+
+## 4. Světlo a stíny
+
+- Jedna směrová lampa (slunce) se stínem, jedna `hemisphereLight` jako výplň, žádná další světla.
+- Materiály `MeshStandardMaterial`, `roughness` 0,85, `metalness` 0. Okna jsou tmavší plochy, ne průhledné sklo.
+- Obraz: tónování AgX, výstup sRGB, vyhlazení hran a jemné zastínění koutů (ambient occlusion). Zastínění je to, co modelu dává hloubku, proto patří už do fáze 2.
+- Stín: mapa 2048, měkký okraj, stínová kamera sleduje cíl hlavní kamery. V nízké kvalitě jen kruhový stín pod autem.
+- Mlha barvy oblohy skrývá okraj mapy.
+
+Čas dne se plynule prolíná podle postupu sledovaného hráče `t` (0 start, 1 důchod):
+
+| `t` | Hodina | Výška slunce | Barva slunce | Obloha |
+| --: | :-- | --: | :-- | :-- |
+| 0,00 | 7:00 | 20° | `#FFE0BD` | `#DDEBF4` |
+| 0,25 | 10:00 | 42° | `#FFF4E3` | `#DCECF6` |
+| 0,50 | 13:00 | 58° | `#FFFFFF` | `#DDEDF7` |
+| 0,75 | 16:30 | 34° | `#FFE9C6` | `#E6EAEA` |
+| 1,00 | 19:30 | 12° | `#FFB283` | `#F3D8CC` |
+
+Přehled mapy má vždy světlo 13:00. V párty režimu se bere průměr `t` aktivních hráčů. Změna nikdy netrvá méně než 1,5 s. Slunce vychází na východě (+x) a zapadá na západě (-x) nad mořem.
+
+## 5. 3D mapa
+
+### Souřadnice a měřítko
+
+`x` na východ, `z` na jih, `y` nahoru. Mapa zabírá přibližně 280 × 180 jednotek. Auto je dlouhé 1,3 a široké 0,75. Přízemní domek má výšku asi 2, věž nejvýš 18.
+
+```text
+ z=30                                              FAMILY (předměstí)
+                          CITY2 (finanční)        .-----------.
+                        .-------------.          /             \
+      UNI              /               \--ROUTE-<               \
+   .-------.          |                          \    URBAN     /
+  /         \      CITY1                          '-. (techpark)>--.
+START-COURSE-+----. (centrum)                        '---------'    \
+  \___JOB___/      '--'                                             MID
+                                                          WORK ___ /
+ moře                     COUNTRY (venkov)              .-----' LEARNING
+ důchod ~~~ COAST ~~~~----------------------------------'---STUDY--'
+ z=170
+ x=0                                                                x=260
+```
+
+Trasa končí na jihozápadě, na dohled od startu. Z terasy důchodového domu je vidět kampus, kde cesta začala.
+
+### Silnice jako křivky
+
+Každý úsek je `CatmullRomCurve3` typu `centripetal` s těmito body `[x, z]`:
+
+| Úsek | Políček | Řídicí body |
+| :-- | --: | :-- |
+| `JOB` | 10 | [14,120] [30,138] [54,139] [74,120] |
+| `COURSE` | 10 | [14,120] [34,116] [54,116] [74,120] |
+| `UNI` | 14 | [14,120] [10,94] [32,80] [60,86] [74,120] |
+| `CITY1` | 15 | [74,120] [96,126] [114,114] [110,92] [92,78] [94,58] [112,46] |
+| `CITY2` | 11 | [112,46] [134,38] [154,46] [164,66] |
+| `FAMILY` | 16 | [164,66] [176,44] [198,30] [222,30] [238,46] [236,66] [226,84] |
+| `URBAN` | 16 | [164,66] [150,84] [148,104] [164,119] [186,116] [202,100] [226,84] |
+| `MID` | 9 | [226,84] [246,92] [256,110] [250,130] |
+| `STUDY` | 8 | [250,130] [257,146] [244,158] [228,161] [212,152] |
+| `WORK` | 5 | [250,130] [232,136] [212,152] |
+| `COUNTRY` | 16 | [212,152] [190,144] [168,150] [148,162] [126,160] [106,150] [86,158] |
+| `COAST` | 13 | [86,158] [66,166] [44,160] [22,166] [4,158] |
+
+Tyto body jsou spočítané: rozteč políček vychází 6,1 až 8,9 jednotky, nejmenší poloměr zatáčky 7 a úseky, které na sebe nenavazují, mají mezi osami víc než 13 jednotek. Test rozvržení hlídá rozteč 6 až 9, poloměr nejméně 6 a odstup nejméně 12.
+
+Středy políček leží na křivce ve stejné vzdálenosti podle délky oblouku. Poslední políčko úseku je na jeho konci. Uzel `START` leží v [14,120]. V turbu se vynechaná políčka nezobrazí a auto úsekem projede; `COUNTRY` má 5 políček rovnoměrně.
+
+### Průřez silnice a místa pro 8 aut
+
+```text
+   parkování 1,6 | jízdní pruhy 2 x 1,2 | parkování 1,6      celkem 5,6
+   [1][3][5][7]      -->        -->       [2][4][6][8]
+```
+
+- Na každém políčku je 8 kolmých stání: 4 vlevo, 4 vpravo, každé široké 1,0 a hluboké 1,6. Řada zabere 4 jednotky, políčko má nejméně 6.
+- Každý hráč má **pevné stání podle svého místa**. Kolize stojících aut proto nemůže nastat.
+- Jízdní pruhy zůstávají vždy volné. Deska políčka s ikonou leží v nich, auta ji nezakrývají.
+- V komorním režimu se kreslí jen potřebná stání, geometrie se nemění.
+
+### Pohyb aut
+
+1. Výjezd ze stání do pruhu 0,35 s, jízda, zajetí do stání 0,35 s.
+2. Rychlost 14 jednotek/s s rozjezdem a brzděním, celá jízda 1,2 až 4 s. Při delší dráze se rychlost zvýší.
+3. Při průjezdu `PAYDAY` auto nezastaví, jen nad ním vyskočí částka.
+4. **Simultánní jízda:** lichá místa jedou levým pruhem, sudá pravým. V každém pruhu vyjíždí první to auto, které je nejdál, další po 250 ms. Plánovač předem spočítá časy a drží mezi auty v pruhu odstup nejméně 2 jednotky; hrozí-li menší, zpozdí start zadního.
+5. Plánovač je čistá funkce `planMoves(moves) -> timelines`. Test vzorkuje 1000 náhodných kol po 50 ms a ověřuje, že se obrysy aut nikdy neprotnou.
+6. Kola se točí, karoserie se v zatáčce naklání nejvýš o 3°. Cestující jsou vidět jako jednoduché figurky.
+
+### Budovy
+
+- Stavby generuje pevný seed. Nesmějí zasahovat blíž než 5 jednotek od osy silnice.
+- Mezi kamerou a silnicí stojí jen nízké stavby (do výšky 3), vysoké jsou na odvrácené straně.
+- Hrany budov a vozidel mají zkosení 0,03 až 0,08 jednotky, aby zachytily světlo. Ostrá krychle bez detailu je jen dočasná náhrada.
+- Každá stavba má aspoň tři úrovně tvaru: hmota, členění (okna, římsa, střecha), drobnost (komín, markýza, anténa).
+- Koupený dům hráče se objeví jako stavba s vlajkou v barvě hráče u políčka, kde ho koupil. Renovace je na něm vidět: panely, zahrada, nebo prosklená pracovna.
+
+### Živé město
+
+Mapa nesmí působit jako nehybná maketa. Všechno se počítá ve vertex shaderu nebo instancovaně, bez nových světel.
+
+| Prvek | Kde | Nízká kvalita |
+| :-- | :-- | :-- |
+| stromy a pole se vlní ve větru | všude | stojí |
+| voda s pomalými vlnami, pěnou u břehu a odleskem slunce | pobřeží | jednobarevná s pěnou |
+| tramvaj, vlak, větrník, loď u mola | centrum, příměstí, venkov, pobřeží | tramvaj a větrník |
+| chodci a ptáci | kampus, centrum, pobřeží | vypnuto |
+| stíny mraků plynoucí po krajině | celá mapa | vypnuto |
+| okna a lampy se rozsvěcují při `t` nad 0,85 | celá mapa | ano |
+
+Pohyb v okolí je vždy pomalejší a méně sytý než auta hráčů. Okolní provoz nikdy nejezdí po herní silnici.
+
+## 6. Kamera
+
+Perspektivní, zorný úhel 35°. Stavy řídí jediný `CameraDirector` podle fáze hry, komponenty kamerou samy nehýbou.
+
+| Stav | Kdy | Chování |
+| :-- | :-- | :-- |
+| `OVERVIEW` | lobby, začátek kola v párty režimu, klávesa M | celá mapa, sklon 55°, dopočítá vzdálenost podle poměru stran s okrajem 6 % |
+| `FOLLOW` | tah jednoho hráče | za autem a nad ním, vzdálenost 26, sklon 38°, hledí 8 jednotek před auto |
+| `GROUP` | simultánní pohyb | rámuje všechna jedoucí auta; je-li potřebný záběr větší než 140 jednotek, přejde do `OVERVIEW` |
+| `JUNCTION` | rozhodnutí na zastávce s volbou trasy | 3/4 pohled, obě větve v záběru, na nich ukazatele |
+| `TILE` | vyhodnocení políčka | přiblížení na 16, políčko v levé třetině, vpravo je cedule |
+| `WHEEL` | hod | scéna zůstává, kolo štěstí se vysune zdola |
+| `FINISH` | vyhlášení | pobřeží při západu slunce, pomalý oblouk |
+
+Pravidla:
+
+- Přechod trvá 0,6 až 1,2 s, přes tlumenou pružinu bez překmitu. Kamera nikdy neklesne pod sklon 25°.
+- Hráč smí v `OVERVIEW` a `FOLLOW` přiblížit a otočit pohled. Po 4 s nečinnosti nebo s další událostí se kamera vrátí.
+- Při `prefers-reduced-motion` se místo přejezdu použije prolnutí 200 ms.
+- Sledované auto musí být v každém stavu kromě `OVERVIEW` větší než 60 px na výšku při 1080p.
+- V `OVERVIEW` má každé auto štítek stálé velikosti s číslem a tvarem hráče. Překrývající se štítky se seskupí do sloupku.
+
+## 7. Uživatelské rozhraní
+
+### Společné prvky
+
+| Prvek | Popis |
+| :-- | :-- |
+| `Sign` | modrá cedule s tenkou bílou linkou uvnitř okraje, poloměr 14. Nese otázku nebo událost |
+| `Gantry` | portál se dvěma cedulemi vedle sebe pro volbu trasy; šipky míří tam, kam cesta opravdu vede |
+| `ChoiceButton` | bílá deska, text volby a pod ním dopady (ikona, znaménko, číslo). Vybraná má žlutý okraj 4 px |
+| `Stat` | ikona pilíře, číslo; změna se na 1,2 s ukáže vedle čísla se znaménkem |
+| `PlayerPlate` | „registrační značka" hráče: tvar s číslem, jméno, hodnoty |
+| `DayArc` | oblouk slunce od rána do večera, na něm značky hráčů; ukazuje postup životem |
+| `Timer` | ubývající linka na okraji cedule; posledních 5 s i číslo |
+| `Wheel` | kolo 1 až 10 |
+
+Stíny pod panely nejsou. Hloubku odlišuje barva plochy a linka. Poloměry: cedule 14, tlačítka 10, značky hráčů 6.
+
+### Hlavní obrazovka (TV, PC)
+
+```text
++------------------------------------------------------------------+
+|  DayArc: ráno ----o--o-----------o------------- večer    kolo 8  |
+|                                                                  |
+|                                              +----------------+  |
+|                                              |  Sign          |  |
+|             3D scéna                         |  Letní festival|  |
+|                                              |  [volba A]     |  |
+|                                              |  [volba B]     |  |
+|                                              +----------------+  |
+|                                                                  |
+|  [1 Ema 240K 12 9] [2 Jan ...] [3 ...] [4 ...]     Technol. skok |
++------------------------------------------------------------------+
+```
+
+Strom rolí shora dolů:
+
+1. Horní pruh: `DayArc`, číslo kola.
+2. Scéna.
+3. Cedule vpravo, jen když se něco děje. Při hře s mobily volby pouze ukazuje, při lokální hře jsou to tlačítka.
+4. Spodní řada `PlayerPlate` (2 až 8). Hráč na tahu má žlutý podklad. Od 5 hráčů se zkrátí na tvar, jméno a tři čísla, ve dvou řadách po čtyřech.
+5. Vpravo dole aktivní trend s počtem zbývajících kol.
+
+V párty fázi `RESOLVE` se místo jedné cedule ukáže přehled všech hráčů: kdo ještě vybírá a kdo je hotový. Obsah tajných voleb se nezobrazuje.
+
+### Mobilní ovladač
+
+Na výšku, ovladatelný jedním palcem, bez 3D scény. Vždy jedna věc na obrazovce.
+
+```text
++----------------------+   +----------------------+   +----------------------+
+| (1) Ema              |   | (1) Ema              |   | (1) Ema              |
+| 240K   12   9   ooo  |   | 240K   12   9   ooo  |   | 240K   12   9   oo   |
+|                      |   |                      |   |                      |
+|                      |   | Padlo 6              |   | Letní festival       |
+|      [ kolo ]        |   |                      |   |                      |
+|                      |   | [5] Výdaje           |   | [ Koupit lístek    ] |
+| Tempo: plné nasazení |   | [6] Akce             |   | [ -20K  +3 štěstí  ] |
+| [ Upravit ]          |   | [7] Výplatní den     |   |                      |
+|                      |   | [ Točit znovu ]      |   | [ Prodávat tam     ] |
+| [     Roztočit     ] |   | [ Jet o 6 políček  ] |   | [ +35K             ] |
+|----------------------|   |----------------------|   |----------------------|
+| Hra  Můj život  Sen  |   | Hra  Můj život  Sen  |   | Hra  Můj život  Sen  |
++----------------------+   +----------------------+   +----------------------+
+```
+
+Strom rolí: záhlaví s hodnotami a žetony, tělo podle aktuálního `Decision`, tlačítko akce dole, spodní přepínač.
+
+- **Hra:** aktuální rozhodnutí, nebo čekání.
+- **Můj život:** profese a plat, dluhy, domy, rodina, koníček, rys. Prázdné položky říkají, jak je získat, například „Zatím bez koníčku. Nabídne ti ho akční karta."
+- **Sen:** zakrytý, odkryje se podržením, ukazuje postup.
+
+Dotykové plochy mají nejméně 48 × 48 px s mezerou 8. Kolem lze zatočit tahem i tlačítkem. Nový úkol ohlásí krátká vibrace. Obrazovka nezhasíná, pokud to prohlížeč dovolí (Wake Lock).
+
+### Další obrazovky
+
+| Obrazovka | Role shora dolů |
+| :-- | :-- |
+| Úvod | živý záběr mapy, název, „Nová hra", „Připojit se kódem" |
+| Lobby na TV | QR kód, čitelný kód a adresa, seznam hráčů, nastavení hry, „Začít hru" |
+| Lobby na mobilu | jméno, barva (obsazené jsou nedostupné), vozidlo, „Jsem připraven/a" |
+| Příprava | výběr snu, startovní cesty, oboru, profese; každý krok jedna cedule |
+| Výsledky | postupné odkrývání: majetek, rodina, sny, ocenění, pořadí, potom časová osa života každého hráče |
+
+### Stavy, které musí mít každá obrazovka
+
+| Stav | Co ukázat |
+| :-- | :-- |
+| Načítání | obrys obsahu, po 3 s text „Načítám mapu" |
+| Čekání na ostatní | kdo ještě vybírá |
+| Ztracené spojení | „Spojení vypadlo. Připojuji znovu." a stav hry zůstane viditelný |
+| Hraje bot | „Teď za tebe hraje bot." a tlačítko „Převzít řízení" |
+| Neplatný kód | „Místnost ABCDE neexistuje. Zkontroluj kód na hlavní obrazovce." |
+| Plná nebo rozehraná místnost | co se děje a možnost sledovat |
+| Chybějící WebGL | „Tento prohlížeč neumí 3D zobrazení." a možnost použít zařízení jako ovladač |
+
+### Texty
+
+Rozhraní je česky a anglicky, jazyk se volí na úvodu a na mobilu zvlášť pro každého hráče. Výchozí je jazyk prohlížeče, jinak čeština. Každá obrazovka se musí vejít v obou jazycích. Česky tyká, používá krátké věty a slovesa. Tlačítko říká, co se stane: „Koupit za 160K", ne „Potvrdit". Peníze se píší `160K`, záporné `-20K`. Texty se rodově vyhýbají minulému času („Povýšení: úroveň 3").
+
+### Přístupnost
+
+- Kontrast textu nejméně 4,5 : 1, velkého 3 : 1.
+- Ovládání klávesnicí: mezerník točí, čísla 1 až 4 vybírají volbu, Tab prochází, viditelný obrys 3 px.
+- Informace nikdy nenese jen barva nebo zvuk.
+- `prefers-reduced-motion` vypne přejezdy kamery, náklon aut a točení kola nahradí rychlým odkrytím.
+
+## 8. Pohyb a zvuk
+
+| Událost | Délka |
+| :-- | --: |
+| Točení kola | 1,8 s, v párty režimu 1,2 s |
+| Jízda | 1,2 až 4 s |
+| Vysunutí cedule | 0,25 s |
+| Změna čísla | 0,6 s |
+| Povýšení, nový člen rodiny, splněný sen | 1,5 s, jediné „slavnostní" animace |
+
+Výsledek kola určuje engine předem, animace k němu jen dojede. Zvuky (fáze 5): motor, cvaknutí kola, mince, motiv čtvrti. Hudba je výchozí na 40 % a dá se vypnout jedním klepnutím.
+
+## 9. 3D modely a jejich výměna
+
+### Složky
+
+```text
+apps/web/
+  public/models/
+    vehicles/   ev.glb  wagon.glb  van.glb  coupe.glb  scooter.glb
+    buildings/  campus/  center/  finance/  suburb/  techpark/  outskirts/  country/  coast/
+    houses/     <houseId>.glb
+    props/      tree.glb  lamp.glb  sign.glb
+  src/assets3d/
+    manifest.ts        jediné místo, kde se mění zdroj modelu
+    AssetLoader.tsx    <Model id="vehicle.ev" ... />
+    procedural/        jeden soubor na rodinu modelů
+```
+
+### Rozhraní
+
+```ts
+export type AssetId =
+  | `vehicle.${VehicleKind}` | `house.${string}` | `building.${District}.${number}` | `prop.${string}`;
+
+export type AssetSource =
+  | { kind: 'procedural'; build: (p: ProceduralParams) => THREE.Object3D }
+  | { kind: 'glb'; url: string; scale?: number; rotationY?: number; yOffset?: number };
+
+export interface AssetSpec {
+  source: AssetSource;
+  size: readonly [x: number, y: number, z: number];   // závazný obal
+  tintMaterial?: string;                              // materiál přebarvený barvou hráče
+  anchors?: Readonly<Record<string, readonly [number, number, number]>>;
+}
+
+export const manifest: Readonly<Record<AssetId, AssetSpec>>;
+```
+
+### Smlouva pro každý model
+
+- 1 jednotka = 1 jednotka scény, střed na zemi v počátku, přední strana míří do -Z.
+- Model se vejde do `size` s odchylkou 5 %.
+- Vozidlo má materiál `Body` (přebarvuje se) a kotvy `seat0` až `seat7`, `label`. Kola jsou uzly `Wheel_FL`, `Wheel_FR`, `Wheel_RL`, `Wheel_RR`; skútr má `Wheel_F` a `Wheel_R`.
+- Limity: vozidlo 3 tisíce trojúhelníků, budova 1,5 tisíce, dům hráče 4 tisíce. Komprese Meshopt, textury KTX2 nejvýš 1024.
+- Selže-li načtení `.glb`, `AssetLoader` použije procedurální verzi a zapíše varování. Hra se nikdy nezastaví kvůli modelu.
+
+Výměna modelu je změna jednoho záznamu v `manifest.ts`. Skript `pnpm assets:check` ověří rozměr, kotvy, materiál a limity.
+
+## 10. Kontrola vzhledu
+
+Po každé změně 3D nebo UI se pořídí snímky a architekt je projde podle tohoto seznamu:
+
+1. Je auto na tahu na první pohled jasné?
+2. Stojí všechna auta na silnici, ve stáních, bez průniku a vznášení?
+3. Dají se přečíst ikony nejbližších 5 políček?
+4. Nezakrývá budova silnici ani cedule auto?
+5. Mají stíny správný směr a nejsou černé?
+6. Je text čitelný ve zmenšenině 480 px na šířku? To odpovídá pohledu z gauče.
+7. Vejde se nejdelší český text bez oříznutí?
+8. Odpovídají barvy tokenům?
+9. **Je to hezké?** Má záběr jasný střed zájmu, popředí a pozadí? Nejsou v něm prázdné plochy, hrubé krychle nebo opakující se vzor? Obstál by jako titulní obrázek? Pokud ne, úkol není hotový.
+
+| Povinný scénář | Rozlišení |
+| :-- | :-- |
+| `overview-8`: celá mapa, 8 aut | 1920×1080 |
+| `same-tile-8`: 8 aut na jednom políčku | 1920×1080 |
+| `follow-morning`, `follow-evening` | 1920×1080 |
+| `junction-route` | 1920×1080 |
+| `tile-action` s nejdelší kartou | 1920×1080 |
+| `table-party-resolve` | 1920×1080 |
+| `controller-spin`, `controller-choice`, `controller-life` | 390×844 |
+| `lobby-table`, `lobby-controller`, `results` | 1920×1080, 390×844 |
