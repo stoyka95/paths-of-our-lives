@@ -1,0 +1,729 @@
+import type { SegmentId } from '@paths/engine';
+import { Kit } from '../kit/Kit.ts';
+import { between, fractal, pickOne, type Random, seeded, smoothstep } from '../kit/random.ts';
+import { railSamples, TRAM } from '../life/rail.ts';
+import { walks } from '../life/walks.ts';
+import { ROAD_IDS, roadPoint, sampleSegment, segmentLength } from '../road/curves.ts';
+import { distanceToRoad } from '../road/layout.ts';
+import {
+  type Building,
+  barn,
+  cityBlock,
+  familyHouse,
+  geodome,
+  greenhouse,
+  library,
+  lighthouse,
+  parasol,
+  resort,
+  rowHouses,
+  school,
+  solarRows,
+  station,
+  techHall,
+  tower,
+  townHall,
+} from './buildings.ts';
+import { heightAt, pondEdge, REGION_OF, type Region, regionWeights, shore } from './terrain.ts';
+
+/** Nejmenší vzdálenost stavby od osy silnice (DESIGN.md kap. 5). */
+export const MIN_ROAD_DISTANCE = 5;
+
+export interface Placement {
+  x: number;
+  z: number;
+  rotation: number;
+  w: number;
+  d: number;
+  h: number;
+  region: Region;
+}
+
+export interface Plant {
+  x: number;
+  y: number;
+  z: number;
+  scale: number;
+  rotation: number;
+  tint: number;
+}
+
+export interface CityPlan {
+  placements: Placement[];
+  kits: Map<string, Kit>;
+  /** Lavičky, květináče a zaparkovaná auta; kreslí se jen zblízka. */
+  details: Kit;
+  broadleaf: Plant[];
+  conifer: Plant[];
+  /** Stromy daleko od silnice, kam se kamera nikdy nepřiblíží; mají jednodušší tvar. */
+  farBroadleaf: Plant[];
+  farConifer: Plant[];
+  bush: Plant[];
+  palm: Plant[];
+  lamps: Plant[];
+  tufts: Plant[];
+}
+
+const SEED = 20261222;
+
+class CityBuilder {
+  readonly placements: Placement[] = [];
+  readonly kits = new Map<string, Kit>();
+  private readonly random: Random = seeded(SEED);
+
+  kit(name: string): Kit {
+    let kit = this.kits.get(name);
+    if (!kit) {
+      kit = new Kit();
+      this.kits.set(name, kit);
+    }
+    return kit;
+  }
+
+  /** Volné místo: dost daleko od silnice, od moře i od ostatních staveb. */
+  isFree(x: number, z: number, w: number, d: number, rotation: number, gap = 0.5): boolean {
+    for (const [cx, cz] of outline(x, z, w, d, rotation)) {
+      if (distanceToRoad(cx, cz, 12) < MIN_ROAD_DISTANCE + 0.2) return false;
+      if (shore(cx, cz) < 8 || pondEdge(cx, cz) < 1.5) return false;
+    }
+    return this.placements.every(
+      (other) => !rectanglesTouch({ x, z, w: w + gap, d: d + gap, rotation }, other),
+    );
+  }
+
+  add(building: Building, x: number, z: number, rotation: number, region: Region): void {
+    this.placements.push({ x, z, rotation, w: building.w, d: building.d, h: building.h, region });
+    const kit = this.kit(region);
+    kit.at(x, baseHeight(x, z), z, rotation, () => building.draw(kit, this.random));
+  }
+
+  /** Zabere místo bez stavby (náměstí, hřiště, pole). */
+  reserve(x: number, z: number, w: number, d: number, rotation: number, region: Region): void {
+    this.placements.push({ x, z, rotation, w, d, h: 0, region });
+  }
+}
+
+function baseHeight(x: number, z: number): number {
+  return Math.max(0, heightAt(x, z) - 0.05);
+}
+
+interface Rectangle {
+  x: number;
+  z: number;
+  w: number;
+  d: number;
+  rotation: number;
+}
+
+export function outline(
+  x: number,
+  z: number,
+  w: number,
+  d: number,
+  rotation: number,
+): [number, number][] {
+  const [cos, sin] = [Math.cos(rotation), Math.sin(rotation)];
+  const result: [number, number][] = [];
+  for (const i of [-1, 0, 1]) {
+    for (const j of [-1, 0, 1]) {
+      const [px, pz] = [(i * w) / 2, (j * d) / 2];
+      result.push([x + px * cos + pz * sin, z - px * sin + pz * cos]);
+    }
+  }
+  return result;
+}
+
+function rectanglesTouch(a: Rectangle, b: Rectangle): boolean {
+  if (Math.hypot(a.x - b.x, a.z - b.z) > (a.w + a.d + b.w + b.d) / 2) return false;
+  const reach = (r: Rectangle, x: number, z: number) => {
+    const [cos, sin] = [Math.cos(r.rotation), Math.sin(r.rotation)];
+    return (Math.abs(cos * x - sin * z) * r.w + Math.abs(sin * x + cos * z) * r.d) / 2;
+  };
+  return [a.rotation, a.rotation + Math.PI / 2, b.rotation, b.rotation + Math.PI / 2].every(
+    (angle) => {
+      const [x, z] = [Math.cos(angle), -Math.sin(angle)];
+      return Math.abs((b.x - a.x) * x + (b.z - a.z) * z) < reach(a, x, z) + reach(b, x, z);
+    },
+  );
+}
+
+const CAMERA_SLOPE = 0.74;
+
+/** Kamera stojí na jihu: stavba jižně od silnice nesmí být tak vysoká, aby silnici zakryla. */
+export function allowedHeight(x: number, z: number, d: number): number {
+  for (let distance = 0; distance < 30; distance += 1) {
+    if (distanceToRoad(x, z - distance, 6) < 3.4) {
+      return Math.max(0, distance - d / 2) * CAMERA_SLOPE + 0.6;
+    }
+  }
+  return 99;
+}
+
+type Maker = (random: Random, limit: number) => Building | null;
+
+const fit = (building: Building, limit: number) => (building.h <= limit ? building : null);
+
+function blockFor(random: Random, limit: number, max: number, brick: boolean): Building | null {
+  const floors = Math.min(max, Math.floor((limit - 2.2) / 0.92));
+  if (floors < 1) return null;
+  return cityBlock(random, Math.max(1, floors - Math.floor(random() * 2)), brick);
+}
+
+const MAKERS: Readonly<Record<Region, Maker>> = {
+  campus: (random, limit) =>
+    random() < 0.62 ? blockFor(random, limit, 3, true) : fit(familyHouse(random), limit),
+  center: (random, limit) =>
+    blockFor(random, limit, 6, random() < 0.3) ?? fit(familyHouse(random), limit),
+  finance: (random, limit) =>
+    limit > 11 && random() < 0.4
+      ? tower(random, between(random, 9, Math.min(13, limit)), pickOne(random, [0, 1, 2] as const))
+      : blockFor(random, limit, 7, false),
+  suburb: (random, limit) =>
+    fit(random() < 0.3 ? rowHouses(random, 3) : familyHouse(random), limit),
+  techpark: (random, limit) => fit(techHall(random), limit),
+  outskirts: (random, limit) =>
+    random() < 0.35 ? blockFor(random, limit, 3, true) : fit(familyHouse(random), limit),
+  country: (random, limit) =>
+    fit(random() < 0.35 ? barn(random) : familyHouse(random, 'country'), limit),
+  coast: (random, limit) => fit(familyHouse(random, 'coast'), limit),
+};
+
+/** Kolik řad domů stojí podél silnice a jak jsou husté. */
+const DENSITY: Readonly<Record<Region, { rows: number; chance: number; gap: number }>> = {
+  campus: { rows: 1, chance: 0.6, gap: 1.6 },
+  center: { rows: 3, chance: 0.97, gap: 0.5 },
+  finance: { rows: 2, chance: 0.92, gap: 1.2 },
+  suburb: { rows: 2, chance: 0.92, gap: 0.9 },
+  techpark: { rows: 2, chance: 0.8, gap: 1.8 },
+  outskirts: { rows: 1, chance: 0.75, gap: 1.6 },
+  country: { rows: 1, chance: 0.22, gap: 5 },
+  coast: { rows: 1, chance: 0.55, gap: 2.2 },
+};
+
+const TRIES = 5;
+
+function lineRoads(city: CityBuilder, random: Random): void {
+  for (const id of ROAD_IDS) {
+    const region = REGION_OF[id];
+    const { rows, chance, gap } = DENSITY[region];
+    const length = segmentLength(id);
+    for (let row = 0; row < rows; row++) {
+      for (const side of [-1, 1]) {
+        let s = 2 + random() * 2;
+        while (s < length) {
+          let advance = 2.5;
+          for (let i = 0; i < TRIES; i++) {
+            if (random() > chance) break;
+            const draft = MAKERS[region](random, 99);
+            if (!draft) break;
+            const point = roadPoint(id, Math.min(length, s + draft.w / 2));
+            const offset = 5.6 + draft.d / 2 + row * 6.4;
+            const x = point.x - point.dz * offset * side;
+            const z = point.z + point.dx * offset * side;
+            // Průčelí (+z) se dívá na silnici.
+            const rotation = Math.atan2(point.dz * side, -point.dx * side);
+            const limit = allowedHeight(x, z, Math.max(draft.w, draft.d));
+            const building = draft.h <= limit ? draft : MAKERS[region](random, limit);
+            if (!building) continue;
+            if (!city.isFree(x, z, building.w, building.d, rotation, gap * 0.5)) continue;
+            city.add(building, x, z, rotation, region);
+            advance = building.w + gap * (0.7 + random() * 0.6);
+            break;
+          }
+          s += advance;
+        }
+      }
+    }
+  }
+}
+
+// ---- Ručně umístěné celky ----
+
+function place(
+  city: CityBuilder,
+  building: Building,
+  x: number,
+  z: number,
+  rotation: number,
+  region: Region,
+) {
+  if (!city.isFree(x, z, building.w, building.d, rotation, 0.3)) return;
+  city.add(building, x, z, rotation, region);
+}
+
+/** Najde nejbližší volné místo kolem zadaného bodu. */
+function placeNear(city: CityBuilder, building: Building, x: number, z: number, region: Region) {
+  for (let r = 0; r < 24; r += 1) {
+    for (let i = 0; i < 16; i++) {
+      const angle = (i / 16) * Math.PI * 2;
+      const [px, pz] = [x + Math.cos(angle) * r, z + Math.sin(angle) * r];
+      if (!city.isFree(px, pz, building.w, building.d, 0, 0.3)) continue;
+      city.add(building, px, pz, 0, region);
+      return;
+    }
+  }
+  throw new Error(`Pro stavbu u ${x}, ${z} není místo.`);
+}
+
+function rails(city: CityBuilder): void {
+  const kit = city.kit('outskirts');
+  const points = railSamples();
+  points.forEach((point, i) => {
+    city.reserve(point.x, point.z, 3.4, 3.4, 0, 'outskirts');
+    const next = points[i + 1];
+    if (!next) return;
+    const length = Math.hypot(next.x - point.x, next.z - point.z);
+    const rotation = Math.atan2(next.x - point.x, next.z - point.z);
+    kit.at((point.x + next.x) / 2, 0, (point.z + next.z) / 2, rotation, () => {
+      kit.box(0, -0.2, 0, 2, 0.28, length + 0.2, '#c9c3b6', { bevel: 0 });
+      for (const x of [-0.36, 0.36])
+        kit.box(x, 0.08, 0, 0.07, 0.07, length + 0.02, '#7d8894', { bevel: 0 });
+      for (let j = 0; j < 4; j++) {
+        kit.box(0, 0.08, ((j + 0.5) / 4 - 0.5) * length, 1.2, 0.03, 0.2, '#8d7b68', { bevel: 0 });
+      }
+    });
+  });
+  // Portál tunelu
+  kit.box(272, 0, 77, 4.6, 2.9, 1.2, '#cfc8ba', { bevel: 0.1 });
+  kit.at(272, 0, 77.62, 0, () => kit.box(0, 0.05, 0, 2.1, 2, 0.06, '#2b323b', { bevel: 0 }));
+}
+
+function tramLine(city: CityBuilder): void {
+  const { x, from, to } = TRAM;
+  const kit = city.kit('center');
+  const [middle, length] = [(from + to) / 2, to - from];
+  city.reserve(x, middle, 3, length + 2, 0, 'center');
+  slab(kit, x, middle, 2.4, length, 0.04, '#c4cbc9');
+  for (const dx of [-0.32, 0.32]) slab(kit, x + dx, middle, 0.09, length, 0.06, '#6b7682');
+  for (let z = from + 2; z <= to; z += 9) {
+    kit.cylinder(x + 1.35, 0, z, 0.05, 0.04, 2.3, 6, '#7d8894', null);
+    kit.box(x + 0.7, 2.2, z, 1.35, 0.05, 0.05, '#7d8894', { bevel: 0 });
+  }
+  for (const z of [from + 6, to - 6]) {
+    city.reserve(x - 2.6, z, 2, 6, 0, 'center');
+    kit.box(x - 2.3, 0, z, 1.5, 0.12, 5.6, '#e6e3da', { bevel: 0.02 });
+    kit.box(x - 2.5, 1.5, z, 1.2, 0.08, 3, '#6fa3a8', { bevel: 0.02 });
+    for (const dz of [-1.35, 1.35])
+      kit.box(x - 2.95, 0.1, z + dz, 0.07, 1.4, 0.07, '#7d8894', { bevel: 0 });
+    kit.box(x - 2.85, 0.36, z, 0.36, 0.07, 1.8, '#c99a63', { bevel: 0.01 });
+  }
+}
+
+const PAINTS = ['#e9ecec', '#c9d1d6', '#8d99a5', '#efe6d3', '#a8b7a2'] as const;
+
+/** Zaparkované auto obyvatel: schválně tlumené, aby se nepletlo s auty hráčů. */
+function residentCar(kit: Kit, x: number, z: number, rotation: number, color: string): void {
+  kit.at(x, 0, z, rotation, () => {
+    for (const wx of [-0.27, 0.27]) {
+      for (const wz of [-0.36, 0.36])
+        kit.box(wx, 0, wz, 0.12, 0.22, 0.24, '#2b323b', { bevel: 0.03 });
+    }
+    kit.box(0, 0.1, 0, 0.66, 0.24, 1.24, color, { bevel: 0.07 });
+    kit.box(
+      0,
+      0.32,
+      0.05,
+      0.58,
+      0.2,
+      0.7,
+      { color: '#5d778c', top: '#9db8c9' },
+      { bevel: 0.07, roof: color },
+    );
+  });
+}
+
+const FLOWERS = ['#e9826d', '#f0c95a', '#f7f3ea', '#b48ad0'] as const;
+
+/** Lavičky, květináče a zaparkovaná auta podél chodníků. */
+function furniture(city: CityBuilder, random: Random, kit: Kit): void {
+  for (const { points, region } of walks()) {
+    if (region === 'country') continue;
+    const isUrban = region === 'center' || region === 'finance' || region === 'techpark';
+    for (let i = 6; i < points.length - 6; i += Math.round(between(random, 7, 13))) {
+      const [a, b] = [points[i], points[i + 1]];
+      if (!a || !b) continue;
+      // O kousek dál od silnice, než kudy se chodí.
+      const [dx, dz] = [(b.x - a.x) / 0.5, (b.z - a.z) / 0.5];
+      const away =
+        distanceToRoad(a.x - dz, a.z + dx, 12) > distanceToRoad(a.x + dz, a.z - dx, 12) ? 1 : -1;
+      const [x, z] = [a.x - dz * away * 0.75, a.z + dx * away * 0.75];
+      if (
+        city.placements.some(
+          (other) =>
+            other.h > 0 &&
+            Math.hypot(other.x - x, other.z - z) < Math.max(other.w, other.d) / 2 + 0.7,
+        )
+      )
+        continue;
+      if (distanceToRoad(x, z, 12) < 4.6) continue;
+      const rotation = Math.atan2(dz * away, -dx * away);
+      const kind = random();
+      kit.at(x, 0, z, rotation, () => {
+        if (kind < 0.36) {
+          kit.box(0, 0.2, 0, 1, 0.06, 0.32, '#c99a63', { bevel: 0 });
+          kit.box(0, 0.32, -0.17, 1, 0.22, 0.05, '#c99a63', { bevel: 0 });
+          for (const side of [-0.4, 0.4]) {
+            kit.box(side, 0, 0, 0.06, 0.22, 0.28, '#59646f', { bevel: 0 });
+          }
+        } else if (isUrban || kind < 0.55) {
+          kit.box(0, 0, 0, 1.3, 0.3, 0.46, '#e4e1d8', { bevel: 0.04 });
+          for (let j = 0; j < 3; j++) {
+            const spot = -0.4 + j * 0.4;
+            const leaves = { color: '#6f9d62', top: '#a6cc8b' };
+            kit.ball(spot, 0.34, 0, 0.21, leaves, { segments: 6, rings: 3, from: 0.4 });
+            for (const [dx, dz] of [
+              [-0.08, 0.06],
+              [0.09, -0.03],
+            ] as const) {
+              const petal = pickOne(random, FLOWERS);
+              const [fx, fy, r] = [spot + dx, 0.55, 0.075];
+              kit.quad(
+                [fx - r, fy, dz],
+                [fx, fy, dz + r],
+                [fx + r, fy, dz],
+                [fx, fy, dz - r],
+                petal,
+              );
+            }
+          }
+        } else if (region === 'suburb' || region === 'outskirts') {
+          residentCar(
+            kit,
+            0,
+            0.35,
+            random() < 0.5 ? Math.PI / 2 : -Math.PI / 2,
+            pickOne(random, PAINTS),
+          );
+        }
+      });
+    }
+  }
+}
+
+function slab(kit: Kit, x: number, z: number, w: number, d: number, y: number, color: string) {
+  kit.flat(() =>
+    kit.quad(
+      [x - w / 2, y, z + d / 2],
+      [x + w / 2, y, z + d / 2],
+      [x + w / 2, y, z - d / 2],
+      [x - w / 2, y, z - d / 2],
+      color,
+    ),
+  );
+}
+
+function sportsField(city: CityBuilder, x: number, z: number): void {
+  const kit = city.kit('campus');
+  city.reserve(x, z, 19, 11, 0, 'campus');
+  slab(kit, x, z, 18, 10, 0.05, '#d59a80');
+  slab(kit, x, z, 14.6, 7.4, 0.07, '#8fbf7e');
+  for (let i = 0; i < 4; i++) slab(kit, x - 5.5 + i * 3.65, z, 1.82, 7.4, 0.08, '#9dca8b');
+  for (const [w, d, dx, dz] of [
+    [13.4, 0.12, 0, 3.2],
+    [13.4, 0.12, 0, -3.2],
+    [0.12, 6.4, 6.7, 0],
+    [0.12, 6.4, -6.7, 0],
+    [0.12, 6.4, 0, 0],
+  ] as const) {
+    slab(kit, x + dx, z + dz, w, d, 0.1, '#ffffff');
+  }
+  for (const side of [-1, 1]) {
+    kit.box(x + side * 6.7, 0, z - 0.8, 0.08, 0.7, 0.08, '#ffffff', { bevel: 0 });
+    kit.box(x + side * 6.7, 0, z + 0.8, 0.08, 0.7, 0.08, '#ffffff', { bevel: 0 });
+    kit.box(x + side * 6.7, 0.66, z, 0.08, 0.08, 1.68, '#ffffff', { bevel: 0 });
+  }
+  for (let i = 0; i < 3; i++)
+    kit.box(x, 0, z - 5.6 - i * 0.5, 9, 0.35 + i * 0.32, 0.5, '#dfe3e4', { bevel: 0.03 });
+}
+
+function plaza(city: CityBuilder, x: number, z: number, w: number, d: number): void {
+  const kit = city.kit('center');
+  city.reserve(x, z, w, d, 0, 'center');
+  slab(kit, x, z, w, d, 0.05, '#e7e2d6');
+  for (let i = -3; i <= 3; i++) slab(kit, x + (i * w) / 7, z, 0.12, d, 0.06, '#d4cdbd');
+  kit.cylinder(x, 0.05, z, 1.7, 1.7, 0.4, 24, '#d9d4c7');
+  kit.cylinder(x, 0.42, z, 1.5, 1.5, 0.05, 24, '#9fd3d6');
+  kit.cylinder(x, 0.4, z, 0.3, 0.22, 0.9, 10, '#d9d4c7');
+  kit.cylinder(x, 1.3, z, 0.7, 0.6, 0.14, 14, '#d9d4c7', '#bfe4e4');
+}
+
+const CROPS = [
+  ['#dccb7a', '#cfbd69'],
+  ['#a9c878', '#98ba68'],
+  ['#c7d08a', '#b8c279'],
+  ['#e2d59a', '#d6c787'],
+] as const;
+
+function field(
+  city: CityBuilder,
+  random: Random,
+  x: number,
+  z: number,
+  w: number,
+  d: number,
+  rotation: number,
+) {
+  if (!city.isFree(x, z, w, d, rotation, 0.6)) return;
+  // Pole kopíruje rovinu, na kopcích by z něj čouhal terén.
+  if (outline(x, z, w, d, rotation).some(([px, pz]) => Math.abs(heightAt(px, pz)) > 0.25)) return;
+  city.reserve(x, z, w, d, rotation, 'country');
+  const kit = city.kit('country');
+  const [light, dark] = pickOne(random, CROPS);
+  kit.at(x, 0.24, z, rotation, () => {
+    const rows = Math.round(d / 0.7);
+    for (let i = 0; i < rows; i++) {
+      const rowZ = -d / 2 + (i + 0.5) * (d / rows);
+      slab(kit, 0, rowZ, w, d / rows + 0.01, 0.02, i % 2 === 0 ? light : dark);
+    }
+    kit.box(0, -0.4, 0, w, 0.41, d, dark, { bevel: 0 });
+  });
+}
+
+function landmarks(city: CityBuilder, random: Random): void {
+  place(city, library, 40, 99.5, 0, 'campus');
+  sportsField(city, 30, 126.5);
+  place(city, townHall, 95, 103, 0, 'center');
+  plaza(city, 95, 111.5, 11, 7);
+  const towers = [
+    [118, 21, 15.5, 0],
+    [139, 21.5, 18, 1],
+    [158, 27.5, 14, 2],
+    [128.5, 19.5, 11, 2],
+    [149, 19, 12.5, 0],
+  ] as const;
+  for (const [x, z, h, kind] of towers) place(city, tower(random, h, kind), x, z, 0, 'finance');
+  place(city, geodome(), 180, 98, 0, 'techpark');
+  for (const [x, z] of [
+    [182, 88],
+    [191, 90],
+    [172, 86],
+  ] as const) {
+    if (!city.isFree(x, z, 8, 6, 0)) continue;
+    city.reserve(x, z, 8, 6, 0, 'techpark');
+    const kit = city.kit('techpark');
+    kit.at(x, 0, z, 0, () => solarRows(kit, 7, 5.4, 0.35, 4));
+  }
+  place(city, school, 228, 114, 0, 'outskirts');
+  place(city, station, 268, 112, 0, 'outskirts');
+  placeNear(city, resort, 8, 143, 'coast');
+  // Maják stojí na výběžku, kam se běžné stavby nesmějí.
+  city.add(lighthouse, -13, 160, 0, 'coast');
+  for (const [x, z] of [
+    [118, 146],
+    [156, 139],
+    [187, 158],
+  ] as const) {
+    place(city, barn(random), x, z, 0.2, 'country');
+  }
+  place(city, greenhouse(), 140, 147, -0.1, 'country');
+  for (let i = 0; i < 260; i++) {
+    const [x, z] = [between(random, 78, 226), between(random, 122, 188)];
+    const country = regionWeights(x, z).get('country') ?? 0;
+    if (country < 0.5) continue;
+    field(
+      city,
+      random,
+      x,
+      z,
+      between(random, 8, 15),
+      between(random, 6, 10),
+      between(random, -0.3, 0.3),
+    );
+  }
+}
+
+const SUNSHADES = ['#d9826f', '#6fa3a8', '#d8b262', '#7f98b8'] as const;
+
+function beach(city: CityBuilder, random: Random): void {
+  const kit = city.kit('coast');
+  let placed = 0;
+  for (let i = 0; i < 900 && placed < 34; i++) {
+    const [x, z] = [between(random, -6, 98), between(random, 164, 184)];
+    const edge = shore(x, z);
+    if (edge < 2.4 || edge > 6.6 || distanceToRoad(x, z, 12) < 6) continue;
+    if (city.placements.some((other) => Math.hypot(other.x - x, other.z - z) < 2.4 + other.w / 2))
+      continue;
+    city.reserve(x, z, 1, 1, 0, 'coast');
+    const y = heightAt(x, z);
+    parasol(kit, x, y, z, pickOne(random, SUNSHADES));
+    slab(kit, x + 0.5, z + 0.3, 0.45, 1.05, y + 0.06, pickOne(random, SUNSHADES));
+    placed += 1;
+  }
+  // Molo s altánem
+  const [px, pz] = [56, 170.5];
+  kit.box(px, -0.05, pz + 10, 1.7, 0.16, 21, '#d9bd94', { bevel: 0.02 });
+  for (let i = 0; i < 11; i++) {
+    for (const side of [-0.7, 0.7])
+      kit.cylinder(px + side, -2.4, pz + 2 + i * 1.8, 0.09, 0.09, 2.5, 6, '#b69a75', null);
+  }
+  kit.box(px, -0.05, pz + 21.5, 5, 0.18, 4.2, '#d9bd94', { bevel: 0.02 });
+  for (const [x, z] of [
+    [-1.6, 20],
+    [1.6, 20],
+    [-1.6, 23],
+    [1.6, 23],
+  ] as const) {
+    kit.cylinder(px + x, 0.1, pz + z, 0.08, 0.08, 1.7, 6, '#ffffff', null);
+  }
+  kit.frustum(px, 1.8, pz + 21.5, [4, 3.8], [0, 0], 1.3, { color: '#7fa9bb', top: '#a9c8d3' });
+}
+
+// ---- Zeleň a lampy ----
+
+const NATURE: Readonly<Record<Region, number>> = {
+  campus: 0.34,
+  center: 0.2,
+  finance: 0.16,
+  suburb: 0.36,
+  techpark: 0.26,
+  outskirts: 0.34,
+  country: 0.16,
+  coast: 0.13,
+};
+
+function plant(city: CityBuilder, random: Random, plan: CityPlan): void {
+  const spacing = 2.9;
+  const isClear = (x: number, z: number, gap: number) =>
+    city.placements.every((other) => {
+      const [dx, dz] = [x - other.x, z - other.z];
+      const [cos, sin] = [Math.cos(other.rotation), Math.sin(other.rotation)];
+      return (
+        Math.abs(dx * cos - dz * sin) > other.w / 2 + gap ||
+        Math.abs(dx * sin + dz * cos) > other.d / 2 + gap
+      );
+    });
+  for (let gx = -60; gx < 330; gx += spacing) {
+    for (let gz = -62; gz < 232; gz += spacing) {
+      const x = gx + between(random, -1.2, 1.2);
+      const z = gz + between(random, -1.2, 1.2);
+      const coast = shore(x, z);
+      if (coast < 9.5 || pondEdge(x, z) < 1.2) continue;
+      const road = distanceToRoad(x, z);
+      if (road < 4.6) continue;
+      let density = 0;
+      for (const [region, weight] of regionWeights(x, z)) density += NATURE[region] * weight;
+      const clump = fractal(x * 0.045 + 7, z * 0.045 + 3, 3);
+      const wild = smoothstep(14, 34, road);
+      density = density * (0.35 + clump * 1.2) + wild * smoothstep(0.42, 0.62, clump) * 0.78;
+      const height = heightAt(x, z);
+      density *= 1 - smoothstep(17, 27, height);
+      // Mimo hrací území stačí řidší les, stejně ho halí mlha.
+      const away = Math.max(0, -10 - z, x - 285, z - 200, -30 - x);
+      density *= 1 - smoothstep(10, 60, away) * 0.75;
+      if (random() > density) continue;
+      const roadside = road < 7.5;
+      const isFar = road > 17;
+      if (!isClear(x, z, 0.5)) continue;
+      const entry: Plant = {
+        x,
+        y: height - 0.05,
+        z,
+        scale: between(random, 0.75, 1.25) * (roadside ? 0.72 : 1),
+        rotation: random() * Math.PI * 2,
+        tint: random(),
+      };
+      // Vysoký strom na straně kamery by zakryl auta.
+      if (roadside && allowedHeight(x, z, 0) < 2.2) {
+        plan.bush.push({ ...entry, scale: entry.scale * 1.1 });
+        continue;
+      }
+      const isMountain =
+        smoothstep(4, 14, height) + smoothstep(0.55, 0.7, fractal(x * 0.03, z * 0.03 + 60, 2));
+      if (coast < 26 && x < 100 && z > 120) {
+        (random() < 0.5 ? plan.palm : plan.bush).push(entry);
+      } else if (random() < isMountain * 0.8 + 0.12)
+        (isFar ? plan.farConifer : plan.conifer).push(entry);
+      else if (random() < 0.14) plan.bush.push(entry);
+      else (isFar ? plan.farBroadleaf : plan.broadleaf).push(entry);
+    }
+  }
+}
+
+function lampRow(random: Random, plan: CityPlan): void {
+  for (const id of ROAD_IDS) {
+    const rural = id === 'COUNTRY';
+    const length = segmentLength(id as SegmentId);
+    const gap = rural ? 17 : 8.5;
+    let side = random() < 0.5 ? 1 : -1;
+    for (let s = 3; s < length - 1; s += gap) {
+      const point = roadPoint(id, s);
+      const x = point.x - point.dz * 3.9 * side;
+      const z = point.z + point.dx * 3.9 * side;
+      side *= -1;
+      if (distanceToRoad(x, z, 12) < 3.5) continue;
+      plan.lamps.push({
+        x,
+        y: 0,
+        z,
+        scale: 1,
+        rotation: Math.atan2(point.dz * -side, point.dx * side),
+        tint: random(),
+      });
+    }
+  }
+}
+
+/** Trsy trávy a květin tam, kde kamera projíždí blízko země. */
+function meadow(city: CityBuilder, random: Random, plan: CityPlan): void {
+  for (const id of ROAD_IDS) {
+    const region = REGION_OF[id];
+    if (region === 'center' || region === 'finance') continue;
+    const length = segmentLength(id);
+    for (let i = 0; i < length * 2.1; i++) {
+      const point = roadPoint(id, random() * length);
+      const offset = between(random, 3.9, 13) * (random() < 0.5 ? -1 : 1);
+      const [x, z] = [point.x - point.dz * offset, point.z + point.dx * offset];
+      if (distanceToRoad(x, z, 12) < 3.8 || shore(x, z) < 9 || pondEdge(x, z) < 0.6) continue;
+      if (fractal(x * 0.13, z * 0.13 + 20, 2) < 0.46) continue;
+      if (
+        city.placements.some(
+          (other) => Math.hypot(other.x - x, other.z - z) < Math.hypot(other.w, other.d) / 2,
+        )
+      )
+        continue;
+      plan.tufts.push({
+        x,
+        y: heightAt(x, z) - 0.02,
+        z,
+        scale: between(random, 0.7, 1.35),
+        rotation: random() * Math.PI * 2,
+        tint: random(),
+      });
+    }
+  }
+}
+
+let cached: CityPlan | null = null;
+
+/** Postaví celý kraj. Se stejným seedem vždy stejně, proto stačí jednou. */
+export function buildCity(): CityPlan {
+  if (cached) return cached;
+  const random = seeded(SEED + 1);
+  const city = new CityBuilder();
+  const plan: CityPlan = {
+    placements: city.placements,
+    kits: city.kits,
+    details: new Kit(),
+    broadleaf: [],
+    conifer: [],
+    farBroadleaf: [],
+    farConifer: [],
+    bush: [],
+    palm: [],
+    lamps: [],
+    tufts: [],
+  };
+  rails(city);
+  tramLine(city);
+  landmarks(city, random);
+  lineRoads(city, random);
+  beach(city, random);
+  furniture(city, random, plan.details);
+  plant(city, random, plan);
+  lampRow(random, plan);
+  meadow(city, random, plan);
+  cached = plan;
+  return plan;
+}
+
+export const roadSamples = () => ROAD_IDS.flatMap((id) => sampleSegment(id, 1));

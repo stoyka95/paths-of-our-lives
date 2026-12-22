@@ -1,0 +1,125 @@
+import { Color } from 'three';
+
+interface Hour {
+  t: number;
+  /** Výška slunce ve stupních. */
+  elevation: number;
+  sun: string;
+  sky: string;
+  /** Barva oparu na obzoru. */
+  haze: string;
+  ground: string;
+  sunPower: number;
+  skyPower: number;
+  night: number;
+}
+
+/** DESIGN.md kap. 4; sousední řádky se plynule prolínají. */
+const HOURS: readonly Hour[] = [
+  {
+    t: 0,
+    elevation: 24,
+    sun: '#ffd9ad',
+    sky: '#cfe0f6',
+    haze: '#f6e3d0',
+    ground: '#c9c2a4',
+    sunPower: 3.2,
+    skyPower: 1.45,
+    night: 0,
+  },
+  {
+    t: 0.25,
+    elevation: 43,
+    sun: '#fff1dc',
+    sky: '#d5e9f7',
+    haze: '#d9ecf6',
+    ground: '#c6cfae',
+    sunPower: 3.3,
+    skyPower: 1.35,
+    night: 0,
+  },
+  {
+    t: 0.5,
+    elevation: 56,
+    sun: '#fffaf0',
+    sky: '#d6eaf8',
+    haze: '#d3e9f6',
+    ground: '#c8d2b2',
+    sunPower: 3.4,
+    skyPower: 1.35,
+    night: 0,
+  },
+  {
+    t: 0.75,
+    elevation: 34,
+    sun: '#ffe0b0',
+    sky: '#d9e2f2',
+    haze: '#f3e6d2',
+    ground: '#d0c6a2',
+    sunPower: 3.5,
+    skyPower: 1.45,
+    night: 0.12,
+  },
+  {
+    t: 1,
+    elevation: 15,
+    sun: '#ffb184',
+    sky: '#b9bdf0',
+    haze: '#f7bfa3',
+    ground: '#a88ea0',
+    sunPower: 3.3,
+    skyPower: 1.9,
+    night: 0.8,
+  },
+];
+
+export interface Light {
+  /** Směr ke slunci. */
+  x: number;
+  y: number;
+  z: number;
+  sun: Color;
+  sky: Color;
+  haze: Color;
+  ground: Color;
+  sunPower: number;
+  skyPower: number;
+  night: number;
+}
+
+export function lightAt(t: number, out?: Light): Light {
+  const clamped = Math.min(1, Math.max(0, t));
+  const upper = HOURS.findIndex((hour) => hour.t >= clamped);
+  const b = HOURS[Math.max(1, upper)] as Hour;
+  const a = HOURS[Math.max(1, upper) - 1] as Hour;
+  const k = (clamped - a.t) / (b.t - a.t);
+  const mix = (p: number, q: number) => p + (q - p) * k;
+  const elevation = (mix(a.elevation, b.elevation) * Math.PI) / 180;
+  // Vychází na východě (+x), v poledne stojí na jihu za kamerou, zapadá na západě.
+  const azimuth = Math.PI * (0.14 + clamped * 0.76);
+  const light = out ?? {
+    x: 0,
+    y: 0,
+    z: 0,
+    sun: new Color(),
+    sky: new Color(),
+    haze: new Color(),
+    ground: new Color(),
+    sunPower: 0,
+    skyPower: 0,
+    night: 0,
+  };
+  light.x = Math.cos(azimuth) * Math.cos(elevation);
+  light.y = Math.sin(elevation);
+  light.z = Math.sin(azimuth) * Math.cos(elevation) * 0.8;
+  light.sun.set(a.sun).lerp(target.set(b.sun), k);
+  light.sky.set(a.sky).lerp(target.set(b.sky), k);
+  light.haze.set(a.haze).lerp(target.set(b.haze), k);
+  light.ground.set(a.ground).lerp(target.set(b.ground), k);
+  light.sunPower = mix(a.sunPower, b.sunPower);
+  light.skyPower = mix(a.skyPower, b.skyPower);
+  light.night = mix(a.night, b.night);
+  return light;
+}
+
+const target = new Color();

@@ -1,0 +1,70 @@
+import { BufferGeometry, Color, Mesh, MeshStandardMaterial, type Object3D } from 'three';
+import { describe, expect, test, vi } from 'vitest';
+import { modelOrFallback } from '../../src/assets3d/Model.tsx';
+import { type AssetSpec, manifest } from '../../src/assets3d/manifest.ts';
+
+// Načítání souborů v Three.js hlásí postup třídou, kterou má jen prohlížeč.
+vi.stubGlobal('ProgressEvent', class extends Event {});
+
+const TINT = '#c81e2b';
+
+/** Nejmenší platný soubor glTF: jeden trojúhelník s materiálem `Body`. */
+function gltfUrl(): string {
+  const positions = Buffer.from(new Float32Array([0, 0, 0, 1, 0, 0, 0, 1, 0]).buffer);
+  const gltf = {
+    asset: { version: '2.0' },
+    scene: 0,
+    scenes: [{ nodes: [0] }],
+    nodes: [{ mesh: 0, name: 'Hull' }],
+    materials: [{ name: 'Body' }],
+    meshes: [{ primitives: [{ attributes: { POSITION: 0 }, material: 0 }] }],
+    accessors: [
+      {
+        bufferView: 0,
+        componentType: 5126,
+        count: 3,
+        type: 'VEC3',
+        min: [0, 0, 0],
+        max: [1, 1, 0],
+      },
+    ],
+    bufferViews: [{ buffer: 0, byteLength: 36 }],
+    buffers: [
+      {
+        byteLength: 36,
+        uri: `data:application/octet-stream;base64,${positions.toString('base64')}`,
+      },
+    ],
+  };
+  return `data:application/json;base64,${Buffer.from(JSON.stringify(gltf)).toString('base64')}`;
+}
+
+const withUrl = (url: string): AssetSpec => ({
+  ...manifest['vehicle.ev'],
+  source: { kind: 'glb', url },
+});
+
+function meshNamed(model: Object3D, name: string): Mesh {
+  const found = model.getObjectByName(name);
+  if (!(found instanceof Mesh)) throw new Error(`Model nemá díl ${name}`);
+  return found;
+}
+
+describe('D 9 načítání modelů', () => {
+  test('neexistující soubor nahradí procedurální model a zapíše varování', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const model = await modelOrFallback(withUrl('data:text/plain,nic'), TINT);
+    expect(meshNamed(model, 'Body').geometry).toBeInstanceOf(BufferGeometry);
+    expect(model.getObjectByName('Wheel_FL')).toBeDefined();
+    expect(warn).toHaveBeenCalledOnce();
+    warn.mockRestore();
+  });
+
+  test('záměna jednoho záznamu vymění model a obarví ho barvou hráče', async () => {
+    const model = await modelOrFallback(withUrl(gltfUrl()), TINT);
+    const { material } = meshNamed(model, 'Hull');
+    if (!(material instanceof MeshStandardMaterial)) throw new Error('Nečekaný materiál');
+    expect(material.color.getHexString()).toBe(new Color(TINT).getHexString());
+    expect(model.getObjectByName('Wheel_FL')).toBeUndefined();
+  });
+});

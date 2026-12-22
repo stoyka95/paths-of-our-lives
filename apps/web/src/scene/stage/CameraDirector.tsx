@@ -1,0 +1,225 @@
+import { useFrame, useThree } from '@react-three/fiber';
+import { useEffect, useRef } from 'react';
+import { PerspectiveCamera, Vector3 } from 'three';
+import { prefersReducedMotion } from '../../ui/motion.ts';
+import { heightAt } from '../world/terrain.ts';
+import { sceneClock } from './clock.ts';
+import { type Shot, useStage } from './store.ts';
+import type { Traffic } from './traffic.ts';
+import { view } from './view.ts';
+
+interface Framing {
+  target: Vector3;
+  distance: number;
+  /** Sklon a natočení ve stupních; 0 = pohled od jihu k severu. */
+  pitch: number;
+  yaw: number;
+}
+
+const FOV = 35;
+const MIN_PITCH = 25;
+const MAX_GROUP_SPAN = 140;
+/** Zmenší čas dojezdu pružiny, celý přechod trvá zhruba dvojnásobek. */
+const SETTLE = 0.42;
+const FREE_LOOK_TIMEOUT = 4;
+const CROSSFADE_MS = 200;
+
+// Hrací území, které musí být v přehledu celé vidět.
+const MAP = { left: -12, right: 264, top: 24, bottom: 176 } as const;
+
+const spot = new Vector3();
+
+/** Vzdálenost, ze které se do záběru vejde obdélník mapy. */
+export function overviewDistance(aspect: number, pitch: number): number {
+  const half = Math.tan((FOV * Math.PI) / 360);
+  const angle = (pitch * Math.PI) / 180;
+  const width = MAP.right - MAP.left;
+  const depth = MAP.bottom - MAP.top;
+  // Horní i dolní okraj obrazovky zabírá rozhraní, proto větší okraj ve svislém směru.
+  const byWidth = width / 2 / (half * aspect * 0.94) + (depth / 2) * Math.cos(angle);
+  const byHeight =
+    ((depth / 2) * Math.sin(angle)) / (half * 0.8) + (depth / 2) * Math.cos(angle) * 0.4;
+  return Math.max(byWidth, byHeight);
+}
+
+function frame(shot: Shot, traffic: Traffic, aspect: number, time: number): Framing {
+  const narrow = aspect < 1 ? 1.35 : 1;
+  switch (shot.mode) {
+    case 'FOLLOW': {
+      const pose = traffic.poseOf(shot.playerId, time);
+      if (!pose) break;
+      const isMoving = traffic.isMoving(shot.playerId, time);
+      const ahead = isMoving ? 4 : 1.5;
+      return {
+        target: new Vector3(pose.x + pose.dx * ahead, 0.4, pose.z + pose.dz * ahead * 0.7),
+        distance: (isMoving ? 22 : 18) * narrow,
+        pitch: 37,
+        yaw: isMoving ? -pose.dx * 14 : 0,
+      };
+    }
+    case 'GROUP': {
+      const poses = shot.playerIds.flatMap((id) => traffic.poseOf(id, time) ?? []);
+      if (poses.length === 0) break;
+      const xs = poses.map((pose) => pose.x);
+      const zs = poses.map((pose) => pose.z);
+      const [left, right] = [Math.min(...xs), Math.max(...xs)];
+      const [near, far] = [Math.min(...zs), Math.max(...zs)];
+      const span = Math.max(right - left, (far - near) * 1.4);
+      if (span > MAX_GROUP_SPAN) break;
+      return {
+        target: new Vector3((left + right) / 2, 0, (near + far) / 2),
+        distance: Math.max(30, span * 1.15 + 20) * narrow,
+        pitch: 46,
+        yaw: 0,
+      };
+    }
+    case 'JUNCTION': {
+      const node = traffic.layout[shot.node];
+      if (!node) break;
+      return {
+        target: new Vector3(node.x + node.dx * 7, 0, node.z + node.dz * 7),
+        distance: 40 * narrow,
+        pitch: 48,
+        yaw: 0,
+      };
+    }
+    case 'TILE': {
+      const node = traffic.layout[shot.node];
+      if (!node) break;
+      // Cedule stojí vpravo, políčko proto patří do levé třetiny.
+      const shift = aspect > 1.2 ? 3.2 : 0;
+      return {
+        target: new Vector3(node.x + shift, 0.3, node.z - 0.6),
+        distance: 17 * narrow,
+        pitch: 37,
+        yaw: 0,
+      };
+    }
+    case 'FINISH':
+      return {
+        target: new Vector3(12, 1.5, 153),
+        distance: 44 * narrow,
+        pitch: 25,
+        yaw: 14 + Math.sin(time * 0.06) * 16,
+      };
+    case 'TITLE':
+      return {
+        target: new Vector3(76, 1, 132),
+        distance: 108 * narrow,
+        pitch: 27,
+        yaw: 20 + Math.sin(time * 0.035) * 14,
+      };
+    case 'OVERVIEW':
+      break;
+  }
+  return {
+    target: new Vector3((MAP.left + MAP.right) / 2, 0, (MAP.top + MAP.bottom) / 2 + 3),
+    distance: overviewDistance(aspect, 55),
+    pitch: 55,
+    yaw: 0,
+  };
+}
+
+/** Jediné místo, které hýbe kamerou. */
+export function CameraDirector({ traffic }: { traffic: Traffic }) {
+  const { camera, size, gl } = useThree();
+  const state = useRef<{ now: Framing; speed: Framing } | null>(null);
+  const lastShot = useRef<Shot | null>(null);
+  const free = useRef({ yaw: 0, pitch: 0, zoom: 1, until: -1 });
+
+  useEffect(() => {
+    const surface = gl.domElement;
+    const look = free.current;
+    const touch = () => {
+      look.until = sceneClock.time + FREE_LOOK_TIMEOUT;
+    };
+    const onWheel = (event: WheelEvent) => {
+      look.zoom = Math.min(1.5, Math.max(0.45, look.zoom * Math.exp(event.deltaY * 0.001)));
+      touch();
+    };
+    const onMove = (event: PointerEvent) => {
+      if (event.buttons === 0) return;
+      look.yaw = Math.max(-75, Math.min(75, look.yaw - event.movementX * 0.18));
+      look.pitch = Math.max(-25, Math.min(30, look.pitch + event.movementY * 0.12));
+      touch();
+    };
+    surface.addEventListener('wheel', onWheel, { passive: true });
+    surface.addEventListener('pointermove', onMove);
+    return () => {
+      surface.removeEventListener('wheel', onWheel);
+      surface.removeEventListener('pointermove', onMove);
+    };
+  }, [gl]);
+
+  useFrame(() => {
+    if (!(camera instanceof PerspectiveCamera)) return;
+    const { shot } = useStage.getState();
+    const wanted = frame(shot, traffic, size.width / size.height, sceneClock.time);
+    const { delta } = sceneClock;
+    const look = free.current;
+    if (sceneClock.time > look.until) {
+      const back = Math.exp(-delta * 4);
+      look.yaw *= back;
+      look.pitch *= back;
+      look.zoom = 1 + (look.zoom - 1) * back;
+    }
+
+    // Kdo si nepřeje pohyb, dostane místo přejezdu střih s krátkým prolnutím.
+    const isCut = lastShot.current !== shot && prefersReducedMotion();
+    if (isCut && sceneClock.frozen === null) {
+      gl.domElement.animate([{ opacity: 0 }, { opacity: 1 }], CROSSFADE_MS);
+    }
+    lastShot.current = shot;
+
+    if (!state.current || isCut || sceneClock.frozen !== null) {
+      state.current = {
+        now: wanted,
+        speed: { target: new Vector3(), distance: 0, pitch: 0, yaw: 0 },
+      };
+    } else {
+      const { now, speed } = state.current;
+      for (const key of ['distance', 'pitch', 'yaw'] as const) {
+        [now[key], speed[key]] = damp(now[key], wanted[key], speed[key], delta);
+      }
+      for (const axis of ['x', 'y', 'z'] as const) {
+        [now.target[axis], speed.target[axis]] = damp(
+          now.target[axis],
+          wanted.target[axis],
+          speed.target[axis],
+          delta,
+        );
+      }
+    }
+
+    const { now } = state.current;
+    const distance = now.distance * look.zoom;
+    const pitch = (Math.min(80, Math.max(MIN_PITCH, now.pitch + look.pitch)) * Math.PI) / 180;
+    const yaw = ((now.yaw + look.yaw) * Math.PI) / 180;
+    spot
+      .set(Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch))
+      .multiplyScalar(distance)
+      .add(now.target);
+    // Kopec mezi kamerou a cílem nesmí kameru pohltit.
+    spot.y = Math.max(spot.y, heightAt(spot.x, spot.z) + 4);
+    camera.position.copy(spot);
+    camera.lookAt(now.target);
+    camera.near = Math.max(1, distance * 0.05);
+    camera.far = 1100;
+    camera.fov = FOV;
+    camera.updateProjectionMatrix();
+    camera.updateMatrixWorld();
+    view.target.copy(now.target);
+    view.distance = distance;
+  });
+  return null;
+}
+
+/** Tlumená pružina bez překmitu. */
+function damp(value: number, goal: number, speed: number, delta: number): [number, number] {
+  const omega = 2 / SETTLE;
+  const x = omega * delta;
+  const decay = 1 / (1 + x + 0.48 * x * x + 0.235 * x * x * x);
+  const change = value - goal;
+  const temporary = (speed + omega * change) * delta;
+  return [goal + (change + temporary) * decay, (speed - omega * temporary) * decay];
+}

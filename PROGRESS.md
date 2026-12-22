@@ -5,7 +5,7 @@ Slouží k návratu do práce po `/clear`. Drž ho krátký: část **Teď** se 
 ## Teď
 
 - **Fáze:** 2, 3D svět a lokální hra
-- **Další úkol:** T2.1
+- **Další úkol:** T2.9
 - **Rozpracováno:** nic
 - **Stav `pnpm check`:** prochází, 121 testů
 - **Co potřebuje vědět další session:** engine je hotový včetně celého obsahu z R 14; z úkolů fáze 4 zbývá zobrazení, vyvážení a texty.
@@ -26,7 +26,7 @@ Slouží k návratu do práce po `/clear`. Drž ho krátký: část **Teď** se 
 
 | Č.  | Popis       | Dopad | Úkol |
 | :-- | :---------- | :---- | :--- |
-| P1 | Pod zaoblenou hranou zkušební krychle prosvítá tenký světlý proužek | jen vzhled | T2.16 |
+| zatím žádné | | | |
 
 ## Technická rozhodnutí
 
@@ -37,6 +37,10 @@ Zásadní rozhodnutí z návrhu jsou v `ARCHITECTURE.md` kap. 11 a `RULES.md` ka
 | 2026-12-22 | T0.1 | Balíčky vyvážejí přímo zdrojový TypeScript, bez sestavení | Node 24 i Vite ho umí číst |
 | 2026-12-22 | T0.4 | Vlastní malé `routes.ts` místo knihovny | jen pět adres, žádná nová závislost |
 | 2026-12-22 | T0.5 | `NeutralToneMapping` místo AgX | AgX na snímku zašedlo barvy palety |
+| 2026-12-22 | T2.17 | Zastínění koutů jen v kvalitě `high` | na Intel UHD stojí přes 30 ms na snímek |
+| 2026-12-22 | T2.17 | Materiál Lambert, okna a čáry nevrhají stín, stín jednostranný | snímek 34 ms → 11 ms bez viditelné změny |
+| 2026-12-22 | T2.8 | Kamera stále od jihu místo jízdy za autem | ikony jsou vždy vzhůru, budovy nezakrývají cestu |
+| 2026-12-22 | T2.17 | Snímky a měření běží v Edge na grafické kartě, v CI softwarově | rychlejší a měří skutečný výkon |
 
 ## Nápady (mimo zadání)
 
@@ -49,6 +53,8 @@ Zásadní rozhodnutí z návrhu jsou v `ARCHITECTURE.md` kap. 11 a `RULES.md` ka
 | 2026-12-22 | Hlavní balíček webu bez Three.js | 71 KB | po kompresi, `vite build` |
 | 2026-12-22 | Balíček zkušební 3D scény | 250 KB | po kompresi, `vite build` |
 | 2026-12-22 | `pnpm shots`, 4 snímky | 12 s | softwarové WebGL |
+| 2026-12-22 | Přehled mapy, 8 aut, kvalita `medium` | 87 volání, 296 tisíc trojúhelníků, 11 ms | Intel UHD, 1920×1080 |
+| 2026-12-22 | Sledování auta, kvalita `medium` | 39 až 51 volání, 6 až 7 ms | Intel UHD, 1920×1080 |
 
 ## Log
 
@@ -61,6 +67,12 @@ Ověřeno: které testy a snímky, s výsledkem.
 Odchylky: co je jinak než v zadání a proč; jinak "žádné".
 Dál: co by měl vědět další úkol.
 ```
+
+### 2026-12-22  T2.1 až T2.8, T2.16 až T2.18  3D svět
+Hotovo: silnice, políčka, pět vozidel s posádkou, osm čtvrtí, voda, denní světlo, tramvaj, vlak, lodě, chodci, kamera, tři úrovně kvality, `pnpm perf`.
+Ověřeno: 11 testů scény včetně 1000 náhodných kol bez srážky; prohlédnuté snímky všech čtvrtí, záběrů a vozidel; `pnpm perf` prošel a schválně přetížená scéna skončila chybou.
+Odchylky: úkoly jsou v jednom commitu, protože sdílejí stavebnici tvarů a materiály. Vzhled schvaluje uživatel až na hotové hře.
+Dál: T2.9; scénu řídí `useStage` a `Traffic`.
 
 ### 2026-12-22  T1.1 až T1.21  Herní engine
 Hotovo: celá pravidla včetně turba, chaosu, náročnější ekonomiky, škádlivých karet a týmů; boti tří úrovní; obsah vygenerovaný přímo z tabulek v `RULES.md`.

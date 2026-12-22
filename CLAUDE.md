@@ -87,7 +87,7 @@ Příkazy s uvedenou fází vzniknou až v ní. Po prvním `pnpm install` je pro
 | `pnpm format`         | formátování a bezpečné opravy lintu   |
 | `pnpm test <cesta>`   | vybrané testy                         |
 | `pnpm shots [scénář]` | snímky do `tools/screenshots/shots/`  |
-| `pnpm perf`           | kontrola limitů vykreslování (fáze 2) |
+| `pnpm perf`           | kontrola limitů vykreslování          |
 | `pnpm balance`        | simulace vyvážení (fáze 4)            |
 | `pnpm host`           | hra na gauči v místní síti (fáze 3)   |
 

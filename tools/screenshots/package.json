@@ -4,6 +4,7 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
+    "perf": "node src/perf.ts",
     "shots": "node src/shots.ts",
     "typecheck": "tsc -p ."
   },

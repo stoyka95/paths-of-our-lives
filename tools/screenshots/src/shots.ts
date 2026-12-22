@@ -1,14 +1,13 @@
 import { mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
-import { type Browser, chromium, type Page } from '@playwright/test';
-import { createServer } from 'vite';
+import type { Browser, Page } from '@playwright/test';
+import { openStage } from './browser.ts';
 import { brokenScenarios, type Scenario, SIZES, type Size, scenarios } from './scenarios.ts';
 
-const WEB_ROOT = join(import.meta.dirname, '../../../apps/web');
 const OUTPUT = join(import.meta.dirname, '../shots');
 const READY_TIMEOUT_MS = 30_000;
 const MIN_DISTINCT_COLORS = 8;
-const PARALLEL_PAGES = 3;
+const PARALLEL_PAGES = 2;
 
 /** Počet různých barev na zmenšeném snímku plátna; prázdná scéna má jednu. */
 async function countCanvasColors(page: Page): Promise<number> {
@@ -87,19 +86,7 @@ if (unknown.length > 0) {
 }
 
 await mkdir(OUTPUT, { recursive: true });
-const vite = await createServer({
-  root: WEB_ROOT,
-  logLevel: 'error',
-  server: { port: 5199, strictPort: false },
-});
-await vite.listen();
-const baseUrl = vite.resolvedUrls?.local[0] ?? '';
-if (!baseUrl) throw new Error('Vite nevrátil adresu.');
-
-// Headless Chromium nemá grafickou kartu, proto softwarové WebGL.
-const browser = await chromium.launch({
-  args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'],
-});
+const stage = await openStage();
 
 const queue = names.flatMap((name) => {
   const scenario = known[name];
@@ -109,15 +96,16 @@ const problems: string[] = [];
 
 async function work(): Promise<void> {
   for (let job = queue.shift(); job; job = queue.shift()) {
-    problems.push(...(await capture(browser, baseUrl, job.name, job.scenario, job.size)));
+    problems.push(
+      ...(await capture(stage.browser, stage.origin, job.name, job.scenario, job.size)),
+    );
   }
 }
 
 try {
   await Promise.all(Array.from({ length: PARALLEL_PAGES }, work));
 } finally {
-  await browser.close();
-  await vite.close();
+  await stage.close();
 }
 
 for (const problem of problems) console.error(problem);

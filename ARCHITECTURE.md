@@ -71,7 +71,7 @@ paths-of-our-lives/
         client/                  GameClient, LocalClient, SocketClient
         store/                   Zustand: pohled, fronta událostí, stav UI
         scene/                   vše pro R3F: road, vehicles, city, camera, light, wheel
-        assets3d/                manifest, AssetLoader, procedural/
+        assets3d/                manifest a <Model>
         screens/                 home, lobby, table, controller, results
         ui/                      sdílené komponenty a tokeny
         i18n/                    cs.ts, en.ts, výběr jazyka

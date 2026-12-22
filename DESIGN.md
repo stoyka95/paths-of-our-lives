@@ -175,6 +175,9 @@ Středy políček leží na křivce ve stejné vzdálenosti podle délky oblouku
 - Jízdní pruhy zůstávají vždy volné. Deska políčka s ikonou leží v nich, auta ji nezakrývají.
 - V komorním režimu se kreslí jen potřebná stání, geometrie se nemění.
 
+- Deska je kulatá s bílým lemem, `STOP` má červený osmiúhelník. V přehledu mapy se desky zvětší 1,5krát, aby ikony zůstaly čitelné.
+- Auta jsou otevřená, posádka je proto vidět i shora. Kreslí se 1,14krát větší, než počítá plánovač.
+
 ### Pohyb aut
 
 1. Výjezd ze stání do pruhu 0,35 s, jízda, zajetí do stání 0,35 s.
@@ -207,6 +210,18 @@ Mapa nesmí působit jako nehybná maketa. Všechno se počítá ve vertex shade
 
 Pohyb v okolí je vždy pomalejší a méně sytý než auta hráčů. Okolní provoz nikdy nejezdí po herní silnici.
 
+### Úrovně kvality
+
+Hra začne podle grafické karty na `medium` nebo `high`, 5 s měří rychlost a pod 45 snímků za sekundu přejde o stupeň níž. Volba hráče má přednost.
+
+| Úroveň   | Pro koho                  | Vykreslení                                                                  |
+| :------- | :------------------------ | :-------------------------------------------------------------------------- |
+| `high`   | samostatná grafická karta | zastínění koutů N8AO, SMAA, vinětace, stíny 4096                            |
+| `medium` | integrovaná grafika       | přímé vykreslení s vyhlazením hran, stíny 2048, stejná scéna                |
+| `low`    | starý telefon             | rozlišení 0,75, stíny 1024, bez chodců, ptáků, trávy a drobností u chodníku |
+
+Zastínění koutů stojí na integrované grafice přes 30 ms na snímek. Paty staveb jsou proto ztmavené přímo v barvách vrcholů a `medium` vypadá téměř stejně.
+
 ## 6. Kamera
 
 Perspektivní, zorný úhel 35°. Stavy řídí jediný `CameraDirector` podle fáze hry, komponenty kamerou samy nehýbou.
@@ -214,10 +229,10 @@ Perspektivní, zorný úhel 35°. Stavy řídí jediný `CameraDirector` podle f
 | Stav       | Kdy                                           | Chování                                                                                        |
 | :--------- | :-------------------------------------------- | :--------------------------------------------------------------------------------------------- |
 | `OVERVIEW` | lobby, začátek kola v párty režimu, klávesa M | celá mapa, sklon 55°, dopočítá vzdálenost podle poměru stran s okrajem 6 %                     |
-| `FOLLOW`   | tah jednoho hráče                             | za autem a nad ním, vzdálenost 26, sklon 38°, hledí 8 jednotek před auto                       |
+| `FOLLOW`   | tah jednoho hráče                             | za autem a nad ním, vzdálenost 18, za jízdy 22, sklon 37°, hledí před auto                       |
 | `GROUP`    | simultánní pohyb                              | rámuje všechna jedoucí auta; je-li potřebný záběr větší než 140 jednotek, přejde do `OVERVIEW` |
 | `JUNCTION` | rozhodnutí na zastávce s volbou trasy         | 3/4 pohled, obě větve v záběru, na nich ukazatele                                              |
-| `TILE`     | vyhodnocení políčka                           | přiblížení na 16, políčko v levé třetině, vpravo je cedule                                     |
+| `TILE`     | vyhodnocení políčka                           | přiblížení na 17, políčko v levé třetině, vpravo je cedule                                     |
 | `WHEEL`    | hod                                           | scéna zůstává, kolo štěstí se vysune zdola                                                     |
 | `FINISH`   | vyhlášení                                     | pobřeží při západu slunce, pomalý oblouk                                                       |
 
@@ -227,6 +242,7 @@ Pravidla:
 - Hráč smí v `OVERVIEW` a `FOLLOW` přiblížit a otočit pohled. Po 4 s nečinnosti nebo s další událostí se kamera vrátí.
 - Při `prefers-reduced-motion` se místo přejezdu použije prolnutí 200 ms.
 - Sledované auto musí být v každém stavu kromě `OVERVIEW` větší než 60 px na výšku při 1080p.
+- Kamera se dívá stále zhruba od jihu, natočí se nejvýš o 20°. Ikony proto nikdy nejsou vzhůru nohama a mapa působí jako jedno diorama.
 - V `OVERVIEW` má každé auto štítek stálé velikosti s číslem a tvarem hráče. Překrývající se štítky se seskupí do sloupku.
 
 ## 7. Uživatelské rozhraní
@@ -360,25 +376,24 @@ apps/web/
     props/      tree.glb  lamp.glb  sign.glb
   src/assets3d/
     manifest.ts        jediné místo, kde se mění zdroj modelu
-    AssetLoader.tsx    <Model id="vehicle.ev" ... />
-    procedural/        jeden soubor na rodinu modelů
+    Model.tsx          <Model id="vehicle.ev" ... /> a načítání souborů
+  src/scene/vehicles/vehicles.ts   procedurální vozidla
 ```
 
 ### Rozhraní
 
 ```ts
-export type AssetId =
-  | `vehicle.${VehicleKind}` | `house.${string}` | `building.${District}.${number}` | `prop.${string}`;
+export type AssetId = `vehicle.${VehicleKind}`;   // další rodiny přibudou s domy hráčů
 
 export type AssetSource =
-  | { kind: 'procedural'; build: (p: ProceduralParams) => THREE.Object3D }
+  | { kind: 'procedural' }
   | { kind: 'glb'; url: string; scale?: number; rotationY?: number; yOffset?: number };
 
 export interface AssetSpec {
   source: AssetSource;
+  build: (params: ProceduralParams) => Object3D;      // náhrada, kterou má každý model
   size: readonly [x: number, y: number, z: number];   // závazný obal
   tintMaterial?: string;                              // materiál přebarvený barvou hráče
-  anchors?: Readonly<Record<string, readonly [number, number, number]>>;
 }
 
 export const manifest: Readonly<Record<AssetId, AssetSpec>>;
@@ -388,11 +403,11 @@ export const manifest: Readonly<Record<AssetId, AssetSpec>>;
 
 - 1 jednotka = 1 jednotka scény, střed na zemi v počátku, přední strana míří do -Z.
 - Model se vejde do `size` s odchylkou 5 %.
-- Vozidlo má materiál `Body` (přebarvuje se) a kotvy `seat0` až `seat7`, `label`. Kola jsou uzly `Wheel_FL`, `Wheel_FR`, `Wheel_RL`, `Wheel_RR`; skútr má `Wheel_F` a `Wheel_R`.
+- Vozidlo má materiál `Body` (přebarvuje se). Posádku přidává scéna. Kola jsou uzly `Wheel_FL`, `Wheel_FR`, `Wheel_RL`, `Wheel_RR`; skútr má `Wheel_F` a `Wheel_R`.
 - Limity: vozidlo 3 tisíce trojúhelníků, budova 1,5 tisíce, dům hráče 4 tisíce. Komprese Meshopt, textury KTX2 nejvýš 1024.
-- Selže-li načtení `.glb`, `AssetLoader` použije procedurální verzi a zapíše varování. Hra se nikdy nezastaví kvůli modelu.
+- Selže-li načtení `.glb`, `<Model>` použije procedurální verzi a zapíše varování. Hra se nikdy nezastaví kvůli modelu.
 
-Výměna modelu je změna jednoho záznamu v `manifest.ts`. Skript `pnpm assets:check` ověří rozměr, kotvy, materiál a limity.
+Výměna modelu je změna jednoho záznamu v `manifest.ts`. Skript `pnpm assets:check` ověří rozměr, materiál, kola a limity.
 
 ## 10. Kontrola vzhledu
 

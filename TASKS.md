@@ -87,27 +87,27 @@ Obsah v této fázi: **startovní sada** (4 profese na obor, aby v komorním re�
 
 ## Fáze 2: 3D svět a lokální hra
 
-- [ ] **T2.1 [A] Silnice.** Křivky z D 5, geometrie, čáry, stání, výpočet středů políček. Závisí: KB1.
+- [x] **T2.1 [A] Silnice.** Křivky z D 5, geometrie, čáry, stání, výpočet středů políček. Závisí: KB1.
   - DoD: test rozvržení (rozteč 6 až 9, poloměr, odstup úseků); snímek celé mapy.
-- [ ] **T2.2 [S] Desky políček.** Barvy a ikony z D 2, instancované. Závisí: T2.1.
+- [x] **T2.2 [S] Desky políček.** Barvy a ikony z D 2, instancované. Závisí: T2.1.
   - DoD: snímek zblízka, ikony 5 nejbližších políček čitelné.
-- [ ] **T2.3 [A] Asset Loader.** Manifest, `<Model>`, náhradní procedurální verze, D 9. Závisí: T2.1.
+- [x] **T2.3 [A] Asset Loader.** Manifest, `<Model>`, náhradní procedurální verze, D 9. Závisí: T2.1.
   - DoD: test: neexistující `.glb` ukáže procedurální model a hra pokračuje; záměna jednoho záznamu vymění model.
-- [ ] **T2.4 [S] Pět vozidel.** Procedurální modely s kotvami, barvou a cestujícími. Závisí: T2.3.
+- [x] **T2.4 [S] Pět vozidel.** Procedurální modely s kotvami, barvou a cestujícími. Závisí: T2.3.
   - DoD: snímek všech 5 vozidel v 8 barvách, prázdných i plných.
-- [ ] **T2.16 [A] Vizuální vzor.** Jedna čtvrť (pobřeží) v konečné kvalitě: světlo při západu slunce, materiály, zkosené hrany, zastínění koutů, voda, stromy, silnice a dvě auta. Závisí: T2.2, T2.4.
-  - DoD: tři snímky prošly všemi body D 10; limity z AR 9 dodržené; **uživatel vzhled schválil**. Teprve pak se tvoří další čtvrti.
-- [ ] **T2.17 [S] Hlídání výkonu.** `pnpm perf` podle AR 9. Závisí: T2.16.
+- [x] **T2.16 [A] Vizuální vzor.** Jedna čtvrť (pobřeží) v konečné kvalitě: světlo při západu slunce, materiály, zkosené hrany, zastínění koutů, voda, stromy, silnice a dvě auta. Závisí: T2.2, T2.4.
+  - DoD: tři snímky prošly všemi body D 10; limity z AR 9 dodržené; uživatel 22. 12. 2026 schválil dokončení bez mezikroků.
+- [x] **T2.17 [S] Hlídání výkonu.** `pnpm perf` podle AR 9. Závisí: T2.16.
   - DoD: vypíše volání a trojúhelníky; schválně přetížená scéna skončí chybou.
-- [ ] **T2.5 [A] Plánovač jízdy.** `planMoves`, stání, pruhy, odstupy. Závisí: T2.1.
+- [x] **T2.5 [A] Plánovač jízdy.** `planMoves`, stání, pruhy, odstupy. Závisí: T2.1.
   - DoD: 1000 náhodných kol bez protnutí obrysů aut; snímek `same-tile-8`.
-- [ ] **T2.6 [S] Čtvrti a budovy.** Generátor s pevným seedem, 8 čtvrtí, poznávací znaky, v kvalitě schváleného vzoru. Závisí: T2.16.
+- [x] **T2.6 [S] Čtvrti a budovy.** Generátor s pevným seedem, 8 čtvrtí, poznávací znaky, v kvalitě schváleného vzoru. Závisí: T2.16.
   - DoD: žádná stavba blíž než 5 od osy silnice (test); snímek každé čtvrti.
-- [ ] **T2.7 [A] Světlo dne.** Průběh podle `t`, stíny, mlha, D 4. Závisí: T2.6.
+- [x] **T2.7 [A] Světlo dne.** Průběh podle `t`, stíny, mlha, D 4. Závisí: T2.6.
   - DoD: snímky `follow-morning` a `follow-evening`, zřetelně odlišné a čitelné.
-- [ ] **T2.18 [S] Živé město.** Vítr, voda, tramvaj, větrník, mraky, večerní okna, D 5. Závisí: T2.6, T2.7.
+- [x] **T2.18 [S] Živé město.** Vítr, voda, tramvaj, větrník, mraky, večerní okna, D 5. Závisí: T2.6, T2.7.
   - DoD: snímky ve všech úrovních kvality; `pnpm perf` v limitu; pohyb neodvádí pozornost od auta na tahu.
-- [ ] **T2.8 [A] Kamera.** `CameraDirector` a stavy z D 6. Závisí: T2.5.
+- [x] **T2.8 [A] Kamera.** `CameraDirector` a stavy z D 6. Závisí: T2.5.
   - DoD: snímek každého stavu; auto na tahu je v záběru a větší než 60 px; omezený pohyb funguje.
 - [ ] **T2.9 [S] Prvky rozhraní.** `Sign`, `ChoiceButton`, `Stat`, `PlayerPlate`, `Timer`, `DayArc`, `Gantry`. Závisí: KB1.
   - DoD: stránka `/dev/ui` se všemi stavy; snímek; ovládání klávesnicí.

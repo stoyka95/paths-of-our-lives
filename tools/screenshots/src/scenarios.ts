@@ -13,14 +13,27 @@ export const SIZES = {
 } as const;
 
 const scene = (fixture: string, sizes: readonly Size[] = ['table']): Scenario => ({
-  path: `/dev/scene?fixture=${fixture}&time=1`,
+  path: `/dev/scene?fixture=${fixture}&time=1&quality=${process.env.SHOT_QUALITY ?? 'high'}`,
   sizes,
   scene: true,
 });
 
 export const scenarios: Readonly<Record<string, Scenario>> = {
   home: { path: '/', sizes: ['table', 'phone'], scene: false },
-  'test-cube': scene('test-cube', ['table', 'phone']),
+  'overview-8': scene('overview-8'),
+  'same-tile-8': scene('same-tile-8'),
+  'follow-morning': scene('follow-morning'),
+  'follow-center': scene('follow-center'),
+  'follow-finance': scene('follow-finance'),
+  'follow-outskirts': scene('follow-outskirts'),
+  'follow-suburb': scene('follow-suburb'),
+  'follow-tech': scene('follow-tech'),
+  'follow-country': scene('follow-country'),
+  'follow-evening': scene('follow-evening'),
+  'junction-route': scene('junction-route'),
+  vehicles: scene('vehicles'),
+  finish: scene('finish'),
+  title: scene('title'),
 };
 
 /** Schválně rozbité scény. Spouštějí se jen jménem a musí skončit chybou. */
