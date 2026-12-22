@@ -15,9 +15,7 @@ test('oba jazyky mají stejné klíče, neprázdné texty a stejné parametry', 
 });
 
 test('parametry se doplní do textu', () => {
-  expect(translate('cs', 'screen.table', { code: 'ABC23' })).toBe(
-    'Hlavní obrazovka, místnost ABC23',
-  );
+  expect(translate('cs', 'room.code', { code: 'ABC23' })).toBe('Místnost ABC23');
 });
 
 test('výběr jazyka: uložený, potom prohlížeč, jinak čeština', () => {

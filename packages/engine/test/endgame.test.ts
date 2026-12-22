@@ -99,7 +99,7 @@ describe('15 vyúčtování', () => {
     });
   }
 
-  test('příklad z pravidel: W 41, H 44, K 30', () => {
+  test('příklad z pravidel: W 33, H 44, K 30', () => {
     const ctx = sandbox();
     const player = seat(ctx);
     ctx.state.round = 12;
@@ -116,11 +116,11 @@ describe('15 vyúčtování', () => {
     const result = scoreGame(content, ctx.state).players[player.id];
     expect(result).toMatchObject({
       netWorth: 836,
-      wealthPoints: 41,
+      wealthPoints: 33,
       happiness: 44,
       knowledge: 30,
     });
-    expect(result?.total).toBe(115 + 3 * 8);
+    expect(result?.total).toBe(107 + 3 * 8);
   });
 
   test('hvězdy při shodě dostanou všichni, záporné jmění dává záporné body', () => {
@@ -129,7 +129,7 @@ describe('15 vyúčtování', () => {
     seat(ctx, 0).loans = [{ takenAtRound: 1 }, { takenAtRound: 1 }];
     seat(ctx, 0).cash = 0;
     const { players, winners } = scoreGame(content, ctx.state);
-    expect(players.p0?.wealthPoints).toBe(-6);
+    expect(players.p0?.wealthPoints).toBe(-5);
     expect(players.p0?.awards.map((award) => award.pillar)).toEqual(['HAPPINESS', 'KNOWLEDGE']);
     expect(players.p1?.awards).toHaveLength(3);
     expect(winners).toEqual(['p1']);

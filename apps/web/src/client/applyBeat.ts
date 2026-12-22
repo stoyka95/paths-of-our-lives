@@ -37,6 +37,28 @@ function applyNews(view: GameView, { event, count, changes }: NewsItem): GameVie
       pets: player.pets + (event.passenger === 'PET' ? 1 : 0),
     }));
   }
+  if (event.type === 'HOUSE_BOUGHT') {
+    const { houseId, price } = event;
+    const house = { houseId, paidPrice: price, boughtAtRound: next.round, renovation: null };
+    return withPlayer(next, event.playerId, (player) => ({
+      ...player,
+      houses: [...player.houses, house],
+    }));
+  }
+  if (event.type === 'HOUSE_SOLD') {
+    return withPlayer(next, event.playerId, (player) => ({
+      ...player,
+      houses: player.houses.filter((house) => house.houseId !== event.houseId),
+    }));
+  }
+  if (event.type === 'HOUSE_RENOVATED') {
+    return withPlayer(next, event.playerId, (player) => ({
+      ...player,
+      houses: player.houses.map((house) =>
+        house.houseId === event.houseId ? { ...house, renovation: event.renovation } : house,
+      ),
+    }));
+  }
   if (event.type === 'TREND_STARTED') {
     return { ...next, trend: { id: event.trend, endsAfterRound: next.round + 2 } };
   }

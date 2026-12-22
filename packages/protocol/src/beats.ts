@@ -25,12 +25,19 @@ export interface Passing extends Change {
   node: NodeId;
 }
 
+/** Hod jednoho hráče; `dice` jen u pohybu. */
+export interface Roll {
+  playerId: PlayerId;
+  value: number;
+  dice?: [number, number];
+}
+
 /** Scéna, kterou hlavní obrazovka přehraje v celku. */
 export type Beat =
   | { kind: 'round'; round: number }
   | { kind: 'turn'; playerIds: PlayerId[] }
-  /** Jeden hod ukáže kolo, víc hodů najednou jen čísla u hráčů. */
-  | { kind: 'spin'; spins: { playerId: PlayerId; value: number }[]; purpose: SpinPurpose }
+  /** Jeden hod ukáže kostky nebo kolo, víc hodů najednou jen čísla u hráčů. */
+  | { kind: 'spin'; spins: Roll[]; purpose: SpinPurpose }
   | { kind: 'adjust'; playerId: PlayerId; value: number }
   | { kind: 'drive'; moves: { playerId: PlayerId; path: NodeId[] }[]; passing: Passing[] }
   /** Drobné změny, které ukáže jen číslo u hráče. */
@@ -105,7 +112,8 @@ export function toBeats(events: readonly GameEvent[], { isSimultaneous }: BeatOp
         item = null;
         break;
       case 'SPUN': {
-        const { playerId, value, purpose } = event;
+        const { playerId, value, purpose, dice } = event;
+        const roll: Roll = { playerId, value, ...(dice ? { dice } : {}) };
         // Hod o útratu je součástí škádlivé karty, výsledek ukáže její zpráva.
         if (purpose === 'BILL') break;
         if (purpose !== 'MOVE' && isCrowded) {
@@ -114,9 +122,9 @@ export function toBeats(events: readonly GameEvent[], { isSimultaneous }: BeatOp
         }
         const last = beats.at(-1);
         if (isSimultaneous && last?.kind === 'spin' && last.purpose === purpose) {
-          last.spins.push({ playerId, value });
+          last.spins.push(roll);
         } else {
-          beats.push({ kind: 'spin', spins: [{ playerId, value }], purpose });
+          beats.push({ kind: 'spin', spins: [roll], purpose });
         }
         item = null;
         break;

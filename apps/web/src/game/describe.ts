@@ -26,6 +26,8 @@ export interface Choice {
   isLocked: boolean;
   /** Volby se stejným nadpisem patří k sobě (renovace a prodej jednoho domu). */
   group?: string;
+  /** Ve skupině stojí na vlastním řádku. */
+  isWide?: boolean;
   node?: NodeId;
   /** Klávesa, když má jít o něco jiného než pořadí volby. */
   hotkey?: string;
@@ -46,7 +48,7 @@ const ICONS: Readonly<Record<DecisionKind, IconName>> = {
   START_PATH: 'fork',
   FIELD: 'cap',
   CAREER_OFFER: 'briefcase',
-  PREP: 'wheel',
+  PREP: 'dice',
   ADJUST: 'token',
   CARD_CHOICE: 'card',
   PROJECT_INVITE: 'handshake',
@@ -123,7 +125,7 @@ function faceOf(
   text: Text,
   view: GameView,
   { kind, data }: Decision,
-  { id, params = {}, locked }: DecisionOption,
+  { id, params = {}, locked, preview }: DecisionOption,
   nameOf: (id: string | number | undefined) => string,
 ): Face {
   const amount = (key: string) => money(Number(params[key] ?? 0));
@@ -144,18 +146,23 @@ function faceOf(
         icon: id === 'JOB' ? 'briefcase' : id === 'UNI' ? 'cap' : 'gear',
       };
     case 'FIELD':
-      return { title: text(keyOf('field', id)), detail: text(keyOf('field', id, 'how')) };
+      return {
+        title: text(keyOf('field', id)),
+        detail: text(keyOf('field', id, 'how')),
+        icon: FIELD_ICONS[id] ?? 'cap',
+      };
     case 'CAREER_OFFER': {
-      if (id === 'keep') return { title: text('offer.keep') };
+      if (id === 'keep') return { title: text('offer.keep'), icon: 'forward' };
       const { bonus, field } = careerDef(content, id);
       const how = { salary: amount('salary'), level: params.level ?? 1 };
       return {
         title: text(keyOf('career', id)),
         detail: `${text('offer.how', { ...how, bonus: text(keyOf('bonus', bonus)) })} ${text(keyOf('field', field, 'how'))}.`,
+        icon: FIELD_ICONS[field] ?? 'briefcase',
       };
     }
     case 'PREP':
-      if (id === 'spin') return { title: text('wheel.spin'), icon: 'wheel' };
+      if (id === 'spin') return { title: text('dice.throw'), icon: 'dice' };
       if (id === 'repay') {
         return {
           title: text('loan.repay'),
@@ -170,7 +177,7 @@ function faceOf(
           title: text('adjust.reroll'),
           detail: text('adjust.reroll.how'),
           effect: { tokens: -1 },
-          icon: 'wheel',
+          icon: 'dice',
           hotkey: 'R',
         };
       }
@@ -187,9 +194,9 @@ function faceOf(
       };
     }
     case 'CARD_CHOICE':
-      return { title: text(keyOf('card', data.cardId ?? '', id)) };
+      return { title: text(keyOf('card', data.cardId ?? '', id)), icon: iconFor(preview) };
     case 'PROJECT_INVITE':
-      if (id === 'alone') return { title: text('project.alone') };
+      if (id === 'alone') return { title: text('project.alone'), icon: 'forward' };
       return {
         title: nameOf(id),
         playerId: id,
@@ -205,21 +212,28 @@ function faceOf(
         icon: 'loan',
       };
     case 'PROJECT_REPLY':
-      return { title: text(id === 'yes' ? 'project.yes' : 'project.no') };
+      return id === 'yes'
+        ? { title: text('project.yes'), icon: 'handshake' }
+        : { title: text('project.no'), icon: 'forward' };
     case 'HOBBY_OFFER':
-      if (id === 'keep') return { title: text('hobby.keep') };
-      return { title: text(keyOf('hobby', id)), detail: text(keyOf('hobby', id, 'how')) };
+      if (id === 'keep') return { title: text('hobby.keep'), icon: 'forward' };
+      return {
+        title: text(keyOf('hobby', id)),
+        detail: text(keyOf('hobby', id, 'how')),
+        icon: 'leaf',
+      };
     case 'HOBBY_SWAP':
-      if (id === 'no') return { title: text('hobby.noSwap') };
+      if (id === 'no') return { title: text('hobby.noSwap'), icon: 'forward' };
       return {
         title: text('hobby.swap'),
         detail: text('hobby.swap.how', { mine: text(keyOf('hobby', String(params.mine))) }),
+        icon: 'leaf',
       };
     case 'HOUSE':
       return houseFace(text, id, params, locked === true);
     case 'HOUSE_BID':
-      if (id === 'no') return { title: text('bid.no') };
-      return { title: text('bid.yes', { price: amount('price') }) };
+      if (id === 'no') return { title: text('bid.no'), icon: 'forward' };
+      return { title: text('bid.yes', { price: amount('price') }), icon: 'house' };
     case 'CAREER_TILE': {
       const how = {
         promote: () => text('career.promote.how', { roll: params.roll ?? '' }),
@@ -227,19 +241,24 @@ function faceOf(
         business: () => text('career.business.how'),
       };
       const detail = how[id as keyof typeof how]?.();
-      return { title: text(keyOf('career', id)), ...(detail ? { detail } : {}) };
+      return {
+        title: text(keyOf('career', id)),
+        icon: CAREER_ICONS[id] ?? 'briefcase',
+        ...(detail ? { detail } : {}),
+      };
     }
     case 'FAMILY':
       return {
         title: text(keyOf('family', id)),
         ...(id === 'child' ? { detail: text('family.child.how') } : {}),
-        ...(id === 'no' ? {} : { icon: id === 'pet' ? 'pet' : 'child' }),
+        icon: id === 'no' ? 'forward' : id === 'pet' ? 'pet' : 'child',
       };
     case 'LOTTERY':
-      return { title: id === 'skip' ? text('lottery.skip') : id };
+      return id === 'skip' ? { title: text('lottery.skip'), icon: 'forward' } : { title: id };
     case 'WEDDING':
       return {
         title: text(id === 'yes' ? 'wedding.yes' : 'wedding.no'),
+        icon: id === 'yes' ? 'rings' : 'star',
         ...(id === 'yes' ? { detail: text('wedding.yes.how', { gift: amount('gift') }) } : {}),
       };
     case 'ROUTE':
@@ -255,10 +274,36 @@ function faceOf(
     case 'RETIREMENT_STYLE':
       return {
         title: text(keyOf('retirement', id)),
+        icon: id === 'VILLA' ? 'house' : 'sunset',
         ...(id === 'VILLA' ? { detail: text('retirement.VILLA.how') } : {}),
       };
   }
 }
+
+/** Volba na kartě dostane obrázek podle toho, co hráči přinese nejvíc. */
+function iconFor(effect: Effect | undefined): IconName {
+  if (!effect) return 'card';
+  const { cash = 0, happiness = 0, knowledge = 0, tokens = 0 } = effect;
+  if (knowledge > 0 && knowledge >= happiness) return 'book';
+  if (happiness > 0) return 'heart';
+  if (tokens > 0) return 'token';
+  return cash > 0 ? 'coin' : 'card';
+}
+
+const FIELD_ICONS: Readonly<Record<string, IconName>> = {
+  MED: 'heart',
+  TECH: 'gear',
+  ECON: 'coin',
+  ART: 'star',
+  SCI: 'leaf',
+};
+
+const CAREER_ICONS: Readonly<Record<string, IconName>> = {
+  promote: 'trend',
+  change: 'briefcase',
+  course: 'book',
+  business: 'coin',
+};
 
 export function modeFace(text: Text, mode: string): Face {
   return { title: text(keyOf('mode', mode)), detail: text(keyOf('mode', mode, 'how')) };
@@ -276,7 +321,7 @@ function houseFace(
   params: Readonly<Record<string, string | number>>,
   isLocked: boolean,
 ): Face {
-  if (id === 'done') return { title: text('house.done') };
+  if (id === 'done') return { title: text('house.done'), icon: 'forward' };
   const house = text(keyOf('house', String(params.houseId)));
   const price = money(Number(params.price));
   if (id.startsWith('buy:')) {
@@ -292,6 +337,7 @@ function houseFace(
       title: text('house.sell', { house }),
       detail: text('house.sell.how', { price }),
       group: house,
+      isWide: true,
       icon: 'coin',
     };
   }
@@ -314,6 +360,6 @@ function tilesOn(text: Text, view: GameView, segment: string): string {
   return ROUTE_TILES.map((type) => ({ type, count: counts.get(type) ?? 0 }))
     .filter(({ count }) => count > 0)
     .sort((a, b) => b.count - a.count)
-    .map(({ type, count }) => `${count}× ${text(keyOf('tile', type)).toLowerCase()}`)
+    .map(({ type, count }) => `${count}×\u00a0${text(keyOf('tile', type)).toLowerCase()}`)
     .join(', ');
 }

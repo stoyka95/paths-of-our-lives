@@ -1,30 +1,36 @@
 import type { GameView } from '@paths/engine';
 import { isSimultaneous } from '@paths/engine';
-import { secondsOf } from '@paths/protocol';
+import { type Roll, secondsOf } from '@paths/protocol';
 import { type ReactNode, useState } from 'react';
 import { useGame } from '../../client/gameStore.ts';
-import { shownDecision } from '../../client/shown.ts';
+import { ownDecision, shownDecision, type Viewer } from '../../client/shown.ts';
 import { keyOf, useText } from '../../i18n/index.ts';
+import { DieFace } from '../../ui/DieFace.tsx';
+import { Icon } from '../../ui/Icon.tsx';
 import { PlayerBadge } from '../../ui/PlayerBadge.tsx';
 import { Sign } from '../../ui/Sign.tsx';
 import { DecisionSign } from './DecisionSign.tsx';
+import { DicePanel } from './DicePanel.tsx';
 import { NewsSign } from './NewsSign.tsx';
 import { WheelPanel } from './WheelPanel.tsx';
 
 interface SidePanelProps {
   view: GameView;
-  isLocal: boolean;
+  viewer: Viewer;
   timer?: ReactNode;
+  /** Bez 3D scény se kostky kreslí v panelu. */
+  hasOwnDice?: boolean;
   onChoose: (playerId: string, decisionId: string, optionId: string) => void;
 }
 
 /** Zastavení kola a chvíle, kdy je vidět výsledek. */
 const WHEEL_REST = 0.5;
+const DICE_REST = 0.9;
 
 /** Pravá strana hlavní obrazovky: ukazuje vždy jen to, co se právě děje. */
 export function SidePanel(props: SidePanelProps) {
   const { beat, isPlaying } = useGame();
-  const waiting = isPlaying ? null : shownDecision(props.view, props.isLocal);
+  const waiting = isPlaying ? null : ownDecision(props.view, props.viewer);
   // Podle druhu rozhodnutí se orientuje automatická hra.
   return (
     <div data-waiting={waiting?.kind} data-beat={beat?.kind} className="contents">
@@ -33,7 +39,7 @@ export function SidePanel(props: SidePanelProps) {
   );
 }
 
-function PanelContent({ view, isLocal, timer, onChoose }: SidePanelProps) {
+function PanelContent({ view, viewer, timer, hasOwnDice, onChoose }: SidePanelProps) {
   const text = useText();
   const { beat, beatId, choice, isPlaying } = useGame();
 
@@ -52,30 +58,45 @@ function PanelContent({ view, isLocal, timer, onChoose }: SidePanelProps) {
     return <SpinBoard view={view} spins={beat.spins} title={text(keyOf('hud', 'spins'))} />;
   }
 
-  const decision = isPlaying ? null : shownDecision(view, isLocal);
+  const decision = isPlaying ? null : shownDecision(view, viewer);
   const spin = beat?.kind === 'spin' ? beat : null;
   const choose =
-    isLocal && decision
+    decision && decision === ownDecision(view, viewer)
       ? (optionId: string) => onChoose(decision.playerId, decision.id, optionId)
       : undefined;
-  if (spin || decision?.kind === 'PREP') {
-    // Klíč podle hráče: kolo zůstane na místě od čekání až po výsledek.
-    const playerId = spin?.spins[0]?.playerId ?? decision?.playerId;
-    const seconds = spin ? secondsOf(spin, { isSimultaneous: isSimultaneous(view) }) : 0;
+  if (spin && spin.purpose !== 'MOVE') {
+    const seconds = secondsOf(spin, { isSimultaneous: isSimultaneous(view) }) - WHEEL_REST;
     return (
       <WheelPanel
-        key={`wheel:${playerId}:${view.round}`}
+        key={`wheel:${beatId}`}
         view={view}
-        decision={decision}
         beat={spin}
         beatId={beatId}
-        seconds={seconds - WHEEL_REST}
+        seconds={seconds}
+      />
+    );
+  }
+  if (spin || decision?.kind === 'PREP') {
+    // Klíč podle hráče: karta zůstane na místě od čekání až po výsledek.
+    const [roll] = spin?.spins ?? [];
+    const seconds = spin ? secondsOf(spin, { isSimultaneous: isSimultaneous(view) }) : 0;
+    return (
+      <DicePanel
+        key={`dice:${roll?.playerId ?? decision?.playerId}:${view.round}`}
+        view={view}
+        decision={decision}
+        roll={roll ? { ...roll, key: String(beatId), seconds: seconds - DICE_REST } : null}
+        timer={timer}
+        hasOwnDice={hasOwnDice}
         onChoose={choose}
       />
     );
   }
-  if (!decision) return null;
-  if (decision.kind === 'DREAM' && isLocal) {
+  if (!decision) {
+    const isWaiting = !isPlaying && view.pending.length > 0 && viewer !== 'LOCAL';
+    return isWaiting ? <WaitingBoard view={view} timer={timer} /> : null;
+  }
+  if (decision.kind === 'DREAM' && viewer === 'LOCAL') {
     return (
       <Handoff key={decision.id} view={view} playerId={decision.playerId}>
         <DecisionSign view={view} decision={decision} timer={timer} onChoose={choose} />
@@ -110,14 +131,13 @@ function Handoff({ view, playerId, children }: HandoffProps) {
     <Sign
       title={text('handoff.title', { name: player.name })}
       body={text('handoff.body')}
-      badge={
-        <PlayerBadge color={player.color} seat={player.seat} className="size-[1.5em] text-title" />
-      }
+      icon="star"
+      badge={<PlayerBadge color={player.color} seat={player.seat} className="size-[1.5em]" />}
     >
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="min-h-16 cursor-pointer rounded-button bg-paper px-6 pt-1 font-semibold text-choice text-ink hover:bg-sign-yellow"
+        className="key key-main min-h-18 rounded-button bg-sign-yellow px-6 pt-1 font-extrabold text-choice text-ink"
       >
         {text('handoff.show')}
       </button>
@@ -128,15 +148,15 @@ function Handoff({ view, playerId, children }: HandoffProps) {
 interface SpinBoardProps {
   view: GameView;
   title: string;
-  spins: readonly { playerId: string; value: number }[];
+  spins: readonly Roll[];
 }
 
 /** Hody všech hráčů najednou. */
 function SpinBoard({ view, title, spins }: SpinBoardProps) {
   return (
-    <Sign title={title} icon="wheel">
+    <Sign title={title} icon="dice">
       <ul className="grid grid-cols-2 gap-2.5">
-        {spins.map(({ playerId, value }) => {
+        {spins.map(({ playerId, value, dice }) => {
           const player = view.players.find((candidate) => candidate.id === playerId);
           return (
             <li
@@ -147,10 +167,47 @@ function SpinBoard({ view, title, spins }: SpinBoardProps) {
               <span className="min-w-0 flex-1 truncate pt-1 font-semibold text-body">
                 {player?.name}
               </span>
-              <span className="pt-1 font-extrabold text-title tabular-nums">{value}</span>
+              {player && dice && (
+                <span className="flex gap-1 text-choice">
+                  <DieFace value={dice[0]} color={player.color} />
+                  <DieFace value={dice[1]} color={player.color} />
+                </span>
+              )}
+              <span className="w-[1.3em] pt-1 text-right font-extrabold text-title tabular-nums">
+                {value}
+              </span>
             </li>
           );
         })}
+      </ul>
+    </Sign>
+  );
+}
+
+/** Kdo ještě vybírá. Co vybírá, se neprozradí. */
+function WaitingBoard({ view, timer }: { view: GameView; timer: ReactNode }) {
+  const text = useText();
+  const waiting = new Set(view.pending.map((decision) => decision.playerId));
+  const players = view.players.filter((player) => player.control === 'HUMAN');
+  return (
+    <Sign title={text('hud.waiting')} icon="card" timer={timer}>
+      <ul className="flex flex-col gap-2">
+        {players.map(({ id, name, color, seat }) => (
+          <li
+            key={id}
+            className="flex items-center gap-3 rounded-button bg-paper px-3 py-1.5 text-body text-ink"
+          >
+            <PlayerBadge color={color} seat={seat} />
+            <span className="min-w-0 flex-1 truncate pt-1 font-semibold">{name}</span>
+            <span className="pt-1 text-detail text-ink-soft">
+              {text(waiting.has(id) ? 'hud.choosing' : 'hud.done')}
+            </span>
+            <Icon
+              name={waiting.has(id) ? 'card' : 'check'}
+              className={`size-[1.1em] ${waiting.has(id) ? 'choosing text-sign-blue' : 'text-wealth'}`}
+            />
+          </li>
+        ))}
       </ul>
     </Sign>
   );

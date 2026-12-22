@@ -1,13 +1,26 @@
 import { useMemo } from 'react';
+import { PLAYER_COLORS } from '../../ui/players.ts';
 import { GameScene } from '../GameScene.tsx';
+import { HOUSE_IDS } from '../houses/model.ts';
 import { SceneReady } from '../SceneReady.tsx';
 import { sceneClock } from '../stage/clock.ts';
 import type { Quality } from '../stage/quality.ts';
-import { useStage } from '../stage/store.ts';
+import { type DiceView, useStage } from '../stage/store.ts';
 import { fixtures } from './fixtures.ts';
+import { HouseShowroom } from './HouseShowroom.tsx';
 import { Overload } from './Overload.tsx';
 import { SceneStats } from './SceneStats.tsx';
 import { Showroom } from './Showroom.tsx';
+
+/** Které domy ukazuje výstavka: všechny, nebo tři zblízka. */
+const HOUSE_ROOMS: Readonly<Record<string, readonly string[]>> = {
+  'houses-1': HOUSE_IDS,
+  'houses-2': HOUSE_IDS.slice(0, 3),
+  'houses-3': HOUSE_IDS.slice(3, 6),
+  'houses-4': HOUSE_IDS.slice(6, 9),
+  'houses-5': HOUSE_IDS.slice(9),
+  'houses-evening': HOUSE_IDS,
+};
 
 /** Pevné stavy scény pro snímky: /dev/scene?fixture=<název>&time=<sekundy>&quality=<úroveň>. */
 export default function DevScene() {
@@ -23,33 +36,50 @@ export default function DevScene() {
     const state = build();
     useStage.setState({
       cars: state.cars,
+      houses: state.houses,
       shot: state.shot,
       progress: state.progress,
       activeIds: state.activeIds,
       quality: (params.get('quality') as Quality | null) ?? 'high',
       isQualityAuto: false,
+      dice: diceFrom(params.get('dice')),
     });
     return state;
   }, []);
 
   if (!fixture) return <Blank />;
-  const isShowroom = window.location.search.includes('fixture=vehicles');
-  const stand = isShowroom ? fixture.traffic.layout['COUNTRY:08'] : undefined;
+  const name = new URLSearchParams(window.location.search).get('fixture') ?? '';
+  const stand = fixture.traffic.layout['COUNTRY:08'];
+  const homes = HOUSE_ROOMS[name];
   const isOverloaded = window.location.search.includes('broken-overload');
   return (
-    <div className="h-dvh w-dvw">
+    <main className="h-dvh w-dvw">
       <GameScene board={fixture.board} traffic={fixture.traffic} seats={fixture.cars.length}>
         <SceneReady />
         <SceneStats />
         {isOverloaded && <Overload />}
-        {stand && <Showroom x={stand.x + 3.2} z={stand.z} />}
+        {stand && name === 'vehicles' && <Showroom x={stand.x + 3.2} z={stand.z} />}
+        {stand && homes && <HouseShowroom x={stand.x + 3.2} z={stand.z} houseIds={homes} />}
       </GameScene>
-    </div>
+    </main>
   );
+}
+
+/** `dice=teal` čeká na hod, `dice=teal-5-4` ukáže výsledek. */
+function diceFrom(value: string | null): DiceView | null {
+  const [name, first, second] = (value ?? '').split('-');
+  const color = PLAYER_COLORS.find((candidate) => candidate === name);
+  if (!color) return null;
+  const values = first && second ? ([Number(first), Number(second)] as const) : null;
+  return { key: 'dev', color, values, seconds: 0 };
 }
 
 /** Schválně prázdné plátno: skript na snímky ho musí poznat jako chybu. */
 function Blank() {
   window.__sceneReady = true;
-  return <canvas className="h-dvh w-dvw" />;
+  return (
+    <main>
+      <canvas className="h-dvh w-dvw" />
+    </main>
+  );
 }

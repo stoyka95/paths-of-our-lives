@@ -34,7 +34,7 @@ function SingleNews({ view, item }: { view: GameView; item: NewsItem }) {
   const { title, detail, icon, isBig } = describeNews(text, view, item);
   const player = view.players.find((candidate) => candidate.id === item.playerId);
   const badge = player && (
-    <PlayerBadge color={player.color} seat={player.seat} className="size-[1.5em] text-title" />
+    <PlayerBadge color={player.color} seat={player.seat} className="size-[1.5em]" />
   );
   const byPlayer = mergeChanges(item.changes);
   return (

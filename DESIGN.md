@@ -159,7 +159,7 @@ Každý úsek je `CatmullRomCurve3` typu `centripetal` s těmito body `[x, z]`:
 | `COUNTRY` |      16 | [212,152] [190,144] [168,150] [148,162] [126,160] [106,150] [86,158] |
 | `COAST`   |      13 | [86,158] [66,166] [44,160] [22,166] [4,158]                          |
 
-Tyto body jsou spočítané: rozteč políček vychází 6,1 až 8,9 jednotky, nejmenší poloměr zatáčky 7 a úseky, které na sebe nenavazují, mají mezi osami víc než 13 jednotek. Test rozvržení hlídá rozteč 6 až 9, poloměr nejméně 6 a odstup nejméně 12.
+Tyto body jsou spočítané: rozteč políček vychází 6,1 až 9 jednotek, nejmenší poloměr zatáčky 7 a úseky, které na sebe nenavazují, mají mezi osami víc než 13 jednotek. Test rozvržení hlídá rozteč 6 až 9, poloměr nejméně 6 a odstup nejméně 12.
 
 Středy políček leží na křivce ve stejné vzdálenosti podle délky oblouku. Poslední políčko úseku je na jeho konci. Uzel `START` leží v [14,120]. V turbu se vynechaná políčka nezobrazí a auto úsekem projede; `COUNTRY` má 5 políček rovnoměrně.
 

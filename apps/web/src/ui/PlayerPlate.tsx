@@ -40,7 +40,7 @@ export function PlayerPlate(props: PlayerPlateProps) {
       className="plate flex min-w-0 items-stretch rounded-plate border-2 border-ink bg-paper text-left text-ink text-value"
     >
       <span
-        className="flex w-[2em] shrink-0 flex-col items-center justify-center gap-[0.15em] rounded-l-[4px]"
+        className="flex w-[2em] shrink-0 flex-col items-center justify-center gap-[0.15em] rounded-l-[8px]"
         style={{ background: band, color: onBand }}
       >
         <PlayerBadge color={color} seat={seat} className="size-[1.45em]" />

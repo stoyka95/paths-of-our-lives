@@ -9,19 +9,42 @@ export interface PillarLook {
   name: TextKey;
   /** Třída s barvou pilíře. */
   tone: string;
+  /** Barva štítku se ziskem. */
+  pill: string;
   unit: string;
 }
 
 export const PILLARS = {
-  cash: { icon: 'coin', name: 'pillar.cash', tone: 'text-wealth', unit: 'K' },
-  happiness: { icon: 'heart', name: 'pillar.happiness', tone: 'text-happiness', unit: '' },
-  knowledge: { icon: 'book', name: 'pillar.knowledge', tone: 'text-knowledge', unit: '' },
-  tokens: { icon: 'token', name: 'pillar.tokens', tone: 'text-sign-blue', unit: '' },
+  cash: { icon: 'coin', name: 'pillar.cash', tone: 'text-wealth', pill: 'bg-wealth', unit: 'K' },
+  happiness: {
+    icon: 'heart',
+    name: 'pillar.happiness',
+    tone: 'text-happiness',
+    pill: 'bg-happiness',
+    unit: '',
+  },
+  knowledge: {
+    icon: 'book',
+    name: 'pillar.knowledge',
+    tone: 'text-knowledge',
+    pill: 'bg-knowledge',
+    unit: '',
+  },
+  tokens: {
+    icon: 'token',
+    name: 'pillar.tokens',
+    tone: 'text-sign-blue',
+    pill: 'bg-sign-blue',
+    unit: '',
+  },
 } as const satisfies Record<string, PillarLook>;
 
 export type PillarKey = keyof typeof PILLARS;
 
 const ORDER: readonly PillarKey[] = ['cash', 'happiness', 'knowledge', 'tokens'];
+
+const PILL =
+  'flex items-center gap-[0.35em] rounded-full border-2 px-[0.6em] py-[0.08em] font-bold leading-snug';
 
 interface EffectsProps {
   effect: Effect;
@@ -29,24 +52,26 @@ interface EffectsProps {
   className?: string;
 }
 
-/** Dopady volby nebo události: ikona, znaménko, číslo. */
+/** Dopady volby nebo události. Zisk je plný barevný štítek, cena jen obrys. */
 export function Effects({ effect, loans = 0, className = '' }: EffectsProps) {
   const text = useText();
   const shown = ORDER.filter((key) => effect[key]);
   if (shown.length === 0 && loans === 0) return null;
   return (
-    <span className={`flex flex-wrap items-center gap-x-5 gap-y-1 tabular-nums ${className}`}>
+    <span className={`flex flex-wrap items-center gap-1.5 tabular-nums ${className}`}>
       {shown.map((key) => {
-        const { icon, name, tone, unit } = PILLARS[key];
+        const { icon, name, tone, pill, unit } = PILLARS[key];
+        const value = effect[key] ?? 0;
+        const look = value > 0 ? `${pill} border-transparent text-paper` : `border-current ${tone}`;
         return (
-          <span key={key} className={`flex items-center gap-1.5 font-bold ${tone}`}>
+          <span key={key} className={`${PILL} ${look}`}>
             <Icon name={icon} label={text(name)} className="size-[1.05em]" />
-            <span className="pt-[0.12em]">{signed(effect[key] ?? 0, unit)}</span>
+            <span className="pt-[0.12em]">{signed(value, unit)}</span>
           </span>
         );
       })}
       {loans !== 0 && (
-        <span className="flex items-center gap-1.5 font-bold text-ink">
+        <span className={`${PILL} border-current text-ink`}>
           <Icon name="loan" label={text('pillar.loans')} className="size-[1.05em]" />
           <span className="pt-[0.12em]">{signed(loans)}</span>
         </span>

@@ -31,11 +31,11 @@ export function World({ board, seats }: { board: Board; seats: number }) {
   const water = useMemo(() => waterGeometry(), []);
   const road = useMemo(() => roadGeometry(board, seats <= SMALL_TABLE ? 2 : 4), [board, seats]);
   const buildings = useMemo(
-    () => [...city.kits].map(([name, kit]) => ({ name, geometry: kit.build() })),
+    () => [...city.kits].map(([name, kit]) => ({ name, geometry: kit.build({ isStill: true }) })),
     [city],
   );
 
-  const details = useMemo(() => city.details.build(), [city]);
+  const details = useMemo(() => city.details.build({ isStill: true }), [city]);
 
   return (
     <group>

@@ -6,7 +6,8 @@ Tento dokument je jediný zdroj pravdy pro herní logiku. Vychází z `paths_of_
 
 - Peníze jsou celá čísla v tisících (`50` znamená 50K). Štěstí (H), Znalosti (K) a žetony jsou celá čísla.
 - Procenta se počítají jedinou funkcí: `pct(x, p) = floor((x * p + 50) / 100)`. Více úprav se aplikuje postupně v uvedeném pořadí a po každé se zaokrouhlí.
-- `spin()` vrací celé číslo 1 až 10 s rovnoměrným rozdělením.
+- `spin()` je kolo štěstí: celé číslo 1 až 10 s rovnoměrným rozdělením. Točí se jen ve zvláštních chvílích (povýšení, dítě, loterie, důchod, náhodné bonusy).
+- `dice()` je součet dvou šestistěnných kostek, tedy 2 až 12, nejčastěji 7. Určuje pohyb po mapě.
 - **Kolo** (`round`) je úsek, ve kterém každý hráč odehraje právě jeden tah.
 - **Komorní režim** platí pro 2 až 4 hráče, **párty režim** pro 5 až 8. `n` je počet hráčů, boti se počítají.
 - „Zisk K" vždy prochází funkcí `gainK`, která ho při trendu Technologický skok zdvojnásobí. H se nikdy nenásobí.
@@ -21,7 +22,7 @@ Tento dokument je jediný zdroj pravdy pro herní logiku. Vychází z `paths_of_
 
 | Cesta                 |               Školné | Trasa      | Co hráč získá                                                              |
 | :-------------------- | -------------------: | :--------- | :------------------------------------------------------------------------- |
-| Práce `JOB` (výchozí) |                    0 | 10 políček | ihned profese z oboru `DIRECT` (výběr ze 2) na úrovni 2, +1 žeton, +2 H    |
+| Práce `JOB` (výchozí) |                    0 | 10 políček | ihned profese z oboru `DIRECT` (výběr ze 2) na úrovni 1, +1 žeton, +2 H    |
 | Odborný kurz `COURSE` |                  40K | 10 políček | na konci +4 K a profese z oboru `COURSE` (výběr ze 2) na úrovni 2          |
 | Univerzita `UNI`      | podle oboru (kap. 9) | 14 políček | na konci +5 K, titul a profese ze zvoleného oboru (výběr ze 2) na úrovni 1 |
 
@@ -49,30 +50,30 @@ Plán je orientovaný graf. Trasa je zapsaná po úsecích, zleva doprava. Kódy
 | `JOB`     | Práce                              |    10 | `P A E A C P A H A L`                 | CITY1             |
 | `COURSE`  | Odborný kurz                       |    10 | `A1 P A1 E A1 H A1 P A1 Sg`           | CITY1             |
 | `UNI`     | Univerzita                         |    14 | `A1 A2 E A1 P A2 F A1 L A2 P A1 E Sg` | CITY1             |
-| `CITY1`   | Centrum města                      |    15 | `A H P C A E F A P L A H C A Sw`      | CITY2             |
+| `CITY1`   | Centrum města                      |    20 | `A H P C A E F A P L A H C A E P A H C Sw` | CITY2             |
 | `CITY2`   | Finanční čtvrť                     |    11 | `P A E H A F C P A L Sr`              | FAMILY nebo URBAN |
-| `FAMILY`  | Rodinné předměstí                  |    16 | `F A H P F A E F A P H F A L F A`     | MID               |
-| `URBAN`   | Městský okruh a technologický park |    16 | `C A P L A C E A P C A H E A C A`     | MID               |
+| `FAMILY`  | Rodinné předměstí                  |    19 | `F A H P F A E F A P H F A L F A P H A` | MID               |
+| `URBAN`   | Městský okruh a technologický park |    19 | `C A P L A C E A P C A H E A C A P H A` | MID               |
 | `MID`     | Příměstí                           |     9 | `P A H E A C P A Sl`                  | STUDY nebo WORK   |
 | `STUDY`   | Pozdní studium                     |     8 | `A1 A2 P A1 E A2 A1 Sg`               | COUNTRY           |
 | `WORK`    | Pokračování v práci                |     5 | `A P C A E`                           | COUNTRY           |
-| `COUNTRY` | Venkov                             |    16 | `A P F H A E A C P L A H F A E A`     | COAST             |
+| `COUNTRY` | Venkov                             |    21 | `A P F H A E A C P L A H F A E A A E P H A` | COAST             |
 | `COAST`   | Pobřeží                            |    13 | `P A H F A C P A L E A P Sx`          | konec             |
 
 Zastávky: `Sg` promoce (`GRADUATION`), `Sw` svatba (`WEDDING`), `Sr` volba okruhu (`ROUTE`), `Sl` celoživotní vzdělávání (`LEARNING`), `Sx` důchod (`RETIREMENT`).
 
 ```text
              JOB (10) ------------+
-START ------ COURSE (10) ---------+--> CITY1 (15) --> CITY2 (11) --+
+START ------ COURSE (10) ---------+--> CITY1 (20) --> CITY2 (11) --+
              UNI (14) ------------+                                |
                                                                    |
         +------------------------- ROUTE --------------------------+
         |
-        +--> FAMILY (16) --+--> MID (9) --> LEARNING --+--> STUDY (8) --+--> COUNTRY (16) --> COAST (13) = důchod
-        +--> URBAN (16) ---+                           +--> WORK (5) ---+
+        +--> FAMILY (19) --+--> MID (9) --> LEARNING --+--> STUDY (8) --+--> COUNTRY (21) --> COAST (13) = důchod
+        +--> URBAN (19) ---+                           +--> WORK (5) ---+
 ```
 
-Nejkratší cesta má 95 políček, nejdelší 102. Celý graf má 143 políček a uzel `START`, který nic nedělá.
+Nejkratší cesta má 108 políček, nejdelší 115. Celý graf má 159 políček a uzel `START`, který nic nedělá.
 
 **Křižovatka** je každý `STOP` a každé první políčko úseku, kde se cesty spojují (`CITY1`, `MID`, `COUNTRY`). Pojem používá perk Dobrodruh.
 
@@ -118,8 +119,8 @@ Limity jsou v konfiguraci místnosti a dají se vypnout pro hru na jednom zaří
 
 ## 5. Pohyb
 
-1. `krok = spin()`.
-2. Za 1 žeton může hráč výsledek změnit o +1 nebo -1 (nejméně na 1, nejvýš na 11), nebo jednou hodit znovu. V jednom tahu lze utratit nejvýš 1 žeton. Po novém hodu už výsledek upravit nejde. Výchozí: beze změny.
+1. `krok = dice()`.
+2. Za 1 žeton může hráč výsledek změnit o +1 nebo -1 (na 1 až 13), nebo jednou hodit znovu. V jednom tahu lze utratit nejvýš 1 žeton. Po novém hodu už výsledek upravit nejde. Výchozí: beze změny.
 3. V Závěrečné rovince (kap. 13) se výsledek po úpravě násobí dvěma.
 4. Vozidlo jede po jednom políčku. Průjezd i zastavení na `PAYDAY` vyplatí výplatu (kap. 6).
 5. Na políčku `STOP` pohyb vždy končí a zbylé kroky propadají.
@@ -268,13 +269,13 @@ Po vyhodnocení celé dávky: stojí-li na stejném políčku dva a více aktivn
 
 | Obor                         | Id       | Školné | Trvalý bonus, dokud hráč pracuje v oboru                                           |
 | :--------------------------- | :------- | -----: | :--------------------------------------------------------------------------------- |
-| Medicína a zdravotnictví     | `MED`    |   180K | +1 H a +1 K při každé výplatě, kde je `paydays` dělitelné 3                        |
-| Technologie a inženýrství    | `TECH`   |   120K | flexibilní tempo 90 % platu místo 80 %; +30K na začátku Technologického skoku      |
-| Ekonomie, právo a management | `ECON`   |   140K | prodej nemovitostí bance za 110 %                                                  |
+| Medicína a zdravotnictví     | `MED`    |   200K | +1 H a +1 K při každé výplatě, kde je `paydays` dělitelné 3                        |
+| Technologie a inženýrství    | `TECH`   |   110K | flexibilní tempo 90 % platu místo 80 %; +30K na začátku Technologického skoku      |
+| Ekonomie, právo a management | `ECON`   |   130K | prodej nemovitostí bance za 110 %                                                  |
 | Umění, design a média        | `ART`    |   140K | při výplatě `spin()`: 9 a 10 znamená +50K a +1 H; povýšení +1 H                    |
 | Věda, příroda a vzdělávání   | `SCI`    |   140K | +1 K při každé výplatě, kde `paydays` není dělitelné 3; solární panely za polovinu |
 | Odborné kurzy a řemesla      | `COURSE` |    40K | může si založit firmu (kap. 8.4)                                                   |
-| Přímá praxe                  | `DIRECT` |      0 | žádný; náskok dává start na úrovni 2                                               |
+| Přímá praxe                  | `DIRECT` |      0 | žádný; náskok dává plat od prvního kola                                             |
 
 Pozdní studium stojí vždy 100K. Bonus oboru závisí na oboru **aktuální profese**, ne na počtu titulů.
 
@@ -547,7 +548,7 @@ Trendy se v závěru ignorují. Postup:
 1. **Majetek:** všechny domy se prodají bance za tržní cenu (obor `ECON` 110 %). `čisté jmění = hotovost + domy - splátky půjček`.
 2. **Rodina:** +1 H za partnera, za každé dítě a za každého mazlíčka.
 3. **Sny:** vyhodnotí se podmínky z kapitoly 12.
-4. **Body pilířů:** `W = floor(čisté jmění / 20)` (i záporné), `H = Štěstí`, `K = Znalosti`. 1 bod Štěstí nebo Znalostí má tedy hodnotu 20K.
+4. **Body pilířů:** `W = floor(čisté jmění / 25)` (i záporné), `H = Štěstí`, `K = Znalosti`. 1 bod Štěstí nebo Znalostí má tedy hodnotu 25K.
 5. **Ocenění** v každém pilíři, podle čistého jmění, H a K:
    - 2 až 4 hráči: Hvězda +8 bodů nejlepšímu.
    - 5 až 8 hráčů: Zlato +8, Stříbro +5, Bronz +3. Hodnoty se řadí bez mezer (po dvou zlatých následuje stříbro).
@@ -558,58 +559,52 @@ Trendy se v závěru ignorují. Postup:
 
 **Týmový mód** (4, 6 nebo 8 hráčů): dvojice sedí na místech `i` a `i + n/2`. Hraje se beze změny, ocenění se udělují jednotlivcům a vyhrává dvojice s vyšším součtem skóre.
 
-**Příklad.** Hotovost 640K, dům koupený za 160K před 10 koly se solárními panely, 1 půjčka, H 41, K 30, partner a 2 děti. Dům: `pct(160, 120) + pct(160, 40) = 192 + 64 = 256`. Čisté jmění `640 + 256 - 60 = 836`, tedy W = 41. H = 41 + 3 = 44. K = 30. Základ je 115 bodů, k němu se přičtou ocenění a sen.
+**Příklad.** Hotovost 640K, dům koupený za 160K před 10 koly se solárními panely, 1 půjčka, H 41, K 30, partner a 2 děti. Dům: `pct(160, 120) + pct(160, 40) = 192 + 64 = 256`. Čisté jmění `640 + 256 - 60 = 836`, tedy W = 33. H = 41 + 3 = 44. K = 30. Základ je 107 bodů, k němu se přičtou ocenění a sen.
 
 ## 16. Vyvážení
 
-Čísla v tomto dokumentu prošla jednorázovou simulací s jednoduchými boty. Výsledky (4000 partií na každý počet hráčů, strategie 6000 partií):
+Čísla hlídá `pnpm balance`: 21 000 partií vyrovnaných botů, asi 45 sekund, stejné semínko dá stejný výsledek. Poslední měření s pohybem na dvě kostky:
 
-| Ukazatel                           | 2 hráči | 4 hráči | 8 hráčů |
-| :--------------------------------- | ------: | ------: | ------: |
-| Průměrný počet kol                 |    22,0 |    23,2 |    22,5 |
-| Průměr bodů Bohatství              |    58,6 |    58,7 |    58,8 |
-| Průměr bodů Štěstí                 |    41,4 |    44,2 |    45,2 |
-| Průměr bodů Znalostí               |    31,9 |    32,1 |    31,6 |
-| Průměrné skóre                     |   150,9 |   147,5 |   148,1 |
-| Rozdíl prvního a posledního        |    20,4 |    36,3 |    48,5 |
-| Hráči, kteří si někdy půjčili (%)  |      67 |      67 |      67 |
-| Výhry strategie „jen peníze" (%)   |    45,5 |    23,1 |    10,9 |
-| Výhry strategie „jen štěstí" (%)   |    41,1 |    19,6 |     7,8 |
-| Výhry strategie „jen znalosti" (%) |    54,0 |    27,8 |    14,1 |
-| Výhry vyrovnané strategie (%)      |    53,3 |    27,4 |    13,9 |
-| Férový podíl výher (%)             |      50 |      25 |    12,5 |
+| Ukazatel                            | 2 hráči | 4 hráči | 8 hráčů |
+| :---------------------------------- | ------: | ------: | ------: |
+| Průměrný počet kol                  |    19,3 |    20,0 |    19,7 |
+| Průměr bodů Bohatství               |    54,6 |    52,9 |    53,3 |
+| Průměr bodů Štěstí                  |    31,7 |    35,4 |    36,0 |
+| Průměr bodů Znalostí                |    29,9 |    29,6 |    29,2 |
+| Průměrné skóre                      |   133,8 |   129,1 |   130,0 |
+| Náskok prvního před druhým          |    21,4 |    14,2 |    10,4 |
+| První dva dělí nejvýš 10 bodů (%)   |      30 |      47 |      61 |
+| Vítěz nevedl po 12. kole (%)        |      35 |      58 |      70 |
+| Hráči, kteří si někdy půjčili (%)   |      48 |      48 |      49 |
+| Výhry strategie „jen peníze" (%)    |      29 |       9 |       3 |
+| Výhry strategie „jen štěstí" (%)    |      45 |      22 |       9 |
+| Výhry strategie „jen znalosti" (%)  |      34 |      13 |       4 |
+| Férový podíl výher (%)              |      50 |      25 |    12,5 |
 
 Dopady jednotlivých voleb v duelu, kde je 50 % ideál:
 
 | Volba              | Podíl výher                                        |
 | :----------------- | :------------------------------------------------- |
-| Start              | práce 53 %, kurz 50 %, univerzita 49 %             |
-| Obor na univerzitě | MED 52 %, TECH 46 %, ECON 48 %, ART 52 %, SCI 45 % |
-| Svatba             | ano 49 %, ne 52 %                                  |
-| Okruh              | předměstí 49 %, město 53 %                         |
-| Pozdní studium     | ano 51 %, ne 50 %                                  |
+| Start              | práce 48 %, kurz 50 %, univerzita 53 %             |
+| Obor na univerzitě | MED 54 %, TECH 45 %, ECON 44 %, ART 53 %, SCI 54 % |
+| Svatba             | ano 48 %, ne 52 %                                  |
+| Okruh              | předměstí 50 %, město 50 %                         |
+| Pozdní studium     | ano 52 %, ne 48 %                                  |
 
-Napínavost (4000 partií na každý počet hráčů):
+**Přijatelná pásma**, mimo která `pnpm balance` skončí chybou: v duelu každá startovní cesta 43 až 57 % výher, žádná strategie zaměřená na jeden pilíř nad 57 %, průměry pilířů se neliší víc než dvojnásobně, délka 18 až 27 kol a v turbu nejvýš 22. Napínavost: v duelu vítěz nevedl po 12. kole v 30 až 50 % partií, ve 4 hráčích v 50 až 75 %.
 
-| Ukazatel                                  | 2 hráči | 4 hráči | 8 hráčů |
-| :---------------------------------------- | ------: | ------: | ------: |
-| Vítěz nevedl v polovině partie (kolo 12)  |    40 % |    64 % |    74 % |
-| Vítěz nevedl krátce před koncem (kolo 18) |    37 % |    61 % |    71 % |
-| První dva dělí nejvýš 10 bodů             |    30 % |    49 % |    61 % |
+**Odhad délky** (nezměřený, předpokládá průměrný tah 25 s, v párty režimu 45 s na kolo): 2 hráči asi 16 minut, 4 hráči asi 34 minut, 8 hráčů asi 15 minut, turbo asi 12 minut.
 
-**Přijatelná pásma** pro test vyvážení (úkol v `TASKS.md`): v duelu každá startovní cesta 43 až 57 % výher, žádná strategie zaměřená na jeden pilíř nad 57 %, průměry pilířů se neliší víc než dvojnásobně, délka 18 až 27 kol. Napínavost: v duelu vítěz nevedl v polovině v 30 až 50 % partií, ve 4 hráčích v 50 až 75 %.
-
-**Odhad délky** (nezměřený, předpokládá průměrný tah 25 s, v párty režimu 45 s na kolo): 2 hráči asi 18 minut, 4 hráči asi 39 minut, 8 hráčů asi 17 minut, turbo asi 14 minut.
-
-**Co simulace nepokrývá:** prodej domů mezi hráči, výměnu koníčků, odmítání projektů, týmový mód, chaos mód, náročnější ekonomiku, škádlivé karty, žetonovou variantu flexibilního tempa a sdílené pořadí příjezdu. Loterii hráli všichni a partneři projektů i svěřenci mentorů byli náhodní. Boti nejsou lidé, takže čísla ověří až skutečné hraní.
+**Na co si dát pozor:** splnění snů se silně liší (dva tituly a flexibilní život skoro vždy, zvěřinec a velká rodina kolem 4 %), protože boti některé sny neumějí sledovat. Boti nejsou lidé, takže čísla ověří až skutečné hraní.
 
 ## 17. Rozhodnutí nad rámec původního zadání
 
 | Téma                                    | Rozhodnutí                               | Důvod                                    |
 | :-------------------------------------- | :--------------------------------------- | :--------------------------------------- |
 | Souběžná nabídka domu                   | nerozhoduje rychlost, ale nejnižší jmění | latence sítě by jinak vybírala vítěze    |
+| Pohyb dvěma kostkami místo kola         | hod je zajímavější, kolo zůstává na zvláštní chvíle | přání uživatele 22. 12. 2026; kvůli rychlejšímu pohybu má plán o 16 políček víc |
 | Růst cen domů                           | 2 % za kolo, nejvýš 25 %                 | bez růstu by se brzký nákup nevyplatil   |
-| Praxe a kurz začínají na úrovni 2       | náskok oproti univerzitě                 | bez toho vyhrávala univerzita 76 % duelů |
+| Kurz začíná na úrovni 2                 | náskok oproti univerzitě                 | bez toho vyhrávala univerzita 76 % duelů |
 | Děti stojí 5K při výplatě               | trvalý kompromis peníze a Štěstí         | jinak by rodina neměla nevýhodu          |
 | Rodina nabízí výběr dítě, mazlíček, nic | místo náhodného přidělení                | hráč nemá dostat dítě proti své vůli     |
 | Křižovatka zahrnuje i spojení cest      | víc příležitostí pro Dobrodruha          | samotných zastávek je málo               |

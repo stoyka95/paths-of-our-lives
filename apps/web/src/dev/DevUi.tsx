@@ -10,8 +10,10 @@ import {
 } from '@paths/engine';
 import { type ReactNode, useMemo, useState } from 'react';
 import { DecisionSign } from '../screens/table/DecisionSign.tsx';
+import { DicePanel } from '../screens/table/DicePanel.tsx';
 import { ChoiceButton } from '../ui/ChoiceButton.tsx';
 import { DayArc } from '../ui/DayArc.tsx';
+import { FlatDice } from '../ui/FlatDice.tsx';
 import { PlayerPlate } from '../ui/PlayerPlate.tsx';
 import { PLAYER_COLORS } from '../ui/players.ts';
 import { Sign } from '../ui/Sign.tsx';
@@ -63,7 +65,11 @@ export default function DevUi() {
         <div className="columns-3 gap-6">
           {samples.map(({ view, decision }) => (
             <div key={decision.kind} className="mb-6 break-inside-avoid">
-              <DecisionSign view={view} decision={decision} onChoose={noop} />
+              {decision.kind === 'PREP' ? (
+                <DicePanel view={view} decision={decision} roll={null} onChoose={noop} />
+              ) : (
+                <DecisionSign view={view} decision={decision} onChoose={noop} />
+              )}
             </div>
           ))}
         </div>
@@ -118,6 +124,12 @@ function Parts() {
           isShort
           status="CHOOSING"
         />
+      </Row>
+      <Row>
+        <FlatDice color="teal" roll={null} onThrow={noop} />
+        <FlatDice color="red" roll={{ key: 'dev', values: [6, 3], seconds: 0 }} />
+        <FlatDice color="yellow" roll={{ key: 'dev', values: [1, 2], seconds: 0 }} />
+        <FlatDice color="blue" roll={{ key: 'dev', values: [4, 5], seconds: 0 }} />
       </Row>
       <Row>
         <Sign

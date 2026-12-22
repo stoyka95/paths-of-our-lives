@@ -46,7 +46,7 @@ Obsah v této fázi: **startovní sada** (4 profese na obor, aby v komorním re�
 - [x] **T1.3 [S] Startovní obsah.** Data startovní sady a úseky mapy z R 3. Závisí: T1.1.
   - DoD: test jedinečných id a shody čísel s tabulkami v `RULES.md`.
 - [x] **T1.4 [S] Stavba grafu.** Sestavení `Board` z úseků, křižovatky, turbo varianta. Závisí: T1.3.
-  - DoD: 143 políček a `START`; nejkratší cesta 95, nejdelší 102; každé políčko vede do cíle.
+  - DoD: 159 políček a `START`; nejkratší cesta 108, nejdelší 115; každé políčko vede do cíle.
 - [x] **T1.5 [A] Kostra automatu.** Fáze z R 4, `apply`, `Decision`, `TIMEOUT`, dávky pro oba režimy, rozhodnutí zatím prázdná. Závisí: T1.4.
   - DoD: partie 2 i 8 hráčů projde koly jen přes `TIMEOUT`; neplatná akce vrátí `RuleError` a stav nezmění.
 - [x] **T1.6 [S] Pohyb a žetony.** R 5, `previewMoves`. Závisí: T1.5.
@@ -215,6 +215,8 @@ Obsah v této fázi: **startovní sada** (4 profese na obor, aby v komorním re�
 
 Přání uživatele z 22. 12. 2026: po dokončení verze 1.0 špičková grafika (vzory Cities: Skylines, Manor Lords, The Game of Life 2) a rozsáhlejší, delší hra. Ovládání zůstane stejně jednoduché. Hra běží v prohlížeči na integrované grafice, proto se vzorům blíží stylem, světlem a detaily, ne počtem polygonů.
 
+- [ ] **T6.0 [A] Revize a plán vylepšení.** Projít celou hru (grafika, animace, přehlednost, zážitek) na TV, mobilu i jednom zařízení a sepsat plán na profesionální úroveň. Závisí: KB5.
+  - DoD: nálezy se snímky a prioritou, z nich nové úkoly fáze 6; pokračuje se bez čekání.
 - [ ] **T6.1 [A] Návrh velké verze.** Co se prodlouží a čím (větší mapa, víc životních etap, nové události), jak dlouhá má partie být a jak zůstane jednoduchá. Závisí: KB5.
   - DoD: nové kapitoly v `RULES.md` a `DESIGN.md`, vyvážení ověřené simulací, volba krátké i dlouhé hry; uživatel návrh schválil.
 - [ ] **T6.2 [A] Světlo a materiály.** Prostředí pro odrazy, měkčí stíny, obloha s mraky, počasí a roční doby, bohatší povrchy. Závisí: T6.1.

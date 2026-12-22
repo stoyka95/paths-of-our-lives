@@ -8,12 +8,15 @@
     "node": ">=24"
   },
   "scripts": {
+    "balance": "pnpm --filter @paths/balance run balance",
     "dev": "pnpm --parallel --filter @paths/server --filter @paths/web run dev",
     "typecheck": "pnpm -r run typecheck",
     "lint": "biome check --error-on-warnings .",
     "format": "biome check --write .",
     "test": "vitest run",
     "check": "pnpm typecheck && pnpm lint && pnpm test",
+    "host": "pnpm --filter @paths/web run build && pnpm --filter @paths/server run start",
+    "online": "pnpm --filter @paths/screenshots run online",
     "perf": "pnpm --filter @paths/screenshots run perf",
     "play": "pnpm --filter @paths/screenshots run play",
     "shots": "pnpm --filter @paths/screenshots run shots"

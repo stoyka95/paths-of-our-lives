@@ -1,13 +1,7 @@
 import type { BotLevel, PlayerColor, VehicleKind } from '@paths/engine';
 import { z } from 'zod';
+import { MAX_NAME, MAX_PLAYERS, PROTOCOL_VERSION } from './limits.ts';
 import type { GameUpdate } from './updates.ts';
-
-export const PROTOCOL_VERSION = 1;
-export const MAX_NAME = 14;
-export const MAX_PLAYERS = 8;
-/** Bez písmen a číslic, které se pletou při čtení z televize. */
-export const CODE_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
-export const CODE_LENGTH = 5;
 
 const COLORS = [
   'red',
@@ -125,6 +119,8 @@ export interface LobbyState {
   code: string;
   phase: 'LOBBY' | 'PLAYING' | 'FINISHED';
   config: RoomConfig;
+  /** Kdo je příjemce; u obrazovky bez hráče chybí. Po vyhození hráče se může na startu změnit. */
+  you?: string;
   /** Lidé v pořadí, v jakém přišli; boti se usadí za ně. */
   players: LobbyPlayer[];
   bots: LobbyBot[];

@@ -1,0 +1,14 @@
+{
+  "name": "@paths/balance",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "balance": "node src/run.ts",
+    "typecheck": "tsc -p ."
+  },
+  "dependencies": {
+    "@paths/content": "workspace:*",
+    "@paths/engine": "workspace:*"
+  }
+}

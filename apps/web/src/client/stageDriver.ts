@@ -6,15 +6,24 @@ import {
   type NodeId,
   type PlayerView,
 } from '@paths/engine';
-import type { Beat, Change } from '@paths/protocol';
+import { type Beat, type Change, SECONDS } from '@paths/protocol';
 import { sceneClock } from '../scene/stage/clock.ts';
-import { type CarView, type Passenger, type Shot, useStage } from '../scene/stage/store.ts';
+import {
+  type CarView,
+  type DiceView,
+  type HouseView,
+  type Passenger,
+  type Shot,
+  useStage,
+} from '../scene/stage/store.ts';
 import type { Traffic } from '../scene/stage/traffic.ts';
 import { signed } from '../ui/format.ts';
 import type { StageDriver } from './EventPlayer.ts';
-import { progressAt, shownDecision } from './shown.ts';
+import { progressAt, shownDecision, type Viewer } from './shown.ts';
 
 const POPUP_MS = 1800;
+/** Kolik z hodu zbude na přečtení výsledku. */
+const DICE_REST = 0.9;
 
 const passengersOf = (player: PlayerView): Passenger[] => [
   ...(player.partner ? (['PARTNER'] as const) : []),
@@ -30,9 +39,39 @@ const carOf = (player: PlayerView): CarView => ({
   passengers: passengersOf(player),
 });
 
+/** Kdo koupil dřív, je první: podle něj má společný dům dveře. */
+const housesOf = (view: GameView): HouseView[] =>
+  view.players
+    .flatMap(({ seat, color, houses }) =>
+      houses.map(({ houseId, renovation, boughtAtRound }) => ({
+        house: { houseId, seat, color, renovation },
+        boughtAtRound,
+      })),
+    )
+    .sort((a, b) => a.boughtAtRound - b.boughtAtRound)
+    .map(({ house }) => house);
+
 /** Převádí stav hry na to, co má scéna ukazovat: auta, záběr, denní dobu a značky. */
-export function createStageDriver(board: Board, traffic: Traffic, isLocal: boolean): StageDriver {
+export function createStageDriver(board: Board, traffic: Traffic, viewer: Viewer): StageDriver {
   let popupId = 0;
+  let throwId = 0;
+
+  const diceOf = (
+    view: GameView,
+    beat: Beat | null,
+    decision: Decision | null,
+  ): DiceView | null => {
+    const colorOf = (id: string) => view.players.find((player) => player.id === id)?.color ?? 'red';
+    if (!beat && decision?.kind === 'PREP') {
+      return { key: 'wait', color: colorOf(decision.playerId), values: null, seconds: 0 };
+    }
+    if (beat?.kind !== 'spin' || beat.spins.length !== 1) return null;
+    const [roll] = beat.spins;
+    if (!roll?.dice) return null;
+    throwId += 1;
+    const seconds = SECONDS.spin - DICE_REST;
+    return { key: `throw:${throwId}`, color: colorOf(roll.playerId), values: roll.dice, seconds };
+  };
 
   const placeCars = (view: GameView) => {
     traffic.finish();
@@ -41,13 +80,15 @@ export function createStageDriver(board: Board, traffic: Traffic, isLocal: boole
 
   const show = (view: GameView, shot: Shot, focusId: string | null, activeIds: string[]) => {
     const focus = view.players.find((player) => player.id === focusId);
-    const { cars } = useStage.getState();
+    const { cars, houses } = useStage.getState();
     const next = view.players.map(carOf);
+    const nextHouses = housesOf(view);
     useStage.setState({
       shot,
       activeIds,
       // Beze změny posádky se auta nesmí stavět znovu.
       ...(JSON.stringify(cars) === JSON.stringify(next) ? {} : { cars: next }),
+      ...(JSON.stringify(houses) === JSON.stringify(nextHouses) ? {} : { houses: nextHouses }),
       ...(focus ? { progress: progressAt(board, focus.position) } : {}),
     });
   };
@@ -55,11 +96,11 @@ export function createStageDriver(board: Board, traffic: Traffic, isLocal: boole
   return {
     sync(view, beat, choice) {
       placeCars(view);
-      const decision = choice ?? (beat ? null : shownDecision(view, isLocal));
+      const decision = choice ?? (beat ? null : shownDecision(view, viewer));
       const focusId = focusOf(view, beat, decision);
       const shot = shotOf(view, beat, decision, focusId) ?? useStage.getState().shot;
       show(view, shot, focusId, activeOf(view, beat, decision));
-      useStage.setState({ targets: targetsOf(decision) });
+      useStage.setState({ targets: targetsOf(decision), dice: diceOf(view, beat, decision) });
     },
 
     drive(beat, view) {
@@ -75,6 +116,7 @@ export function createStageDriver(board: Board, traffic: Traffic, isLocal: boole
       const target = moves.length === 1 ? moves[0]?.path.at(-1) : undefined;
       useStage.setState({
         targets: [],
+        dice: null,
         ...(target ? { progress: progressAt(board, target) } : {}),
       });
       const plans = traffic.drive(moves, sceneClock.time);
@@ -167,7 +209,11 @@ function shotOf(
   }
   if (beat?.kind === 'news') {
     const [item] = beat.items;
-    if (item?.event.type === 'MET') return { mode: 'TILE', node: item.event.nodeId };
+    const event = item?.event;
+    if (event?.type === 'HOUSE_BOUGHT' || event?.type === 'HOUSE_RENOVATED') {
+      return { mode: 'PLOT', houseId: event.houseId };
+    }
+    if (event?.type === 'MET') return { mode: 'TILE', node: event.nodeId };
     return { mode: 'TILE', node: focus.position };
   }
   if (beat?.kind === 'spin' && beat.purpose !== 'MOVE') return null;

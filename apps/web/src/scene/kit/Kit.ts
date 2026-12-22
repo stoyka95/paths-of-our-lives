@@ -1,5 +1,6 @@
 import {
   BufferGeometry,
+  type Camera,
   Color,
   Float32BufferAttribute,
   Matrix4,
@@ -7,7 +8,9 @@ import {
   Vector3,
 } from 'three';
 
-type Vec = readonly [number, number, number];
+import { hidesNorth, NORTH } from './culling.ts';
+
+export type Vec = readonly [number, number, number];
 
 export interface Paint {
   color: string;
@@ -363,21 +366,54 @@ export class Kit {
     }
   }
 
-  build(): BufferGeometry {
+  /** Svislá plocha otočená k severu, tedy zády ke kameře, která stojí na jihu. */
+  private facesNorth(a: number, b: number, c: number): boolean {
+    const at = (i: number): Vec => [
+      this.positions[i * 3] ?? 0,
+      this.positions[i * 3 + 1] ?? 0,
+      this.positions[i * 3 + 2] ?? 0,
+    ];
+    const [, y, z] = normalOf(at(a), at(b), at(c));
+    return z < -NORTH && y < 0.02;
+  }
+
+  /** Rozdělí trojúhelníky na severní a ostatní. */
+  private sortNorth(faces: readonly number[]): { north: number[]; rest: number[] } {
+    const [north, rest]: [number[], number[]] = [[], []];
+    for (let i = 0; i < faces.length; i += 3) {
+      const [a = 0, b = 0, c = 0] = [faces[i], faces[i + 1], faces[i + 2]];
+      (this.facesNorth(a, b, c) ? north : rest).push(a, b, c);
+    }
+    return { north, rest };
+  }
+
+  /**
+   * `isStill`: geometrie se ve scéně neotáčí, severní stěny proto jdou vynechat, když na ně
+   * kamera nevidí. Leží na začátku a na konci indexu, uprostřed zbude souvislý rozsah.
+   */
+  build({ isStill = false } = {}): BufferGeometry {
     const geometry = new BufferGeometry();
     geometry.setAttribute('position', new Float32BufferAttribute(this.positions, 3));
     geometry.setAttribute('normal', new Float32BufferAttribute(this.normals, 3));
     geometry.setAttribute('color', new Float32BufferAttribute(this.colors, 3));
     geometry.setAttribute('aEffect', new Float32BufferAttribute(this.effects, 2));
-    geometry.setIndex(new Uint32BufferAttribute(this.solid.concat(this.decor), 1));
-    geometry.userData = { casters: this.solid.length };
+    const solid = isStill ? this.sortNorth(this.solid) : { north: [], rest: this.solid };
+    const decor = isStill ? this.sortNorth(this.decor) : { north: [], rest: this.decor };
+    const index = [solid.north, solid.rest, decor.rest, decor.north].flat();
+    geometry.setIndex(new Uint32BufferAttribute(index, 1));
+    geometry.userData = {
+      casters: this.solid.length,
+      southStart: solid.north.length,
+      southCount: solid.rest.length + decor.rest.length,
+    };
     geometry.computeBoundingSphere();
     return geometry;
   }
 }
 
 /**
- * Do mapy stínů pustí jen části, které stín opravdu vrhají (viz `Kit.flat`).
+ * Do mapy stínů pustí jen části, které stín opravdu vrhají (viz `Kit.flat`), a do obrazu
+ * jen stěny, na které kamera může vidět (viz `Kit.build`).
  * Použití: `<mesh geometry={kit.build()} {...castSolids} />`.
  */
 export const castSolids = {
@@ -391,6 +427,11 @@ export const castSolids = {
   ) => geometry.setDrawRange(0, Number(geometry.userData.casters)),
   onAfterShadow: (_: unknown, __: unknown, ___: unknown, ____: unknown, geometry: BufferGeometry) =>
     geometry.setDrawRange(0, Number.POSITIVE_INFINITY),
+  onBeforeRender: (_: unknown, __: unknown, camera: Camera, geometry: BufferGeometry) => {
+    const { southStart, southCount } = geometry.userData;
+    if (hidesNorth(camera)) geometry.setDrawRange(Number(southStart), Number(southCount));
+    else geometry.setDrawRange(0, Number.POSITIVE_INFINITY);
+  },
 };
 
 function normalOf(a: Vec, b: Vec, c: Vec): Vec {

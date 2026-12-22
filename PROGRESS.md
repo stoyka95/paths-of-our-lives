@@ -4,17 +4,26 @@ Slouží k návratu do práce po `/clear`. Drž ho krátký: část **Teď** se 
 
 ## Teď
 
-- **Fáze:** 2, 3D svět a lokální hra
-- **Další úkol:** T2.9
-- **Rozpracováno:** nic
-- **Stav `pnpm check`:** prochází, 121 testů
-- **Co potřebuje vědět další session:** engine je hotový včetně celého obsahu z R 14; z úkolů fáze 4 zbývá zobrazení, vyvážení a texty.
+- **Fáze:** 2 a 3 zároveň (větev `phase-2`), KB2 zatím nesloučený
+- **Další úkol:** dokončit T2.15 a KB2, potom T3.4 až T3.13 a KB3
+- **Rozpracováno:** hra na jednom zařízení, server, místnosti a mobilní ovladač fungují; chybí část testů, kontrola snímků a dokumenty
+- **Stav `pnpm check`:** prochází, 383 testů
+- **Co potřebuje vědět další session:**
+  1. `pnpm online tv 2 1 40` dohrál celou partii (TV, dva mobily, bot). `pnpm online map` (bez televize) v limitu nedohrál: za 75 s došel do kola 14, chyba v konzoli žádná. Dát mu delší limit a znovu ověřit.
+  2. `pnpm play` kliká na `.spin-button:enabled`; po zavedení kostek má být `.key-main:enabled`.
+  3. Uzel přehlídky `COUNTRY:08` v `Parade.tsx` zakrývá lampa, vybrat jiný. Kamera u rozhodnutí `HOUSE` míří moc doprava.
+  4. Chybí testy: stejná sada pro `LocalClient` i `Room`, `lobbyBots`, velikost ovladače do 200 KB bez Three.js.
+  5. Neprohlédnuté: domovská obrazovka a stavy místnosti na mobilu, angličtina, výsledky pro 4 a 8 hráčů, tablet, dům více vlastníků.
+  6. Dokumenty: `RULES.md` kap. 3, 4, 8.3 a 17, `DESIGN.md` kap. 2, 3 a 7 (karty, kostky, ovladač), `ARCHITECTURE.md` (role, `limits.ts`, domy, tempo), příkazy v `CLAUDE.md`, zaškrtnutí v `TASKS.md`, `README.md`.
 
 ## Přání uživatele
 
 - 2026-12-22: Hra musí být velmi hezká, s hezkou 3D grafikou, vyrovnaná, optimalizovaná, zajímavá a atraktivní. Promítnuto do `CLAUDE.md`, `DESIGN.md`, `ARCHITECTURE.md` kap. 9 a úkolů T2.16 až T2.18.
 - 2026-12-22: Repozitář veřejný, hra česky a anglicky, běh jen v místní síti, složka `paths-of-our-lives`.
 - 2026-12-22: Dokončit všechny fáze bez zastavování; hra má vypadat jako od profesionálního týmu programátorů a grafiků.
+- 2026-12-22: Karty rozhodnutí modernější a hezčí; místo kola dvě 3D kostky, kolo jen pro zvláštní akce. Hotovo.
+- 2026-12-22: Hlídat limit využití, kolem 95 až 99 % se zastavit a po obnovení pokračovat až do dokončení.
+- 2026-12-22: Po dokončení všeho projít grafiku, animace, přehlednost a zážitek, sepsat plán vylepšení na profesionální úroveň a pokračovat podle něj (T6.0).
 
 ## Otevřené otázky pro uživatele
 
@@ -26,7 +35,7 @@ Slouží k návratu do práce po `/clear`. Drž ho krátký: část **Teď** se 
 
 | Č.  | Popis       | Dopad | Úkol |
 | :-- | :---------- | :---- | :--- |
-| zatím žádné | | | |
+| P1 | Node 24.15 na Windows občas sám spadne s kódem 3221226505, i v testech (`Worker exited unexpectedly`) | test se pustí znovu; server má zálohy | T5.8 |
 
 ## Technická rozhodnutí
 

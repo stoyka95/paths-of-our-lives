@@ -10,11 +10,12 @@ import { PlayerBadge } from '../../ui/PlayerBadge.tsx';
 interface LifeDialogProps {
   view: GameView;
   player: PlayerView;
+  canSeeDream: boolean;
   onClose: () => void;
 }
 
 /** Život jednoho hráče: co má, a u prázdných řádků jak to získat. */
-export function LifeDialog({ view, player, onClose }: LifeDialogProps) {
+export function LifeDialog({ view, player, canSeeDream, onClose }: LifeDialogProps) {
   return (
     <Dialog
       title={player.name}
@@ -24,7 +25,7 @@ export function LifeDialog({ view, player, onClose }: LifeDialogProps) {
       onClose={onClose}
     >
       <LifeRows view={view} player={player} />
-      {player.control === 'HUMAN' && <SecretDream view={view} player={player} />}
+      {canSeeDream && player.control === 'HUMAN' && <SecretDream view={view} player={player} />}
     </Dialog>
   );
 }

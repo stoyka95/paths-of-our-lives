@@ -1,15 +1,16 @@
 import { content } from '@paths/content';
 import { boardFor } from '@paths/engine';
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { LocalClient } from '../../client/LocalClient.ts';
 import { loadGame, saveGame } from '../../game/savedGame.ts';
 import { useText } from '../../i18n/index.ts';
 import { layoutOf } from '../../scene/road/layout.ts';
-import { useStage } from '../../scene/stage/store.ts';
 import { Traffic } from '../../scene/stage/traffic.ts';
 import { GameTable } from '../table/GameTable.tsx';
+import { type LobbyRules, NO_RULES } from '../table/noRules.ts';
+import { Parade } from '../table/Parade.tsx';
 import { Stage } from '../table/Stage.tsx';
-import { Lobby, type LobbyRules } from './Lobby.tsx';
+import { Lobby } from './Lobby.tsx';
 import { defaultName, FIRST_SEATS, type LobbySeat, MAX_SEATS, toGame } from './setup.ts';
 
 interface Running {
@@ -17,11 +18,6 @@ interface Running {
   isTurbo: boolean;
   seats: number;
 }
-
-const NO_RULES: LobbyRules = {
-  teams: false,
-  houseRules: { turbo: false, hardEconomy: false, chaos: false, teasing: false },
-};
 
 const goHome = () => window.location.assign('/');
 
@@ -51,7 +47,7 @@ export default function LocalScreen() {
           client={game.client}
           board={board}
           traffic={traffic}
-          isLocal
+          viewer="LOCAL"
           onHome={goHome}
           onAgain={() => {
             game.client.close();
@@ -74,9 +70,14 @@ export default function LocalScreen() {
   );
 }
 
+/** `randomUUID` prohlížeč na adrese v místní síti (bez HTTPS) nenabízí. */
+function randomSeed(): string {
+  return crypto.getRandomValues(new Uint32Array(4)).join('-');
+}
+
 /** `?seed=` umožní zopakovat partii při zkoušení. */
 function seedOf(): string {
-  return new URLSearchParams(window.location.search).get('seed') ?? crypto.randomUUID();
+  return new URLSearchParams(window.location.search).get('seed') ?? randomSeed();
 }
 
 function resumeFromAddress(): Running | null {
@@ -88,30 +89,4 @@ function resumeFromAddress(): Running | null {
     isTurbo: saved.state.config.houseRules.turbo,
     seats: saved.state.players.length,
   };
-}
-
-const PARADE_NODE = 'COUNTRY:08';
-
-/** Auta hráčů vedle sebe, aby bylo hned vidět, kdo v čem pojede. */
-function Parade({ seats, traffic }: { seats: readonly LobbySeat[]; traffic: Traffic }) {
-  useEffect(() => {
-    traffic.finish();
-    seats.forEach((seat, i) => {
-      traffic.park(`p${seat.key}`, i, PARADE_NODE);
-    });
-    useStage.setState({
-      cars: seats.map(({ key, color, vehicle }, seat) => ({
-        id: `p${key}`,
-        seat,
-        color,
-        vehicle,
-        passengers: [],
-      })),
-      shot: { mode: 'TILE', node: PARADE_NODE },
-      progress: 0.4,
-      activeIds: [],
-      targets: [],
-    });
-  }, [seats, traffic]);
-  return null;
 }

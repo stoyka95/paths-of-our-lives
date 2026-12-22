@@ -172,7 +172,7 @@ function startStudy(ctx: Context, player: Player, field: FieldId): void {
 /** Po volbě cest dostanou zájemci o práci nabídky v pořadí míst. */
 export function askFirstCareers(ctx: Context): void {
   for (const player of ctx.state.players) {
-    if (player.studying === null) offerCareers(ctx, player, ['DIRECT'], 2, 'START', false);
+    if (player.studying === null) offerCareers(ctx, player, ['DIRECT'], 1, 'START', false);
   }
 }
 

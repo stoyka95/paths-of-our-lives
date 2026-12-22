@@ -51,7 +51,7 @@ async function measure(browser: Browser, origin: string, fixture: string): Promi
 }
 
 const requested = process.argv.slice(2);
-const stage = await openStage(['--disable-frame-rate-limit', '--disable-gpu-vsync']);
+const stage = await openStage({ extra: ['--disable-frame-rate-limit', '--disable-gpu-vsync'] });
 const results: Result[] = [];
 try {
   // Po jednom, aby si scény navzájem nebraly výkon.

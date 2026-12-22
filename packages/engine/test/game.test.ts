@@ -31,7 +31,7 @@ describe('2 příprava hry', () => {
     const course = setup('COURSE').players[0] as Player;
     expect([course.cash, course.studying, course.nextNode]).toEqual([10, 'COURSE', 'COURSE:01']);
     const uni = setup('UNI', 'MED').players[0] as Player;
-    expect([uni.cash, uni.loans.length, uni.nextNode]).toEqual([20, 3, 'UNI:01']);
+    expect([uni.cash, uni.loans.length, uni.nextNode]).toEqual([0, 3, 'UNI:01']);
   });
 
   test('sny: 8 hráčů, stejný nejvýš dvakrát, jinak bez opakování', () => {
@@ -93,11 +93,46 @@ describe('5 žetony', () => {
     throw new Error('Hod nenalezen.');
   }
 
-  test('z 1 nejde dolů, z 10 jde na 11, jeden žeton za tah', () => {
-    expect(first(rolled(1)).options.map((option) => option.id)).toEqual(['keep', 'plus', 'reroll']);
-    const state = rolled(10);
+  test('5 pohyb: součet dvou kostek, který hráč uvidí po jedné', () => {
+    let { state } = newGame(4, 'kostky');
+    let count = 0;
+    for (let i = 0; i < 300 && state.pending.length > 0; i++) {
+      const result = act(state, { type: 'TIMEOUT', decisionId: first(state).id });
+      state = result.state;
+      for (const event of result.events) {
+        if (event.type !== 'SPUN') continue;
+        if (event.purpose !== 'MOVE') {
+          expect(event.dice).toBeUndefined();
+          continue;
+        }
+        const [a, b] = event.dice ?? [0, 0];
+        for (const die of [a, b]) {
+          expect(die).toBeGreaterThanOrEqual(1);
+          expect(die).toBeLessThanOrEqual(6);
+        }
+        expect(event.value).toBe(a + b);
+        count++;
+      }
+    }
+    expect(count).toBeGreaterThan(20);
+  });
+
+  test('z 2 jde dolů na 1, z 12 jde na 13, jeden žeton za tah', () => {
+    const low = rolled(2);
+    expect(first(low).options.map((option) => option.id)).toEqual([
+      'keep',
+      'minus',
+      'plus',
+      'reroll',
+    ]);
+    expect(act(low, pick(first(low), 'minus')).events).toContainEqual({
+      type: 'SPIN_ADJUSTED',
+      playerId: 'p0',
+      value: 1,
+    });
+    const state = rolled(12);
     const { events, state: next } = act(state, pick(first(state), 'plus'));
-    expect(events).toContainEqual({ type: 'SPIN_ADJUSTED', playerId: 'p0', value: 11 });
+    expect(events).toContainEqual({ type: 'SPIN_ADJUSTED', playerId: 'p0', value: 13 });
     const moved = events.find((event) => event.type === 'MOVED');
     expect(moved?.type === 'MOVED' && moved.path.length).toBeGreaterThan(1);
     expect(next.pending.some((d) => d.kind === 'ADJUST' && d.playerId === 'p0')).toBe(false);
@@ -127,6 +162,7 @@ test('7 (architektura) cizí pohled neobsahuje sen, náhodu ani balíček', () =
         const view = viewFor(state, viewer);
         expect(view).not.toHaveProperty('rng');
         expect(view).not.toHaveProperty('actionDeck');
+        expect(view).not.toHaveProperty('nextTrendRound');
         for (const player of view.players) {
           if (player.id !== viewer) expect(player.dream).toBeNull();
         }

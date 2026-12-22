@@ -441,7 +441,14 @@ export type GameEvent =
   | { type: 'TURN_STARTED'; playerIds: PlayerId[] }
   | { type: 'TREND_STARTED'; trend: TrendId }
   | { type: 'TREND_ENDED'; trend: TrendId }
-  | { type: 'SPUN'; playerId: PlayerId; value: number; purpose: SpinPurpose }
+  /** `dice` jsou oka obou kostek; má je jen hod na pohyb, ostatní hody jsou kolo štěstí. */
+  | {
+      type: 'SPUN';
+      playerId: PlayerId;
+      value: number;
+      purpose: SpinPurpose;
+      dice?: [number, number];
+    }
   | { type: 'SPIN_ADJUSTED'; playerId: PlayerId; value: number }
   | { type: 'MOVED'; playerId: PlayerId; path: NodeId[] }
   | { type: 'CHANGED'; playerId: PlayerId; effect: Effect; reason: Reason; atNode?: NodeId }
@@ -522,7 +529,10 @@ export interface HiddenDecision {
 export type DecisionView = (Decision & { hidden?: never }) | HiddenDecision;
 
 export interface GameView
-  extends Omit<GameState, 'rng' | 'actionDeck' | 'players' | 'pending' | 'decisionSeq'> {
+  extends Omit<
+    GameState,
+    'rng' | 'actionDeck' | 'players' | 'pending' | 'decisionSeq' | 'nextTrendRound'
+  > {
   players: PlayerView[];
   pending: DecisionView[];
 }

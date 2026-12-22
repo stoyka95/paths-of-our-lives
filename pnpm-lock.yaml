@@ -312,7 +312,20 @@ importers:
         specifier: workspace:*
         version: link:../content
 
+  tools/balance:
+    dependencies:
+      '@paths/content':
+        specifier: workspace:*
+        version: link:../../packages/content
+      '@paths/engine':
+        specifier: workspace:*
+        version: link:../../packages/engine
+
   tools/screenshots:
+    dependencies:
+      '@paths/server':
+        specifier: workspace:*
+        version: link:../../apps/server
     devDependencies:
       '@playwright/test':
         specifier: ~1.66.1

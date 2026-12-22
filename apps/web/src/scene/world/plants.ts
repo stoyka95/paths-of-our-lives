@@ -1,5 +1,5 @@
 import type { BufferGeometry } from 'three';
-import { Kit } from '../kit/Kit.ts';
+import { Kit, mixHex } from '../kit/Kit.ts';
 
 const kitOf = (draw: (kit: Kit) => void): BufferGeometry => {
   const kit = new Kit({ shadeGround: false });
@@ -39,8 +39,9 @@ export const coniferGeometry = () =>
 
 export const farBroadleafGeometry = () =>
   kitOf((kit) => {
-    const crown = { color: '#6d9b5f', top: '#a9d08e', sway: 1 };
-    kit.ball(0, 1.75, 0, 1.06, crown, { segments: 6, rings: 3, squash: 0.92 });
+    // Spodek koruny je shora vždy zakrytý, proto koule začíná až v třetině.
+    const crown = { color: mixHex('#6d9b5f', '#a9d08e', 1 / 3), top: '#a9d08e', sway: 1 };
+    kit.ball(0, 1.6, 0, 1.06, crown, { segments: 6, rings: 2, squash: 0.92, from: 1 / 3 });
   });
 
 export const farConiferGeometry = () =>

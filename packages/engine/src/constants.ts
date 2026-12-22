@@ -33,7 +33,7 @@ export const ARRIVAL_REWARD = [60, 40, 20] as const; // 13
 export const RESORT_CASH = 60; // 13
 export const VILLA_HAPPINESS = 3; // 13
 export const MENTEE_GIFT = 5; // 13
-export const CASH_PER_POINT = 20; // 15
+export const CASH_PER_POINT = 25; // 15
 
 export const TRENDS: readonly TrendId[] = [
   'HOUSING_BOOM',

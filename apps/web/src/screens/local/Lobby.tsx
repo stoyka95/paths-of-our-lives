@@ -1,12 +1,11 @@
-import type { HouseRules } from '@paths/engine';
-import { useId, useState } from 'react';
 import { keyOf, useText } from '../../i18n/index.ts';
 import { Icon } from '../../ui/Icon.tsx';
 import { PlayerBadge } from '../../ui/PlayerBadge.tsx';
 import { Sign } from '../../ui/Sign.tsx';
+import type { LobbyRules } from '../table/noRules.ts';
+import { Rules } from '../table/Rules.tsx';
 import {
   addSeat,
-  canPlayInTeams,
   defaultName,
   type LobbySeat,
   MAX_NAME,
@@ -18,11 +17,6 @@ import {
   type SeatControl,
 } from './setup.ts';
 
-export interface LobbyRules {
-  teams: boolean;
-  houseRules: HouseRules;
-}
-
 interface LobbyProps {
   seats: readonly LobbySeat[];
   rules: LobbyRules;
@@ -32,7 +26,6 @@ interface LobbyProps {
 }
 
 const CONTROLS: readonly SeatControl[] = ['HUMAN', 'EASY', 'NORMAL', 'HARD'];
-const HOUSE_RULES = ['turbo', 'hardEconomy', 'chaos', 'teasing'] as const;
 
 /** Kdo hraje a podle jakých pravidel. Auta hráčů stojí vlevo ve scéně. */
 export function Lobby({ seats, rules, onSeats, onRules, onStart }: LobbyProps) {
@@ -46,7 +39,7 @@ export function Lobby({ seats, rules, onSeats, onRules, onStart }: LobbyProps) {
       <Sign
         title={text('lobby.title')}
         body={text(isParty ? 'lobby.time.PARTY' : 'lobby.time.INTIMATE', { minutes })}
-        icon="wheel"
+        icon="dice"
         className="max-h-full w-[52rem] max-w-full"
       >
         <form
@@ -73,7 +66,7 @@ export function Lobby({ seats, rules, onSeats, onRules, onStart }: LobbyProps) {
             <button
               type="button"
               onClick={() => onSeats(addSeat(seats, 'NORMAL'))}
-              className="min-h-12 cursor-pointer rounded-button border-2 border-paper border-dashed pt-1 font-semibold text-body hover:bg-paper hover:text-ink"
+              className="min-h-12 cursor-pointer rounded-button border-2 border-ink-soft/50 border-dashed pt-1 font-semibold text-body text-ink-soft hover:border-ink hover:text-ink"
             >
               {text('lobby.add')}
             </button>
@@ -81,7 +74,7 @@ export function Lobby({ seats, rules, onSeats, onRules, onStart }: LobbyProps) {
           <Rules seats={seats.length} rules={rules} onRules={onRules} />
           <button
             type="submit"
-            className="min-h-18 cursor-pointer rounded-button bg-sign-yellow px-6 pt-1.5 font-extrabold text-choice text-ink hover:bg-paper"
+            className="key key-main min-h-18 rounded-button bg-sign-yellow px-6 pt-1.5 font-extrabold text-choice text-ink"
           >
             {text('lobby.start')}
           </button>
@@ -175,77 +168,5 @@ function ControlSelect({
         </option>
       ))}
     </select>
-  );
-}
-
-interface RulesProps {
-  seats: number;
-  rules: LobbyRules;
-  onRules: (rules: LobbyRules) => void;
-}
-
-function Rules({ seats, rules, onRules }: RulesProps) {
-  const text = useText();
-  const [isOpen, setOpen] = useState(false);
-  const { teams, houseRules } = rules;
-  const inTeams = teams && canPlayInTeams(seats);
-  const active = [...HOUSE_RULES.filter((rule) => houseRules[rule]), ...(inTeams ? ['teams'] : [])];
-  return (
-    <details open={isOpen} onToggle={(event) => setOpen(event.currentTarget.open)}>
-      <summary className="cursor-pointer font-semibold text-body">
-        {text('lobby.rules')}
-        {active.length > 0 &&
-          `: ${active.map((rule) => text(keyOf('rule', rule)).toLowerCase()).join(', ')}`}
-      </summary>
-      <div className="mt-3 grid grid-cols-2 gap-x-6 gap-y-3">
-        {HOUSE_RULES.map((rule) => (
-          <Toggle
-            key={rule}
-            name={text(keyOf('rule', rule))}
-            how={text(keyOf('rule', rule, 'how'))}
-            isOn={houseRules[rule]}
-            onChange={(isOn) => onRules({ ...rules, houseRules: { ...houseRules, [rule]: isOn } })}
-          />
-        ))}
-        <Toggle
-          name={text('rule.teams')}
-          how={text('rule.teams.how')}
-          isOn={inTeams}
-          isDisabled={!canPlayInTeams(seats)}
-          onChange={(isOn) => onRules({ ...rules, teams: isOn })}
-        />
-      </div>
-    </details>
-  );
-}
-
-interface ToggleProps {
-  name: string;
-  how: string;
-  isOn: boolean;
-  isDisabled?: boolean;
-  onChange: (isOn: boolean) => void;
-}
-
-function Toggle({ name, how, isOn, isDisabled = false, onChange }: ToggleProps) {
-  const id = useId();
-  return (
-    <div className="flex items-start gap-3">
-      <input
-        id={id}
-        type="checkbox"
-        checked={isOn}
-        disabled={isDisabled}
-        aria-describedby={`${id}-how`}
-        onChange={(event) => onChange(event.target.checked)}
-        className="mt-1 size-7 shrink-0 cursor-pointer accent-sign-yellow"
-      />
-      <span className="text-detail leading-snug">
-        <label htmlFor={id} className="block cursor-pointer font-semibold">
-          {name}
-        </label>
-        <span id={`${id}-how`}>{how}</span>
-      </span>
-    </div>
   );
 }

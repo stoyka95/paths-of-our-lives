@@ -12,11 +12,14 @@ export interface CarView {
   passengers: readonly Passenger[];
 }
 
+/**
+ * Koupený dům. Kde stojí, určuje `houseId` (houses/plots.ts). Vlastní-li tentýž dům v party
+ * režimu víc hráčů, má každý svůj záznam a na parcele vlají vlajky všech.
+ */
 export interface HouseView {
-  playerId: string;
-  color: PlayerColor;
   houseId: string;
-  node: NodeId;
+  seat: number;
+  color: PlayerColor;
   renovation: Renovation | null;
 }
 
@@ -28,6 +31,8 @@ export type Shot =
   /** Auto a políčka, mezi kterými hráč vybírá. */
   | { mode: 'RANGE'; playerId: string; nodes: readonly NodeId[] }
   | { mode: 'TILE'; node: NodeId }
+  /** Právě koupený nebo zrenovovaný dům. */
+  | { mode: 'PLOT'; houseId: string }
   /** `isCovered`: spodní polovinu obrazu zakrývá vyúčtování. */
   | { mode: 'FINISH'; isCovered?: boolean }
   | { mode: 'TITLE' };
@@ -45,6 +50,15 @@ export interface Target {
   label: string;
 }
 
+/** Kostky v popředí. Bez hodnot jen čekají, až jimi hráč hodí. */
+export interface DiceView {
+  /** Nový hod má nový klíč, i když padne totéž. */
+  key: string;
+  color: PlayerColor;
+  values: readonly [number, number] | null;
+  seconds: number;
+}
+
 interface StageStore {
   cars: readonly CarView[];
   houses: readonly HouseView[];
@@ -56,6 +70,7 @@ interface StageStore {
   /** Postup životem 0 až 1, řídí denní dobu. */
   progress: number;
   popups: readonly Popup[];
+  dice: DiceView | null;
   quality: Quality;
   /** Kvalitu volí hra podle rychlosti, dokud ji hráč nezmění. */
   isQualityAuto: boolean;
@@ -71,6 +86,7 @@ export const useStage = create<StageStore>((set) => ({
   shot: { mode: 'OVERVIEW' },
   progress: 0.5,
   popups: [],
+  dice: null,
   quality: 'medium',
   isQualityAuto: true,
   set,

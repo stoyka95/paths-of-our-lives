@@ -9,12 +9,24 @@
   --color-ink-soft: #54657a;
   --color-sky: #e8f0f5;
   --color-paper: #ffffff;
-  --color-sign-blue: #0a5aa8;
+  --color-mist: #eaf1f6;
+  --color-sign-blue: #1560bd;
   --color-sign-yellow: #ffc933;
 
   --color-wealth: #1f7a4d;
   --color-happiness: #c2412d;
   --color-knowledge: #6b46b8;
+
+  /* Barvy karet podle políček na mapě; bílý text na nich má kontrast aspoň 4,5. */
+  --color-tone-sky: #1560bd;
+  --color-tone-home: #a35a22;
+  --color-tone-family: #cc3f2c;
+  --color-tone-work: #47627f;
+  --color-tone-money: #1b7d50;
+  --color-tone-study: #6d47c0;
+  --color-tone-free: #0c7680;
+  --color-tone-sunset: #b9500c;
+  --color-tone-bill: #43536a;
 
   --color-player-1: #d42b3a;
   --color-player-2: #1d6fe0;
@@ -25,9 +37,9 @@
   --color-player-7: #0b9fa8;
   --color-player-8: #e560a8;
 
-  --radius-sign: 14px;
-  --radius-button: 10px;
-  --radius-plate: 6px;
+  --radius-sign: 26px;
+  --radius-button: 18px;
+  --radius-plate: 11px;
 
   /* Velikosti pro mobil a běžné stránky; hlavní obrazovka je níže přepíše. */
   --text-result: 6rem;
@@ -79,32 +91,82 @@
 }
 
 /* Stavy prvků. Jsou mimo vrstvy, aby přebily základní vzhled z tříd Tailwindu. */
+.card {
+  box-shadow: 0 0.9rem 2.2rem rgb(31 42 55 / 28%);
+}
+
+.card-head {
+  background: var(--tone);
+}
+
+.card-view {
+  color: color-mix(in srgb, var(--tone) 72%, var(--color-ink));
+  mask-image: linear-gradient(to right, transparent, black 55%);
+}
+
+.medal {
+  background: color-mix(in srgb, var(--tone) 78%, var(--color-ink));
+}
+
+.tile {
+  background: var(--tone);
+  color: var(--color-paper);
+}
+
 .choice {
-  transition: border-color 0.12s;
+  background: var(--color-paper);
+  border-color: var(--color-paper);
+}
+
+/* Tlačítko s hranou jako herní žeton: při stisku se zamáčkne. */
+.choice,
+.key {
+  --edge: color-mix(in srgb, var(--color-ink) 24%, var(--color-mist));
+  box-shadow: 0 0.3rem 0 var(--edge);
+  transition:
+    translate 0.12s,
+    box-shadow 0.12s,
+    border-color 0.12s;
 
   &:enabled {
     cursor: pointer;
   }
 
-  &:enabled:hover,
+  &:enabled:hover {
+    translate: 0 -0.15rem;
+    box-shadow: 0 0.45rem 0 var(--edge);
+  }
+
+  &:enabled:active {
+    translate: 0 0.25rem;
+    box-shadow: 0 0.05rem 0 var(--edge);
+  }
+}
+
+.key-main {
+  --edge: color-mix(in srgb, var(--color-sign-yellow) 62%, var(--color-ink));
+}
+
+.choice {
+  &:enabled:hover {
+    border-color: color-mix(in srgb, var(--tone, var(--color-sign-blue)) 45%, var(--color-paper));
+  }
+
   &[aria-pressed="true"] {
+    --edge: color-mix(in srgb, var(--color-sign-yellow) 62%, var(--color-ink));
+    background: color-mix(in srgb, var(--color-sign-yellow) 22%, var(--color-paper));
     border-color: var(--color-sign-yellow);
   }
 
   &[data-locked="true"] {
-    background: color-mix(in srgb, var(--color-paper) 78%, var(--color-sign-blue));
+    background: color-mix(in srgb, var(--color-paper) 45%, var(--color-mist));
     border-color: transparent;
-  }
-}
+    box-shadow: none;
 
-.road {
-  &:enabled {
-    cursor: pointer;
-  }
-
-  &:enabled:hover,
-  &[aria-pressed="true"] {
-    border-color: var(--color-sign-yellow);
+    & .tile {
+      background: var(--color-ink-soft);
+      opacity: 0.55;
+    }
   }
 }
 
@@ -140,6 +202,43 @@
 
 .loading-wheel {
   animation: roll 1.6s linear infinite;
+}
+
+.die {
+  --die: 6.5rem;
+  width: var(--die);
+  height: var(--die);
+  perspective: 30rem;
+}
+
+.die-waiting {
+  animation: bob 2.4s ease-in-out infinite;
+
+  & + & {
+    animation-delay: -1.1s;
+  }
+}
+
+.die-cube {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+
+  /* Výplň pod zaoblenými rohy, aby hranami neprosvítalo pozadí. */
+  & .die-side::before {
+    content: "";
+    position: absolute;
+    inset: 4%;
+    background: var(--die-body);
+  }
+}
+
+.die-side {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
 }
 
 .stat-change {
@@ -187,6 +286,12 @@
 @keyframes roll {
   to {
     rotate: 360deg;
+  }
+}
+
+@keyframes bob {
+  50% {
+    translate: 0 -0.6rem;
   }
 }
 

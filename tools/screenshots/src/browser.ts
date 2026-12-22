@@ -10,12 +10,25 @@ export interface Stage {
   close: () => Promise<void>;
 }
 
+interface StageOptions {
+  /** Další přepínače prohlížeče. */
+  extra?: readonly string[];
+  /** Port běžícího herního serveru; bez něj se hraje jen na jednom zařízení. */
+  serverPort?: number;
+}
+
 /** Spustí web a prohlížeč pro snímky i měření. */
-export async function openStage(extra: readonly string[] = []): Promise<Stage> {
+export async function openStage({ extra = [], serverPort }: StageOptions = {}): Promise<Stage> {
   const vite = await createServer({
     root: WEB_ROOT,
     logLevel: 'error',
-    server: { port: 5199, strictPort: false },
+    server: {
+      port: 5199,
+      strictPort: false,
+      ...(serverPort
+        ? { proxy: { '/socket.io': { target: `http://localhost:${serverPort}`, ws: true } } }
+        : {}),
+    },
   });
   await vite.listen();
   const origin = vite.resolvedUrls?.local[0];

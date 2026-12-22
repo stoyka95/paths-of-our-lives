@@ -39,17 +39,17 @@ describe('1 konvence', () => {
 describe('3 herní plán', () => {
   const board = boardFor(content, false);
 
-  test('143 políček a START, nejkratší cesta 95', () => {
-    expect(board.order).toHaveLength(144);
-    expect(distanceToEnd(board, 'START')).toBe(95);
+  test('159 políček a START, nejkratší cesta 108', () => {
+    expect(board.order).toHaveLength(160);
+    expect(distanceToEnd(board, 'START')).toBe(108);
   });
 
-  test('nejdelší cesta má 102 políček a každé políčko vede do důchodu', () => {
+  test('nejdelší cesta má 115 políček a každé políčko vede do důchodu', () => {
     const longest = (id: string): number => {
       const next = board.nodes[id]?.next ?? [];
       return next.length === 0 ? 0 : 1 + Math.max(...next.map(longest));
     };
-    expect(longest('START')).toBe(102);
+    expect(longest('START')).toBe(115);
     for (const node of Object.values(board.nodes)) {
       if (node.next.length === 0) expect(node.stop).toBe('RETIREMENT');
     }
@@ -72,7 +72,7 @@ describe('3 herní plán', () => {
   });
 
   test('5 zastávka zastaví pohyb a volba určí úsek', () => {
-    expect(walk(board, 'CITY1:13', null, 10).at(-1)).toBe('CITY1:15');
+    expect(walk(board, 'CITY1:18', null, 10).at(-1)).toBe('CITY1:20');
     expect(walk(board, 'CITY2:11', 'URBAN:01', 2)).toEqual(['CITY2:11', 'URBAN:01', 'URBAN:02']);
   });
 });

@@ -6,14 +6,17 @@ import {
   type PlayerColor,
   type VehicleKind,
 } from '@paths/engine';
+import { HOUSE_IDS } from '../houses/model.ts';
+import { PLOTS } from '../houses/plots.ts';
 import { layoutOf } from '../road/layout.ts';
-import type { CarView, Passenger, Shot } from '../stage/store.ts';
+import type { CarView, HouseView, Passenger, Shot } from '../stage/store.ts';
 import { Traffic } from '../stage/traffic.ts';
 
 export interface Fixture {
   board: Board;
   traffic: Traffic;
   cars: CarView[];
+  houses: HouseView[];
   shot: Shot;
   progress: number;
   activeIds: string[];
@@ -41,7 +44,23 @@ const CREW: readonly (readonly Passenger[])[] = [
   [],
 ];
 
-function stage(nodes: readonly NodeId[], shot: Shot, progress: number): Fixture {
+const RENOVATIONS = [null, 'SOLAR', 'GARDEN', 'LIBRARY'] as const;
+
+/** Domy rozdané hráčům; `every` = 2 nechá každou druhou parcelu na prodej. */
+const owned = (every = 1): HouseView[] =>
+  HOUSE_IDS.flatMap((houseId, i) => {
+    if (i % every > 0) return [];
+    const seat = i % COLORS.length;
+    const renovation = RENOVATIONS[(i + Math.floor(i / 4)) % RENOVATIONS.length] ?? null;
+    return [{ houseId, seat, color: COLORS[seat] ?? 'red', renovation }];
+  });
+
+function stage(
+  nodes: readonly NodeId[],
+  shot: Shot,
+  progress: number,
+  houses: HouseView[] = owned(),
+): Fixture {
   const board = boardFor(content, false);
   const traffic = new Traffic(layoutOf(board));
   const cars = nodes.map((node, seat): CarView => {
@@ -55,7 +74,7 @@ function stage(nodes: readonly NodeId[], shot: Shot, progress: number): Fixture 
       passengers: CREW[seat] ?? [],
     };
   });
-  return { board, traffic, cars, shot, progress, activeIds: ['p0'] };
+  return { board, traffic, cars, houses, shot, progress, activeIds: ['p0'] };
 }
 
 const same = (node: NodeId) => Array.from({ length: 8 }, () => node);
@@ -69,6 +88,29 @@ const SPREAD = [
   'COUNTRY:06',
   'COAST:05',
 ];
+
+/** Dům na své parcele, jak ho hráč vidí po koupi. */
+function atHouse(houseId: string, progress: number, houses?: HouseView[]): Fixture {
+  const plot = PLOTS[houseId];
+  const layout = Object.values(layoutOf(boardFor(content, false)));
+  if (!plot) throw new Error(`Dům ${houseId} nemá parcelu.`);
+  const away = (node: { x: number; z: number }) =>
+    Math.hypot(node.x - plot.x, (node.z - plot.z) * 1.3);
+  const [nearest] = layout.sort((a, b) => away(a) - away(b));
+  const node = nearest?.id ?? 'START';
+  return stage([node], { mode: 'PLOT', houseId }, progress, houses);
+}
+
+const PLOT_FIXTURES = Object.fromEntries(
+  HOUSE_IDS.flatMap((id) => [
+    [`house-${id}`, () => atHouse(id, 0.4)],
+    [`house-${id}-evening`, () => atHouse(id, 0.97)],
+    [`house-${id}-sale`, () => atHouse(id, 0.4, [])],
+  ]),
+);
+
+const showroom = (progress = 0.4) =>
+  stage(['COAST:13'], { mode: 'TILE', node: 'COUNTRY:08' }, progress, []);
 
 /** Pevné stavy pro snímky; popis v DESIGN.md kap. 10. */
 export const fixtures: Readonly<Record<string, () => Fixture>> = {
@@ -84,7 +126,15 @@ export const fixtures: Readonly<Record<string, () => Fixture>> = {
   'follow-evening': () => stage(['COAST:08', 'COAST:10'], { mode: 'FOLLOW', playerId: 'p0' }, 0.97),
   'junction-route': () =>
     stage(['CITY2:11', 'CITY2:11'], { mode: 'JUNCTION', node: 'CITY2:11' }, 0.45),
-  vehicles: () => stage(['COAST:13'], { mode: 'TILE', node: 'COUNTRY:08' }, 0.4),
+  ...PLOT_FIXTURES,
+  vehicles: () => showroom(),
+  'houses-map': () => stage(SPREAD, { mode: 'OVERVIEW' }, 0.5, owned(2)),
+  'houses-1': () => showroom(),
+  'houses-2': () => showroom(),
+  'houses-3': () => showroom(),
+  'houses-4': () => showroom(),
+  'houses-5': () => showroom(),
+  'houses-evening': () => showroom(0.97),
   finish: () => stage(same('COAST:13'), { mode: 'FINISH' }, 1),
   title: () => stage(['COAST:04', 'JOB:05', 'CITY1:03'], { mode: 'TITLE' }, 0.9),
 };

@@ -59,7 +59,7 @@ export const contentEn: Readonly<Record<keyof typeof contentCs, string>> = {
   'field.ECON': 'Economics, law and management',
   'field.ART': 'Art, design and media',
   'field.SCI': 'Science, nature and education',
-  'field.DIRECT.how': 'You start one level higher',
+  'field.DIRECT.how': 'You earn from the very start',
   'field.COURSE.how': 'You can start your own business',
   'field.MED.how': '+1 happiness and +1 knowledge on every third payday',
   'field.TECH.how': 'Keep 90% of your pay at a calmer pace',

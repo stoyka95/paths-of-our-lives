@@ -4,10 +4,14 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
+    "online": "node src/online.ts",
     "perf": "node src/perf.ts",
     "play": "node src/play.ts",
     "shots": "node src/shots.ts",
     "typecheck": "tsc -p ."
+  },
+  "dependencies": {
+    "@paths/server": "workspace:*"
   },
   "devDependencies": {
     "@playwright/test": "~1.66.1",

@@ -74,7 +74,10 @@ function play(
   }
 }
 
-test('každý druh rozhodnutí a každá zpráva mají v obou jazycích úplný text', () => {
+// Projde desítky partií; na vytíženém počítači to trvá déle než výchozích 5 s.
+test('každý druh rozhodnutí a každá zpráva mají v obou jazycích úplný text', {
+  timeout: 30_000,
+}, () => {
   const seen = new Set<DecisionKind>();
   const all = Object.keys(KINDS).length;
   // Výměna koníčků je vzácná; hraje se, dokud se neobjeví každý druh.

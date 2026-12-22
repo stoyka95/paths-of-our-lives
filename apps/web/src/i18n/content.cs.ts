@@ -58,7 +58,7 @@ export const contentCs = {
   'field.ECON': 'Ekonomie, právo a management',
   'field.ART': 'Umění, design a média',
   'field.SCI': 'Věda, příroda a vzdělávání',
-  'field.DIRECT.how': 'Začínáš o úroveň výš',
+  'field.DIRECT.how': 'Vyděláváš hned od začátku',
   'field.COURSE.how': 'Můžeš si založit firmu',
   'field.MED.how': '+1 štěstí a +1 znalosti při každé třetí výplatě',
   'field.TECH.how': 'V klidnějším tempu si necháš 90 % platu',

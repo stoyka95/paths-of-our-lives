@@ -1,0 +1,81 @@
+import { useId, useState } from 'react';
+import { keyOf, useText } from '../../i18n/index.ts';
+import { canPlayInTeams } from '../local/setup.ts';
+import type { LobbyRules } from './noRules.ts';
+
+const HOUSE_RULES = ['turbo', 'hardEconomy', 'chaos', 'teasing'] as const;
+
+interface RulesProps {
+  seats: number;
+  rules: LobbyRules;
+  onRules: (rules: LobbyRules) => void;
+}
+
+/** Domácí pravidla schovaná pod jeden řádek; ten vždy říká, co je zapnuté. */
+export function Rules({ seats, rules, onRules }: RulesProps) {
+  const text = useText();
+  const [isOpen, setOpen] = useState(false);
+  const { teams, houseRules } = rules;
+  const inTeams = teams && canPlayInTeams(seats);
+  const active = [...HOUSE_RULES.filter((rule) => houseRules[rule]), ...(inTeams ? ['teams'] : [])];
+  return (
+    <details open={isOpen} onToggle={(event) => setOpen(event.currentTarget.open)}>
+      <summary className="cursor-pointer font-semibold text-body">
+        {text('lobby.rules')}
+        {active.length > 0 &&
+          `: ${active.map((rule) => text(keyOf('rule', rule)).toLowerCase()).join(', ')}`}
+      </summary>
+      <div className="mt-3 grid grid-cols-2 gap-x-6 gap-y-3">
+        {HOUSE_RULES.map((rule) => (
+          <Toggle
+            key={rule}
+            name={text(keyOf('rule', rule))}
+            how={text(keyOf('rule', rule, 'how'))}
+            isOn={houseRules[rule]}
+            onChange={(isOn) => onRules({ ...rules, houseRules: { ...houseRules, [rule]: isOn } })}
+          />
+        ))}
+        <Toggle
+          name={text('rule.teams')}
+          how={text('rule.teams.how')}
+          isOn={inTeams}
+          isDisabled={!canPlayInTeams(seats)}
+          onChange={(isOn) => onRules({ ...rules, teams: isOn })}
+        />
+      </div>
+    </details>
+  );
+}
+
+interface ToggleProps {
+  name: string;
+  how: string;
+  isOn: boolean;
+  isDisabled?: boolean;
+  onChange: (isOn: boolean) => void;
+}
+
+function Toggle({ name, how, isOn, isDisabled = false, onChange }: ToggleProps) {
+  const id = useId();
+  return (
+    <div className="flex items-start gap-3">
+      <input
+        id={id}
+        type="checkbox"
+        checked={isOn}
+        disabled={isDisabled}
+        aria-describedby={`${id}-how`}
+        onChange={(event) => onChange(event.target.checked)}
+        className="mt-1 size-7 shrink-0 cursor-pointer accent-sign-blue"
+      />
+      <span className="text-detail leading-snug">
+        <label htmlFor={id} className="block cursor-pointer font-semibold">
+          {name}
+        </label>
+        <span id={`${id}-how`} className="text-ink-soft">
+          {how}
+        </span>
+      </span>
+    </div>
+  );
+}

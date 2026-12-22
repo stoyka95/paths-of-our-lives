@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import { type Choice, describeDecision } from '../../game/describe.ts';
 import { useText } from '../../i18n/index.ts';
 import { ChoiceButton } from '../../ui/ChoiceButton.tsx';
-import { Gantry } from '../../ui/Gantry.tsx';
+import { Gantry, type Road } from '../../ui/Gantry.tsx';
 import { PlayerBadge } from '../../ui/PlayerBadge.tsx';
 import { Sign } from '../../ui/Sign.tsx';
 import { useHotkeys } from '../../ui/useHotkeys.ts';
@@ -17,6 +17,14 @@ interface DecisionSignProps {
   onChoose?: ((optionId: string) => void) | undefined;
 }
 
+/** Pohlednice, která láká na jednotlivé cesty. */
+const VIEWS: Readonly<Record<string, Pick<Road, 'tone' | 'place'>>> = {
+  FAMILY: { tone: 'family', place: 'suburb' },
+  URBAN: { tone: 'sky', place: 'town' },
+  study: { tone: 'study', place: 'town' },
+  work: { tone: 'work', place: 'suburb' },
+};
+
 /** Úhly šipek odpovídají tomu, kam větve na mapě z křižovatky opravdu vedou. */
 const HEADINGS: Readonly<Record<string, number>> = { FAMILY: 40, URBAN: 130, study: 40, work: 130 };
 
@@ -27,11 +35,22 @@ export function DecisionSign({ view, decision, selectedId, timer, onChoose }: De
   const player = view.players.find((candidate) => candidate.id === decision.playerId);
   const badgeOf = (id: string | undefined) => {
     const found = view.players.find((candidate) => candidate.id === id);
-    return found && <PlayerBadge color={found.color} seat={found.seat} className="size-[1.6em]" />;
+    return (
+      found && (
+        <PlayerBadge color={found.color} seat={found.seat} className="size-[1.7em] text-choice" />
+      )
+    );
   };
 
-  const hotkeyOf = (choice: Choice, index: number) =>
-    choice.hotkey ?? (index < 10 ? String((index + 1) % 10) : undefined);
+  const hasPeople = choices.some((choice) => choice.playerId);
+  const hotkeyOf = (choice: Choice, index: number) => {
+    if (choice.hotkey) return choice.hotkey;
+    if (!hasPeople) return index < 10 ? String((index + 1) % 10) : undefined;
+    // Hráče vybírá číslo z jejich odznaku, zbylé volby jdou od nuly dolů.
+    const person = view.players.find((candidate) => candidate.id === choice.playerId);
+    if (person) return String(person.seat + 1);
+    return ['0', '9'][choices.filter((other) => !other.playerId).indexOf(choice)];
+  };
   useHotkeys((key) => {
     const choice = choices.find((other, i) => hotkeyOf(other, i) === key.toUpperCase());
     if (!choice || choice.isLocked) return false;
@@ -39,7 +58,7 @@ export function DecisionSign({ view, decision, selectedId, timer, onChoose }: De
     return true;
   }, onChoose !== undefined);
 
-  const button = (choice: Choice, index: number, isCompact = false) => (
+  const button = (choice: Choice, index: number, look: 'full' | 'compact' | 'tile' = 'full') => (
     <ChoiceButton
       key={choice.id}
       title={choice.title}
@@ -47,10 +66,11 @@ export function DecisionSign({ view, decision, selectedId, timer, onChoose }: De
       effect={choice.effect}
       icon={choice.icon}
       badge={badgeOf(choice.playerId)}
-      hotkey={onChoose && hotkeyOf(choice, index)}
+      hotkey={onChoose && !choice.playerId ? hotkeyOf(choice, index) : undefined}
       isSelected={choice.id === selectedId}
       isLocked={choice.isLocked}
-      isCompact={isCompact}
+      isCompact={look === 'compact'}
+      isTile={look === 'tile'}
       onChoose={onChoose && (() => onChoose(choice.id))}
     />
   );
@@ -61,21 +81,24 @@ export function DecisionSign({ view, decision, selectedId, timer, onChoose }: De
     icon,
     timer,
     badge: player && (
-      <PlayerBadge color={player.color} seat={player.seat} className="size-[1.5em] text-title" />
+      <PlayerBadge color={player.color} seat={player.seat} className="size-[1.5em]" />
     ),
   };
 
   if (layout === 'ROADS') {
     return (
-      <div className="flex flex-col gap-3">
-        <Sign {...sign} />
+      <Sign {...sign}>
         <Gantry
-          roads={choices.map((choice) => ({ ...choice, heading: HEADINGS[choice.id] ?? 90 }))}
+          roads={choices.map((choice) => ({
+            ...choice,
+            ...(VIEWS[choice.id] ?? { tone: 'sky', place: 'town' }),
+            heading: HEADINGS[choice.id] ?? 90,
+          }))}
           selectedId={selectedId}
           hotkeys={onChoose !== undefined}
           onChoose={onChoose}
         />
-      </div>
+      </Sign>
     );
   }
 
@@ -84,7 +107,7 @@ export function DecisionSign({ view, decision, selectedId, timer, onChoose }: De
     const skip = choices.find((choice) => choice.id === 'skip');
     return (
       <Sign {...sign}>
-        <div className="grid grid-cols-5 gap-2.5">
+        <div className="grid grid-cols-5 gap-3">
           {numbers.map((choice) => (
             <button
               key={choice.id}
@@ -92,7 +115,7 @@ export function DecisionSign({ view, decision, selectedId, timer, onChoose }: De
               disabled={choice.isLocked || !onChoose}
               aria-pressed={choice.id === selectedId}
               onClick={() => onChoose?.(choice.id)}
-              className="choice aspect-square rounded-button border-4 border-paper bg-paper pt-[0.12em] font-extrabold text-ink text-title"
+              className="choice aspect-square rounded-full border-4 pt-[0.12em] font-extrabold text-ink text-title"
             >
               {choice.title}
             </button>
@@ -105,16 +128,38 @@ export function DecisionSign({ view, decision, selectedId, timer, onChoose }: De
 
   const isDense = choices.length > 4;
   const groups = [...new Set(choices.flatMap((choice) => choice.group ?? []))];
+  const indexed = choices.map((choice, index) => ({ choice, index }));
+  const people = indexed.filter(({ choice }) => choice.playerId);
+  const plain = indexed.filter(({ choice }) => !choice.playerId && !choice.group);
   return (
     <Sign {...sign}>
-      <div className="-m-1 flex min-h-0 flex-col gap-2.5 overflow-y-auto p-1">
-        {choices.map((choice, i) => (choice.group ? null : button(choice, i, isDense)))}
-        {groups.map((group) => (
-          <fieldset key={group} className="order-1 flex flex-col gap-2">
-            <legend className="pt-1 pb-1.5 font-semibold text-body">{group}</legend>
-            {choices.map((choice, i) => (choice.group === group ? button(choice, i, true) : null))}
-          </fieldset>
-        ))}
+      <div className="-m-2 flex min-h-0 flex-col gap-3.5 overflow-y-auto p-2 pb-3">
+        {people.length > 0 && (
+          <div className="grid grid-cols-2 gap-3.5 *:last:odd:col-span-2">
+            {people.map(({ choice, index }) => button(choice, index, 'compact'))}
+          </div>
+        )}
+        {plain.map(({ choice, index }) => button(choice, index, isDense ? 'compact' : 'full'))}
+        {groups.map((group) => {
+          const own = indexed.filter(({ choice }) => choice.group === group);
+          return (
+            <fieldset key={group}>
+              <legend className="pb-2 font-bold text-body">{group}</legend>
+              <div className="flex flex-col gap-3.5">
+                {own.some(({ choice }) => !choice.isWide) && (
+                  <div className="grid grid-cols-3 gap-3">
+                    {own
+                      .filter(({ choice }) => !choice.isWide)
+                      .map(({ choice, index }) => button(choice, index, 'tile'))}
+                  </div>
+                )}
+                {own
+                  .filter(({ choice }) => choice.isWide)
+                  .map(({ choice, index }) => button(choice, index, 'compact'))}
+              </div>
+            </fieldset>
+          );
+        })}
       </div>
     </Sign>
   );

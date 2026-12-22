@@ -18,7 +18,7 @@ import {
   milestone,
   others,
   playerById,
-  spin,
+  rollDice,
 } from './context.ts';
 import { decideHouse } from './houses.ts';
 import {
@@ -189,7 +189,7 @@ function askPrep(ctx: Context, player: Player): void {
 
 function decidePrep(ctx: Context, player: Player, optionId: string): void {
   if (optionId === 'spin') {
-    const rolled = spin(ctx, player, 'MOVE');
+    const rolled = rollDice(ctx, player);
     ctx.state.spins[player.id] = { rolled, adjusted: rolled };
     if (player.tokens > 0) askAdjust(ctx, player, rolled);
     return;
@@ -199,7 +199,7 @@ function decidePrep(ctx: Context, player: Player, optionId: string): void {
   askPrep(ctx, player);
 }
 
-const MAX_ADJUSTED = 11;
+const MAX_ADJUSTED = 13;
 
 function askAdjust(ctx: Context, player: Player, rolled: number): void {
   const target = (value: number) => ({
@@ -207,7 +207,7 @@ function askAdjust(ctx: Context, player: Player, rolled: number): void {
     node: destination(ctx.board, ctx.state, player, value),
   });
   const options: DecisionOption[] = [{ id: 'keep', params: target(rolled) }];
-  if (rolled > 1) options.push({ id: 'minus', params: target(rolled - 1) });
+  options.push({ id: 'minus', params: target(rolled - 1) });
   options.push({ id: 'plus', params: target(Math.min(MAX_ADJUSTED, rolled + 1)) });
   options.push({ id: 'reroll' });
   ask(ctx, player, 'ADJUST', options, 'keep', { rolled });
@@ -218,7 +218,7 @@ function decideAdjust(ctx: Context, player: Player, optionId: string): void {
   if (!state || optionId === 'keep') return;
   change(ctx, player, { tokens: -1 }, 'token');
   if (optionId === 'reroll') {
-    state.rolled = spin(ctx, player, 'MOVE');
+    state.rolled = rollDice(ctx, player);
     state.adjusted = state.rolled;
     return;
   }

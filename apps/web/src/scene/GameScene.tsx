@@ -11,6 +11,8 @@ import {
 import { ToneMappingMode } from 'postprocessing';
 import { type ReactNode, useLayoutEffect } from 'react';
 import { NeutralToneMapping, NoToneMapping } from 'three';
+import { Dice } from './dice/Dice.tsx';
+import { Houses } from './houses/Houses.tsx';
 import { Life } from './life/Life.tsx';
 import { CameraDirector } from './stage/CameraDirector.tsx';
 import { tick } from './stage/clock.ts';
@@ -47,11 +49,13 @@ export function GameScene({ board, traffic, seats, children }: GameSceneProps) {
       <CameraDirector traffic={traffic} />
       <Sun shadowSize={shadowSize} />
       <World board={board} seats={seats} />
+      <Houses />
       <Tiles board={board} />
       <Life />
       <Cars traffic={traffic} />
       <Pins traffic={traffic} />
       <Labels traffic={traffic} />
+      <Dice />
       {children}
       {hasEffects && (
         <EffectComposer multisampling={0}>

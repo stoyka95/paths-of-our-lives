@@ -67,9 +67,16 @@ async function capture(
     // Obrazovky se načítají až při otevření, prázdná stránka by prošla bez povšimnutí.
     await page.locator('main').waitFor({ timeout: READY_TIMEOUT_MS });
     await page.evaluate(() => document.fonts.ready);
-    const file = join(OUTPUT, `${name}-${size}.png`);
-    await page.screenshot({ path: file, fullPage: scenario.isFull ?? false });
-    console.info(`${problems.length === 0 ? 'OK   ' : 'CHYBA'} ${file}`);
+    // Dlouhá stránka se fotí po oknech: snímek vcelku by přepnul rozvržení na výšku.
+    const pages = scenario.isFull
+      ? await page.evaluate(() => Math.ceil(document.body.scrollHeight / window.innerHeight))
+      : 1;
+    for (let i = 0; i < pages; i++) {
+      if (i > 0) await page.evaluate((index) => scrollTo(0, index * innerHeight), i);
+      const file = join(OUTPUT, `${name}-${size}${i > 0 ? `-${i + 1}` : ''}.png`);
+      await page.screenshot({ path: file });
+      console.info(`${problems.length === 0 ? 'OK   ' : 'CHYBA'} ${file}`);
+    }
   } catch (error) {
     problems.push(error instanceof Error ? error.message : String(error));
   } finally {

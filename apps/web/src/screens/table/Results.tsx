@@ -1,6 +1,6 @@
 import type { FinalResult, GameView, Pillar, PlayerResult, PlayerView } from '@paths/engine';
 import { type ReactNode, useEffect, useState } from 'react';
-import { keyOf, useText } from '../../i18n/index.ts';
+import { keyOf, type TextKey, useText } from '../../i18n/index.ts';
 import { money } from '../../ui/format.ts';
 import { Icon } from '../../ui/Icon.tsx';
 import type { IconName } from '../../ui/icons.ts';
@@ -19,7 +19,18 @@ interface ResultsProps {
 export const COLUMNS = ['wealth', 'happiness', 'knowledge', 'awards', 'dream', 'total'] as const;
 type Column = (typeof COLUMNS)[number];
 
+export const COLUMN_NAMES = {
+  wealth: 'pillar.wealth',
+  happiness: 'pillar.happiness',
+  knowledge: 'pillar.knowledge',
+  awards: 'result.awards',
+  dream: 'result.dream',
+  total: 'result.total',
+} as const satisfies Record<Column, TextKey>;
+
 const STEP_MS = 1500;
+/** Za jak dlouho je odkryté i pořadí. */
+export const REVEAL_MS = STEP_MS * COLUMNS.length;
 
 const PILLAR_LOOK: Readonly<Record<Pillar, { icon: IconName; tone: string }>> = {
   WEALTH: { icon: 'coin', tone: 'text-wealth' },
@@ -119,7 +130,7 @@ function Action({ onClick, children }: { onClick: () => void; children: ReactNod
     <button
       type="button"
       onClick={onClick}
-      className="min-h-14 cursor-pointer rounded-button bg-paper px-6 pt-1 font-semibold text-body text-ink hover:bg-sign-yellow"
+      className="key min-h-16 rounded-button bg-paper px-7 pt-1 font-bold text-body text-ink"
     >
       {children}
     </button>
@@ -128,15 +139,9 @@ function Action({ onClick, children }: { onClick: () => void; children: ReactNod
 
 function Heading({ column }: { column: Column }) {
   const text = useText();
-  const names = {
-    wealth: 'pillar.wealth',
-    happiness: 'pillar.happiness',
-    knowledge: 'pillar.knowledge',
-    awards: 'result.awards',
-    dream: 'result.dream',
-    total: 'result.total',
-  } as const;
-  return <th className="px-3 pt-3 pb-1.5 text-right font-semibold">{text(names[column])}</th>;
+  return (
+    <th className="px-3 pt-3 pb-1.5 text-right font-semibold">{text(COLUMN_NAMES[column])}</th>
+  );
 }
 
 interface RowProps {

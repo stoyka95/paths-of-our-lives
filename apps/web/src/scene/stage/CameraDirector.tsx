@@ -2,6 +2,7 @@ import { useFrame, useThree } from '@react-three/fiber';
 import { useEffect, useRef } from 'react';
 import { PerspectiveCamera, Vector3 } from 'three';
 import { prefersReducedMotion } from '../../ui/motion.ts';
+import { PLOTS } from '../houses/plots.ts';
 import { heightAt } from '../world/terrain.ts';
 import { sceneClock } from './clock.ts';
 import { type Shot, useStage } from './store.ts';
@@ -113,6 +114,17 @@ function frame(shot: Shot, traffic: Traffic, aspect: number, time: number): Fram
         target: new Vector3(node.x + shift, 0.3, node.z - 0.6),
         distance: 17 * narrow,
         pitch: 37,
+        yaw: 0,
+      };
+    }
+    case 'PLOT': {
+      const plot = PLOTS[shot.houseId];
+      if (!plot) break;
+      const shift = aspect > 1.2 ? 5 : 0;
+      return {
+        target: new Vector3(plot.x + shift, 2.5, plot.z),
+        distance: 27 * narrow,
+        pitch: 32,
         yaw: 0,
       };
     }

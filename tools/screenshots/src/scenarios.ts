@@ -3,7 +3,7 @@ export interface Scenario {
   sizes: readonly Size[];
   /** U 3D scén se čeká na window.__sceneReady a kontroluje se plátno. */
   scene: boolean;
-  /** Snímek celé stránky, ne jen okna. */
+  /** Celá stránka po jednotlivých oknech, ne jen začátek. */
   isFull?: boolean;
 }
 
@@ -37,9 +37,23 @@ export const scenarios: Readonly<Record<string, Scenario>> = {
   'follow-country': scene('follow-country'),
   'follow-evening': scene('follow-evening'),
   'junction-route': scene('junction-route'),
+  'dice-wait': scene('follow-center&dice=yellow'),
+  'dice-result': scene('follow-evening&dice=red-6-3'),
   vehicles: scene('vehicles'),
   finish: scene('finish'),
   title: scene('title'),
+  'houses-1': scene('houses-1'),
+  'houses-2': scene('houses-2'),
+  'houses-3': scene('houses-3'),
+  'houses-4': scene('houses-4'),
+  'houses-5': scene('houses-5'),
+  'houses-evening': scene('houses-evening'),
+  'houses-map': scene('houses-map'),
+  'house-family': scene('house-family'),
+  'house-family-sale': scene('house-family-sale'),
+  'house-loft': scene('house-loft'),
+  'house-penthouse': scene('house-penthouse'),
+  'house-villa-evening': scene('house-villa-evening'),
 };
 
 /** Schválně rozbité scény. Spouštějí se jen jménem a musí skončit chybou. */

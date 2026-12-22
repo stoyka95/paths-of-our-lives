@@ -1,23 +1,41 @@
-import type { Board, NodeId } from '@paths/engine';
-import { type Decision, distanceToEnd, type GameView, isSimultaneous } from '@paths/engine';
+import {
+  type Board,
+  type Decision,
+  type DecisionView,
+  distanceToEnd,
+  type GameView,
+  isSimultaneous,
+  type NodeId,
+  type PlayerId,
+} from '@paths/engine';
+
+/** Kdo se na obrazovku dívá: celý stůl u jednoho zařízení, společná televize, nebo jeden hráč. */
+export type Viewer = 'LOCAL' | 'TABLE' | PlayerId;
 
 /** Kolik života má hráč za sebou, 0 až 1. */
 export function progressAt(board: Board, node: NodeId): number {
   return Math.max(0, 1 - distanceToEnd(board, node) / distanceToEnd(board, 'START'));
 }
 
+/** Rozhodnutí, na které smí tahle obrazovka odpovědět. */
+export function ownDecision(view: GameView, viewer: Viewer): Decision | null {
+  if (viewer === 'TABLE') return null;
+  const isOwn = (id: PlayerId) =>
+    viewer === 'LOCAL'
+      ? view.players.some((player) => player.id === id && player.control === 'HUMAN')
+      : id === viewer;
+  const isVisible = (decision: DecisionView): decision is Decision => !decision.hidden;
+  return view.pending.filter(isVisible).find((decision) => isOwn(decision.playerId)) ?? null;
+}
+
 /**
- * Rozhodnutí, které má obrazovka právě ukázat. Na jednom zařízení je to vždy to první od člověka;
- * na společné televizi se při hře všech najednou ukazuje jen tehdy, zbývá-li poslední hráč.
+ * Rozhodnutí, které má obrazovka právě ukázat: vlastní, nebo jediné, na které se čeká.
+ * Vybírá-li víc hráčů, ukáže se místo toho přehled, kdo ještě chybí.
  */
-export function shownDecision(view: GameView, isLocal: boolean): Decision | null {
-  const open = view.pending.filter((decision) => !decision.hidden);
-  if (isLocal) {
-    const humans = new Set(
-      view.players.filter((player) => player.control === 'HUMAN').map((player) => player.id),
-    );
-    return open.find((decision) => humans.has(decision.playerId)) ?? null;
-  }
-  if (isSimultaneous(view) && view.pending.length > 1) return null;
-  return open[0] ?? null;
+export function shownDecision(view: GameView, viewer: Viewer): Decision | null {
+  const own = ownDecision(view, viewer);
+  if (own || viewer === 'LOCAL') return own;
+  const [only] = view.pending;
+  if (!only || only.hidden || view.pending.length > 1 || isSimultaneous(view)) return null;
+  return only;
 }

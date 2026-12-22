@@ -1,4 +1,5 @@
 import type { SegmentId } from '@paths/engine';
+import { isOnPlot, PLOTS } from '../houses/plots.ts';
 import { Kit } from '../kit/Kit.ts';
 import { between, fractal, pickOne, type Random, seeded, smoothstep } from '../kit/random.ts';
 import { railSamples, TRAM } from '../life/rail.ts';
@@ -24,7 +25,15 @@ import {
   tower,
   townHall,
 } from './buildings.ts';
-import { heightAt, pondEdge, REGION_OF, type Region, regionWeights, shore } from './terrain.ts';
+import {
+  heightAt,
+  pondEdge,
+  REGION_OF,
+  type Region,
+  regionAt,
+  regionWeights,
+  shore,
+} from './terrain.ts';
 
 /** Nejmenší vzdálenost stavby od osy silnice (DESIGN.md kap. 5). */
 export const MIN_ROAD_DISTANCE = 5;
@@ -37,6 +46,8 @@ export interface Placement {
   d: number;
   h: number;
   region: Region;
+  /** Parcela, na které si dům postaví hráč. */
+  houseId?: string;
 }
 
 export interface Plant {
@@ -101,6 +112,14 @@ class CityBuilder {
   reserve(x: number, z: number, w: number, d: number, rotation: number, region: Region): void {
     this.placements.push({ x, z, rotation, w, d, h: 0, region });
   }
+
+  /** Parcely domů hráčů zůstanou volné, zbytek města vyroste kolem nich. */
+  reservePlots(): void {
+    for (const [houseId, plot] of Object.entries(PLOTS)) {
+      const region = regionAt(plot.x, plot.z);
+      this.placements.push({ ...plot, h: 0, region, houseId });
+    }
+  }
 }
 
 function baseHeight(x: number, z: number): number {
@@ -133,7 +152,7 @@ export function outline(
   return result;
 }
 
-function rectanglesTouch(a: Rectangle, b: Rectangle): boolean {
+export function rectanglesTouch(a: Rectangle, b: Rectangle): boolean {
   if (Math.hypot(a.x - b.x, a.z - b.z) > (a.w + a.d + b.w + b.d) / 2) return false;
   const reach = (r: Rectangle, x: number, z: number) => {
     const [cos, sin] = [Math.cos(r.rotation), Math.sin(r.rotation)];
@@ -148,13 +167,28 @@ function rectanglesTouch(a: Rectangle, b: Rectangle): boolean {
 }
 
 const CAMERA_SLOPE = 0.74;
+/** Dál už sousedi parcelu nezakrývají. */
+const PLOT_VIEW = 14;
 
-/** Kamera stojí na jihu: stavba jižně od silnice nesmí být tak vysoká, aby silnici zakryla. */
+/** Kamera stojí na jihu: co stojí jižně od silnice nebo parcely, je nesmí zakrýt. */
 export function allowedHeight(x: number, z: number, d: number): number {
-  for (let distance = 0; distance < 30; distance += 1) {
-    if (distanceToRoad(x, z - distance, 6) < 3.4) {
-      return Math.max(0, distance - d / 2) * CAMERA_SLOPE + 0.6;
-    }
+  // Z domu hráče stačí vidět horní patro, střecha a vlajka.
+  const plot = heightBehind(d, PLOT_VIEW, 2, (at) => isOnPlot(x, z - at));
+  return Math.min(roadClearance(x, z, d), plot);
+}
+
+export const roadClearance = (x: number, z: number, d: number): number =>
+  heightBehind(d, 30, 0.6, (at) => distanceToRoad(x, z - at, 6) < 3.4);
+
+/** Výška, která ještě nezakryje nejbližší místo na severu splňující `isKept`. */
+function heightBehind(
+  d: number,
+  reach: number,
+  hidden: number,
+  isKept: (distance: number) => boolean,
+): number {
+  for (let distance = 0; distance < reach; distance += 1) {
+    if (isKept(distance)) return Math.max(0, distance - d / 2) * CAMERA_SLOPE + hidden;
   }
   return 99;
 }
@@ -279,7 +313,7 @@ function rails(city: CityBuilder): void {
       for (const x of [-0.36, 0.36])
         kit.box(x, 0.08, 0, 0.07, 0.07, length + 0.02, '#7d8894', { bevel: 0 });
       for (let j = 0; j < 4; j++) {
-        kit.box(0, 0.08, ((j + 0.5) / 4 - 0.5) * length, 1.2, 0.03, 0.2, '#8d7b68', { bevel: 0 });
+        slab(kit, 0, ((j + 0.5) / 4 - 0.5) * length, 1.2, 0.2, 0.11, '#8d7b68');
       }
     });
   });
@@ -355,7 +389,7 @@ function furniture(city: CityBuilder, random: Random, kit: Kit): void {
         )
       )
         continue;
-      if (distanceToRoad(x, z, 12) < 4.6) continue;
+      if (distanceToRoad(x, z, 12) < 4.6 || isOnPlot(x, z, PLOT_MARGIN)) continue;
       const rotation = Math.atan2(dz * away, -dx * away);
       const kind = random();
       kit.at(x, 0, z, rotation, () => {
@@ -488,7 +522,6 @@ function landmarks(city: CityBuilder, random: Random): void {
     [118, 21, 15.5, 0],
     [139, 21.5, 18, 1],
     [158, 27.5, 14, 2],
-    [128.5, 19.5, 11, 2],
     [149, 19, 12.5, 0],
   ] as const;
   for (const [x, z, h, kind] of towers) place(city, tower(random, h, kind), x, z, 0, 'finance');
@@ -570,6 +603,9 @@ function beach(city: CityBuilder, random: Random): void {
 
 // ---- Zeleň a lampy ----
 
+/** Koruna stromu u hranice parcely by jinak prorostla domem. */
+const PLOT_MARGIN = 0.8;
+
 const NATURE: Readonly<Record<Region, number>> = {
   campus: 0.34,
   center: 0.2,
@@ -587,9 +623,10 @@ function plant(city: CityBuilder, random: Random, plan: CityPlan): void {
     city.placements.every((other) => {
       const [dx, dz] = [x - other.x, z - other.z];
       const [cos, sin] = [Math.cos(other.rotation), Math.sin(other.rotation)];
+      const reach = other.houseId ? gap + PLOT_MARGIN : gap;
       return (
-        Math.abs(dx * cos - dz * sin) > other.w / 2 + gap ||
-        Math.abs(dx * sin + dz * cos) > other.d / 2 + gap
+        Math.abs(dx * cos - dz * sin) > other.w / 2 + reach ||
+        Math.abs(dx * sin + dz * cos) > other.d / 2 + reach
       );
     });
   for (let gx = -60; gx < 330; gx += spacing) {
@@ -623,7 +660,7 @@ function plant(city: CityBuilder, random: Random, plan: CityPlan): void {
         tint: random(),
       };
       // Vysoký strom na straně kamery by zakryl auta.
-      if (roadside && allowedHeight(x, z, 0) < 2.2) {
+      if ((roadside || road < 14) && allowedHeight(x, z, 0) < (roadside ? 2.2 : 3)) {
         plan.bush.push({ ...entry, scale: entry.scale * 1.1 });
         continue;
       }
@@ -715,6 +752,7 @@ export function buildCity(): CityPlan {
   };
   rails(city);
   tramLine(city);
+  city.reservePlots();
   landmarks(city, random);
   lineRoads(city, random);
   beach(city, random);

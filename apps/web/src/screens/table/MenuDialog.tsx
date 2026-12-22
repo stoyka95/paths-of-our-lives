@@ -1,4 +1,4 @@
-import { type Language, useLanguage, useText } from '../../i18n/index.ts';
+import { type Language, type TextKey, useLanguage, useText } from '../../i18n/index.ts';
 import type { Quality } from '../../scene/stage/quality.ts';
 import { useStage } from '../../scene/stage/store.ts';
 import { Dialog } from '../../ui/Dialog.tsx';
@@ -12,9 +12,16 @@ const LANGUAGES: readonly { id: Language; label: string }[] = [
 interface MenuDialogProps {
   onClose: () => void;
   onLeave: () => void;
+  /** Co se s hrou stane po odchodu. */
+  leaveHow?: TextKey | undefined;
+  onPause?: (() => void) | undefined;
 }
 
-export function MenuDialog({ onClose, onLeave }: MenuDialogProps) {
+const BUTTON =
+  'min-h-14 cursor-pointer rounded-button bg-sign-blue px-6 pt-1 font-semibold text-body text-paper hover:bg-ink';
+
+export function MenuDialog(props: MenuDialogProps) {
+  const { onClose, onLeave, leaveHow = 'menu.leave.how', onPause } = props;
   const text = useText();
   const { language, setLanguage } = useLanguage();
   const quality = useStage((stage) => (stage.isQualityAuto ? 'auto' : stage.quality));
@@ -42,15 +49,16 @@ export function MenuDialog({ onClose, onLeave }: MenuDialogProps) {
             { id: 'high', label: text('menu.quality.high') },
           ]}
         />
+        {onPause && (
+          <button type="button" onClick={onPause} className={`self-start ${BUTTON}`}>
+            {text('menu.pause')}
+          </button>
+        )}
         <div className="flex flex-wrap items-center gap-4 border-sky border-t-2 pt-6">
-          <button
-            type="button"
-            onClick={onLeave}
-            className="min-h-14 cursor-pointer rounded-button bg-sign-blue px-6 pt-1 font-semibold text-body text-paper hover:bg-ink"
-          >
+          <button type="button" onClick={onLeave} className={BUTTON}>
             {text('menu.leave')}
           </button>
-          <p className="flex-1 text-detail text-ink-soft">{text('menu.leave.how')}</p>
+          <p className="flex-1 text-detail text-ink-soft">{text(leaveHow)}</p>
         </div>
       </div>
     </Dialog>

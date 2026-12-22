@@ -3,10 +3,12 @@ import { useLanguage } from './i18n/index.ts';
 import { matchRoute } from './routes.ts';
 import { HomeScreen } from './screens/HomeScreen.tsx';
 import { Loading } from './screens/Loading.tsx';
-import { PlaceholderScreen } from './screens/PlaceholderScreen.tsx';
+import { NotFoundScreen } from './screens/NotFoundScreen.tsx';
 
 // Three.js se nesmí dostat do balíčku mobilního ovladače, proto jen dynamický import.
 const LocalScreen = lazy(() => import('./screens/local/LocalScreen.tsx'));
+const TableScreen = lazy(() => import('./screens/room/TableScreen.tsx'));
+const ControllerScreen = lazy(() => import('./screens/room/ControllerScreen.tsx'));
 const DevUi = lazy(() => import('./dev/DevUi.tsx'));
 const DevScene = lazy(() => import('./scene/dev/DevScene.tsx'));
 
@@ -27,9 +29,17 @@ export function App() {
         </Suspense>
       );
     case 'table':
-      return <PlaceholderScreen title="screen.table" code={route.code} />;
+      return (
+        <Suspense fallback={<Loading />}>
+          <TableScreen code={route.code} />
+        </Suspense>
+      );
     case 'controller':
-      return <PlaceholderScreen title="screen.controller" code={route.code} />;
+      return (
+        <Suspense fallback={<Loading />}>
+          <ControllerScreen code={route.code} />
+        </Suspense>
+      );
     case 'devScene':
       return (
         <Suspense>
@@ -43,6 +53,6 @@ export function App() {
         </Suspense>
       );
     case 'notFound':
-      return <PlaceholderScreen title="screen.notFound" />;
+      return <NotFoundScreen />;
   }
 }

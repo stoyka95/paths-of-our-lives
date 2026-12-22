@@ -1,6 +1,6 @@
 import { lazy, Suspense, useState } from 'react';
-import { hasSavedGame } from '../game/savedGame.ts';
 import { type Language, useLanguage, useText } from '../i18n/index.ts';
+import { HomeActions } from './HomeActions.tsx';
 
 const LANGUAGES: readonly { id: Language; label: string }[] = [
   { id: 'cs', label: 'Čeština' },
@@ -10,9 +10,6 @@ const LANGUAGES: readonly { id: Language; label: string }[] = [
 // Mapa se stahuje jen na velké obrazovce; mobil se tu většinou jen připojuje ke hře.
 const TitleScene = lazy(() => import('./TitleScene.tsx'));
 const isWide = () => window.matchMedia('(min-width: 1024px) and (min-height: 600px)').matches;
-
-const BUTTON =
-  'inline-flex min-h-14 items-center rounded-button px-8 pt-1 font-semibold text-ink text-xl hover:bg-sign-yellow lg:text-2xl';
 
 export function HomeScreen() {
   const text = useText();
@@ -34,16 +31,7 @@ export function HomeScreen() {
           <p className="mt-6 max-w-[32ch] text-xl leading-normal lg:text-2xl">
             {text('home.tagline')}
           </p>
-          <div className="mt-8 flex flex-wrap gap-3">
-            {hasSavedGame() && (
-              <a href="/local?continue" className={`${BUTTON} bg-sign-yellow hover:bg-paper`}>
-                {text('home.continue')}
-              </a>
-            )}
-            <a href="/local" className={`${BUTTON} bg-paper`}>
-              {text('home.newGame')}
-            </a>
-          </div>
+          <HomeActions />
         </div>
       </div>
 

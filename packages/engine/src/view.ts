@@ -2,7 +2,8 @@ import type { DecisionView, GameState, GameView, PlayerId } from './types.ts';
 
 /** Pohled ořezaný pro jednoho diváka (ARCHITECTURE.md kap. 7, Co kdo vidí). */
 export function viewFor(state: GameState, viewer: PlayerId | 'TABLE'): GameView {
-  const { rng, actionDeck, decisionSeq, ...rest } = state;
+  // I termín příštího trendu je náhoda, kterou hráči nemají znát předem.
+  const { rng, actionDeck, decisionSeq, nextTrendRound, ...rest } = state;
   const isOver = state.phase === 'FINISHED';
   return {
     ...rest,

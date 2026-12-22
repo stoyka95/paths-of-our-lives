@@ -78,9 +78,19 @@ export function evaluationOrder(state: GameState): Player[] {
   return state.players.map((_, i) => state.players[(i + offset) % n] as Player);
 }
 
-export function spin(ctx: Context, player: Player, purpose: SpinPurpose): number {
+/** Kolo štěstí 1 až 10 pro zvláštní chvíle; pohyb má `rollDice`. */
+export function spin(ctx: Context, player: Player, purpose: Exclude<SpinPurpose, 'MOVE'>): number {
   const value = silentSpin(ctx, player);
   ctx.events.push({ type: 'SPUN', playerId: player.id, value, purpose });
+  return value;
+}
+
+/** Pohyb po mapě určí součet dvou kostek. */
+export function rollDice(ctx: Context, player: Player): number {
+  const die = () => nextInt(ctx.state.rng, seatStream(player), 6) + 1;
+  const dice: [number, number] = [die(), die()];
+  const value = dice[0] + dice[1];
+  ctx.events.push({ type: 'SPUN', playerId: player.id, value, purpose: 'MOVE', dice });
   return value;
 }
 

@@ -1,14 +1,17 @@
 import type { ReactNode } from 'react';
 import { Icon } from './Icon.tsx';
 import type { IconName } from './icons.ts';
+import { type Place, Skyline } from './Skyline.tsx';
+import { type Tone, toneColor, toneOf } from './tones.ts';
 
 interface SignProps {
   title: string;
   body?: string | undefined;
+  /** Určuje i barvu karty: stejný znak a barvu má políčko na mapě. */
   icon?: IconName | undefined;
-  /** Hráč, kterého se cedule týká. */
+  /** Hráč, kterého se karta týká. */
   badge?: ReactNode;
-  /** Ubývající čas; kreslí se do okraje cedule. */
+  /** Ubývající čas; kreslí se do záhlaví. */
   timer?: ReactNode;
   children?: ReactNode;
   /** Vrchol hry (vítěz) má větší nadpis. */
@@ -16,34 +19,62 @@ interface SignProps {
   className?: string;
 }
 
-/** Dálniční cedule: modrá plocha s tenkou bílou linkou uvnitř okraje. */
+const PLACES: Partial<Record<Tone, Place>> = {
+  home: 'suburb',
+  family: 'suburb',
+  free: 'country',
+  sunset: 'country',
+};
+
+/** Herní karta: barevné záhlaví s krajinou a velkým znakem, pod ním světlá plocha s obsahem. */
 export function Sign(props: SignProps) {
   const { title, body, icon, badge, timer, children, isHero, className = '' } = props;
+  const tone = toneOf(icon);
   return (
     <section
-      className={`relative flex min-h-0 flex-col rounded-sign bg-sign-blue p-1.5 text-paper ${className}`}
+      className={`card relative flex min-h-0 flex-col overflow-hidden rounded-sign bg-mist text-ink ${className}`}
+      style={{ '--tone': toneColor(tone) }}
     >
-      <div className="flex min-h-0 flex-col gap-5 rounded-button border-2 border-paper p-5">
-        <header className={`flex gap-4 ${body ? 'items-start' : 'items-center'}`}>
-          {badge ??
-            (icon && (
-              <Icon
-                name={icon}
-                className={`${isHero ? 'size-[2.4em]' : 'size-[1.7em]'} text-title`}
-              />
-            ))}
+      <header className="card-head relative shrink-0 px-6 py-5 text-paper">
+        <Skyline
+          place={PLACES[tone] ?? 'town'}
+          className="card-view absolute right-0 bottom-0 h-[82%] max-h-36"
+        />
+        <div className={`relative flex gap-5 ${body ? 'items-start' : 'items-center'}`}>
+          {(icon || badge) && <Medal icon={icon} badge={badge} isHero={isHero} />}
           <div className="min-w-0 flex-1">
             <h2
-              className={`text-balance pt-[0.1em] leading-[1.08] ${isHero ? 'font-extrabold text-hero' : 'font-bold text-title'}`}
+              className={`text-balance pt-[0.1em] font-extrabold leading-[1.06] ${isHero ? 'text-hero' : 'text-title'}`}
             >
               {title}
             </h2>
-            {body && <p className="mt-2 max-w-[60ch] text-body leading-snug">{body}</p>}
+            {body && <p className="mt-1.5 max-w-[60ch] text-body leading-snug">{body}</p>}
           </div>
-        </header>
-        {children}
-      </div>
-      {timer}
+        </div>
+        {timer}
+      </header>
+      {children && <div className="flex min-h-0 flex-col gap-4 p-5">{children}</div>}
     </section>
+  );
+}
+
+interface MedalProps {
+  icon: IconName | undefined;
+  badge: ReactNode;
+  isHero: boolean | undefined;
+}
+
+/** Kruh s bílým okrajem jako políčko na silnici; hráč je připnutý v rohu. */
+function Medal({ icon, badge, isHero }: MedalProps) {
+  if (!icon) return badge;
+  return (
+    <span className={`relative shrink-0 ${isHero ? 'text-hero' : 'text-title'}`}>
+      <span className="medal flex size-[1.9em] items-center justify-center rounded-full border-[0.11em] border-paper">
+        <Icon name={icon} className="size-[1.1em]" />
+      </span>
+      {badge && (
+        <span className="absolute -right-[0.35em] -bottom-[0.3em] text-choice">{badge}</span>
+      )}
+    </span>
   );
 }

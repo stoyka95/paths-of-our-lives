@@ -30,7 +30,7 @@ const TILE = {
   house: 'JOB:08',
   lottery: 'JOB:10',
   family: 'CITY1:07',
-  wedding: 'CITY1:15',
+  wedding: 'CITY1:20',
   route: 'CITY2:11',
   learning: 'MID:09',
 } as const;

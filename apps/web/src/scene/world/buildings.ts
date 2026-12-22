@@ -3,7 +3,7 @@ import { mixHex } from '../kit/Kit.ts';
 import { between, pickOne, type Random } from '../kit/random.ts';
 import { WINDOW } from '../palette.ts';
 
-const SKIN = 0.015;
+export const SKIN = 0.015;
 const FLOOR = 0.92;
 
 const WALLS = {
@@ -26,23 +26,29 @@ const HEDGE = { color: '#6f9a63', top: '#93b97e' } as const;
 const DARK = '#59646f';
 const PAVING = '#e6e3da';
 
-type Side = 0 | 1 | 2 | 3;
+export type Side = 0 | 1 | 2 | 3;
 
-const window = (random: Random): Paint => ({
+export const window = (random: Random): Paint => ({
   color: WINDOW.bottom,
   top: WINDOW.top,
   glow: 0.02 + random() * 0.98,
 });
 
 /** Nakreslí do roviny stěny; strana 0 je průčelí (+z), dál proti směru hodin. */
-function onSide(kit: Kit, side: Side, w: number, d: number, draw: (span: number) => void): void {
+export function onSide(
+  kit: Kit,
+  side: Side,
+  w: number,
+  d: number,
+  draw: (span: number) => void,
+): void {
   const depth = side % 2 === 0 ? d : w;
   const span = side % 2 === 0 ? w : d;
   const angle = (side * Math.PI) / 2;
   kit.at(Math.sin(angle) * (depth / 2), 0, Math.cos(angle) * (depth / 2), angle, () => draw(span));
 }
 
-function pane(
+export function pane(
   kit: Kit,
   x: number,
   y: number,
@@ -73,7 +79,13 @@ interface GridOptions {
   sides?: readonly Side[];
 }
 
-function windowGrid(kit: Kit, random: Random, w: number, d: number, options: GridOptions): void {
+export function windowGrid(
+  kit: Kit,
+  random: Random,
+  w: number,
+  d: number,
+  options: GridOptions,
+): void {
   const { y, floors, floor = FLOOR, width = 0.34, height = 0.5, gap = 0.72 } = options;
   for (const side of options.sides ?? ([0, 1, 2, 3] as const)) {
     onSide(kit, side, w, d, (span) => {
@@ -121,19 +133,19 @@ function windowBands(
   }
 }
 
-function chimney(kit: Kit, x: number, y: number, z: number, h: number): void {
+export function chimney(kit: Kit, x: number, y: number, z: number, h: number): void {
   kit.box(x, y, z, 0.26, h, 0.26, '#cfa896', { bevel: 0 });
   kit.box(x, y + h, z, 0.34, 0.07, 0.34, DARK, { bevel: 0 });
 }
 
-function door(kit: Kit, x: number, color: string): void {
+export function door(kit: Kit, x: number, color: string): void {
   pane(kit, x, 0, 0.5, 0.86, TRIM, SKIN);
   pane(kit, x, 0, 0.38, 0.78, color, SKIN * 2);
   kit.box(x, 0.98, 0.16, 0.7, 0.06, 0.4, TRIM, { bevel: 0 });
   kit.box(x, 0, 0.18, 0.6, 0.08, 0.36, PAVING, { bevel: 0 });
 }
 
-function hedge(kit: Kit, x: number, z: number, w: number, d: number, h = 0.34): void {
+export function hedge(kit: Kit, x: number, z: number, w: number, d: number, h = 0.34): void {
   kit.box(x, 0, z, w, h, d, HEDGE.color, { bevel: 0.1, roof: HEDGE.top });
 }
 
