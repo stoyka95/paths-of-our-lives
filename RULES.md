@@ -612,3 +612,60 @@ Dopady jednotlivých voleb v duelu, kde je 50 % ideál:
 | Křižovatka zahrnuje i spojení cest      | víc příležitostí pro Dobrodruha          | samotných zastávek je málo               |
 | Turbo hraje simultánně                  | i ve 2 až 4 hráčích                      | jinak by 4 hráči 15 minut nestihli       |
 | „Nejvyšší Štěstí" u snu Bez dluhů       | v párty režimu stačí 2. místo            | s 8 hráči by byl sen téměř nesplnitelný  |
+
+## 18. Dlouhá hra (návrh T6.1, čeká na schválení)
+
+Hráč volí délku partie jedním přepínačem místo dnešního pravidla Turbo:
+
+| Délka   | Co to je                                  | Kol | 2 hráči | 4 hráči | 8 hráčů |
+| :------ | :---------------------------------------- | --: | ------: | ------: | ------: |
+| Krátká  | dnešní Turbo beze změny                   |  16 |  12 min |  12 min |  12 min |
+| Běžná   | dnešní hra beze změny (výchozí)           |  20 |  16 min |  34 min |  15 min |
+| Dlouhá  | nová životní etapa a společné cíle        |  25 |  20 min |  43 min |  19 min |
+
+Minuty jsou odhad podle kap. 16, ne měření. Tah vypadá ve všech délkách stejně: hod, pohyb, jedno políčko, nejvýš jedna volba.
+
+### Nová etapa: Druhý dech
+
+Leží mezi `STUDY`/`WORK` a `COUNTRY` a hráč v ní vybírá podruhé cestu.
+
+| Úsek    | Název          | Počet | Políčka                                          | Pokračuje       |
+| :------ | :------------- | ----: | :----------------------------------------------- | :-------------- |
+| `CROSS` | Rozcestí       |     3 | `A P Sv`                                         | LAKE nebo WIND  |
+| `LAKE`  | Jezerní kraj   |    24 | `F A H E A F P A A F H A E A F L A P H A F E A So` | COUNTRY       |
+| `WIND`  | Větrná farma   |    24 | `C A1 A H E A P A2 C A E A1 A L H A E P C A A2 E A So` | COUNTRY   |
+
+- `Sv` **Druhá cesta**: `LAKE` (víc rodiny a domů), nebo `WIND` (víc práce a znalostí). Výchozí: `WIND`.
+- `So` **Oslava**, na konci obou cest, jedna volba:
+
+| Volba                | Efekt                                     |
+| :------------------- | :---------------------------------------- |
+| Velká rodinná oslava | -20K, +3 H a +1 H za každé dítě           |
+| Dárek dětem i sobě: kurzy | -20K, +3 K a +1 K za každé dítě      |
+| Ušetřit (výchozí)    | +60K                                      |
+
+- Volba „pracovat“ u celoživotního vzdělávání dává v dlouhé hře +80K místo +40K. Studium se jinak v delší hře vyplácí příliš.
+
+### Společné cíle
+
+Na začátku se veřejně vylosuje jeden cíl z každého pilíře. Kdo ho splní v nejdřívějším kole, má 6 bodů, každý další 3 body. Splní-li ho víc hráčů ve stejném kole jako první, mají všichni 6. Kontroluje se na konci kola a jednou získaný bod se neztrácí.
+
+| Pilíř     | Cíle, ze kterých se losuje                                                              |
+| :-------- | :-------------------------------------------------------------------------------------- |
+| Bohatství | vlastnit 2 domy; dosáhnout úrovně 6; mít 500K a žádnou půjčku                            |
+| Štěstí    | mít v autě 3 spolucestující; mít 30 Štěstí; mít partnera a koníček                       |
+| Znalosti  | mít 28 Znalostí; dokončit 2 obory; vystřídat 2 profese                                   |
+
+### Ověření simulací
+
+Prototyp, 600 partií vyrovnaných botů pro každý počet hráčů:
+
+| Ukazatel                                    | 2 hráči | 4 hráči | 8 hráčů |
+| :------------------------------------------ | ------: | ------: | ------: |
+| Průměrný počet kol                          |    24,0 |    24,9 |    24,5 |
+| Rozhodnutí na hráče (běžná hra 47 až 49)    |      57 |      58 |      60 |
+| Body Bohatství / Štěstí / Znalostí          | 68/39/34 | 67/43/34 | 68/43/34 |
+| Body za společné cíle                       |     7,6 |     6,9 |     5,9 |
+| Náskok prvního před druhým                  |    24,3 |    15,7 |    11,7 |
+
+V duelu: jezero 52 %, větrná farma 48 %; oslava 50 %, kurzy 55 %, ušetřit 45 %; startovní cesty 49 až 53 %; strategie jen na jeden pilíř 26, 44 a 31 %. Ve 4 hráčích se studium vyplácí o něco víc než práce (57 ku 45, kde 50 je vyrovnané), doladí se v T6.5. Napínavost po 12. kole prototyp neměřil.

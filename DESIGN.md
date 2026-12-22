@@ -163,6 +163,18 @@ START-COURSE-+----. (centrum)                        '---------'    \
 
 Trasa končí na jihozápadě, na dohled od startu. Z terasy důchodového domu je vidět kampus, kde cesta začala.
 
+#### Dlouhá hra (návrh T6.1, čeká na schválení)
+
+Mapa se rozšíří na jihovýchod, pod dnešní silnici, kde je volná krajina a větrníky. Je to stále jedna mapa: v krátké a běžné hře je tam jezero, kopce a větrná farma bez silnice, takže se svět neprázdní.
+
+- **Jezerní kraj** (západní oblouk): větší jezero s molem a plachetnicemi, dřevěné chaty, kemp, půjčovna loděk.
+- **Větrná farma** (východní oblouk): řada velkých větrníků, solární pole, výzkumná stanice, moderní dílny.
+- **Oslava**: louka se stany, girlandami a světýlky, kde se obě cesty potkají.
+- `COUNTRY` dostane v dlouhé hře vlastní začátek, protože jeho dnešní první bod je konec `WORK` a `STUDY`. Železnice se posune dál od silnice. Body křivek spočítá T6.5 a hlídá je stejný test rozvržení.
+- Celkový pohled má dnes 115 volání a 254 tisíc trojúhelníků; nová oblast se musí vejít do zbytku limitu.
+- **Společné cíle** jsou tři malé odznaky v barvě pilíře u čísla kola; klepnutí ukáže podmínku a kdo ji splnil. Na telefonu jsou na obrazovce čekání.
+- V lobby je místo přepínače Turbo volba Krátká, Běžná, Dlouhá s odhadem minut.
+
 ### Silnice jako křivky
 
 Každý úsek je `CatmullRomCurve3` typu `centripetal` s těmito body `[x, z]`:

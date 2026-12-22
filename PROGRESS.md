@@ -5,7 +5,7 @@ Slouží k návratu do práce po `/clear`. Drž ho krátký: část **Teď** se 
 ## Teď
 
 - **Fáze:** 6, velká verze (větev `phase-6`); fáze 0 až 5 jsou v `main` jako verze 1.0
-- **Další úkol:** T6.1 návrh velké verze
+- **Další úkol:** T6.1 návrh velké verze: sepsaný v `RULES.md` kap. 18 a `DESIGN.md` kap. 5, čeká na schválení uživatelem; prototyp je v místní větvi `prototype/long-game`
 - **Stav `pnpm check`:** prochází, 451 testů; `pnpm balance` 15 z 15 ukazatelů v pásmu
 - **Co potřebuje vědět další session:**
   1. Celé partie dohrají skripty `pnpm play`, `pnpm online map 2 1 80` a `pnpm online tv 2 6 80`; stavy místnosti fotí `pnpm rooms cs`.
