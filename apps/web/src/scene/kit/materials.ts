@@ -122,6 +122,16 @@ function patchWorld(shader: WebGLProgramParametersWithUniforms, surface: Surface
         transformed.x += (sin(phase) + 0.4 * sin(phase * 2.3)) * aEffect.y * uWind * 0.07;
         transformed.z += cos(phase * 0.8) * aEffect.y * uWind * 0.04;
       }
+      #ifdef USE_INSTANCING
+        if (aEffect.y < 0.0) {
+          // Chůze: nohy se kývají v kyčlích, ruce v ramenou a proti nim.
+          float hinge = position.y < 0.25 ? 0.25 : 0.46;
+          float side = aEffect.y < -1.5 ? -1.0 : 1.0;
+          // Každý chodec je jinak vysoký, a proto vykročí v jinou chvíli.
+          float gait = uTime * 3.0 + length(instanceMatrix[1].xyz) * 90.0;
+          transformed.z += sin(gait) * side * (hinge - position.y) * 0.75;
+        }
+      #endif
       vGround = worldSpot.xz;
       if (aEffect.x < 0.0) {
         #ifdef USE_INSTANCING

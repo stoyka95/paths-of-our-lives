@@ -11,6 +11,7 @@ import {
   balloonGeometry,
   birdGeometry,
   ferryGeometry,
+  type Look,
   sailboatGeometry,
   turbineRotorGeometry,
   turbineTowerGeometry,
@@ -218,39 +219,46 @@ function Balloons() {
   );
 }
 
-const LOOKS = [
-  ['#f0c8a4', '#4a3528', '#d9826f', '#46525f'],
-  ['#8a5a3c', '#2c2522', '#f2efe8', '#5f7896'],
-  ['#e8b48c', '#b9803f', '#6fa3a8', '#8d7b68'],
-  ['#c98f68', '#2c2522', '#d8b262', '#39434f'],
-] as const;
+const LOOKS: readonly Look[] = [
+  { skin: '#f0c8a4', hair: '#4a3528', top: '#d9826f', legs: '#46525f', extra: 'backpack' },
+  { skin: '#8a5a3c', hair: '#2c2522', top: '#f2efe8', legs: '#5f7896', extra: 'bag' },
+  { skin: '#e8b48c', hair: '#b9803f', top: '#6fa3a8', legs: '#e8b48c', extra: 'dress' },
+  { skin: '#c98f68', hair: '#2c2522', top: '#d8b262', legs: '#39434f', extra: 'hat' },
+];
 
 const helper = new Object3D();
+
+/** Dál od kamery má chodec na výšku pár bodů. */
+const WALKERS_REACH = 60;
 
 function Walkers() {
   const meshes = useRef<(InstancedMesh | null)[]>([]);
   const people = useMemo(() => {
     const all = crowd(LOOKS.length);
-    return LOOKS.map(([skin, hair, top, legs], i) => ({
-      geometry: walkerGeometry(skin, hair, top, legs),
+    return LOOKS.map((look, i) => ({
+      geometry: walkerGeometry(look),
       walkers: all.filter((walker) => walker.look === i),
     }));
   }, []);
-  useFrame(() => {
+  useFrame(({ camera }) => {
     people.forEach(({ walkers }, i) => {
       const mesh = meshes.current[i];
       if (!mesh) return;
       mesh.visible = view.distance < NEAR_DETAIL;
       if (!mesh.visible) return;
-      walkers.forEach((walker, j) => {
+      let count = 0;
+      walkers.forEach((walker) => {
         const spot = walkerAt(walker, sceneClock.time);
         if (!spot) return;
+        const { x, z } = camera.position;
+        if (Math.hypot(spot.x - x, spot.z - z) > WALKERS_REACH) return;
         helper.position.set(spot.x, spot.step, spot.z);
         helper.rotation.set(0, spot.heading, 0);
-        helper.scale.setScalar(1);
+        helper.scale.setScalar(0.92 + (walker.phase % 1) * 0.16);
         helper.updateMatrix();
-        mesh.setMatrixAt(j, helper.matrix);
+        mesh.setMatrixAt(count++, helper.matrix);
       });
+      mesh.count = count;
       mesh.instanceMatrix.needsUpdate = true;
     });
   });

@@ -216,6 +216,8 @@ Středy políček leží na křivce ve stejné vzdálenosti podle délky oblouku
 - Mezi kamerou a silnicí stojí jen nízké stavby (do výšky 3), vysoké jsou na odvrácené straně.
 - Hrany budov a vozidel mají zkosení 0,03 až 0,08 jednotky, aby zachytily světlo. Ostrá krychle bez detailu je jen dočasná náhrada.
 - Každá stavba má aspoň tři úrovně tvaru: hmota, členění (okna, římsa, střecha), drobnost (komín, markýza, anténa).
+- Hmota a členění se kreslí vždy (`Building.draw`), drobnosti jen do 48 jednotek od kamery (`Building.detail`, tvary v `facades.ts`). Leží v blocích 32 × 32 a nevrhají stín.
+- Stromy mají tři tvary: do 42, do 95 a dál (`plants.ts`). Koruna je z několika shluků, ne z jedné koule.
 - Koupený dům hráče se objeví jako stavba s vlajkou v barvě hráče u políčka, kde ho koupil. Renovace je na něm vidět: panely, zahrada, nebo prosklená pracovna.
 
 ### Živé město

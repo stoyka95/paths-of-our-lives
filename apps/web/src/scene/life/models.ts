@@ -144,10 +144,37 @@ export const birdGeometry = () =>
     }
   });
 
-export const walkerGeometry = (skin: string, hair: string, top: string, legs: string) =>
+export interface Look {
+  skin: string;
+  hair: string;
+  top: string;
+  legs: string;
+  extra?: 'hat' | 'backpack' | 'dress' | 'bag';
+}
+
+export const walkerGeometry = ({ skin, hair, top, legs, extra }: Look) =>
   make((kit) => {
-    for (const x of [-0.05, 0.05]) kit.box(x, 0, 0, 0.07, 0.24, 0.08, legs, { bevel: 0 });
-    kit.cylinder(0, 0.22, 0, 0.12, 0.08, 0.27, 6, top);
-    kit.ball(0, 0.57, 0, 0.09, skin, { segments: 6, rings: 4 });
-    kit.ball(0, 0.59, 0.015, 0.096, hair, { segments: 6, rings: 3, from: 0.46 });
+    for (const [x, limb] of [
+      [-0.045, 1],
+      [0.045, 2],
+    ] as const) {
+      kit.box(x, 0.03, 0, 0.062, 0.21, 0.07, { color: legs, limb }, { bevel: 0 });
+      kit.box(x, 0, -0.018, 0.066, 0.04, 0.12, { color: '#39434f', limb }, { bevel: 0 });
+      // Ruka jde proti noze na stejné straně.
+      const arm = limb === 1 ? 2 : 1;
+      const at = x * 2.35;
+      kit.box(at, 0.31, 0, 0.045, 0.15, 0.055, { color: top, limb: arm }, { bevel: 0 });
+      kit.box(at, 0.26, 0, 0.038, 0.05, 0.045, { color: skin, limb: arm }, { bevel: 0 });
+    }
+    if (extra === 'dress') kit.cylinder(0, 0.14, 0, 0.125, 0.07, 0.34, 7, top);
+    else kit.cylinder(0, 0.23, 0, 0.088, 0.078, 0.25, 7, top);
+    kit.ball(0, 0.575, 0, 0.085, skin, { segments: 7, rings: 5 });
+    kit.ball(0, 0.592, 0.014, 0.092, hair, { segments: 7, rings: 3, from: 0.46 });
+    if (extra === 'dress') kit.ball(0, 0.56, 0.06, 0.06, hair, { segments: 6, rings: 3 });
+    if (extra === 'hat') {
+      kit.cylinder(0, 0.635, 0, 0.135, 0.13, 0.015, 9, '#e6d6b0');
+      kit.cylinder(0, 0.65, 0, 0.085, 0.07, 0.06, 8, '#e6d6b0');
+    }
+    if (extra === 'backpack') kit.box(0, 0.29, 0.1, 0.14, 0.18, 0.08, '#d9655a', { bevel: 0.02 });
+    if (extra === 'bag') kit.box(0.13, 0.2, 0, 0.035, 0.1, 0.13, '#a9714b', { bevel: 0 });
   });

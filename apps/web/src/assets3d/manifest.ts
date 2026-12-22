@@ -45,14 +45,16 @@ const vehicle = (kind: VehicleKind, height: number): AssetSpec => ({
   },
 });
 
+const fromFile = (kind: VehicleKind, height: number): AssetSpec => ({
+  ...vehicle(kind, height),
+  source: { kind: 'glb', url: `/models/vehicles/${kind}.glb` },
+});
+
 /** Jediné místo, kde se mění zdroj modelu (DESIGN.md kap. 9). */
 export const manifest: Readonly<Record<AssetId, AssetSpec>> = {
-  'vehicle.ev': vehicle('ev', 0.6),
-  'vehicle.wagon': vehicle('wagon', 0.64),
-  'vehicle.van': vehicle('van', 0.7),
-  'vehicle.coupe': {
-    ...vehicle('coupe', 0.5),
-    source: { kind: 'glb', url: '/models/vehicles/coupe.glb' },
-  },
+  'vehicle.ev': fromFile('ev', 0.6),
+  'vehicle.wagon': fromFile('wagon', 0.64),
+  'vehicle.van': fromFile('van', 0.7),
+  'vehicle.coupe': fromFile('coupe', 0.5),
   'vehicle.scooter': vehicle('scooter', 0.62),
 };

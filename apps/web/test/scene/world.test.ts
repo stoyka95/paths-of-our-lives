@@ -1,19 +1,11 @@
 import { content } from '@paths/content';
 import { boardFor } from '@paths/engine';
-import type { BufferGeometry } from 'three';
 import { expect, test } from 'vitest';
 import { distanceToRoad } from '../../src/scene/road/layout.ts';
 import { roadGeometry } from '../../src/scene/road/roadGeometry.ts';
 import { buildCity, MIN_ROAD_DISTANCE, outline } from '../../src/scene/world/city.ts';
-import {
-  broadleafGeometry,
-  bushGeometry,
-  coniferGeometry,
-  farBroadleafGeometry,
-  farConiferGeometry,
-  lampGeometry,
-  palmGeometry,
-} from '../../src/scene/world/plants.ts';
+import type { Level } from '../../src/scene/world/Flora.tsx';
+import { PLANTS } from '../../src/scene/world/plants.ts';
 import { terrainGeometry } from '../../src/scene/world/terrain.ts';
 import { waterGeometry } from '../../src/scene/world/water.ts';
 
@@ -35,20 +27,21 @@ const ROOM = 275_000;
 
 test('9 (architektura) geometrie světa se vejde do rozpočtu', () => {
   const kits = Object.fromEntries([...city.kits].map(([name, kit]) => [name, kit.triangles]));
-  const of = (plants: readonly unknown[], build: () => BufferGeometry) =>
-    (plants.length * (build().index?.count ?? 0)) / 3;
+  // Přehled mapy vidí všechno, ale kamera je dál než 95, platí proto nejjednodušší tvary.
+  const of = (plants: readonly unknown[], levels: readonly Level[]) =>
+    (plants.length * (levels.at(-1)?.build().index?.count ?? 0)) / 3;
   const counts = {
     ...kits,
     terrain: (terrainGeometry().index?.count ?? 0) / 3,
     water: (waterGeometry().index?.count ?? 0) / 3,
     road: (roadGeometry(boardFor(content, false), 4).index?.count ?? 0) / 3,
-    broadleaf: of(city.broadleaf, broadleafGeometry),
-    conifer: of(city.conifer, coniferGeometry),
-    farBroadleaf: of(city.farBroadleaf, farBroadleafGeometry),
-    farConifer: of(city.farConifer, farConiferGeometry),
-    bush: of(city.bush, bushGeometry),
-    palm: of(city.palm, palmGeometry),
-    lamps: of(city.lamps, lampGeometry),
+    broadleaf: of(city.broadleaf, PLANTS.broadleaf),
+    conifer: of(city.conifer, PLANTS.conifer),
+    farBroadleaf: of(city.farBroadleaf, PLANTS.broadleaf),
+    farConifer: of(city.farConifer, PLANTS.conifer),
+    bush: of(city.bush, PLANTS.bush),
+    palm: of(city.palm, PLANTS.palm),
+    lamps: of(city.lamps, PLANTS.lamp),
   };
   const total = Object.values(counts).reduce((a, b) => a + b, 0);
   expect(total, JSON.stringify(counts, null, 1)).toBeLessThan(ROOM);

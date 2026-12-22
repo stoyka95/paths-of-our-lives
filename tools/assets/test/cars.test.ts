@@ -1,7 +1,9 @@
 import { Raycaster, Vector3 } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { describe, expect, test, vi } from 'vitest';
-import { buildCoupe } from '../src/coupe.ts';
+import { manifest } from '../../../apps/web/src/assets3d/manifest.ts';
+import { buildCar } from '../src/car.ts';
+import { FLEET } from '../src/fleet.ts';
 import { readGlb, writeGlb } from '../src/glb.ts';
 import { type Contract, inspect } from '../src/inspect.ts';
 
@@ -14,11 +16,12 @@ const CONTRACT: Contract = {
   tintMaterial: 'Body',
   maxTriangles: 3000,
 };
-const file = buildCoupe();
+const file = buildCar(FLEET.coupe);
 
 describe('D 9 smlouva pro modely .glb', () => {
-  test('kupé ji splňuje', () => {
-    expect(inspect(file, CONTRACT).problems).toEqual([]);
+  test.each(Object.values(FLEET))('$kind ji splňuje', (spec) => {
+    const { size } = manifest[`vehicle.${spec.kind}`];
+    expect(inspect(buildCar(spec), { ...CONTRACT, size }).problems).toEqual([]);
   });
 
   test.each([
@@ -46,16 +49,18 @@ describe('D 9 smlouva pro modely .glb', () => {
   });
 });
 
-describe('kupé z pohledu hráče', () => {
-  test('karoserie je lícem ven: shora, zepředu, zezadu i z boku', async () => {
-    const { scene } = await new GLTFLoader().parseAsync(new Uint8Array(file).buffer, '');
+describe('auta z pohledu hráče', () => {
+  test.each(Object.values(FLEET))('$kind je lícem ven ze všech stran', async (spec) => {
+    const model = new Uint8Array(buildCar(spec)).buffer;
+    const { scene } = await new GLTFLoader().parseAsync(model, '');
     scene.updateMatrixWorld(true);
+    // Místa, kde má každé auto lak; jinde bývá pruh, dřevo nebo kabina.
     const views: [string, Vector3, Vector3][] = [
-      ['shora', new Vector3(0.18, 2, -0.35), new Vector3(0, -1, 0)],
+      ['shora', new Vector3(0.18, 2, -0.58), new Vector3(0, -1, 0)],
       ['zepředu', new Vector3(0.2, 0.2, -2), new Vector3(0, 0, 1)],
       ['zezadu', new Vector3(0.12, 0.25, 2), new Vector3(0, 0, -1)],
-      ['zprava', new Vector3(2, 0.24, 0), new Vector3(-1, 0, 0)],
-      ['zleva', new Vector3(-2, 0.24, 0), new Vector3(1, 0, 0)],
+      ['zprava', new Vector3(2, 0.3, 0.42), new Vector3(-1, 0, 0)],
+      ['zleva', new Vector3(-2, 0.3, 0.42), new Vector3(1, 0, 0)],
     ];
     for (const [name, from, direction] of views) {
       const [hit] = new Raycaster(from, direction).intersectObject(scene, true);

@@ -26,6 +26,7 @@ import {
   tower,
   townHall,
 } from './buildings.ts';
+import { GARDEN, terrace } from './facades.ts';
 import { gapsBetweenTiles, PAVEMENT_END, type Street } from './streets.ts';
 import {
   heightAt,
@@ -67,6 +68,8 @@ export interface CityPlan {
   kits: Map<string, Kit>;
   /** Lavičky, květináče a zaparkovaná auta; kreslí se jen zblízka. */
   details: Kit;
+  /** Drobnosti na domech po blocích, aby karta kreslila jen ty v záběru. */
+  facades: ReadonlyMap<string, Kit>;
   broadleaf: Plant[];
   conifer: Plant[];
   /** Stromy daleko od silnice, kam se kamera nikdy nepřiblíží; mají jednodušší tvar. */
@@ -80,9 +83,16 @@ export interface CityPlan {
 
 const SEED = 20261222;
 
+/** Velikost bloku drobností; `Facades` kreslí jen bloky blízko kamery. */
+const FACADE_CELL = 32;
+
+/** Vlastní náhoda místa: přidaná drobnost nesmí změnit zbytek města. */
+const seededAt = (x: number, z: number) => seeded(Math.round(x * 131 + z * 977));
+
 class CityBuilder {
   readonly placements: Placement[] = [];
   readonly kits = new Map<string, Kit>();
+  readonly facades = new Map<string, Kit>();
   private readonly random: Random = seeded(SEED);
 
   kit(name: string): Kit {
@@ -91,6 +101,13 @@ class CityBuilder {
       kit = new Kit();
       this.kits.set(name, kit);
     }
+    return kit;
+  }
+
+  private facade(x: number, z: number): Kit {
+    const cell = `${Math.floor(x / FACADE_CELL)} ${Math.floor(z / FACADE_CELL)}`;
+    const kit = this.facades.get(cell) ?? new Kit();
+    this.facades.set(cell, kit);
     return kit;
   }
 
@@ -110,6 +127,11 @@ class CityBuilder {
     this.placements.push({ x, z, rotation, w: building.w, d: building.d, h: building.h, region });
     const kit = this.kit(region);
     kit.at(x, baseHeight(x, z), z, rotation, () => building.draw(kit, this.random));
+    const { detail } = building;
+    if (!detail) return;
+    const random = seededAt(x, z);
+    const facade = this.facade(x, z);
+    facade.at(x, baseHeight(x, z), z, rotation, () => detail(facade, random));
   }
 
   /** Zabere místo bez stavby (náměstí, hřiště, pole). */
@@ -317,6 +339,31 @@ function forecourt(
   );
 }
 
+const GARDEN_SIZE = 1.9;
+const GARDENS = 0.75;
+
+/** Za rodinné domy patří houpačka, záhon nebo bazén, pokud tam je místo. */
+function gardens(city: CityBuilder, random: Random, kit: Kit): void {
+  for (const { x, z, rotation, w, d, h, region } of [...city.placements]) {
+    if (h === 0 || h > 5 || w > 5.2 || region === 'techpark' || random() > GARDENS) continue;
+    const back = d / 2 + GARDEN_SIZE / 2 + 0.3;
+    for (const [dx, dz] of [
+      [w / 2 + GARDEN_SIZE / 2 + 0.3, 0],
+      [-w / 2 - GARDEN_SIZE / 2 - 0.3, 0],
+      [0, -back],
+    ] as const) {
+      const [cos, sin] = [Math.cos(rotation), Math.sin(rotation)];
+      const [gx, gz] = [x + dx * cos + dz * sin, z - dx * sin + dz * cos];
+      if (Math.abs(heightAt(gx, gz)) > 0.02) continue;
+      if (!city.isFree(gx, gz, GARDEN_SIZE, GARDEN_SIZE, rotation, 0.2)) continue;
+      city.reserve(gx, gz, GARDEN_SIZE, GARDEN_SIZE, rotation, region);
+      const toy = pickOne(random, GARDEN);
+      kit.at(gx, 0, gz, rotation, () => toy(kit, random));
+      break;
+    }
+  }
+}
+
 const FENCE = 4.3;
 const POST_GAP = 1.5;
 const WOOD = '#b08a62';
@@ -352,7 +399,7 @@ function fences(random: Random, kit: Kit): void {
   }
 }
 
-function lineRoads(city: CityBuilder, random: Random): void {
+function lineRoads(city: CityBuilder, random: Random, plan: CityPlan): void {
   for (const id of ROAD_IDS) {
     const region = REGION_OF[id];
     const { rows, chance, gap } = DENSITY[region];
@@ -377,6 +424,11 @@ function lineRoads(city: CityBuilder, random: Random): void {
             if (!building) continue;
             if (!city.isFree(x, z, building.w, building.d, rotation, gap * 0.5)) continue;
             city.add(building, x, z, rotation, region);
+            if (row === 0 && building.shop && seededAt(x, z)() < 0.4) {
+              plan.details.at(x, 0, z, rotation, () =>
+                terrace(plan.details, 0, building.d / 2 + 0.3, building.shop ?? ''),
+              );
+            }
             if (row === 0) forecourt(city.kit(region), building, x, z, rotation, region);
             advance = building.w + gap * (0.7 + random() * 0.6);
             break;
@@ -860,6 +912,7 @@ export function buildCity(): CityPlan {
     streets: [],
     kits: city.kits,
     details: new Kit(),
+    facades: city.facades,
     broadleaf: [],
     conifer: [],
     farBroadleaf: [],
@@ -874,7 +927,8 @@ export function buildCity(): CityPlan {
   city.reservePlots();
   landmarks(city, random);
   openStreets(city, random, plan);
-  lineRoads(city, random);
+  lineRoads(city, random, plan);
+  gardens(city, seeded(SEED + 2), plan.details);
   fences(random, plan.details);
   beach(city, random);
   furniture(city, random, plan.details);

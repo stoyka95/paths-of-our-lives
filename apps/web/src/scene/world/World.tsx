@@ -71,6 +71,7 @@ export function World({ board, seats, city }: WorldProps) {
       {hasDetail && (
         <NearOnly>
           <mesh geometry={details} material={solidMaterial} {...castSolids} receiveShadow />
+          <Facades kits={city.facades} />
           <Flora plants={city.tufts} levels={PLANTS.tuft} tint={MEADOW} flat />
         </NearOnly>
       )}
@@ -80,6 +81,36 @@ export function World({ board, seats, city }: WorldProps) {
       <Flora plants={city.palm} levels={PLANTS.palm} tint={EXOTIC} />
       <Flora plants={city.lamps} levels={PLANTS.lamp} tint={PLAIN} />
       <LampGlow lamps={city.lamps} />
+    </group>
+  );
+}
+
+/** Dál od kamery než tohle jsou zábradlí a okenice menší než obrazový bod. */
+const FACADE_REACH = 48;
+
+/** Drobnosti na domech po blocích: kreslí se jen ty nejbližší. */
+function Facades({ kits }: { kits: CityPlan['facades'] }) {
+  const group = useRef<Group>(null);
+  const blocks = useMemo(
+    () =>
+      [...kits].map(([cell, kit]) => {
+        const geometry = kit.build({ isStill: true });
+        geometry.computeBoundingSphere();
+        return { cell, geometry, sphere: geometry.boundingSphere };
+      }),
+    [kits],
+  );
+  useFrame(({ camera }) => {
+    group.current?.children.forEach((mesh, i) => {
+      const sphere = blocks[i]?.sphere;
+      if (sphere) mesh.visible = sphere.distanceToPoint(camera.position) < FACADE_REACH;
+    });
+  });
+  return (
+    <group ref={group}>
+      {blocks.map(({ cell, geometry }) => (
+        <mesh key={cell} geometry={geometry} material={solidMaterial} receiveShadow />
+      ))}
     </group>
   );
 }

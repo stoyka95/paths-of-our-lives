@@ -56,10 +56,12 @@ async function loadModel(spec: AssetSpec, tint: string): Promise<Object3D> {
   scene.position.y = yOffset;
   scene.traverse((part) => {
     if (!(part instanceof Mesh)) return;
-    part.castShadow = true;
     part.receiveShadow = true;
     const { material } = part;
-    if (material instanceof MeshStandardMaterial && material.name === spec.tintMaterial) {
+    const isBody = material instanceof MeshStandardMaterial && material.name === spec.tintMaterial;
+    // Kola a doplňky mají stín schovaný pod karoserií, kreslit ho je zbytečné.
+    part.castShadow = isBody || !spec.tintMaterial;
+    if (isBody) {
       const tinted = material.clone();
       tinted.color = new Color(tint);
       part.material = tinted;

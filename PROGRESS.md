@@ -5,8 +5,8 @@ Slouží k návratu do práce po `/clear`. Drž ho krátký: část **Teď** se 
 ## Teď
 
 - **Fáze:** 6, velká verze (větev `phase-6`); fáze 0 až 5 jsou v `main` jako verze 1.0
-- **Další úkol:** T6.4 detailní modely
-- **Stav `pnpm check`:** prochází, 431 testů; `pnpm balance` 15 z 15 ukazatelů v pásmu
+- **Další úkol:** T6.3 živé město
+- **Stav `pnpm check`:** prochází, 437 testů; `pnpm balance` 15 z 15 ukazatelů v pásmu
 - **Co potřebuje vědět další session:**
   1. Celé partie dohrají skripty `pnpm play`, `pnpm online map 2 1 80` a `pnpm online tv 2 6 80`; stavy místnosti fotí `pnpm rooms cs`.
   2. Návod pro hráče je v `README.md`.
@@ -81,6 +81,11 @@ Ověřeno: které testy a snímky, s výsledkem.
 Odchylky: co je jinak než v zadání a proč; jinak "žádné".
 Dál: co by měl vědět další úkol.
 ```
+
+### 2026-12-22  T6.4  Detailní modely
+Hotovo: stromy ve třech úrovních (koruny ze shluků, cípatá patra jehličnanů); balkony, okenice, římsy, okapy, tašky, zahrádky kaváren a vybavení zahrad; elektromobil, kombi a dodávka jako `.glb` ze společného stavitele `car.ts`; chodci mají ruce, chodí nohama a liší se výškou a doplňky.
+Ověřeno: 437 testů, `pnpm assets:check` 4 modely bez chyby; snímky zblízka i z přehledu v `docs/review/T6.4-pred-a-po.jpg`; `pnpm perf` na Intel UHD 9 až 14 ms, nejvýš 98 volání a 267 tisíc trojúhelníků.
+Zůstává: skútr je dál procedurální. Osm aut na jednom políčku a cíl jsou na hraně 14 ms, další věci v záběru musí něco nahradit.
 
 ### 2026-12-22  T6.7  Okolí silnice
 Hotovo: chodníky, vedlejší ulice s točnou, přechody, cesty k domům, ohrady na venkově, světlá stání.

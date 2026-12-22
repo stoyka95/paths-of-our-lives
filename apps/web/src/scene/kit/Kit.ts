@@ -3,6 +3,7 @@ import {
   type Camera,
   Color,
   Float32BufferAttribute,
+  IcosahedronGeometry,
   Matrix4,
   Uint32BufferAttribute,
 } from 'three';
@@ -21,6 +22,8 @@ export interface Paint {
   leaf?: boolean;
   /** Jak moc se vrchol hýbe ve větru. */
   sway?: number;
+  /** Končetina chodce: 1 a 2 se při chůzi střídají. */
+  limb?: 1 | 2;
 }
 
 type PaintLike = string | Paint;
@@ -128,7 +131,10 @@ export class Kit {
     this.positions.push(px, py, pz);
     this.normals.push(nx / size, ny / size, nz / size);
     this.colors.push(color.r * shade, color.g * shade, color.b * shade);
-    this.effects.push(paint.leaf ? LEAF : (paint.glow ?? 0), paint.sway ?? 0);
+    this.effects.push(
+      paint.leaf ? LEAF : (paint.glow ?? 0),
+      paint.limb ? -paint.limb : (paint.sway ?? 0),
+    );
   }
 
   /** Trojúhelník proti směru hodin při pohledu zvenku. */
@@ -359,6 +365,36 @@ export class Kit {
     }
   }
 
+  /**
+   * Koruna z několika shluků listí. Stíní se jako jeden celek: dole a uvnitř tmavší,
+   * nahoře světlejší, takže nevypadá jako hromada koulí.
+   */
+  crown(lobes: readonly Lobe[], paint: Paint): void {
+    const [low, high] = [linear(paint.color), linear(paint.top ?? paint.color)];
+    const bottom = Math.min(...lobes.map(([, y, , r]) => y - r));
+    const height = Math.max(...lobes.map(([, y, , r]) => y + r)) - bottom;
+    const middle = lobes.reduce((sum, [, y]) => sum + y, 0) / lobes.length;
+    const tone = new Color();
+    for (const [x, y, z, r, detail] of lobes) {
+      const positions = sphereOf(detail);
+      for (let i = 0; i < positions.length; i += 3) {
+        const [dx, dy, dz] = [positions[i] ?? 0, positions[i + 1] ?? 0, positions[i + 2] ?? 0];
+        if (i % 9 === 0) this.face(this.next, this.next + 1, this.next + 2);
+        // Povrch se zvlní podle směru, sousední trojúhelníky proto zůstanou spojené.
+        const bump = 1 + 0.09 * Math.sin(dx * 7 + x * 5) * Math.sin(dy * 6 + 1) * Math.sin(dz * 7);
+        const at: Vec = [x + dx * r * bump, y + dy * r * bump * 0.94, z + dz * r * bump];
+        const rise = (at[1] - bottom) / height;
+        const spread = Math.hypot(at[0], (at[1] - middle) * 1.1, at[2]) / (height * 0.55);
+        const light = Math.min(1, Math.max(0, rise * 0.78 + (spread - 0.7) * 0.5));
+        tone
+          .copy(low)
+          .lerp(high, light)
+          .multiplyScalar(0.74 + 0.3 * Math.min(1, spread));
+        this.vertex(at, [dx + at[0] * 0.35, dy + 0.15, dz + at[2] * 0.35], tone, paint);
+      }
+    }
+  }
+
   /** Přidá hotovou geometrii (například vytažený profil karoserie) jednou barvou. */
   shape(geometry: BufferGeometry, paint: PaintLike): void {
     const flat = geometry.index ? geometry.toNonIndexed() : geometry;
@@ -451,6 +487,20 @@ function normalOf(a: Vec, b: Vec, c: Vec): Vec {
   const n: Vec = [uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx];
   const size = Math.sqrt(n[0] * n[0] + n[1] * n[1] + n[2] * n[2]) || 1;
   return [n[0] / size, n[1] / size, n[2] / size];
+}
+
+/** Shluk listí: střed, poloměr a jemnost (0 = 20 trojúhelníků, 1 = 80). */
+export type Lobe = readonly [x: number, y: number, z: number, r: number, detail: 0 | 1];
+
+const spheres = new Map<number, ArrayLike<number>>();
+
+function sphereOf(detail: number): ArrayLike<number> {
+  let positions = spheres.get(detail);
+  if (!positions) {
+    positions = new IcosahedronGeometry(1, detail).getAttribute('position').array;
+    spheres.set(detail, positions);
+  }
+  return positions;
 }
 
 const mixed = new Map<string, string>();

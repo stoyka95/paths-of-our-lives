@@ -2,6 +2,7 @@ import type { Kit, Paint } from '../kit/Kit.ts';
 import { mixHex } from '../kit/Kit.ts';
 import { between, pickOne, type Random } from '../kit/random.ts';
 import { WINDOW } from '../palette.ts';
+import { blockFront, hallFront, houseFront, roofDetail, rowFront, towerFront } from './facades.ts';
 
 export const SKIN = 0.015;
 const FLOOR = 0.92;
@@ -158,6 +159,10 @@ export interface Size {
 /** Stavba kreslená kolem počátku, průčelím k +z. */
 export interface Building extends Size {
   draw: (kit: Kit, random: Random) => void;
+  /** Drobnosti viditelné jen zblízka; kreslí se zvlášť. */
+  detail?: (kit: Kit, random: Random) => void;
+  /** Barva obchodu v přízemí, má-li dům nějaký. */
+  shop?: string;
 }
 
 export function familyHouse(
@@ -177,6 +182,10 @@ export function familyHouse(
     w: w + 1.6,
     d: d + 1.8,
     h: wallHeight + roofHeight + 0.4,
+    detail: (kit, r) => {
+      houseFront(kit, r, { w, d, floors, wallHeight, accent: doorColor });
+      roofDetail(kit, { w, d, y: wallHeight, h: roofHeight, overhang: 0.22, color: roof });
+    },
     draw: (kit, r) => {
       kit.box(0, 0, 0, w + 1.5, 0.05, d + 1.7, style === 'coast' ? '#e9dfc2' : '#a9cb94', {
         bevel: 0,
@@ -242,6 +251,14 @@ export function rowHouses(random: Random, count: number): Building {
     w: w + 0.4,
     d: d + 1.4,
     h: 3.3,
+    detail: (kit, r) => {
+      colors.forEach((_, i) => {
+        kit.at((i - (count - 1) / 2) * unit, 0, d / 2, 0, () =>
+          rowFront(kit, r, unit, pickOne(r, SHOPS)),
+        );
+      });
+      roofDetail(kit, { w, d, y: 2, h: 1, overhang: 0.04, color: roof });
+    },
     draw: (kit, r) => {
       colors.forEach((color, i) => {
         const x = (i - (count - 1) / 2) * unit;
@@ -280,6 +297,19 @@ export function cityBlock(random: Random, floors: number, brick = false): Buildi
     w: w + 0.3,
     d: d + 0.6,
     h: top + 1.1,
+    shop,
+    detail: (kit, r) =>
+      blockFront(kit, r, {
+        w,
+        d,
+        floors,
+        floor: FLOOR,
+        base: 1.1,
+        top,
+        wall,
+        accent: shop,
+        isFlat: kind >= 0.4,
+      }),
     draw: (kit, r) => {
       kit.box(0, 0, 0, w, 1.05, d, mixHex(wall, DARK, 0.18), { bevel: 0.04 });
       kit.box(0, 1.05, 0, w + 0.12, 0.09, d + 0.12, TRIM, { bevel: 0.03 });
@@ -372,6 +402,7 @@ export function tower(random: Random, h: number, kind: 0 | 1 | 2): Building {
     w: w + 1,
     d: d + 1,
     h,
+    ...(kind !== 2 && { detail: (kit: Kit) => towerFront(kit, w, d) }),
     draw: (kit, r) => {
       kit.box(0, 0, 0, w + 0.9, 0.12, d + 0.9, PAVING, { bevel: 0.03 });
       if (kind === 0) {
@@ -434,6 +465,7 @@ export function techHall(random: Random): Building {
     w: w + 0.5,
     d: d + 0.9,
     h: h + 0.8,
+    detail: (kit) => hallFront(kit, w, d, h, accent),
     draw: (kit, r) => {
       kit.box(0, 0, 0, w + 0.5, 0.06, d + 0.8, PAVING, { bevel: 0 });
       kit.box(0, 0, 0, w, h, d, wall, { bevel: 0.09 });

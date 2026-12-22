@@ -1,11 +1,14 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { buildCoupe } from './coupe.ts';
+import { buildCar } from './car.ts';
+import { FLEET } from './fleet.ts';
 
 /** Vyrobí modely, které mají předlohu v tomto balíčku. */
 const OUTPUT = join(import.meta.dirname, '../../../apps/web/public/models/vehicles');
 
 await mkdir(OUTPUT, { recursive: true });
-const file = buildCoupe();
-await writeFile(join(OUTPUT, 'coupe.glb'), file);
-console.info(`coupe.glb: ${Math.round(file.length / 1024)} KB`);
+for (const [name, spec] of Object.entries(FLEET)) {
+  const file = buildCar(spec);
+  await writeFile(join(OUTPUT, `${name}.glb`), file);
+  console.info(`${name}.glb: ${Math.round(file.length / 1024)} KB`);
+}
