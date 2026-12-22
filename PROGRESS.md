@@ -63,8 +63,8 @@ Dál: co by měl vědět další úkol.
 
 ### 2026-12-22  T0.1 až T0.8  Základ projektu
 Hotovo: workspaces, Biome, Vitest, web ve dvou jazycích, zkušební 3D scéna, `pnpm shots`, server se Socket.IO, `pnpm check`, CI.
-Ověřeno: 12 testů; lint odmítl `three`, `node:fs` a `@paths/content` v enginu, `react` a `any` na serveru; snímky jsou při opakování bitově shodné; obě rozbité scény skončily chybou; česká diakritika se kreslí písmem Overpass.
-Odchylky: úkoly fáze 0 jsou v jednom commitu, protože sdílejí `package.json` a lockfile.
+Ověřeno: `pnpm check` lokálně, na čistém klonu i v CI; 12 testů; lint odmítl `three`, `node:fs` a `@paths/content` v enginu, `react` a `any` na serveru; snímky jsou při opakování bitově shodné; obě rozbité scény skončily chybou; česká diakritika se kreslí písmem Overpass.
+Odchylky: úkoly fáze 0 jsou v jednom commitu, protože sdílejí `package.json` a lockfile. První běh CI selhal na formátování tabulek v Markdownu; Biome teď dokumenty vynechává.
 Dál: T1.1, typy enginu.
 
 ### 2026-12-22  Návrh projektu

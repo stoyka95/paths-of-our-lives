@@ -29,7 +29,7 @@ Odkaz `R 7` znamená kapitolu 7 v `RULES.md`, `D` je `DESIGN.md`, `AR` je `ARCHI
   - DoD: vznikne PNG 1920×1080 i 390×844; skript skončí chybou při chybě v konzoli nebo jednobarevném plátně (vyzkoušet na schválně rozbité scéně).
 - [x] **T0.7 [S] Kostra serveru.** Socket.IO, `GET /health`, web i server spouští `pnpm dev`. Závisí: T0.4.
   - DoD: test se připojí klientem a dostane potvrzení na `ping`.
-- [ ] **T0.8 [S] Společná kontrola a CI.** `pnpm check` = typy, lint, testy. GitHub Actions spouští totéž. Závisí: T0.2, T0.3, T0.7.
+- [x] **T0.8 [S] Společná kontrola a CI.** `pnpm check` = typy, lint, testy. GitHub Actions spouští totéž. Závisí: T0.2, T0.3, T0.7.
   - DoD: `pnpm check` projde lokálně; po založení repozitáře projde i CI.
 - [ ] **KB0.** Ukázat strukturu, snímek zkušební scény a výsledek `pnpm check`.
 
