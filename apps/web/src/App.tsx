@@ -1,0 +1,35 @@
+import { lazy, Suspense, useEffect } from 'react';
+import { useLanguage } from './i18n/index.ts';
+import { matchRoute } from './routes.ts';
+import { HomeScreen } from './screens/HomeScreen.tsx';
+import { PlaceholderScreen } from './screens/PlaceholderScreen.tsx';
+
+// Three.js se nesmí dostat do balíčku mobilního ovladače, proto jen dynamický import.
+const DevScene = lazy(() => import('./scene/dev/DevScene.tsx'));
+
+export function App() {
+  const language = useLanguage((store) => store.language);
+  useEffect(() => {
+    document.documentElement.lang = language;
+  }, [language]);
+
+  const route = matchRoute(window.location.pathname, import.meta.env.DEV);
+  switch (route.screen) {
+    case 'home':
+      return <HomeScreen />;
+    case 'local':
+      return <PlaceholderScreen title="screen.local" />;
+    case 'table':
+      return <PlaceholderScreen title="screen.table" code={route.code} />;
+    case 'controller':
+      return <PlaceholderScreen title="screen.controller" code={route.code} />;
+    case 'devScene':
+      return (
+        <Suspense>
+          <DevScene />
+        </Suspense>
+      );
+    case 'notFound':
+      return <PlaceholderScreen title="screen.notFound" />;
+  }
+}

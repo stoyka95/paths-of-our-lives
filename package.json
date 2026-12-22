@@ -1,0 +1,26 @@
+{
+  "name": "paths-of-our-lives",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "packageManager": "pnpm@12.23.0",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "pnpm --parallel --filter @paths/server --filter @paths/web run dev",
+    "typecheck": "pnpm -r run typecheck",
+    "lint": "biome check --error-on-warnings .",
+    "format": "biome check --write .",
+    "test": "vitest run",
+    "check": "pnpm typecheck && pnpm lint && pnpm test",
+    "shots": "pnpm --filter @paths/screenshots run shots"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "~2.6.11",
+    "@types/node": "^24.19.5",
+    "fast-check": "~5.0.1",
+    "typescript": "~7.1.2",
+    "vitest": "~5.1.2"
+  }
+}

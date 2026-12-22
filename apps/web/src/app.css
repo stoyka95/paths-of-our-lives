@@ -1,0 +1,44 @@
+@import "tailwindcss";
+@import "@fontsource-variable/overpass/wght.css";
+
+/* Hodnoty jsou z DESIGN.md kap. 2, 3 a 7. */
+@theme {
+  --font-sans: "Overpass Variable", system-ui, sans-serif;
+
+  --color-ink: #1f2a37;
+  --color-ink-soft: #54657a;
+  --color-sky: #e8f0f5;
+  --color-paper: #ffffff;
+  --color-sign-blue: #0a5aa8;
+  --color-sign-yellow: #ffc933;
+
+  --color-wealth: #1f7a4d;
+  --color-happiness: #c2412d;
+  --color-knowledge: #6b46b8;
+
+  --color-player-1: #d42b3a;
+  --color-player-2: #1d6fe0;
+  --color-player-3: #f5bd1f;
+  --color-player-4: #1c9a5b;
+  --color-player-5: #7c45d6;
+  --color-player-6: #ee6c1a;
+  --color-player-7: #0b9fa8;
+  --color-player-8: #e560a8;
+
+  --radius-sign: 14px;
+  --radius-button: 10px;
+  --radius-plate: 6px;
+}
+
+@layer base {
+  html {
+    background: var(--color-sky);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-ink);
+    outline-offset: 3px;
+  }
+}

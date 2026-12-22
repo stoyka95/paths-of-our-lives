@@ -4,11 +4,11 @@ Slouží k návratu do práce po `/clear`. Drž ho krátký: část **Teď** se 
 
 ## Teď
 
-- **Fáze:** 0, nezahájena. Čeká se na souhlas uživatele.
-- **Další úkol:** T0.1
+- **Fáze:** 0 dokončená, kontrolní bod KB0. Fáze 1 čeká na souhlas uživatele.
+- **Další úkol:** T1.1 (nová větev `phase-1`)
 - **Rozpracováno:** nic
-- **Stav `pnpm check`:** projekt ještě nemá kód
-- **Co potřebuje vědět další session:** hotové jsou jen dokumenty. Čísla v `RULES.md` prošla jednorázovou simulací mimo repozitář; skutečný nástroj vznikne v T4.10.
+- **Stav `pnpm check`:** prochází
+- **Co potřebuje vědět další session:** `packages/engine`, `content` a `protocol` jsou zatím prázdné. Čísla v `RULES.md` prošla jednorázovou simulací mimo repozitář; skutečný nástroj vznikne v T4.10.
 
 ## Přání uživatele
 
@@ -17,23 +17,25 @@ Slouží k návratu do práce po `/clear`. Drž ho krátký: část **Teď** se 
 
 ## Otevřené otázky pro uživatele
 
-| Č. | Otázka | Výchozí, nerozhodne-li uživatel | Nejpozději |
-| :-- | :-- | :-- | :-- |
-| O4 | Partie 8 hráčů vychází odhadem na 17 minut, zadání chce aspoň 20. Vadí to? | nevadí, ověří se hraním | KB3 |
+| Č.  | Otázka                                                                     | Výchozí, nerozhodne-li uživatel | Nejpozději |
+| :-- | :------------------------------------------------------------------------- | :------------------------------ | :--------- |
+| O4  | Partie 8 hráčů vychází odhadem na 17 minut, zadání chce aspoň 20. Vadí to? | nevadí, ověří se hraním         | KB3        |
 
 ## Známé problémy
 
-| Č. | Popis | Dopad | Úkol |
-| :-- | :-- | :-- | :-- |
-| | zatím žádné | | |
+| Č.  | Popis       | Dopad | Úkol |
+| :-- | :---------- | :---- | :--- |
+| P1 | Pod zaoblenou hranou zkušební krychle prosvítá tenký světlý proužek | jen vzhled | T2.16 |
 
 ## Technická rozhodnutí
 
 Zásadní rozhodnutí z návrhu jsou v `ARCHITECTURE.md` kap. 11 a `RULES.md` kap. 17. Sem patří ta, která vzniknou při vývoji.
 
 | Datum | Úkol | Rozhodnutí | Důvod |
-| :-- | :-- | :-- | :-- |
-| | | | |
+| :---- | :--- | :--------- | :---- |
+| 2026-12-22 | T0.1 | Balíčky vyvážejí přímo zdrojový TypeScript, bez sestavení | Node 24 i Vite ho umí číst |
+| 2026-12-22 | T0.4 | Vlastní malé `routes.ts` místo knihovny | jen pět adres, žádná nová závislost |
+| 2026-12-22 | T0.5 | `NeutralToneMapping` místo AgX | AgX na snímku zašedlo barvy palety |
 
 ## Nápady (mimo zadání)
 
@@ -41,9 +43,11 @@ Zásadní rozhodnutí z návrhu jsou v `ARCHITECTURE.md` kap. 11 a `RULES.md` ka
 
 ## Naměřené hodnoty
 
-| Datum | Co | Hodnota | Podmínky |
-| :-- | :-- | :-- | :-- |
-| | | | |
+| Datum | Co  | Hodnota | Podmínky |
+| :---- | :-- | :------ | :------- |
+| 2026-12-22 | Hlavní balíček webu bez Three.js | 71 KB | po kompresi, `vite build` |
+| 2026-12-22 | Balíček zkušební 3D scény | 250 KB | po kompresi, `vite build` |
+| 2026-12-22 | `pnpm shots`, 4 snímky | 12 s | softwarové WebGL |
 
 ## Log
 
@@ -57,7 +61,14 @@ Odchylky: co je jinak než v zadání a proč; jinak "žádné".
 Dál: co by měl vědět další úkol.
 ```
 
+### 2026-12-22  T0.1 až T0.8  Základ projektu
+Hotovo: workspaces, Biome, Vitest, web ve dvou jazycích, zkušební 3D scéna, `pnpm shots`, server se Socket.IO, `pnpm check`, CI.
+Ověřeno: 12 testů; lint odmítl `three`, `node:fs` a `@paths/content` v enginu, `react` a `any` na serveru; snímky jsou při opakování bitově shodné; obě rozbité scény skončily chybou; česká diakritika se kreslí písmem Overpass.
+Odchylky: úkoly fáze 0 jsou v jednom commitu, protože sdílejí `package.json` a lockfile.
+Dál: T1.1, typy enginu.
+
 ### 2026-12-22  Návrh projektu
+
 Hotovo: `CLAUDE.md`, `RULES.md`, `DESIGN.md`, `ARCHITECTURE.md`, `TASKS.md`, `PROGRESS.md`.
 Ověřeno: vyvážení simulací (výsledky v `RULES.md` kap. 16), délky a odstupy silnic výpočtem, kontrast barev výpočtem, verze a kompatibilita balíčků v npm.
 Odchylky: viz `RULES.md` kap. 17.

@@ -15,19 +15,19 @@ Odkaz `R 7` znamená kapitolu 7 v `RULES.md`, `D` je `DESIGN.md`, `AR` je `ARCHI
 
 ## Fáze 0: Základ projektu
 
-- [ ] **T0.1 [A] Repozitář a workspaces.** `git init`, `.gitignore`, `.editorconfig`, `.nvmrc`, pnpm workspaces, `tsconfig.base.json` se `strict`, `noUncheckedIndexedAccess` a `exactOptionalPropertyTypes`, prázdné balíčky podle AR 3.
+- [x] **T0.1 [A] Repozitář a workspaces.** `git init`, `.gitignore`, `.editorconfig`, `.nvmrc`, pnpm workspaces, `tsconfig.base.json` se `strict`, `noUncheckedIndexedAccess` a `exactOptionalPropertyTypes`, prázdné balíčky podle AR 3.
   - DoD: `pnpm install` a `pnpm typecheck` skončí bez chyby na čistém klonu.
-- [ ] **T0.2 [S] Biome.** Formát, lint, zákaz `any`, zákaz importů proti směru závislostí z AR 3. Závisí: T0.1.
+- [x] **T0.2 [S] Biome.** Formát, lint, zákaz `any`, zákaz importů proti směru závislostí z AR 3. Závisí: T0.1.
   - DoD: `pnpm lint` projde; dočasný `import 'three'` v `packages/engine` lint shodí (vyzkoušet a vrátit).
-- [ ] **T0.3 [S] Vitest.** Konfigurace pro všechny balíčky, `fast-check`. Závisí: T0.1.
+- [x] **T0.3 [S] Vitest.** Konfigurace pro všechny balíčky, `fast-check`. Závisí: T0.1.
   - DoD: `pnpm test` spustí aspoň jeden skutečný test v `engine`, `content` i `server`.
-- [ ] **T0.4 [S] Kostra webu.** Vite, React, Tailwind 4 s tokeny z D 2 a D 3, písmo Overpass, prázdné adresy z AR 6, čeština a angličtina podle AR 4. Závisí: T0.1.
+- [x] **T0.4 [S] Kostra webu.** Vite, React, Tailwind 4 s tokeny z D 2 a D 3, písmo Overpass, prázdné adresy z AR 6, čeština a angličtina podle AR 4. Závisí: T0.1.
   - DoD: `pnpm dev` zobrazí úvod; „Příliš žluťoučký kůň" se vykreslí písmem Overpass (ověřeno snímkem).
-- [ ] **T0.5 [A] Zkušební 3D scéna.** `/dev/scene` s plochou, krychlí, sluncem, stínem a `window.__sceneReady`. Závisí: T0.4.
+- [x] **T0.5 [A] Zkušební 3D scéna.** `/dev/scene` s plochou, krychlí, sluncem, stínem a `window.__sceneReady`. Závisí: T0.4.
   - DoD: scéna běží v prohlížeči bez chyb v konzoli.
-- [ ] **T0.6 [A] Skript na snímky.** `pnpm shots [scénář]` podle AR 8: Playwright, softwarové WebGL, zmrazený čas, složka `shots/`. Závisí: T0.5.
+- [x] **T0.6 [A] Skript na snímky.** `pnpm shots [scénář]` podle AR 8: Playwright, softwarové WebGL, zmrazený čas, složka `shots/`. Závisí: T0.5.
   - DoD: vznikne PNG 1920×1080 i 390×844; skript skončí chybou při chybě v konzoli nebo jednobarevném plátně (vyzkoušet na schválně rozbité scéně).
-- [ ] **T0.7 [S] Kostra serveru.** Socket.IO, `GET /health`, web i server spouští `pnpm dev`. Závisí: T0.4.
+- [x] **T0.7 [S] Kostra serveru.** Socket.IO, `GET /health`, web i server spouští `pnpm dev`. Závisí: T0.4.
   - DoD: test se připojí klientem a dostane potvrzení na `ping`.
 - [ ] **T0.8 [S] Společná kontrola a CI.** `pnpm check` = typy, lint, testy. GitHub Actions spouští totéž. Závisí: T0.2, T0.3, T0.7.
   - DoD: `pnpm check` projde lokálně; po založení repozitáře projde i CI.

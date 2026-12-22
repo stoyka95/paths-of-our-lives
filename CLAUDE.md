@@ -15,14 +15,14 @@ Jdou-li krása a výkon proti sobě, najdi levnější způsob, jak dosáhnout t
 
 ## Dokumenty
 
-| Soubor | Kdy ho číst |
-| :-- | :-- |
-| [PROGRESS.md](PROGRESS.md) | vždy jako první, říká, kde se skončilo |
-| [TASKS.md](TASKS.md) | vždy, najdi první nezaškrtnutý úkol |
-| [RULES.md](RULES.md) | herní logika, čísla, obsah |
-| [ARCHITECTURE.md](ARCHITECTURE.md) | složky, typy, protokol, testy |
-| [DESIGN.md](DESIGN.md) | cokoli, co hráč vidí |
-| [paths_of_our_lives.md](paths_of_our_lives.md) | původní zadání; needituje se |
+| Soubor                                         | Kdy ho číst                            |
+| :--------------------------------------------- | :------------------------------------- |
+| [PROGRESS.md](PROGRESS.md)                     | vždy jako první, říká, kde se skončilo |
+| [TASKS.md](TASKS.md)                           | vždy, najdi první nezaškrtnutý úkol    |
+| [RULES.md](RULES.md)                           | herní logika, čísla, obsah             |
+| [ARCHITECTURE.md](ARCHITECTURE.md)             | složky, typy, protokol, testy          |
+| [DESIGN.md](DESIGN.md)                         | cokoli, co hráč vidí                   |
+| [paths_of_our_lives.md](paths_of_our_lives.md) | původní zadání; needituje se           |
 
 Čti jen kapitoly, které úkol potřebuje. Při rozporu platí: pokyn uživatele, `RULES.md`, `ARCHITECTURE.md` a `DESIGN.md`, `TASKS.md`, původní zadání. Rozpor mezi dokumenty nahlas a oprav v dokumentu, neřeš ho potichu v kódu.
 
@@ -62,10 +62,10 @@ Uživatel si jejich použití výslovně přeje.
 
 **Hlavní architekt** (hlavní session) plánuje, navrhuje rozhraní, píše složitou logiku (`[A]` v `TASKS.md`), prohlíží snímky 3D scény, kontroluje práci sub-agentů a jako jediný upravuje `TASKS.md`, `PROGRESS.md` a ostatní dokumenty v kořeni.
 
-| Model | Vhodné úkoly |
-| :-- | :-- |
+| Model                    | Vhodné úkoly                                                                            |
+| :----------------------- | :-------------------------------------------------------------------------------------- |
 | Sonnet (`model: sonnet`) | `[S]`: ohraničená logika podle hotových typů, testy, UI komponenty, procedurální modely |
-| Haiku (`model: haiku`) | `[H]`: přepis tabulek do dat, texty, mechanické úpravy podle vzoru |
+| Haiku (`model: haiku`)   | `[H]`: přepis tabulek do dat, texty, mechanické úpravy podle vzoru                      |
 
 Pravidla delegování:
 
@@ -78,17 +78,18 @@ Pravidla delegování:
 
 ## Příkazy
 
-Vznikají ve fázi 0; do té doby neexistují.
+Příkazy s uvedenou fází vzniknou až v ní. Po prvním `pnpm install` je pro snímky potřeba jednou spustit `pnpm --filter @paths/screenshots exec playwright install chromium --only-shell`.
 
-| Příkaz | Účel |
-| :-- | :-- |
-| `pnpm dev` | web a server pro vývoj |
-| `pnpm check` | typy, lint a testy |
-| `pnpm test <cesta>` | vybrané testy |
-| `pnpm shots [scénář]` | snímky do `tools/screenshots/shots/` |
-| `pnpm perf` | kontrola limitů vykreslování (fáze 2) |
-| `pnpm balance` | simulace vyvážení (fáze 4) |
-| `pnpm host` | hra na gauči v místní síti (fáze 3) |
+| Příkaz                | Účel                                  |
+| :-------------------- | :------------------------------------ |
+| `pnpm dev`            | web a server pro vývoj                |
+| `pnpm check`          | typy, lint a testy                    |
+| `pnpm format`         | formátování a bezpečné opravy lintu   |
+| `pnpm test <cesta>`   | vybrané testy                         |
+| `pnpm shots [scénář]` | snímky do `tools/screenshots/shots/`  |
+| `pnpm perf`           | kontrola limitů vykreslování (fáze 2) |
+| `pnpm balance`        | simulace vyvážení (fáze 4)            |
+| `pnpm host`           | hra na gauči v místní síti (fáze 3)   |
 
 Vývoj běží na Windows. Skripty v `package.json` musí fungovat i v PowerShellu, proto složitější skripty piš v TypeScriptu, ne v shellu.
 

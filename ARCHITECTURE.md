@@ -14,32 +14,32 @@ Pravidla hry jsou v `RULES.md`, vzhled v `DESIGN.md`. Tento dokument říká, kd
 
 Verze ověřené v npm 22. 12. 2026. Fáze 0 je zapíše do lockfile.
 
-| Oblast | Volba | Verze | Poznámka |
-| :-- | :-- | :-- | :-- |
-| Běh | Node.js | 24 | je na stroji |
-| Balíčky | pnpm workspaces | 12 | bez Turborepa, projekt je malý |
-| Jazyk | TypeScript, `strict` | 7.1 | |
-| UI | React | 19.3 | `@react-three/fiber` povoluje `<19.4`, proto držet `~19.3` |
-| Sestavení | Vite | 8.4 | |
-| 3D | three, @react-three/fiber, @react-three/drei | 0.188, 9.8, 10.7 | zastínění koutů a vyhlazení přes @react-three/postprocessing 3.2 od fáze 2 |
-| Styly | Tailwind CSS | 4.3 | tokeny z `DESIGN.md` v `@theme` |
-| Stav klienta | Zustand | 5.1 | |
-| Validace zpráv | Zod | 4.6 | jen na hranici sítě |
-| Server | Socket.IO | 4.8 | |
-| Testy | Vitest, fast-check | 5.1, 5.0 | |
-| Vizuální kontrola | @playwright/test | 1.66 | |
-| Lint a formát | Biome | 2.6 | `typescript-eslint` zatím podporuje jen TypeScript `<6.1` |
-| Písmo | @fontsource-variable/overpass | 5.3 | obsahuje českou diakritiku (`latin-ext`) |
-| QR | qrcode.react | 4.2 | |
+| Oblast            | Volba                                        | Verze            | Poznámka                                                                   |
+| :---------------- | :------------------------------------------- | :--------------- | :------------------------------------------------------------------------- |
+| Běh               | Node.js                                      | 24               | je na stroji                                                               |
+| Balíčky           | pnpm workspaces                              | 12               | bez Turborepa, projekt je malý                                             |
+| Jazyk             | TypeScript, `strict`                         | 7.1              |                                                                            |
+| UI                | React                                        | 19.3             | `@react-three/fiber` povoluje `<19.4`, proto držet `~19.3`                 |
+| Sestavení         | Vite                                         | 8.4              |                                                                            |
+| 3D                | three, @react-three/fiber, @react-three/drei | 0.188, 9.8, 10.7 | zastínění koutů a vyhlazení přes @react-three/postprocessing 3.2 od fáze 2 |
+| Styly             | Tailwind CSS                                 | 4.3              | tokeny z `DESIGN.md` v `@theme`                                            |
+| Stav klienta      | Zustand                                      | 5.1              |                                                                            |
+| Validace zpráv    | Zod                                          | 4.6              | jen na hranici sítě                                                        |
+| Server            | Socket.IO                                    | 4.8              |                                                                            |
+| Testy             | Vitest, fast-check                           | 5.1, 5.0         |                                                                            |
+| Vizuální kontrola | @playwright/test                             | 1.66             |                                                                            |
+| Lint a formát     | Biome                                        | 2.6              | `typescript-eslint` zatím podporuje jen TypeScript `<6.1`                  |
+| Písmo             | @fontsource-variable/overpass                | 5.3              | obsahuje českou diakritiku (`latin-ext`)                                   |
+| QR                | qrcode.react                                 | 4.2              |                                                                            |
 
 ### Proč Node.js + Socket.IO, a ne PartyKit
 
-| Kritérium | Socket.IO | PartyKit |
-| :-- | :-- | :-- |
-| Hra na gauči bez internetu | server běží na notebooku, mobily přes Wi-Fi | cílí na Cloudflare |
-| Znovupřipojení, potvrzení zpráv, místnosti | vestavěné | z části vlastní kód |
-| Testy | běžný proces v testu | potřebuje emulátor |
-| Škálování | jeden proces unese stovky místností, víc až s adaptérem | automatické |
+| Kritérium                                  | Socket.IO                                               | PartyKit            |
+| :----------------------------------------- | :------------------------------------------------------ | :------------------ |
+| Hra na gauči bez internetu                 | server běží na notebooku, mobily přes Wi-Fi             | cílí na Cloudflare  |
+| Znovupřipojení, potvrzení zpráv, místnosti | vestavěné                                               | z části vlastní kód |
+| Testy                                      | běžný proces v testu                                    | potřebuje emulátor  |
+| Škálování                                  | jeden proces unese stovky místností, víc až s adaptérem | automatické         |
 
 Rozhodla hra na gauči. Transport je schovaný za rozhraním `GameClient` (kap. 6), takže pozdější přechod nezasáhne engine ani UI.
 
@@ -91,16 +91,25 @@ Zkrácené, ale závazné. Přesný význam hodnot určuje `RULES.md`.
 
 ```ts
 export type PlayerId = string & { readonly __brand: 'PlayerId' };
-export type NodeId = string;      // "CITY1:04"
-export type Thousands = number;   // celé číslo, 50 = 50K
+export type NodeId = string; // "CITY1:04"
+export type Thousands = number; // celé číslo, 50 = 50K
 
 export type NodeType =
-  | 'START' | 'PAYDAY' | 'ACTION' | 'HOUSE' | 'CAREER'
-  | 'FAMILY' | 'LOTTERY' | 'EXPENSE' | 'STOP';
+  'START' | 'PAYDAY' | 'ACTION' | 'HOUSE' | 'CAREER' | 'FAMILY' | 'LOTTERY' | 'EXPENSE' | 'STOP';
 export type StopKind = 'GRADUATION' | 'WEDDING' | 'ROUTE' | 'LEARNING' | 'RETIREMENT';
 export type SegmentId =
-  | 'JOB' | 'COURSE' | 'UNI' | 'CITY1' | 'CITY2' | 'FAMILY'
-  | 'URBAN' | 'MID' | 'STUDY' | 'WORK' | 'COUNTRY' | 'COAST';
+  | 'JOB'
+  | 'COURSE'
+  | 'UNI'
+  | 'CITY1'
+  | 'CITY2'
+  | 'FAMILY'
+  | 'URBAN'
+  | 'MID'
+  | 'STUDY'
+  | 'WORK'
+  | 'COUNTRY'
+  | 'COAST';
 
 export interface BoardNode {
   id: NodeId;
@@ -109,7 +118,7 @@ export interface BoardNode {
   stop?: StopKind;
   bonusKnowledge?: 1 | 2;
   isJunction: boolean;
-  next: readonly NodeId[];        // prázdné = konec, 2 a víc = volba na zastávce
+  next: readonly NodeId[]; // prázdné = konec, 2 a víc = volba na zastávce
 }
 
 export interface Board {
@@ -126,7 +135,9 @@ export type StyleTag = 'SAVER' | 'WORK' | 'ADVENTURE' | 'SOCIAL';
 export type WorkMode = 'FULL' | 'FLEX_HAPPINESS' | 'FLEX_TOKEN';
 export type Renovation = 'SOLAR' | 'GARDEN' | 'LIBRARY';
 
-export interface Loan { takenAtRound: number }
+export interface Loan {
+  takenAtRound: number;
+}
 export interface OwnedHouse {
   houseId: string;
   paidPrice: Thousands;
@@ -150,9 +161,9 @@ export interface Player {
   everLoan: boolean;
 
   position: NodeId;
-  nextNode: NodeId | null;        // určeno volbou na zastávce
+  nextNode: NodeId | null; // určeno volbou na zastávce
   studying: FieldId | null;
-  degrees: FieldId[];             // dokončené obory včetně COURSE
+  degrees: FieldId[]; // dokončené obory včetně COURSE
   career: { careerId: string; level: 1 | 2 | 3 | 4 | 5 | 6 } | null;
   careersHeld: string[];
   workMode: WorkMode;
@@ -169,12 +180,12 @@ export interface Player {
 
   stylePoints: Record<StyleTag, number>;
   perk: StyleTag | null;
-  dream: { offered: string[]; chosen: string | null };   // tajné
+  dream: { offered: string[]; chosen: string | null }; // tajné
 
   lastMeetingRound: number | null;
   retirement: {
     round: number;
-    rank: number | null;          // null = vynucený odchod v Závěrečné rovince
+    rank: number | null; // null = vynucený odchod v Závěrečné rovince
     style: 'RESORT' | 'VILLA';
     menteeId: PlayerId | null;
   } | null;
@@ -183,8 +194,19 @@ export interface Player {
 
 ```ts
 export type Phase =
-  | 'LOBBY' | 'SETUP' | 'ROUND_START' | 'PREP' | 'SPIN' | 'ADJUST' | 'MOVE'
-  | 'RESOLVE' | 'INTERACT' | 'BATCH_END' | 'ROUND_END' | 'SCORING' | 'FINISHED';
+  | 'LOBBY'
+  | 'SETUP'
+  | 'ROUND_START'
+  | 'PREP'
+  | 'SPIN'
+  | 'ADJUST'
+  | 'MOVE'
+  | 'RESOLVE'
+  | 'INTERACT'
+  | 'BATCH_END'
+  | 'ROUND_END'
+  | 'SCORING'
+  | 'FINISHED';
 
 export interface GameConfig {
   mode: 'INTIMATE' | 'PARTY';
@@ -198,22 +220,26 @@ export interface GameState {
   config: GameConfig;
   phase: Phase;
   round: number;
-  players: Player[];              // podle seat
-  batch: PlayerId[];              // kdo je právě na tahu; párty = všichni
-  batchQueue: PlayerId[][];       // zbylé dávky kola
+  players: Player[]; // podle seat
+  batch: PlayerId[]; // kdo je právě na tahu; párty = všichni
+  batchQueue: PlayerId[][]; // zbylé dávky kola
   spins: Record<PlayerId, SpinState>;
-  pending: Decision[];            // na co se čeká
-  interactions: Interaction[];    // fronta fáze INTERACT
+  pending: Decision[]; // na co se čeká
+  interactions: Interaction[]; // fronta fáze INTERACT
   trend: { id: TrendId; endsAfterRound: number } | null;
   nextTrendRound: number;
   lastTrend: TrendId | null;
-  actionDeck: { draw: string[]; discard: string[] };   // tajné
+  actionDeck: { draw: string[]; discard: string[] }; // tajné
   finalStretch: { roundsLeft: number } | null;
   result: FinalResult | null;
-  rng: RngState;                  // tajné
+  rng: RngState; // tajné
 }
 
-export interface SpinState { rolled: number; adjusted: number; tokenUsed: boolean }
+export interface SpinState {
+  rolled: number;
+  adjusted: number;
+  tokenUsed: boolean;
+}
 ```
 
 `GameState` je čistý JSON: žádné třídy, `Map`, `Date` ani funkce. Díky tomu jde uložit, poslat i porovnat v testu.
@@ -221,7 +247,12 @@ export interface SpinState { rolled: number; adjusted: number; tokenUsed: boolea
 ### Karty
 
 ```ts
-export interface Effect { cash?: Thousands; happiness?: number; knowledge?: number; tokens?: number }
+export interface Effect {
+  cash?: Thousands;
+  happiness?: number;
+  knowledge?: number;
+  tokens?: number;
+}
 
 export type Card =
   | { kind: 'CHOICE'; id: string; options: readonly [CardOption, CardOption] }
@@ -229,7 +260,11 @@ export type Card =
   | { kind: 'HOBBY'; id: string }
   | { kind: 'TEASE'; id: string; effect: 'COFFEE' | 'SHORTCUT' | 'BILL' };
 
-export interface CardOption { effect: Effect; style: StyleTag; leisure: boolean }
+export interface CardOption {
+  effect: Effect;
+  style: StyleTag;
+  leisure: boolean;
+}
 ```
 
 Texty karet nejsou v datech enginu, ale v `apps/web/src/i18n/cs.ts` a `en.ts` pod klíčem `card.<id>.title`, `.a`, `.b`.
@@ -242,31 +277,49 @@ Vše, na co se hráče ptáme, je `Decision`. UI i boti pracují jen s ním, pro
 
 ```ts
 export interface Decision {
-  id: string;                     // jednoznačné v partii, chrání před dvojklikem
+  id: string; // jednoznačné v partii, chrání před dvojklikem
   playerId: PlayerId;
   kind: DecisionKind;
-  options: DecisionOption[];      // jen právě povolené volby
-  defaultOptionId: string;        // použije TIMEOUT
-  secret: boolean;                // obsah vidí jen playerId
+  options: DecisionOption[]; // jen právě povolené volby
+  defaultOptionId: string; // použije TIMEOUT
+  secret: boolean; // obsah vidí jen playerId
 }
 
 export type DecisionKind =
-  | 'DREAM' | 'START_PATH' | 'FIELD' | 'CAREER_OFFER' | 'PREP' | 'ADJUST'
-  | 'CARD_CHOICE' | 'PROJECT_INVITE' | 'PROJECT_REPLY' | 'HOBBY_OFFER' | 'HOBBY_SWAP'
-  | 'HOUSE' | 'HOUSE_BID' | 'CAREER_TILE' | 'FAMILY' | 'LOTTERY'
-  | 'WEDDING' | 'ROUTE' | 'LEARNING' | 'RETIREMENT_STYLE' | 'MENTEE' | 'TEASE_TARGET';
+  | 'DREAM'
+  | 'START_PATH'
+  | 'FIELD'
+  | 'CAREER_OFFER'
+  | 'PREP'
+  | 'ADJUST'
+  | 'CARD_CHOICE'
+  | 'PROJECT_INVITE'
+  | 'PROJECT_REPLY'
+  | 'HOBBY_OFFER'
+  | 'HOBBY_SWAP'
+  | 'HOUSE'
+  | 'HOUSE_BID'
+  | 'CAREER_TILE'
+  | 'FAMILY'
+  | 'LOTTERY'
+  | 'WEDDING'
+  | 'ROUTE'
+  | 'LEARNING'
+  | 'RETIREMENT_STYLE'
+  | 'MENTEE'
+  | 'TEASE_TARGET';
 
 export interface DecisionOption {
   id: string;
   labelKey: string;
   params?: Record<string, string | number>;
-  preview?: Effect;               // co se stane, pokud to není náhodné
+  preview?: Effect; // co se stane, pokud to není náhodné
 }
 
 export type Action =
   | { type: 'DECIDE'; playerId: PlayerId; decisionId: string; optionId: string }
-  | { type: 'TIMEOUT'; decisionId: string }                      // jen server
-  | { type: 'SET_CONTROL'; playerId: PlayerId; control: 'HUMAN' | 'BOT' };  // jen server
+  | { type: 'TIMEOUT'; decisionId: string } // jen server
+  | { type: 'SET_CONTROL'; playerId: PlayerId; control: 'HUMAN' | 'BOT' }; // jen server
 ```
 
 Rozhodnutí `PREP` a `HOUSE` se opakují: po dílčí volbě (splátka, renovace) engine nabídne nové `Decision` se zbylými volbami, dokud hráč nezvolí „Roztočit" nebo „Hotovo".
@@ -281,7 +334,7 @@ export type GameEvent =
   | { type: 'TREND_STARTED' | 'TREND_ENDED'; trend: TrendId }
   | { type: 'SPUN'; playerId: PlayerId; value: number }
   | { type: 'SPIN_ADJUSTED'; playerId: PlayerId; value: number }
-  | { type: 'MOVED'; playerId: PlayerId; path: NodeId[] }        // včetně počátku
+  | { type: 'MOVED'; playerId: PlayerId; path: NodeId[] } // včetně počátku
   | { type: 'CHANGED'; playerId: PlayerId; effect: Effect; reason: ReasonKey; atNode?: NodeId }
   | { type: 'LOAN_TAKEN' | 'LOAN_REPAID'; playerId: PlayerId; count: number }
   | { type: 'CARD_DRAWN'; playerId: PlayerId; cardId: string }
@@ -304,26 +357,40 @@ export type GameEvent =
 ```ts
 export type VehicleKind = 'ev' | 'wagon' | 'van' | 'coupe' | 'scooter';
 export type PlayerColor =
-  | 'red' | 'blue' | 'yellow' | 'green' | 'purple' | 'orange' | 'teal' | 'pink';
-export type TrendId =
-  | 'HOUSING_BOOM' | 'TECH_LEAP' | 'WELLNESS_YEAR' | 'TAX_HOLIDAY' | 'INFLATION';
+  'red' | 'blue' | 'yellow' | 'green' | 'purple' | 'orange' | 'teal' | 'pink';
+export type TrendId = 'HOUSING_BOOM' | 'TECH_LEAP' | 'WELLNESS_YEAR' | 'TAX_HOLIDAY' | 'INFLATION';
 export type BotLevel = 'EASY' | 'NORMAL' | 'HARD';
-export type ReasonKey = string;                    // klíč textu, např. "reason.payday"
+export type ReasonKey = string; // klíč textu, např. "reason.payday"
 export type RngState = Record<'world' | `seat:${number}`, [number, number, number, number]>;
 
 export type Interaction =
   | { kind: 'PROJECT'; ownerId: PlayerId; guestId: PlayerId; cardId: string }
-  | { kind: 'HOUSE_SALE'; sellerId: PlayerId; houseId: string; price: Thousands; bidders: PlayerId[] }
+  | {
+      kind: 'HOUSE_SALE';
+      sellerId: PlayerId;
+      houseId: string;
+      price: Thousands;
+      bidders: PlayerId[];
+    }
   | { kind: 'LOTTERY'; landedIds: PlayerId[]; picks: Record<PlayerId, number[]> }
   | { kind: 'MEETING'; nodeId: NodeId; playerIds: PlayerId[] };
 
 export interface FinalResult {
-  players: Record<PlayerId, {
-    netWorth: Thousands; wealthPoints: number; happiness: number; knowledge: number;
-    awards: { pillar: 'WEALTH' | 'HAPPINESS' | 'KNOWLEDGE'; points: number }[];
-    dreamId: string; dreamDone: boolean; dreamPoints: number; total: number;
-  }>;
-  winners: PlayerId[];                             // víc při sdíleném vítězství, dvojice v týmech
+  players: Record<
+    PlayerId,
+    {
+      netWorth: Thousands;
+      wealthPoints: number;
+      happiness: number;
+      knowledge: number;
+      awards: { pillar: 'WEALTH' | 'HAPPINESS' | 'KNOWLEDGE'; points: number }[];
+      dreamId: string;
+      dreamDone: boolean;
+      dreamPoints: number;
+      total: number;
+    }
+  >;
+  winners: PlayerId[]; // víc při sdíleném vítězství, dvojice v týmech
 }
 ```
 
@@ -378,12 +445,12 @@ interface GameClient {
 
 **Adresy:**
 
-| Adresa | Obrazovka |
-| :-- | :-- |
-| `/` | úvod: nová hra, připojit se |
-| `/local` | hra na jednom zařízení |
-| `/table/:code` | hlavní obrazovka, TV nebo PC |
-| `/play/:code` | mobilní ovladač; sem vede QR kód |
+| Adresa                   | Obrazovka                             |
+| :----------------------- | :------------------------------------ |
+| `/`                      | úvod: nová hra, připojit se           |
+| `/local`                 | hra na jednom zařízení                |
+| `/table/:code`           | hlavní obrazovka, TV nebo PC          |
+| `/play/:code`            | mobilní ovladač; sem vede QR kód      |
 | `/dev/scene?fixture=...` | pevné stavy pro snímky, jen ve vývoji |
 
 V online hře bez společné televize má hráč na počítači obrazovku stolu i svůj ovladač v jednom okně.
@@ -394,18 +461,18 @@ Všechny zprávy validuje Zod a nesou `v: 1`. Klient s jinou verzí dostane `VER
 
 ### Klient → server (každá zpráva má potvrzení)
 
-| Zpráva | Obsah | Kdo |
-| :-- | :-- | :-- |
-| `room:create` | `{ config }` → `{ code, hostToken }` | hlavní obrazovka |
-| `room:watch` | `{ code, hostToken? }` | hlavní obrazovka, divák |
-| `room:join` | `{ code, name, color, vehicle }` → `{ playerId, playerToken }` | hráč |
-| `room:resume` | `{ code, playerToken }` → `{ playerId }` | hráč po odpojení |
-| `lobby:update` | `{ color?, vehicle?, name?, ready? }` | hráč |
-| `lobby:configure` | `{ config?, bots? }` | hostitel |
-| `lobby:kick` | `{ playerId }` | hostitel |
-| `game:start` | `{}` | hostitel |
-| `game:decide` | `{ decisionId, optionId }` | hráč |
-| `game:pause` | `{ paused }` | hostitel |
+| Zpráva            | Obsah                                                          | Kdo                     |
+| :---------------- | :------------------------------------------------------------- | :---------------------- |
+| `room:create`     | `{ config }` → `{ code, hostToken }`                           | hlavní obrazovka        |
+| `room:watch`      | `{ code, hostToken? }`                                         | hlavní obrazovka, divák |
+| `room:join`       | `{ code, name, color, vehicle }` → `{ playerId, playerToken }` | hráč                    |
+| `room:resume`     | `{ code, playerToken }` → `{ playerId }`                       | hráč po odpojení        |
+| `lobby:update`    | `{ color?, vehicle?, name?, ready? }`                          | hráč                    |
+| `lobby:configure` | `{ config?, bots? }`                                           | hostitel                |
+| `lobby:kick`      | `{ playerId }`                                                 | hostitel                |
+| `game:start`      | `{}`                                                           | hostitel                |
+| `game:decide`     | `{ decisionId, optionId }`                                     | hráč                    |
+| `game:pause`      | `{ paused }`                                                   | hostitel                |
 
 Hráče server pozná podle soketu. `playerId` uvnitř zprávy nikdy nepřijímá. Akce `TIMEOUT` a `SET_CONTROL` z klienta poslat nejdou.
 
@@ -413,13 +480,13 @@ Hostitel je ten, kdo má `hostToken`. Hraje-li se bez televize, má ho zakládaj
 
 ### Server → klient
 
-| Zpráva | Obsah |
-| :-- | :-- |
-| `lobby:state` | hráči, barvy, připravenost, konfigurace |
+| Zpráva        | Obsah                                                               |
+| :------------ | :------------------------------------------------------------------ |
+| `lobby:state` | hráči, barvy, připravenost, konfigurace                             |
 | `game:update` | `{ version, events, view, timer: { deadline, serverNow } \| null }` |
-| `game:sync` | `{ version, view, timer }` bez událostí, po připojení |
-| `presence` | `{ playerId, status: 'ONLINE' \| 'AWAY' \| 'BOT' }` |
-| `room:closed` | `{ reason }` |
+| `game:sync`   | `{ version, view, timer }` bez událostí, po připojení               |
+| `presence`    | `{ playerId, status: 'ONLINE' \| 'AWAY' \| 'BOT' }`                 |
+| `room:closed` | `{ reason }`                                                        |
 
 Potvrzení je `{ ok: true, ... }` nebo `{ ok: false, code }`. Kódy: `VERSION_MISMATCH`, `ROOM_NOT_FOUND`, `ROOM_FULL`, `COLOR_TAKEN`, `GAME_RUNNING`, `BAD_TOKEN`, `NOT_HOST`, `STALE_DECISION`, `ILLEGAL_OPTION`, `RATE_LIMITED`.
 
@@ -427,13 +494,13 @@ Server posílá vždy celý ořezaný `view`, ne rozdíl. Očekávaná velikost 
 
 ### Co kdo vidí
 
-| Údaj | Vlastník | Ostatní hráči | Hlavní obrazovka |
-| :-- | :-- | :-- | :-- |
-| hotovost, H, K, dluhy, domy, profese | ano | ano | ano |
-| zvolený sen a jeho postup | ano | až v závěru | až v závěru |
-| nabídnuté karty snu | ano | ne | ne |
-| volby rozhodnutí s `secret: true` | ano | jen „vybírá" | jen „vybírá" |
-| stav náhody, pořadí balíčku | ne | ne | ne |
+| Údaj                                 | Vlastník | Ostatní hráči | Hlavní obrazovka |
+| :----------------------------------- | :------- | :------------ | :--------------- |
+| hotovost, H, K, dluhy, domy, profese | ano      | ano           | ano              |
+| zvolený sen a jeho postup            | ano      | až v závěru   | až v závěru      |
+| nabídnuté karty snu                  | ano      | ne            | ne               |
+| volby rozhodnutí s `secret: true`    | ano      | jen „vybírá"  | jen „vybírá"     |
+| stav náhody, pořadí balíčku          | ne       | ne            | ne               |
 
 Test projde celou partii a ověří, že se v `view` cizího hráče nikdy neobjeví tajný údaj.
 
@@ -445,41 +512,43 @@ Test projde celou partii a ověří, že se v `view` cizího hráče nikdy neobj
 
 ### Odpojení a návrat
 
-| Situace | Chování |
-| :-- | :-- |
-| Krátký výpadek do 2 minut | Socket.IO obnoví spojení, server pošle `game:sync` |
-| Zavřený nebo obnovený prohlížeč | `room:resume` s uloženým tokenem, platí celou partii |
-| Hráč je pryč během rozhodnutí | platí běžný limit, pak výchozí volba |
-| Hráč je pryč 60 sekund | stav `BOT`, hraje za něj bot; po návratu okamžitě hraje sám |
-| Druhé zařízení se stejným tokenem | nové převezme řízení, staré se odpojí s vysvětlením |
-| Odpojená hlavní obrazovka | hra se po 10 sekundách pozastaví, pokud na ni hráči spoléhají; návrat přes `hostToken` |
-| Restart serveru | místnost se načte ze zálohy posledního kola |
+| Situace                           | Chování                                                                                |
+| :-------------------------------- | :------------------------------------------------------------------------------------- |
+| Krátký výpadek do 2 minut         | Socket.IO obnoví spojení, server pošle `game:sync`                                     |
+| Zavřený nebo obnovený prohlížeč   | `room:resume` s uloženým tokenem, platí celou partii                                   |
+| Hráč je pryč během rozhodnutí     | platí běžný limit, pak výchozí volba                                                   |
+| Hráč je pryč 60 sekund            | stav `BOT`, hraje za něj bot; po návratu okamžitě hraje sám                            |
+| Druhé zařízení se stejným tokenem | nové převezme řízení, staré se odpojí s vysvětlením                                    |
+| Odpojená hlavní obrazovka         | hra se po 10 sekundách pozastaví, pokud na ni hráči spoléhají; návrat přes `hostToken` |
+| Restart serveru                   | místnost se načte ze zálohy posledního kola                                            |
 
 `playerToken` a `hostToken` jsou 128 bitů z kryptografického generátoru. Server ukládá jen jejich otisk SHA-256.
 
 ## 8. Testování
 
-| Vrstva | Nástroj | Co ověřuje |
-| :-- | :-- | :-- |
-| Jednotkové testy enginu | Vitest | každé pravidlo z `RULES.md`; název testu začíná číslem kapitoly, např. `7 půjčka: schodek 51 = 2 půjčky` |
-| Vlastnosti enginu | fast-check | hotovost není nikdy záporná, H a K neklesají, partie vždy skončí, stejný seed dá stejný výsledek |
-| Partie botů | Vitest | 200 partií v každém režimu bez chyby |
-| Vyvážení | `tools/balance` | pásma z `RULES.md` kap. 16; spouští se ručně a při změně čísel |
-| Obsah | Vitest | platná data, jedinečná id, existující texty |
-| Server | Vitest, `socket.io-client` | místnosti, návrat, tajnosti, limity |
-| 3D a UI | Playwright | snímky pevných stavů, kontrola nečerného plátna a chyb v konzoli |
+| Vrstva                  | Nástroj                    | Co ověřuje                                                                                               |
+| :---------------------- | :------------------------- | :------------------------------------------------------------------------------------------------------- |
+| Jednotkové testy enginu | Vitest                     | každé pravidlo z `RULES.md`; název testu začíná číslem kapitoly, např. `7 půjčka: schodek 51 = 2 půjčky` |
+| Vlastnosti enginu       | fast-check                 | hotovost není nikdy záporná, H a K neklesají, partie vždy skončí, stejný seed dá stejný výsledek         |
+| Partie botů             | Vitest                     | 200 partií v každém režimu bez chyby                                                                     |
+| Vyvážení                | `tools/balance`            | pásma z `RULES.md` kap. 16; spouští se ručně a při změně čísel                                           |
+| Obsah                   | Vitest                     | platná data, jedinečná id, existující texty                                                              |
+| Server                  | Vitest, `socket.io-client` | místnosti, návrat, tajnosti, limity                                                                      |
+| 3D a UI                 | Playwright                 | snímky pevných stavů, kontrola nečerného plátna a chyb v konzoli                                         |
 
 **Snímky:** `pnpm shots [scénář]` otevře `/dev/scene` s pevným stavem, zmrazeným časem a seedem, počká na `window.__sceneReady` a uloží PNG do `tools/screenshots/shots/`. Headless Chromium používá softwarové vykreslování, snímky proto slouží ke kontrole kompozice, ne výkonu.
 
+`pnpm shots` skončí chybou při chybě v konzoli, výjimce nebo jednobarevném plátně. Dokazují to scénáře `broken-blank` a `broken-console`, které se spouštějí jen jménem. Nový scénář se přidává do `tools/screenshots/src/scenarios.ts`, nový stav scény do `apps/web/src/scene/dev/fixtures.tsx`.
+
 ## 9. Výkonové cíle
 
-| Zařízení | Cíl |
-| :-- | :-- |
-| Notebook s integrovanou grafikou, 1080p | 60 snímků/s, nejvýš 150 vykreslovacích volání, 300 tisíc trojúhelníků |
-| Notebook s integrovanou grafikou, zastínění koutů a vyhlazení | dohromady do 3 ms na snímek, jinak se samy vypnou |
-| Načtení hry | první obraz mapy do 3 s na běžném připojení (20 Mb/s), do 5 MB dat před prvním tahem |
-| Starší telefon jako hlavní obrazovka | 30 snímků/s v nízké kvalitě |
-| Mobilní ovladač | do 200 KB JavaScriptu po kompresi |
+| Zařízení                                                      | Cíl                                                                                  |
+| :------------------------------------------------------------ | :----------------------------------------------------------------------------------- |
+| Notebook s integrovanou grafikou, 1080p                       | 60 snímků/s, nejvýš 150 vykreslovacích volání, 300 tisíc trojúhelníků                |
+| Notebook s integrovanou grafikou, zastínění koutů a vyhlazení | dohromady do 3 ms na snímek, jinak se samy vypnou                                    |
+| Načtení hry                                                   | první obraz mapy do 3 s na běžném připojení (20 Mb/s), do 5 MB dat před prvním tahem |
+| Starší telefon jako hlavní obrazovka                          | 30 snímků/s v nízké kvalitě                                                          |
+| Mobilní ovladač                                               | do 200 KB JavaScriptu po kompresi                                                    |
 
 Prostředky: instancované stavby a stromy, jedna směrová lampa se stínem, silnice jako jedna geometrie, úrovně kvality `low`, `medium`, `high`. Kvalita se volí automaticky podle naměřené rychlosti prvních 5 sekund a hráč ji může změnit. Výkon se hlídá od fáze 2: `pnpm perf` vypíše počet vykreslovacích volání a trojúhelníků pro povinné scénáře a skončí chybou při překročení limitu. Rychlost snímků se měří na skutečném zařízení.
 
@@ -491,14 +560,14 @@ Prostředky: instancované stavby a stromy, jedna směrová lampa se stínem, si
 
 ## 11. Záznam rozhodnutí
 
-| Č. | Rozhodnutí | Zamítnuto | Důvod |
-| :-- | :-- | :-- | :-- |
-| A1 | jeden automat s dávkou hráčů | zvláštní logika pro simultánní tahy | pravidla by existovala dvakrát |
-| A2 | Socket.IO | PartyKit | hra na gauči bez internetu |
-| A3 | celý `view` v každé zprávě | rozdílové zprávy | malý stav, jednodušší návrat |
-| A4 | Biome | ESLint | podpora TypeScriptu 7 |
-| A5 | pnpm workspaces | Turborepo | málo balíčků |
-| A6 | `Decision` jako jediný způsob dotazu na hráče | zvláštní zpráva pro každé políčko | sdílí ho UI, boti i časovače |
-| A8 | jen místní síť | veřejný hosting | rozhodnutí uživatele 22. 12. 2026 |
-| A9 | čeština a angličtina od začátku | dodatečný překlad | rozhodnutí uživatele 22. 12. 2026 |
-| A7 | zálohy do souboru | databáze | partie trvá minuty, účty nejsou v zadání |
+| Č.  | Rozhodnutí                                    | Zamítnuto                           | Důvod                                    |
+| :-- | :-------------------------------------------- | :---------------------------------- | :--------------------------------------- |
+| A1  | jeden automat s dávkou hráčů                  | zvláštní logika pro simultánní tahy | pravidla by existovala dvakrát           |
+| A2  | Socket.IO                                     | PartyKit                            | hra na gauči bez internetu               |
+| A3  | celý `view` v každé zprávě                    | rozdílové zprávy                    | malý stav, jednodušší návrat             |
+| A4  | Biome                                         | ESLint                              | podpora TypeScriptu 7                    |
+| A5  | pnpm workspaces                               | Turborepo                           | málo balíčků                             |
+| A6  | `Decision` jako jediný způsob dotazu na hráče | zvláštní zpráva pro každé políčko   | sdílí ho UI, boti i časovače             |
+| A8  | jen místní síť                                | veřejný hosting                     | rozhodnutí uživatele 22. 12. 2026        |
+| A9  | čeština a angličtina od začátku               | dodatečný překlad                   | rozhodnutí uživatele 22. 12. 2026        |
+| A7  | zálohy do souboru                             | databáze                            | partie trvá minuty, účty nejsou v zadání |
