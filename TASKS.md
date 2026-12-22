@@ -213,9 +213,9 @@ Obsah v této fázi: **startovní sada** (4 profese na obor, aby v komorním re�
   - DoD: změna jen v `manifest.ts` a `public/models`; snímek; licence zapsaná.
 - [x] **T5.7 [S] Přístupnost.** Klávesnice, kontrast, čtečka na ovladači. Závisí: T5.1.
   - DoD: celá partie na ovladači jde odehrát klávesnicí; automatická kontrola bez závažných chyb.
-- [ ] **T5.8 [S] Vydání pro místní síť.** Spuštění jedním příkazem, zálohy na disk, `README.md` česky a anglicky. Závisí: T5.4.
+- [x] **T5.8 [S] Vydání pro místní síť.** Spuštění jedním příkazem, zálohy na disk, `README.md` česky a anglicky. Závisí: T5.4.
   - DoD: na čistém klonu se hra spustí podle návodu; restart partii nezničí.
-- [ ] **KB5.** Verze 1.0.
+- [x] **KB5.** Verze 1.0.
 
 ---
 

@@ -4,8 +4,8 @@ Slouží k návratu do práce po `/clear`. Drž ho krátký: část **Teď** se 
 
 ## Teď
 
-- **Fáze:** 5, vzhled, zvuk a výkon (větev `phase-5`); fáze 0 až 4 jsou v `main`
-- **Další úkol:** T5.8 vydání, potom KB5 a T6.0
+- **Fáze:** 6, velká verze (větev `phase-6`); fáze 0 až 5 jsou v `main` jako verze 1.0
+- **Další úkol:** T6.0 revize a plán
 - **Stav `pnpm check`:** prochází, 423 testů; `pnpm balance` 15 z 15 ukazatelů v pásmu
 - **Co potřebuje vědět další session:**
   1. Celé partie dohrají skripty `pnpm play`, `pnpm online map 2 1 80` a `pnpm online tv 2 6 80`; stavy místnosti fotí `pnpm rooms cs`.
@@ -80,6 +80,12 @@ Ověřeno: které testy a snímky, s výsledkem.
 Odchylky: co je jinak než v zadání a proč; jinak "žádné".
 Dál: co by měl vědět další úkol.
 ```
+
+### 2026-12-22  T5.8, KB5  Verze 1.0
+Hotovo: `README.md` popisuje spuštění, ovládání a ukládání česky i anglicky.
+Ověřeno: čistý klon z GitHubu se nainstaloval za 13 s a `pnpm host` naběhl za 6 s; po tvrdém ukončení serveru uprostřed partie pokračovala hra na televizi i mobilu se stejnými hodnotami a bez chyb v konzoli.
+Odchylky: hru na skutečném telefonu, zvuk na ucho a partii s lidmi musí vyzkoušet uživatel.
+Dál: po obnovení stránky stála kamera chvíli u domů a auto nebylo vidět (nález do T6.0).
 
 ### 2026-12-22  T5.4 až T5.7  Výkon, první skutečný model a přístupnost
 Hotovo: `pnpm assets:check` hlídá modely, kupé je první `.glb` a vyrábí ho vlastní skript. Přehled mapy je o čtvrtinu rychlejší. Kontrola přístupnosti běží při každém snímkování, zaměření po volbě přechází na novou kartu, tlačítka v lobby mají na mobilu 44 px a splněný sen má ve výsledcích fajfku.
