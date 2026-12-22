@@ -22,6 +22,7 @@ Jdou-li krása a výkon proti sobě, najdi levnější způsob, jak dosáhnout t
 | [RULES.md](RULES.md)                           | herní logika, čísla, obsah             |
 | [ARCHITECTURE.md](ARCHITECTURE.md)             | složky, typy, protokol, testy          |
 | [DESIGN.md](DESIGN.md)                         | cokoli, co hráč vidí                   |
+| [REVIEW.md](REVIEW.md)                         | fáze 6: nálezy revize a pořadí prací    |
 | [paths_of_our_lives.md](paths_of_our_lives.md) | původní zadání; needituje se           |
 
 Čti jen kapitoly, které úkol potřebuje. Při rozporu platí: pokyn uživatele, `RULES.md`, `ARCHITECTURE.md` a `DESIGN.md`, `TASKS.md`, původní zadání. Rozpor mezi dokumenty nahlas a oprav v dokumentu, neřeš ho potichu v kódu.

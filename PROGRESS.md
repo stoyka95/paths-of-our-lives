@@ -5,7 +5,7 @@ Slouží k návratu do práce po `/clear`. Drž ho krátký: část **Teď** se 
 ## Teď
 
 - **Fáze:** 6, velká verze (větev `phase-6`); fáze 0 až 5 jsou v `main` jako verze 1.0
-- **Další úkol:** T6.0 revize a plán
+- **Další úkol:** T6.6 kamera a tempo
 - **Stav `pnpm check`:** prochází, 423 testů; `pnpm balance` 15 z 15 ukazatelů v pásmu
 - **Co potřebuje vědět další session:**
   1. Celé partie dohrají skripty `pnpm play`, `pnpm online map 2 1 80` a `pnpm online tv 2 6 80`; stavy místnosti fotí `pnpm rooms cs`.
@@ -80,6 +80,10 @@ Ověřeno: které testy a snímky, s výsledkem.
 Odchylky: co je jinak než v zadání a proč; jinak "žádné".
 Dál: co by měl vědět další úkol.
 ```
+
+### 2026-12-22  T6.0  Revize
+Hotovo: 12 nálezů se snímky a pořadí prací v `REVIEW.md`, fáze 6 má tři nové úkoly.
+Odchylky: úkoly jdou v pořadí, v jakém jsou v `TASKS.md`, ne podle čísel; návrh delší hry je až po grafice.
 
 ### 2026-12-22  T5.8, KB5  Verze 1.0
 Hotovo: `README.md` popisuje spuštění, ovládání a ukládání česky i anglicky.
