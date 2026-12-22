@@ -2,6 +2,7 @@ import { type Board, type GameView, isSimultaneous } from '@paths/engine';
 import { progressAt } from '../../client/shown.ts';
 import { partnerOf } from '../../game/standing.ts';
 import { keyOf, useText } from '../../i18n/index.ts';
+import { useSound } from '../../sound/store.ts';
 import { DayArc } from '../../ui/DayArc.tsx';
 import { Icon } from '../../ui/Icon.tsx';
 import type { IconName } from '../../ui/icons.ts';
@@ -13,9 +14,13 @@ interface TopBarProps {
   onMenu: () => void;
 }
 
+const BAR_BUTTON =
+  'flex size-14 cursor-pointer items-center justify-center rounded-button bg-paper text-ink hover:bg-sign-yellow';
+
 /** Portál nad mapou: den jako cesta životem, číslo kola a nabídka. */
 export function TopBar({ view, board, onMenu }: TopBarProps) {
   const text = useText();
+  const isMuted = useSound((sound) => sound.isMuted);
   const players = view.players.map(({ id, color, seat, position }) => ({
     id,
     color,
@@ -30,14 +35,20 @@ export function TopBar({ view, board, onMenu }: TopBarProps) {
       <p className="pt-1 font-bold text-value tabular-nums">
         {view.round === 0 ? text('hud.setup') : text('hud.round', { round: view.round })}
       </p>
-      <button
-        type="button"
-        onClick={onMenu}
-        aria-label={text('hud.menu')}
-        className="flex size-14 cursor-pointer items-center justify-center rounded-button bg-paper text-ink hover:bg-sign-yellow"
-      >
-        <Icon name="gear" className="size-8" />
-      </button>
+      <div className="flex gap-3">
+        <button
+          type="button"
+          onClick={() => useSound.setState({ isMuted: !isMuted })}
+          aria-label={text('hud.sound')}
+          aria-pressed={!isMuted}
+          className={BAR_BUTTON}
+        >
+          <Icon name={isMuted ? 'mute' : 'sound'} className="size-8" />
+        </button>
+        <button type="button" onClick={onMenu} aria-label={text('hud.menu')} className={BAR_BUTTON}>
+          <Icon name="gear" className="size-8" />
+        </button>
+      </div>
     </header>
   );
 }

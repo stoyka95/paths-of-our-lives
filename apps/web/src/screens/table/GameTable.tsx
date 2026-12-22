@@ -7,6 +7,9 @@ import { createStageDriver } from '../../client/stageDriver.ts';
 import { usePlayer } from '../../client/usePlayer.ts';
 import type { TextKey } from '../../i18n/index.ts';
 import type { Traffic } from '../../scene/stage/traffic.ts';
+import { speaker } from '../../sound/speaker.ts';
+import { useSpeaker } from '../../sound/useSpeaker.ts';
+import { withSound } from '../../sound/withSound.ts';
 import { useHotkeys } from '../../ui/useHotkeys.ts';
 import { Plates, TopBar, WorldNotice } from './Hud.tsx';
 import { LifeDialog } from './LifeDialog.tsx';
@@ -43,7 +46,11 @@ export function GameTable({
   const isPlaying = useGame((game) => game.isPlaying);
   const [lifeOf, setLifeOf] = useState<string | null>(null);
   const [isMenuOpen, setMenuOpen] = useState(false);
-  const driver = useMemo(() => createStageDriver(board, traffic, viewer), [board, traffic, viewer]);
+  const driver = useMemo(
+    () => withSound(createStageDriver(board, traffic, viewer), speaker, board, viewer),
+    [board, traffic, viewer],
+  );
+  useSpeaker();
   const player = usePlayer(client, driver);
   useHotkeys((key) => {
     if (key !== ' ' && key !== 'Enter') return false;
@@ -80,6 +87,7 @@ export function GameTable({
                 viewer={viewer}
                 timer={timer}
                 onChoose={(playerId, decisionId, optionId) => {
+                  speaker.play('tap');
                   player.current?.markOwn(decisionId);
                   client.choose({ playerId, decisionId, optionId });
                 }}

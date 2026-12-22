@@ -201,9 +201,9 @@ Obsah v této fázi: **startovní sada** (4 profese na obor, aby v komorním re�
   - DoD: číslo i znak čitelné ve `follow-morning` zmenšeném na 480 px.
 - [x] **T5.1d [H] Pravidla v lobby.** Rozbalení má výchozí trojúhelník prohlížeče místo znaku hry. Závisí: T5.1.
   - DoD: snímek lobby zavřeného i otevřeného.
-- [ ] **T5.2 [S] Slavnostní okamžiky.** Povýšení, nový člen rodiny, splněný sen, závěr. Závisí: T5.1.
+- [x] **T5.2 [S] Slavnostní okamžiky.** Povýšení, nový člen rodiny, splněný sen, závěr. Závisí: T5.1.
   - DoD: délky podle D 8; varianta pro omezený pohyb.
-- [ ] **T5.3 [S] Zvuky.** Správce zvuku, hlasitost, ztlumení, seznam zdrojů a licencí. Závisí: KB4.
+- [x] **T5.3 [S] Zvuky.** Správce zvuku, hlasitost, ztlumení, seznam zdrojů a licencí. Závisí: KB4.
   - DoD: hra funguje bez zvukových souborů; každý soubor má uvedenou licenci.
 - [ ] **T5.4 [A] Výkon.** Měření na skutečném zařízení, úrovně kvality, AR 9. Závisí: T5.1.
   - DoD: naměřené hodnoty před a po v `PROGRESS.md`; cíle splněné, nebo popsaná odchylka.

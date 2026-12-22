@@ -380,7 +380,18 @@ Rozhraní je česky a anglicky, jazyk se volí na úvodu a na mobilu zvlášť p
 | Změna čísla                             |                              0,6 s |
 | Povýšení, nový člen rodiny, splněný sen | 1,5 s, jediné „slavnostní" animace |
 
-Výsledek kola určuje engine předem, animace k němu jen dojede. Zvuky (fáze 5): motor, cvaknutí kola, mince, motiv čtvrti. Hudba je výchozí na 40 % a dá se vypnout jedním klepnutím.
+Výsledek kola určuje engine předem, animace k němu jen dojede. Slavnostní okamžik oslaví i mapa: konfety nad autem (povýšení, diplom, výhoda, důchod), srdíčka (nový člen rodiny) a ohňostroj nad pobřežím v závěru. Karta má zlatou medaili. Při omezeném pohybu zůstane jen medaile.
+
+**Zvuk.** Hraje jen společná obrazovka, mobil mlčí. Všechny zvuky i hudba se skládají v prohlížeči (`apps/web/src/sound`), projekt proto neobsahuje žádné zvukové soubory ani cizí licence.
+
+| Chvíle | Zvuk |
+| :-- | :-- |
+| hod, kolo, jízda | dopady kostek, zpomalující cvakání, motor po dobu jízdy |
+| zisk a ztráta | mince nahoru, dva tóny dolů |
+| povýšení a úspěchy, rodina, dům, trend | fanfára, stoupající zvonky, klepání kladiva, roh |
+| hra čeká na člověka | dva zvonky |
+
+Hudba má pro každou čtvrť vlastní motiv, mění se na konci taktu a po osmi taktech si melodie čtyři odpočine. Výchozí hlasitost je 80 % pro zvuky a 40 % pro hudbu. Ztlumení je jedno klepnutí v horní liště. Hraje-li víc zpráv najednou, ozve se jen nejdůležitější.
 
 ## 9. 3D modely a jejich výměna
 

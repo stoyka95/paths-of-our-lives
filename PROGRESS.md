@@ -5,8 +5,8 @@ Slouží k návratu do práce po `/clear`. Drž ho krátký: část **Teď** se 
 ## Teď
 
 - **Fáze:** 5, vzhled, zvuk a výkon (větev `phase-5`); fáze 0 až 4 jsou v `main`
-- **Další úkol:** T5.2 slavnostní okamžiky, potom T5.3 zvuk
-- **Stav `pnpm check`:** prochází, 405 testů; `pnpm balance` 15 z 15 ukazatelů v pásmu
+- **Další úkol:** T5.5 a T5.6 kontrola a první `.glb`, T5.7 přístupnost, T5.4 výkon, T5.8 vydání
+- **Stav `pnpm check`:** prochází, 414 testů; `pnpm balance` 15 z 15 ukazatelů v pásmu
 - **Co potřebuje vědět další session:**
   1. Celé partie dohrají skripty `pnpm play`, `pnpm online map 2 1 80` a `pnpm online tv 2 6 80`; stavy místnosti fotí `pnpm rooms cs`.
   2. Návod pro hráče je v `README.md`.
@@ -76,6 +76,12 @@ Ověřeno: které testy a snímky, s výsledkem.
 Odchylky: co je jinak než v zadání a proč; jinak "žádné".
 Dál: co by měl vědět další úkol.
 ```
+
+### 2026-12-22  T5.1 až T5.3  Revize vzhledu, slavnostní okamžiky a zvuk
+Hotovo: tráva, dlažba a asfalt mají zblízka kresbu, večer svítí lampy, bonus na políčku je čitelný. Úspěchy oslaví konfety, srdíčka a ohňostroj. Zvuky a hudba osmi čtvrtí se skládají v prohlížeči bez souborů.
+Ověřeno: snímky `follow-*`, `party-*`, `fireworks`, `lobby-rules`; 414 testů; `pnpm play 2 2` bez chyb v konzoli; hlasitost všech zvuků změřená mimo reálný čas (nejvyšší špička 0,51). `pnpm perf` nejhůř 112 volání a 282 tisíc trojúhelníků.
+Odchylky: jak zvuky působí na ucho, musí posoudit uživatel. Splněný sen se odhaluje až ve vyúčtování, vlastní oslavu na mapě nemá.
+Dál: skript pro nabídku a měření zvuku byl jednorázový, v repozitáři není.
 
 ### 2026-12-22  T4.1 až T4.12  Celý obsah
 Hotovo: časová osa „Naše životy" s přezdívkami na televizi i mobilu, nejdelší karty, korektura textů, trojnásobně rychlejší kopie stavu v enginu.

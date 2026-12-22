@@ -1,8 +1,10 @@
 import { type Language, type TextKey, useLanguage, useText } from '../../i18n/index.ts';
 import type { Quality } from '../../scene/stage/quality.ts';
 import { useStage } from '../../scene/stage/store.ts';
+import { useSound } from '../../sound/store.ts';
 import { Dialog } from '../../ui/Dialog.tsx';
 import { Segmented } from '../../ui/Segmented.tsx';
+import { Volume } from '../../ui/Volume.tsx';
 
 const LANGUAGES: readonly { id: Language; label: string }[] = [
   { id: 'cs', label: 'Čeština' },
@@ -24,6 +26,7 @@ export function MenuDialog(props: MenuDialogProps) {
   const { onClose, onLeave, leaveHow = 'menu.leave.how', onPause } = props;
   const text = useText();
   const { language, setLanguage } = useLanguage();
+  const { isMuted, effects, music } = useSound();
   const quality = useStage((stage) => (stage.isQualityAuto ? 'auto' : stage.quality));
   const setQuality = (next: Quality | 'auto') =>
     useStage.setState(
@@ -49,6 +52,18 @@ export function MenuDialog(props: MenuDialogProps) {
             { id: 'high', label: text('menu.quality.high') },
           ]}
         />
+        <div className="grid grid-cols-2 gap-x-8 gap-y-4 portrait:grid-cols-1">
+          <Volume
+            label={text('menu.effects')}
+            value={isMuted ? 0 : effects}
+            onChange={(value) => useSound.setState({ effects: value, isMuted: false })}
+          />
+          <Volume
+            label={text('menu.music')}
+            value={isMuted ? 0 : music}
+            onChange={(value) => useSound.setState({ music: value, isMuted: false })}
+          />
+        </div>
         {onPause && (
           <button type="button" onClick={onPause} className={`self-start ${BUTTON}`}>
             {text('menu.pause')}
