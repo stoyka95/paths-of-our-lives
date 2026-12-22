@@ -51,6 +51,8 @@ export const scenarios: Readonly<Record<string, Scenario>> = {
     scene: false,
     waitFor: 'dl',
   },
+  'watch-cs': { path: '/dev/ui?part=watch&lang=cs', sizes: ['phone'], scene: false },
+  'watch-en': { path: '/dev/ui?part=watch&round=14&lang=en', sizes: ['phone'], scene: false },
   'results-teams': { path: '/dev/ui?part=results&seats=8&teams', sizes: ['table'], scene: false },
   'results-teams-4': { path: '/dev/ui?part=results&seats=4&teams', sizes: ['table'], scene: false },
   'longest-cs': { path: '/dev/ui?part=longest&lang=cs', sizes: ['table'], scene: false },

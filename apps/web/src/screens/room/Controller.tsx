@@ -1,4 +1,4 @@
-import { type GameView, isSimultaneous, type PlayerView } from '@paths/engine';
+import { isSimultaneous, type PlayerView } from '@paths/engine';
 import type { Beat, LobbyState } from '@paths/protocol';
 import { useEffect, useState } from 'react';
 import { useGame } from '../../client/gameStore.ts';
@@ -11,7 +11,6 @@ import { Icon } from '../../ui/Icon.tsx';
 import type { IconName } from '../../ui/icons.ts';
 import { PlayerBadge } from '../../ui/PlayerBadge.tsx';
 import { PLAYER_LOOKS } from '../../ui/players.ts';
-import { Sign } from '../../ui/Sign.tsx';
 import { Stat } from '../../ui/Stat.tsx';
 import { Loading } from '../Loading.tsx';
 import { LifeRows, SecretDream } from '../table/LifeDialog.tsx';
@@ -20,6 +19,7 @@ import { buzz, useWakeLock } from './device.ts';
 import { OwnResult } from './OwnResult.tsx';
 import { PausedSign, RoomNotices } from './RoomNotices.tsx';
 import { RoomTimer } from './RoomTimer.tsx';
+import { Watch } from './Watch.tsx';
 
 const TABS = [
   { id: 'game', icon: 'dice' },
@@ -172,7 +172,8 @@ function OwnPanel({ view, playerId, onChoose }: OwnPanelProps) {
   const isMine = isPlaying
     ? choice === null && concerns(beat, playerId)
     : ownDecision(view, playerId) !== null || (isSimultaneous(view) && view.pending.length > 0);
-  if (!isMine) return <Watch view={view} />;
+  const me = view.players.find((candidate) => candidate.id === playerId);
+  if (!isMine && me) return <Watch view={view} player={me} />;
   return (
     <SidePanel
       view={view}
@@ -180,23 +181,6 @@ function OwnPanel({ view, playerId, onChoose }: OwnPanelProps) {
       timer={hasTimer ? <RoomTimer /> : undefined}
       hasOwnDice
       onChoose={onChoose}
-    />
-  );
-}
-
-function Watch({ view }: { view: GameView }) {
-  const text = useText();
-  const active = isSimultaneous(view)
-    ? undefined
-    : view.players.find((candidate) => candidate.id === view.batch[0]);
-  return (
-    <Sign
-      title={active ? text('hud.onTurn', { name: active.name }) : text('hud.waiting')}
-      body={text('hud.watch')}
-      icon="map"
-      badge={
-        active && <PlayerBadge color={active.color} seat={active.seat} className="size-[1.6em]" />
-      }
     />
   );
 }

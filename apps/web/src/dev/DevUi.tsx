@@ -12,6 +12,7 @@ import { type ReactNode, useEffect, useMemo, useState } from 'react';
 import { describeDecision } from '../game/describe.ts';
 import { type Language, translate, useLanguage } from '../i18n/index.ts';
 import { OwnResult } from '../screens/room/OwnResult.tsx';
+import { Watch } from '../screens/room/Watch.tsx';
 import { DecisionSign } from '../screens/table/DecisionSign.tsx';
 import { DicePanel } from '../screens/table/DicePanel.tsx';
 import { Results } from '../screens/table/Results.tsx';
@@ -91,6 +92,7 @@ export default function DevUi() {
   const only = new URLSearchParams(window.location.search).get('part');
   if (only === 'results') return <Finished />;
   if (only === 'longest') return <Longest />;
+  if (only === 'watch') return <Waiting />;
   if (only === 'broken') return <Inaccessible />;
   return (
     <main data-screen="table" className="min-h-dvh bg-[#a9c79a] p-6">
@@ -158,7 +160,7 @@ function Longest() {
 function Finished() {
   const params = new URLSearchParams(window.location.search);
   const view = useMemo(
-    () => playToEnd(Number(params.get('seats') ?? 4), params.has('teams')),
+    () => play(Number(params.get('seats') ?? 4), params.has('teams')),
     [params.get, params.has],
   );
   if (!view.result) return null;
@@ -181,7 +183,32 @@ function Finished() {
   );
 }
 
-function playToEnd(count: number, teams: boolean): GameView {
+/** Mobil hráče, který čeká na ostatní: ?part=watch&round=6&lang=en. */
+function Waiting() {
+  const params = new URLSearchParams(window.location.search);
+  const language = params.get('lang') === 'en' ? 'en' : 'cs';
+  const round = Number(params.get('round') ?? 6);
+  const view = useMemo(() => play(4, false, { viewer: 'p1', round }), [round]);
+  useEffect(() => useLanguage.setState({ language }), [language]);
+  const player = view.players.find(({ id }) => id === 'p1');
+  if (!player) return null;
+  return (
+    <main
+      data-screen="controller"
+      className="flex h-dvh flex-col justify-center bg-[#a9c79a] px-3 pt-[8.75rem] pb-[5rem]"
+    >
+      <Watch view={view} player={player} />
+    </main>
+  );
+}
+
+interface Until {
+  viewer: string;
+  round: number;
+}
+
+/** Dohraje partii boty; s `until` se zastaví, když v daném kole hraje někdo jiný než `viewer`. */
+function play(count: number, teams: boolean, until?: Until): GameView {
   const seats = PLAYER_COLORS.slice(0, count).map((color, i) => ({
     name: ['Ema', 'Bartoloměj', 'Kristýna', 'Jan', 'Žofie', 'Maxmilián', 'Eva', 'Tom'][i] ?? '',
     color,
@@ -192,13 +219,14 @@ function playToEnd(count: number, teams: boolean): GameView {
   let { state } = createGame(content, { teams, houseRules }, seats, 'results');
   for (let decision = state.pending[0]; decision; decision = state.pending[0]) {
     const { playerId, id: decisionId } = decision;
+    if (until && state.round >= until.round && playerId !== until.viewer) break;
     const view = viewFor(state, playerId);
     const optionId = chooseForBot(content, view, decision, 'NORMAL', 'results');
     const result = apply(content, state, { type: 'DECIDE', playerId, decisionId, optionId });
     if (!result.ok) break;
     state = result.value.state;
   }
-  return viewFor(state, 'TABLE');
+  return viewFor(state, until?.viewer ?? 'TABLE');
 }
 
 /** Panel ve chvíli, kdy kostky letí, a hned potom. */

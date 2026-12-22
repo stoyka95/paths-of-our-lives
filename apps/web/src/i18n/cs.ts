@@ -75,6 +75,12 @@ export const cs = {
 
   'hud.waiting': 'Čeká se na výběr',
   'hud.watch': 'Sleduj hlavní obrazovku',
+  'watch.next': 'Hned potom jsi na řadě ty',
+  'watch.before': 'Hráčů před tebou: {count}',
+  'watch.stop': 'Další zastávka: {stop}',
+  'watch.tiles': 'Zbývá políček: {count}',
+  'watch.payday': 'Nejbližší výplatní den',
+  'watch.dream': 'Pokrok k tajnému snu',
   'hud.paused': 'Hra stojí',
   'hud.paused.how': 'Znovu ji spustíš na hlavní obrazovce.',
   'menu.pause': 'Pozastavit hru',

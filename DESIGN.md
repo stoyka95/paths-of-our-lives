@@ -337,6 +337,8 @@ V párty fázi `RESOLVE` se místo jedné cedule ukáže přehled všech hráč�
 
 Na výšku, ovladatelný jedním palcem, bez 3D scény. Vždy jedna věc na obrazovce.
 
+Kdo zrovna nehraje, vidí, kdo je na tahu a kdy přijde sám, svou nejbližší zastávku a výplatu a pokrok k tajnému snu. Pokrok je jen proužek bez názvu a čísla, na telefon může někdo nahlédnout.
+
 ```text
 +----------------------+   +----------------------+   +----------------------+
 | (1) Ema              |   | (1) Ema              |   | (1) Ema              |

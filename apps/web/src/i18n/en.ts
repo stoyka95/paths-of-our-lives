@@ -76,6 +76,12 @@ export const en: Dictionary = {
 
   'hud.waiting': 'Waiting for choices',
   'hud.watch': 'Watch the main screen',
+  'watch.next': 'You are up next',
+  'watch.before': 'Players before you: {count}',
+  'watch.stop': 'Next stop: {stop}',
+  'watch.tiles': 'Spaces to go: {count}',
+  'watch.payday': 'Next payday',
+  'watch.dream': 'Progress on your secret dream',
   'hud.paused': 'The game is paused',
   'hud.paused.how': 'Resume it on the main screen.',
   'menu.pause': 'Pause the game',

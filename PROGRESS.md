@@ -5,8 +5,8 @@ Slouží k návratu do práce po `/clear`. Drž ho krátký: část **Teď** se 
 ## Teď
 
 - **Fáze:** 6, velká verze (větev `phase-6`); fáze 0 až 5 jsou v `main` jako verze 1.0
-- **Další úkol:** T6.8 čekání na mobilu
-- **Stav `pnpm check`:** prochází, 447 testů; `pnpm balance` 15 z 15 ukazatelů v pásmu
+- **Další úkol:** T6.1 návrh velké verze
+- **Stav `pnpm check`:** prochází, 451 testů; `pnpm balance` 15 z 15 ukazatelů v pásmu
 - **Co potřebuje vědět další session:**
   1. Celé partie dohrají skripty `pnpm play`, `pnpm online map 2 1 80` a `pnpm online tv 2 6 80`; stavy místnosti fotí `pnpm rooms cs`.
   2. Návod pro hráče je v `README.md`.
@@ -81,6 +81,10 @@ Ověřeno: které testy a snímky, s výsledkem.
 Odchylky: co je jinak než v zadání a proč; jinak "žádné".
 Dál: co by měl vědět další úkol.
 ```
+
+### 2026-12-23  T6.8  Čekání na mobilu
+Hotovo: kdo nehraje, vidí na telefonu, kdo je na tahu a za jak dlouho přijde sám, nejbližší zastávku a výplatu a pokrok ke snu. Název snu ani cílové číslo se neukazují, na telefon může někdo nahlédnout.
+Ověřeno: testy v `test/game/ahead.test.ts`, snímky `watch-cs` a `watch-en`, `pnpm rooms` v obou jazycích a partie `pnpm online tv 2 1 40` bez nálezů. Údaje jdou jen z pohledu hráče samotného (`viewFor`).
 
 ### 2026-12-23  T6.3  Živé město
 Hotovo: skoro polovina domů přibude až během hry, ve dvou vlnách podle toho, čemu se hráči věnují; tři společné stavby (věž bohatství, kolo štěstí, hvězdárna znalostí) rostou ve čtyřech stupních; v každé druhé vedlejší ulici jezdí auto obyvatel; chodci chodí mezi cíli a u nich se zastaví; kamera se zvedne i nad střechu, která by zakryla spodek obrazu.

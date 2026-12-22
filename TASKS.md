@@ -235,7 +235,7 @@ Přání uživatele z 22. 12. 2026: po dokončení verze 1.0 špičková grafika
   - DoD: snímky zblízka i z přehledu; limity platí.
 - [x] **T6.3 [A] Živé město.** Provoz, chodci s cílem, stavby, které během hry rostou podle voleb hráčů. Závisí: T6.2.
   - DoD: město v posledním kole vypadá znatelně jinak než v prvním; limity platí.
-- [ ] **T6.8 [S] Čekání na mobilu.** Kdo nehraje, vidí na telefonu, kdo je na tahu, svůj další cíl a pokrok ke snu. Závisí: T6.0.
+- [x] **T6.8 [S] Čekání na mobilu.** Kdo nehraje, vidí na telefonu, kdo je na tahu, svůj další cíl a pokrok ke snu. Závisí: T6.0.
   - DoD: snímky v obou jazycích, `pnpm rooms` bez nálezů, tajné údaje jiných hráčů se neukážou.
 - [ ] **T6.1 [A] Návrh velké verze.** Co se prodlouží a čím (větší mapa, víc životních etap, nové události), jak dlouhá má partie být a jak zůstane jednoduchá. Závisí: KB5.
   - DoD: nové kapitoly v `RULES.md` a `DESIGN.md`, vyvážení ověřené simulací, volba krátké i dlouhé hry; uživatel návrh schválil.
