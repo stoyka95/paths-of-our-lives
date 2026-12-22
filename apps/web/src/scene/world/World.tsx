@@ -13,6 +13,7 @@ import { contactGeometry, contactMaterial } from './contact.ts';
 import { Flora } from './Flora.tsx';
 import { LampGlow } from './LampGlow.tsx';
 import { PLANTS } from './plants.ts';
+import { pavementGeometry } from './streets.ts';
 import { terrainGeometry } from './terrain.ts';
 import { waterGeometry, waterMaterial } from './water.ts';
 
@@ -36,7 +37,11 @@ export function World({ board, seats, city }: WorldProps) {
   const { hasDetail } = QUALITY[useStage((stage) => stage.quality)];
   const terrain = useMemo(() => terrainGeometry(), []);
   const water = useMemo(() => waterGeometry(), []);
-  const road = useMemo(() => roadGeometry(board, seats <= SMALL_TABLE ? 2 : 4), [board, seats]);
+  const road = useMemo(
+    () => roadGeometry(board, seats <= SMALL_TABLE ? 2 : 4, city.streets),
+    [board, seats, city],
+  );
+  const pavement = useMemo(() => pavementGeometry(), []);
   const buildings = useMemo(
     () => [...city.kits].map(([name, kit]) => ({ name, geometry: kit.build({ isStill: true }) })),
     [city],
@@ -50,6 +55,7 @@ export function World({ board, seats, city }: WorldProps) {
   return (
     <group>
       <mesh geometry={terrain} material={groundMaterial} receiveShadow />
+      <mesh geometry={pavement} material={groundMaterial} receiveShadow />
       <mesh geometry={contact} material={contactMaterial} />
       <mesh geometry={water} material={waterMaterial} receiveShadow />
       <mesh geometry={road} material={roadMaterial} receiveShadow />

@@ -4,6 +4,7 @@ import { Kit } from '../kit/Kit.ts';
 import { between, fractal, pickOne, type Random, seeded, smoothstep } from '../kit/random.ts';
 import { railSamples, TRAM } from '../life/rail.ts';
 import { walks } from '../life/walks.ts';
+import { PAVEMENT } from '../palette.ts';
 import { ROAD_IDS, roadPoint, sampleSegment, segmentLength } from '../road/curves.ts';
 import { distanceToRoad } from '../road/layout.ts';
 import {
@@ -25,6 +26,7 @@ import {
   tower,
   townHall,
 } from './buildings.ts';
+import { gapsBetweenTiles, PAVEMENT_END, type Street } from './streets.ts';
 import {
   heightAt,
   pondEdge,
@@ -61,6 +63,7 @@ export interface Plant {
 
 export interface CityPlan {
   placements: Placement[];
+  streets: Street[];
   kits: Map<string, Kit>;
   /** Lavičky, květináče a zaparkovaná auta; kreslí se jen zblízka. */
   details: Kit;
@@ -238,6 +241,117 @@ const DENSITY: Readonly<Record<Region, { rows: number; chance: number; gap: numb
 
 const TRIES = 5;
 
+/** Jak často odbočuje vedlejší ulice: každá kolikátá mezera mezi políčky. */
+const STREET_EVERY: Partial<Record<Region, number>> = {
+  campus: 3,
+  center: 3,
+  finance: 3,
+  suburb: 2,
+  techpark: 3,
+  outskirts: 3,
+  coast: 4,
+};
+const STREET_FROM = 5.7;
+const STREET_LENGTHS = [15, 13, 11, 9] as const;
+const STREET_WIDTH = 2.7;
+
+/** Vedlejší ulice se zakládají před domy, zástavba se jim pak vyhne. */
+function openStreets(city: CityBuilder, random: Random, plan: CityPlan): void {
+  for (const gap of gapsBetweenTiles()) {
+    const every = STREET_EVERY[gap.region];
+    if (every === undefined || gap.index % every !== 1) continue;
+    for (const side of [-1, 1]) {
+      const [dx, dz] = [-gap.dz * side, gap.dx * side];
+      const rotation = Math.atan2(dx, dz);
+      const length = STREET_LENGTHS.find((candidate) => {
+        const middle = STREET_FROM + candidate / 2;
+        const [x, z] = [gap.x + dx * middle, gap.z + dz * middle];
+        // Ulice je rovná deska, do kopce by se propadla.
+        const isFlat = [0.5, 1].every((part) => {
+          const s = STREET_FROM + candidate * part;
+          return Math.abs(heightAt(gap.x + dx * s, gap.z + dz * s)) < 0.02;
+        });
+        return isFlat && city.isFree(x, z, STREET_WIDTH, candidate, rotation, 0.4);
+      });
+      if (length === undefined) continue;
+      const middle = STREET_FROM + length / 2;
+      const [mx, mz] = [gap.x + dx * middle, gap.z + dz * middle];
+      city.reserve(mx, mz, STREET_WIDTH, length, rotation, gap.region);
+      plan.streets.push({
+        x: gap.x,
+        z: gap.z,
+        dx,
+        dz,
+        length: STREET_FROM + length - 1.6,
+        region: gap.region,
+      });
+      for (
+        let s = STREET_FROM + 1.5;
+        s < STREET_FROM + length - 4;
+        s += between(random, 1.9, 4.5)
+      ) {
+        if (random() < 0.4) continue;
+        const [cx, cz] = [gap.x + dx * s + dz * 0.45, gap.z + dz * s - dx * 0.45];
+        residentCar(plan.details, cx, cz, rotation, pickOne(random, PAINTS));
+      }
+    }
+  }
+}
+
+const FORECOURT = STREET_FROM - PAVEMENT_END + 0.1;
+
+/** Cesta od dveří k chodníku; před většími domy je vydlážděná celá šířka. */
+function forecourt(
+  kit: Kit,
+  building: Building,
+  x: number,
+  z: number,
+  rotation: number,
+  region: Region,
+): void {
+  if (region === 'center' || region === 'finance' || region === 'country') return;
+  const isHouse = building.w < 5.2 && building.h < 5;
+  const width = isHouse ? 0.55 : building.w;
+  kit.at(x, 0, z, rotation, () =>
+    slab(kit, 0, building.d / 2 + FORECOURT / 2 - 0.1, width, FORECOURT, 0.04, PAVEMENT[region]),
+  );
+}
+
+const FENCE = 4.3;
+const POST_GAP = 1.5;
+const WOOD = '#b08a62';
+
+/** Dřevěné ohrady podél venkovské silnice. */
+function fences(random: Random, kit: Kit): void {
+  for (const id of ROAD_IDS) {
+    if (REGION_OF[id] !== 'country') continue;
+    const length = segmentLength(id);
+    for (const side of [-1, 1]) {
+      for (let s = 3; s < length - 3; ) {
+        const posts = 4 + Math.floor(random() * 9);
+        for (let i = 0; i < posts && s < length - 3; i++, s += POST_GAP) {
+          const [a, b] = [roadPoint(id, s), roadPoint(id, s + POST_GAP)];
+          const at = (point: { x: number; z: number; dx: number; dz: number }) => [
+            point.x - point.dz * FENCE * side,
+            point.z + point.dx * FENCE * side,
+          ];
+          const [[ax = 0, az = 0], [bx = 0, bz = 0]] = [at(a), at(b)];
+          if (isOnPlot(ax, az, PLOT_MARGIN) || distanceToRoad(ax, az, 12) < FENCE - 0.3) continue;
+          kit.box(ax, 0, az, 0.1, 0.62, 0.1, WOOD, { bevel: 0 });
+          if (i === posts - 1) continue;
+          const rotation = Math.atan2(bx - ax, bz - az);
+          kit.at((ax + bx) / 2, 0, (az + bz) / 2, rotation, () => {
+            for (const y of [0.24, 0.46]) {
+              kit.box(0, y, 0, 0.045, 0.08, Math.hypot(bx - ax, bz - az), WOOD, { bevel: 0 });
+            }
+          });
+        }
+        s += between(random, 2, 8);
+      }
+    }
+  }
+}
+
 function lineRoads(city: CityBuilder, random: Random): void {
   for (const id of ROAD_IDS) {
     const region = REGION_OF[id];
@@ -263,6 +377,7 @@ function lineRoads(city: CityBuilder, random: Random): void {
             if (!building) continue;
             if (!city.isFree(x, z, building.w, building.d, rotation, gap * 0.5)) continue;
             city.add(building, x, z, rotation, region);
+            if (row === 0) forecourt(city.kit(region), building, x, z, rotation, region);
             advance = building.w + gap * (0.7 + random() * 0.6);
             break;
           }
@@ -370,7 +485,7 @@ function residentCar(kit: Kit, x: number, z: number, rotation: number, color: st
 
 const FLOWERS = ['#e9826d', '#f0c95a', '#f7f3ea', '#b48ad0'] as const;
 
-/** Lavičky, květináče a zaparkovaná auta podél chodníků. */
+/** Lavičky a květináče podél chodníků; auta obyvatel stojí ve vedlejších ulicích. */
 function furniture(city: CityBuilder, random: Random, kit: Kit): void {
   for (const { points, region } of walks()) {
     if (region === 'country') continue;
@@ -422,14 +537,6 @@ function furniture(city: CityBuilder, random: Random, kit: Kit): void {
               );
             }
           }
-        } else if (region === 'suburb' || region === 'outskirts') {
-          residentCar(
-            kit,
-            0,
-            0.35,
-            random() < 0.5 ? Math.PI / 2 : -Math.PI / 2,
-            pickOne(random, PAINTS),
-          );
         }
       });
     }
@@ -750,6 +857,7 @@ export function buildCity(): CityPlan {
   const city = new CityBuilder();
   const plan: CityPlan = {
     placements: city.placements,
+    streets: [],
     kits: city.kits,
     details: new Kit(),
     broadleaf: [],
@@ -765,7 +873,9 @@ export function buildCity(): CityPlan {
   tramLine(city);
   city.reservePlots();
   landmarks(city, random);
+  openStreets(city, random, plan);
   lineRoads(city, random);
+  fences(random, plan.details);
   beach(city, random);
   furniture(city, random, plan.details);
   plant(city, random, plan);

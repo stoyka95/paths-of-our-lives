@@ -5,8 +5,8 @@ Slouží k návratu do práce po `/clear`. Drž ho krátký: část **Teď** se 
 ## Teď
 
 - **Fáze:** 6, velká verze (větev `phase-6`); fáze 0 až 5 jsou v `main` jako verze 1.0
-- **Další úkol:** T6.7 okolí silnice
-- **Stav `pnpm check`:** prochází, 428 testů; `pnpm balance` 15 z 15 ukazatelů v pásmu
+- **Další úkol:** T6.4 detailní modely
+- **Stav `pnpm check`:** prochází, 431 testů; `pnpm balance` 15 z 15 ukazatelů v pásmu
 - **Co potřebuje vědět další session:**
   1. Celé partie dohrají skripty `pnpm play`, `pnpm online map 2 1 80` a `pnpm online tv 2 6 80`; stavy místnosti fotí `pnpm rooms cs`.
   2. Návod pro hráče je v `README.md`.
@@ -81,6 +81,10 @@ Ověřeno: které testy a snímky, s výsledkem.
 Odchylky: co je jinak než v zadání a proč; jinak "žádné".
 Dál: co by měl vědět další úkol.
 ```
+
+### 2026-12-22  T6.7  Okolí silnice
+Hotovo: chodníky, vedlejší ulice s točnou, přechody, cesty k domům, ohrady na venkově, světlá stání.
+Ověřeno: 431 testů, z toho 3 nové (ulice nekříží silnici, ústí nechají místo stáním i ve zrychlené hře); snímky osmi záběrů v `docs/review/T6.7-pred-a-po.jpg`; `pnpm perf` 7 až 13 ms, nejvýš 92 volání a 253 tisíc trojúhelníků.
 
 ### 2026-12-22  T6.2  Světlo a materiály
 Hotovo: obloha s mraky, odlesky v oknech a na hladině, opar v barvě oblohy, lem u pat staveb, jaro, léto a podzim podle postupu životem, poletující lístky. Rostliny mimo záběr se nekreslí.

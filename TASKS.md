@@ -229,7 +229,7 @@ Přání uživatele z 22. 12. 2026: po dokončení verze 1.0 špičková grafika
   - DoD: film partie po sekundách nemá snímek bez hráče na tahu; testy polohy kamery; `pnpm perf` drží limity.
 - [x] **T6.2 [A] Světlo a materiály.** Prostředí pro odrazy, měkčí stíny, obloha s mraky, počasí a roční doby, bohatší povrchy. Závisí: T6.6.
   - DoD: snímky před a po; `pnpm perf` drží limity v kvalitě `medium`, novinky navíc jsou v `high`.
-- [ ] **T6.7 [A] Okolí silnice.** Chodníky, vedlejší ulice, ploty, zahrady a členitý povrch; parkovací kapsy zapadnou do silnice. Závisí: T6.2.
+- [x] **T6.7 [A] Okolí silnice.** Chodníky, vedlejší ulice, ploty, zahrady a členitý povrch; parkovací kapsy zapadnou do silnice. Závisí: T6.2.
   - DoD: snímky všech čtvrtí před a po; 8 aut na políčku se stále vejde; limity platí.
 - [ ] **T6.4 [S] Detailní modely.** Budovy, vozidla a postavy s víc detaily a úrovněmi podle vzdálenosti. Závisí: T6.2.
   - DoD: snímky zblízka i z přehledu; limity platí.

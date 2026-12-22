@@ -29,9 +29,23 @@ export const BONUS = { ring: '#ffffff', fill: '#6b46b8', text: '#ffffff' } as co
 
 export const ROAD = {
   asphalt: '#46525f',
-  bay: '#525f6e',
+  /** Stání má světlou dlažbu, aby silnice nevypadala jako řada křížů. */
+  bay: '#8f9ba4',
+  street: '#5b6672',
   line: '#ffffff',
   kerb: '#e3e6e6',
+} as const;
+
+/** Dlažba chodníků podle čtvrti. */
+export const PAVEMENT = {
+  campus: '#dccfb6',
+  center: '#bcc3c2',
+  finance: '#b4bfc5',
+  suburb: '#d8cfbd',
+  techpark: '#c9d2ce',
+  outskirts: '#d3cab6',
+  country: '#d2c39c',
+  coast: '#e3cfa4',
 } as const;
 
 export const GROUND = {

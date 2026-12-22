@@ -2,6 +2,7 @@ import type { Board } from '@paths/engine';
 import type { BufferGeometry } from 'three';
 import { Kit } from '../kit/Kit.ts';
 import { ROAD } from '../palette.ts';
+import { crossings, type Street } from '../world/streets.ts';
 import {
   ROAD_IDS,
   type RoadId,
@@ -19,7 +20,14 @@ const KERB = 0.34;
 const JUNCTION = 4.1;
 
 // Vrstvy nad sebou: napojené silnice se tak překryjí bez blikání.
-const Y = { kerb: 0.05, asphalt: 0.09, bay: 0.1, line: 0.125 } as const;
+const Y = {
+  streetKerb: 0.034,
+  street: 0.042,
+  kerb: 0.05,
+  asphalt: 0.09,
+  bay: 0.1,
+  line: 0.125,
+} as const;
 
 /** Značení se vynechá tam, kde přes silnici vede jiný úsek. */
 function crossesOther(id: RoadId, point: RoadPoint): boolean {
@@ -108,12 +116,32 @@ const DASH = 0.9;
 const DASH_GAP = 1.1;
 const LINE = 0.07;
 
+const STREET = 0.82;
+const STREET_KERB = 0.2;
+const STRIPES = 5;
+
+/** Vedlejší ulice s točnou na konci. */
+function sideStreet(kit: Kit, { x, z, dx, dz, length }: Street): void {
+  const points = [0, length].map((s) => ({ x: x + dx * s, z: z + dz * s, dx, dz }));
+  const [tx, tz] = [x + dx * length, z + dz * length];
+  ribbon(kit, points, -STREET - STREET_KERB, STREET + STREET_KERB, Y.streetKerb, ROAD.kerb);
+  disc(kit, tx, tz, STREET * 1.7 + STREET_KERB, Y.streetKerb, ROAD.kerb);
+  ribbon(kit, points, -STREET, STREET, Y.street, ROAD.street);
+  disc(kit, tx, tz, STREET * 1.7, Y.street, ROAD.street);
+}
+
 /** Celá silniční síť s parkovacími stáními jako jedna geometrie. */
-export function roadGeometry(board: Board, stallRows: number): BufferGeometry {
+export function roadGeometry(
+  board: Board,
+  stallRows: number,
+  streets: readonly Street[] = [],
+): BufferGeometry {
   const kit = new Kit({ shadeGround: false });
   const layout = layoutOf(board);
   const nodes = Object.values(layout);
   const shift = 2 - stallRows / 2;
+  const zebras = crossings();
+  for (const street of streets) sideStreet(kit, street);
 
   for (const id of ROAD_IDS) {
     const points = sampleSegment(id, 1.2);
@@ -123,7 +151,10 @@ export function roadGeometry(board: Board, stallRows: number): BufferGeometry {
     for (let s = 1; s + DASH < length; s += DASH + DASH_GAP) {
       const middle = roadPoint(id, s + DASH / 2);
       const onTile = nodes.some((node) => Math.hypot(node.x - middle.x, node.z - middle.z) < 1.9);
-      if (onTile || crossesOther(id, middle)) continue;
+      const onZebra = zebras.some(
+        (zebra) => Math.hypot(zebra.x - middle.x, zebra.z - middle.z) < 1.2,
+      );
+      if (onTile || onZebra || crossesOther(id, middle)) continue;
       strip(kit, id, s, s + DASH, -LINE / 2, LINE / 2, Y.line, ROAD.line);
     }
   }
@@ -132,6 +163,19 @@ export function roadGeometry(board: Board, stallRows: number): BufferGeometry {
       if (!point) continue;
       disc(kit, point.x, point.z, JUNCTION * 0.5 + KERB, Y.kerb, ROAD.kerb);
       disc(kit, point.x, point.z, JUNCTION * 0.5, Y.asphalt, ROAD.asphalt);
+    }
+  }
+  for (const zebra of zebras) {
+    if (crossesOther(zebra.road, zebra)) continue;
+    for (let i = 0; i < STRIPES; i++) {
+      const offset = ((i + 0.5) / STRIPES - 0.5) * HALF_ROAD * 1.9;
+      const [near, far] = [offset - 0.15, offset + 0.15];
+      const at = (s: number, o: number): [number, number, number] => [
+        zebra.x + zebra.dx * s - zebra.dz * o,
+        Y.line,
+        zebra.z + zebra.dz * s + zebra.dx * o,
+      ];
+      kit.quad(at(-0.55, far), at(0.55, far), at(0.55, near), at(-0.55, near), ROAD.line);
     }
   }
   for (const node of nodes) {

@@ -97,7 +97,9 @@ Bonus `A1` a `A2` ukazuje malá kniha s číslem na desce.
 | Venkov             | `COUNTRY`              | `#D6DDB0` | `#F4EBDD`                    | pole, stodola, větrník      |
 | Pobřeží            | `COAST`                | `#E9DFC4` | `#FFFFFF`                    | maják, molo, voda `#9CCBD6` |
 
-Silnice `#3E4A59`, čáry `#FFFFFF`, parkovací stání `#4B586A`.
+Silnice `#46525F`, čáry `#FFFFFF`, parkovací stání světlá dlažba `#8F9BA4`; tmavá stání dělala ze silnice řadu křížů.
+
+Okolí silnice (`streets.ts`): ve městě sahá dlažba až k obrubníku, v ostatních čtvrtích je mezi silnicí a chodníkem pruh trávy, na venkově místo chodníku dřevěné ohrady. Mezi políčky odbočují vedlejší ulice se zaparkovanými auty obyvatel, ve čtvrtích s chodci jsou přechody. Od dveří první řady domů vede k chodníku cesta.
 
 ## 3. Písmo
 
