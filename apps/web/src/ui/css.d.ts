@@ -6,5 +6,7 @@ declare module 'react' {
     '--tone'?: string;
     /** Barva kostky pod jejími stěnami. */
     '--die-body'?: string;
+    /** Kdy se na silnici života objeví zastávka. */
+    '--delay'?: string;
   }
 }

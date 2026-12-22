@@ -3,6 +3,8 @@ export interface Scenario {
   sizes: readonly Size[];
   /** U 3D scén se čeká na window.__sceneReady a kontroluje se plátno. */
   scene: boolean;
+  /** Prvek, který se objeví až po odkrývání. */
+  waitFor?: string;
   /** Celá stránka po jednotlivých oknech, ne jen začátek. */
   isFull?: boolean;
 }
@@ -27,8 +29,43 @@ export const scenarios: Readonly<Record<string, Scenario>> = {
   'ui-dice': { path: '/dev/ui?part=dice', sizes: ['table'], scene: false },
   'results-4': { path: '/dev/ui?part=results&seats=4', sizes: ['table'], scene: false },
   'results-8': { path: '/dev/ui?part=results&seats=8', sizes: ['table'], scene: false },
+  'stories-4': { path: '/dev/ui?part=results&seats=4&stories', sizes: ['table'], scene: false },
+  'stories-8': { path: '/dev/ui?part=results&seats=8&stories', sizes: ['table'], scene: false },
+  'result-phone': {
+    path: '/dev/ui?part=results&seats=4&phone=p1',
+    sizes: ['phone'],
+    scene: false,
+    waitFor: 'dl',
+  },
   'results-teams': { path: '/dev/ui?part=results&seats=8&teams', sizes: ['table'], scene: false },
   'results-teams-4': { path: '/dev/ui?part=results&seats=4&teams', sizes: ['table'], scene: false },
+  'longest-cs': { path: '/dev/ui?part=longest&lang=cs', sizes: ['table'], scene: false },
+  'longest-en': { path: '/dev/ui?part=longest&lang=en', sizes: ['table'], scene: false },
+  'longest-card-cs': {
+    path: '/dev/ui?part=longest&kind=CARD_CHOICE&lang=cs',
+    sizes: ['table'],
+    scene: false,
+  },
+  'longest-phone-cs': {
+    path: '/dev/ui?part=longest&phone&lang=cs',
+    sizes: ['phone'],
+    scene: false,
+  },
+  'longest-phone-en': {
+    path: '/dev/ui?part=longest&phone&lang=en',
+    sizes: ['phone'],
+    scene: false,
+  },
+  'longest-card-phone-cs': {
+    path: '/dev/ui?part=longest&phone&kind=CARD_CHOICE&lang=cs',
+    sizes: ['phone'],
+    scene: false,
+  },
+  'longest-card-phone-en': {
+    path: '/dev/ui?part=longest&phone&kind=CARD_CHOICE&lang=en',
+    sizes: ['phone'],
+    scene: false,
+  },
   'ui-decisions': { path: '/dev/ui?part=decisions', sizes: ['table'], scene: false, isFull: true },
   lobby: { path: '/local', sizes: ['table'], scene: true },
   'overview-8': scene('overview-8'),

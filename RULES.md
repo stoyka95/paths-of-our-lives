@@ -563,32 +563,32 @@ Trendy se v závěru ignorují. Postup:
 
 ## 16. Vyvážení
 
-Čísla hlídá `pnpm balance`: 21 000 partií vyrovnaných botů, asi 45 sekund, stejné semínko dá stejný výsledek. Poslední měření s pohybem na dvě kostky:
+Čísla hlídá `pnpm balance`: 21 000 partií vyrovnaných botů, asi 70 sekund, stejné semínko dá stejný výsledek. Poslední měření s pohybem na dvě kostky:
 
 | Ukazatel                            | 2 hráči | 4 hráči | 8 hráčů |
 | :---------------------------------- | ------: | ------: | ------: |
 | Průměrný počet kol                  |    19,3 |    20,0 |    19,7 |
-| Průměr bodů Bohatství               |    54,6 |    52,9 |    53,3 |
-| Průměr bodů Štěstí                  |    31,7 |    35,4 |    36,0 |
+| Průměr bodů Bohatství               |    54,7 |    53,0 |    53,3 |
+| Průměr bodů Štěstí                  |    31,6 |    35,4 |    36,0 |
 | Průměr bodů Znalostí                |    29,9 |    29,6 |    29,2 |
-| Průměrné skóre                      |   133,8 |   129,1 |   130,0 |
-| Náskok prvního před druhým          |    21,4 |    14,2 |    10,4 |
-| První dva dělí nejvýš 10 bodů (%)   |      30 |      47 |      61 |
-| Vítěz nevedl po 12. kole (%)        |      35 |      58 |      70 |
+| Průměrné skóre                      |   133,7 |   129,1 |   130,0 |
+| Náskok prvního před druhým          |    21,4 |    14,3 |    10,6 |
+| První dva dělí nejvýš 10 bodů (%)   |      30 |      47 |      60 |
+| Vítěz nevedl po 12. kole (%)        |      34 |      58 |      67 |
 | Hráči, kteří si někdy půjčili (%)   |      48 |      48 |      49 |
 | Výhry strategie „jen peníze" (%)    |      29 |       9 |       3 |
-| Výhry strategie „jen štěstí" (%)    |      45 |      22 |       9 |
-| Výhry strategie „jen znalosti" (%)  |      34 |      13 |       4 |
+| Výhry strategie „jen štěstí" (%)    |      45 |      22 |       8 |
+| Výhry strategie „jen znalosti" (%)  |      34 |      12 |       5 |
 | Férový podíl výher (%)              |      50 |      25 |    12,5 |
 
 Dopady jednotlivých voleb v duelu, kde je 50 % ideál:
 
 | Volba              | Podíl výher                                        |
 | :----------------- | :------------------------------------------------- |
-| Start              | práce 48 %, kurz 50 %, univerzita 53 %             |
+| Start              | práce 48 %, kurz 50 %, univerzita 52 %             |
 | Obor na univerzitě | MED 54 %, TECH 45 %, ECON 44 %, ART 53 %, SCI 54 % |
-| Svatba             | ano 48 %, ne 52 %                                  |
-| Okruh              | předměstí 50 %, město 50 %                         |
+| Svatba             | ano 49 %, ne 51 %                                  |
+| Okruh              | předměstí 49 %, město 51 %                         |
 | Pozdní studium     | ano 52 %, ne 48 %                                  |
 
 **Přijatelná pásma**, mimo která `pnpm balance` skončí chybou: v duelu každá startovní cesta 43 až 57 % výher, žádná strategie zaměřená na jeden pilíř nad 57 %, průměry pilířů se neliší víc než dvojnásobně, délka 18 až 27 kol a v turbu nejvýš 22. Napínavost: v duelu vítěz nevedl po 12. kole v 30 až 50 % partií, ve 4 hráčích v 50 až 75 %.

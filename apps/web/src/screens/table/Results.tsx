@@ -8,12 +8,15 @@ import type { IconName } from '../../ui/icons.ts';
 import { prefersReducedMotion } from '../../ui/motion.ts';
 import { PlayerBadge } from '../../ui/PlayerBadge.tsx';
 import { Sign } from '../../ui/Sign.tsx';
+import { Stories } from './Stories.tsx';
 
 interface ResultsProps {
   view: GameView;
   result: FinalResult;
   onAgain?: (() => void) | undefined;
   onHome: () => void;
+  /** Rovnou ohlédnutí za životy místo bodů. */
+  startsWithStories?: boolean;
 }
 
 /** Sloupce v pořadí, v jakém se odkrývají. */
@@ -67,9 +70,11 @@ export function winnersText(text: Text, all: readonly Standing[]): string {
 }
 
 /** Závěrečné vyúčtování: sloupec po sloupci, pořadí až nakonec. */
-export function Results({ view, result, onAgain, onHome }: ResultsProps) {
+export function Results(props: ResultsProps) {
+  const { view, result, onAgain, onHome, startsWithStories = false } = props;
   const text = useText();
   const [revealed, setRevealed] = useState(() => (prefersReducedMotion() ? COLUMNS.length : 0));
+  const [hasStories, setStories] = useState(startsWithStories);
   const isDone = revealed >= COLUMNS.length;
   useEffect(() => {
     if (isDone) return;
@@ -87,53 +92,66 @@ export function Results({ view, result, onAgain, onHome }: ResultsProps) {
     <div className="absolute inset-0 flex items-end justify-center p-6 portrait:items-center">
       <Sign
         className="max-h-full w-full max-w-[104rem]"
-        isHero={isDone}
-        title={isDone ? winnersText(text, all) : text('result.title')}
-        icon={isDone ? 'crown' : 'sunset'}
+        isHero={isDone && !hasStories}
+        title={
+          hasStories
+            ? text('result.timeline')
+            : isDone
+              ? winnersText(text, all)
+              : text('result.title')
+        }
+        icon={isDone && !hasStories ? 'crown' : 'sunset'}
       >
-        <div className="min-h-0 overflow-auto rounded-button bg-paper text-ink">
-          <table className="w-full border-collapse tabular-nums">
-            <thead>
-              <tr className="border-sky border-b-2 text-detail text-ink-soft">
-                <th className="p-3" />
-                {COLUMNS.map((column) => (
-                  <Heading key={column} name={COLUMN_NAMES[column]} />
-                ))}
-                {isTeamGame && <Heading name="result.team" />}
-              </tr>
-            </thead>
-            {groups.map((group) => (
-              <tbody
-                key={seatOf(group)}
-                className={`border-sky border-b-2 last:border-b-0 ${isDone && group.isWinner ? 'bg-sign-yellow' : ''}`}
-              >
-                {group.members.map((player, i) => (
-                  <Row
-                    key={player.id}
-                    player={player}
-                    own={result.players[player.id]}
-                    revealed={revealed}
-                    isCrowded={isCrowded}
-                  >
-                    {isTeamGame && i === 0 && (
-                      <td
-                        rowSpan={group.members.length}
-                        className="border-sky border-l-2 px-5 text-right align-middle font-extrabold text-title"
-                      >
-                        <span className={isDone ? 'reveal block' : 'invisible block'}>
-                          {group.total}
-                        </span>
-                      </td>
-                    )}
-                  </Row>
-                ))}
-              </tbody>
-            ))}
-          </table>
-        </div>
+        {hasStories ? (
+          <Stories view={view} result={result} />
+        ) : (
+          <div className="min-h-0 overflow-auto rounded-button bg-paper text-ink">
+            <table className="w-full border-collapse tabular-nums">
+              <thead>
+                <tr className="border-sky border-b-2 text-detail text-ink-soft">
+                  <th className="p-3" />
+                  {COLUMNS.map((column) => (
+                    <Heading key={column} name={COLUMN_NAMES[column]} />
+                  ))}
+                  {isTeamGame && <Heading name="result.team" />}
+                </tr>
+              </thead>
+              {groups.map((group) => (
+                <tbody
+                  key={seatOf(group)}
+                  className={`border-sky border-b-2 last:border-b-0 ${isDone && group.isWinner ? 'bg-sign-yellow' : ''}`}
+                >
+                  {group.members.map((player, i) => (
+                    <Row
+                      key={player.id}
+                      player={player}
+                      own={result.players[player.id]}
+                      revealed={revealed}
+                      isCrowded={isCrowded}
+                    >
+                      {isTeamGame && i === 0 && (
+                        <td
+                          rowSpan={group.members.length}
+                          className="border-sky border-l-2 px-5 text-right align-middle font-extrabold text-title"
+                        >
+                          <span className={isDone ? 'reveal block' : 'invisible block'}>
+                            {group.total}
+                          </span>
+                        </td>
+                      )}
+                    </Row>
+                  ))}
+                </tbody>
+              ))}
+            </table>
+          </div>
+        )}
         <div className="flex flex-wrap gap-3">
           {isDone ? (
             <>
+              <Action isMain={!hasStories} onClick={() => setStories(!hasStories)}>
+                {text(hasStories ? 'result.table' : 'result.timeline')}
+              </Action>
               {onAgain && <Action onClick={onAgain}>{text('result.again')}</Action>}
               <Action onClick={onHome}>{text('result.home')}</Action>
             </>
@@ -146,12 +164,18 @@ export function Results({ view, result, onAgain, onHome }: ResultsProps) {
   );
 }
 
-function Action({ onClick, children }: { onClick: () => void; children: ReactNode }) {
+interface ActionProps {
+  onClick: () => void;
+  children: ReactNode;
+  isMain?: boolean;
+}
+
+function Action({ onClick, children, isMain = false }: ActionProps) {
   return (
     <button
       type="button"
       onClick={onClick}
-      className="key min-h-16 rounded-button bg-paper px-7 pt-1 font-bold text-body text-ink"
+      className={`key min-h-16 rounded-button px-7 pt-1 font-bold text-body text-ink ${isMain ? 'key-main bg-sign-yellow' : 'bg-paper'}`}
     >
       {children}
     </button>

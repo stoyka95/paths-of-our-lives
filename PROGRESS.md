@@ -4,13 +4,13 @@ Slouží k návratu do práce po `/clear`. Drž ho krátký: část **Teď** se 
 
 ## Teď
 
-- **Fáze:** 3 dokončená kromě ověření na skutečném telefonu (T3.12, udělá uživatel); následuje fáze 4
-- **Další úkol:** T4.11 časová osa života, T4.8 zobrazení trendů, T4.12 korektura; obsah a pravidla fáze 4 už v enginu jsou, zbývá je zkontrolovat a zaškrtnout
-- **Stav `pnpm check`:** prochází, 404 testů
+- **Fáze:** 5, vzhled, zvuk a výkon (větev `phase-5`); fáze 0 až 4 jsou v `main`
+- **Další úkol:** T5.1 vizuální revize, potom T5.2 slavnostní okamžiky a T5.3 zvuk
+- **Stav `pnpm check`:** prochází, 405 testů; `pnpm balance` 15 z 15 ukazatelů v pásmu
 - **Co potřebuje vědět další session:**
   1. Celé partie dohrají skripty `pnpm play`, `pnpm online map 2 1 80` a `pnpm online tv 2 6 80`; stavy místnosti fotí `pnpm rooms cs`.
   2. Návod pro hráče je v `README.md`.
-  3. Neprohlédnuté: tablet na výšku, dům více vlastníků, nejdelší karta na televizi.
+  3. Na skutečném telefonu a s lidmi hru ověří uživatel (T3.12, KB2 až KB4).
 
 ## Přání uživatele
 
@@ -76,6 +76,13 @@ Ověřeno: které testy a snímky, s výsledkem.
 Odchylky: co je jinak než v zadání a proč; jinak "žádné".
 Dál: co by měl vědět další úkol.
 ```
+
+### 2026-12-22  T4.1 až T4.12  Celý obsah
+Hotovo: časová osa „Naše životy" s přezdívkami na televizi i mobilu, nejdelší karty, korektura textů, trojnásobně rychlejší kopie stavu v enginu.
+Ověřeno: 20 partií má v obou jazycích úplné věty; vyvážení 15 z 15 v pásmu; snímky všech domů, nejdelších karet a výsledků prohlédnuté.
+Opraveno: ukazatel napínavosti a úvaha bota o dětech počítaly bod Bohatství za 20K místo 25K. Volby na mobilu se mačkaly, teď se seznam posouvá.
+Odchylky: výběr karet uživatel neschvaloval jednotlivě, texty může kdykoli změnit.
+Dál: fáze 5.
 
 ### 2026-12-22  T3.1 až T3.13  Server, místnosti a mobily
 Hotovo: místnosti s kódem a QR, mobilní ovladač, online hra bez televize, párty režim pro 8 hráčů, dvojice, odpojení a návrat, zálohy, `pnpm host`, `README.md`.

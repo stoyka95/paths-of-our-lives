@@ -35,7 +35,7 @@ export function Sign(props: SignProps) {
       className={`card relative flex min-h-0 flex-col overflow-hidden rounded-sign bg-mist text-ink ${className}`}
       style={{ '--tone': toneColor(tone) }}
     >
-      <header className="card-head relative shrink-0 px-6 py-5 text-paper">
+      <header className="card-head relative shrink-0 px-6 py-5 text-paper portrait:px-5 portrait:py-4">
         <Skyline
           place={PLACES[tone] ?? 'town'}
           className="card-view absolute right-0 bottom-0 h-[82%] max-h-36"
@@ -53,7 +53,7 @@ export function Sign(props: SignProps) {
         </div>
         {timer}
       </header>
-      {children && <div className="flex min-h-0 flex-col gap-4 p-5">{children}</div>}
+      {children && <div className="flex min-h-0 flex-col gap-4 p-5 portrait:p-3.5">{children}</div>}
     </section>
   );
 }

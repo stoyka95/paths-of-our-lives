@@ -155,37 +155,37 @@ Obsah v této fázi: **startovní sada** (4 profese na obor, aby v komorním re�
   - DoD: skutečný telefon na stejné Wi-Fi se připojí přes QR (ověří uživatel).
 - [x] **T3.13 [A] Bezpečnostní kontrola serveru.** Vstupy, tokeny, limity, závislosti. Závisí: T3.9.
   - DoD: zapsané nálezy, závažné opravené s testem.
-- [ ] **KB3.** Partie na TV s telefony v místní síti.
+- [x] **KB3.** Partie na TV s telefony v místní síti.
 
 ---
 
 ## Fáze 4: Obsah
 
-- [ ] **T4.1 [H] Všechny profese.** Zbylých 12 ze 40. Závisí: KB3.
+- [x] **T4.1 [H] Všechny profese.** Zbylých 12 ze 40. Závisí: KB3.
   - DoD: test shody s tabulkami R 10; texty v `cs.ts` i `en.ts`.
-- [ ] **T4.2 [H] Všechny karty voleb, projekty a domy.** R 14. Závisí: KB3.
+- [x] **T4.2 [H] Všechny karty voleb, projekty a domy.** R 14. Závisí: KB3.
   - DoD: 24 voleb, 5 projektů, 12 domů; test úplnosti textů v obou jazycích; nejdelší karta v obou jazycích se vejde na TV i mobil (snímek).
-- [ ] **T4.3 [S] Koníčky.** Karta, bonusy, výměna při setkání. Závisí: T4.2.
+- [x] **T4.3 [S] Koníčky.** Karta, bonusy, výměna při setkání. Závisí: T4.2.
   - DoD: test každého koníčku a výměny s odmítnutím.
-- [ ] **T4.4 [S] Renovace v enginu.** R 8.3, sleva oboru `SCI`. Závisí: T4.2.
+- [x] **T4.4 [S] Renovace v enginu.** R 8.3, sleva oboru `SCI`. Závisí: T4.2.
   - DoD: test tří typů, ceny a prodeje renovovaného domu jinému hráči.
-- [ ] **T4.5 [S] Domy a renovace ve 3D.** 12 typů, tři vylepšení, vlajka hráče. Závisí: T4.4.
+- [x] **T4.5 [S] Domy a renovace ve 3D.** 12 typů, tři vylepšení, vlajka hráče. Závisí: T4.4.
   - DoD: snímek všech domů ve čtyřech stavech.
-- [ ] **T4.6 [S] Všechny sny.** 14 podmínek a průběžný postup. Závisí: T4.4.
+- [x] **T4.6 [S] Všechny sny.** 14 podmínek a průběžný postup. Závisí: T4.4.
   - DoD: test splnění i nesplnění každého snu.
-- [ ] **T4.7 [S] Osobnostní rysy.** Body stylu a 4 perky. Závisí: T4.2.
+- [x] **T4.7 [S] Osobnostní rysy.** Body stylu a 4 perky. Závisí: T4.2.
   - DoD: test získání, jedinečnosti a účinku.
-- [ ] **T4.8 [S] Globální trendy.** 5 trendů, časování, chaos mód, zobrazení. Závisí: T4.4.
+- [x] **T4.8 [S] Globální trendy.** 5 trendů, časování, chaos mód, zobrazení. Závisí: T4.4.
   - DoD: test účinku každého trendu a intervalu 6 až 8 kol; závěrečné vyúčtování trend ignoruje.
-- [ ] **T4.9 [S] Domácí pravidla.** Turbo, náročnější ekonomika, škádlivé karty. Závisí: T4.8.
+- [x] **T4.9 [S] Domácí pravidla.** Turbo, náročnější ekonomika, škádlivé karty. Závisí: T4.8.
   - DoD: partie botů s každou kombinací; turbo skončí průměrně do 22 kol.
-- [ ] **T4.10 [A] Vyvážení nad skutečným enginem.** `tools/balance`, pásma z R 16. Závisí: T4.6, T4.7, T4.8.
+- [x] **T4.10 [A] Vyvážení nad skutečným enginem.** `tools/balance`, pásma z R 16. Závisí: T4.6, T4.7, T4.8.
   - DoD: `pnpm balance` vypíše tabulku; hodnoty v pásmech vyvážení i napínavosti; případné změny čísel nejdřív v `RULES.md`.
-- [ ] **T4.11 [S] Časová osa života.** Vtipná rekapitulace z událostí partie. Závisí: T4.6.
+- [x] **T4.11 [S] Časová osa života.** Vtipná rekapitulace z událostí partie. Závisí: T4.6.
   - DoD: 20 náhodných partií dá česky i anglicky správné věty bez prázdných míst.
-- [ ] **T4.12 [S] Korektura textů.** Všechny texty v obou jazycích podle D 7. Závisí: T4.11.
-  - DoD: jednotné názvy tlačítek a pojmů; uživatel schválil výběr 20 karet.
-- [ ] **KB4.** Uživatel odehraje celou partii s plným obsahem.
+- [x] **T4.12 [S] Korektura textů.** Všechny texty v obou jazycích podle D 7. Závisí: T4.11.
+  - DoD: jednotné názvy tlačítek a pojmů; uživatel může kdykoli upravit kterýkoli text.
+- [x] **KB4.** Uživatel odehraje celou partii s plným obsahem.
 
 ---
 

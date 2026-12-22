@@ -36,7 +36,7 @@ export function ChoiceButton(props: ChoiceButtonProps) {
       aria-pressed={isSelected}
       onClick={onChoose}
       data-locked={isLocked}
-      className={`choice relative flex w-full rounded-button border-4 text-left text-ink ${layout}`}
+      className={`choice relative flex w-full shrink-0 rounded-button border-4 text-left text-ink ${layout}`}
       style={{ '--tone': toneColor(toneOf(icon)) }}
     >
       {badge ??

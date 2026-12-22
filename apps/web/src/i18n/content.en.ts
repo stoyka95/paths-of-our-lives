@@ -71,7 +71,7 @@ export const contentEn: Readonly<Record<keyof typeof contentCs, string>> = {
   'house.container': 'Container tiny house',
   'house.coop': 'One-bedroom co-op flat',
   'house.campusflat': 'Flat by the campus',
-  'house.cottage': "Grandma's cottage",
+  'house.cottage': 'Grandma’s cottage',
   'house.loft': 'City loft',
   'house.rowhouse': 'Terraced house',
   'house.smart': 'Smart flat in the tech park',

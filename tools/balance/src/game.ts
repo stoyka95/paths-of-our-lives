@@ -2,6 +2,7 @@ import { content } from '@paths/content';
 import {
   apply,
   type BotLevel,
+  CASH_PER_POINT,
   createGame,
   type DreamId,
   type GameState,
@@ -72,7 +73,8 @@ function leaders(state: GameState): Set<string> {
     knowledge: player.knowledge,
     total: 0,
   }));
-  for (const row of rows) row.total = Math.floor(row.worth / 20) + row.happiness + row.knowledge;
+  for (const row of rows)
+    row.total = Math.floor(row.worth / CASH_PER_POINT) + row.happiness + row.knowledge;
   for (const key of ['worth', 'happiness', 'knowledge'] as const) {
     const values = [...new Set(rows.map((row) => row[key]))].sort((a, b) => b - a);
     for (const row of rows) row.total += points[values.indexOf(row[key])] ?? 0;

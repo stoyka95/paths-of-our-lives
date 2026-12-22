@@ -200,6 +200,19 @@
   animation: pop 0.35s cubic-bezier(0.3, 1.3, 0.5, 1);
 }
 
+/* Kousek silnice z mapy: asfalt, bílá krajnice a přerušovaná čára uprostřed. */
+.life-road {
+  background:
+    repeating-linear-gradient(to right, var(--color-paper) 0 1.1rem, transparent 1.1rem 2.2rem)
+    center / 100% 0.2rem no-repeat,
+    #35414f;
+
+  & .reveal {
+    animation-delay: var(--delay);
+    animation-fill-mode: backwards;
+  }
+}
+
 .loading-wheel {
   animation: roll 1.6s linear infinite;
 }
@@ -307,6 +320,10 @@
   :root ::after {
     animation-duration: 1ms;
     transition-duration: 1ms;
+  }
+
+  .life-road .reveal {
+    animation-delay: 0ms;
   }
 
   .stat-change {

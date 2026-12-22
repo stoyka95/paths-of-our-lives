@@ -262,7 +262,8 @@ function familyValue(mind: Mind, option: DecisionOption, base: number): number {
   }
   const wanted =
     (dream === 'bigfamily' && me.children < 3) || (dream === 'fullhouse' && me.children < 2);
-  const gifts = ((view.players.length - 1) * (view.config.mode === 'PARTY' ? 2 : 5)) / 20;
+  const gifts =
+    ((view.players.length - 1) * (view.config.mode === 'PARTY' ? 2 : 5)) / CASH_PER_POINT;
   return base + 1 + gifts - (paydaysLeft * 5) / CASH_PER_POINT + (wanted ? 6 : 0);
 }
 

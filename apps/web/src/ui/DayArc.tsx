@@ -2,6 +2,7 @@ import type { PlayerColor } from '@paths/engine';
 import { useText } from '../i18n/index.ts';
 import { Icon } from './Icon.tsx';
 import { PlayerBadge } from './PlayerBadge.tsx';
+import { spreadOut } from './spread.ts';
 
 export interface ArcPlayer {
   id: string;
@@ -65,14 +66,9 @@ const MIN_GAP = 0.034;
 /** Hráči na stejném místě by se překryli, proto se rozestoupí podél oblouku. */
 export function spread(players: readonly ArcPlayer[]): { player: ArcPlayer; at: number }[] {
   const order = players.toSorted((a, b) => a.progress - b.progress || a.seat - b.seat);
-  const at = order.map((player) => player.progress);
-  for (let i = 1; i < at.length; i++) {
-    at[i] = Math.max(at[i] ?? 0, (at[i - 1] ?? 0) + MIN_GAP);
-  }
-  const last = at.length - 1;
-  if ((at[last] ?? 0) > 1) at[last] = 1;
-  for (let i = last - 1; i >= 0; i--) {
-    at[i] = Math.min(at[i] ?? 0, (at[i + 1] ?? 1) - MIN_GAP);
-  }
+  const at = spreadOut(
+    order.map((player) => player.progress),
+    MIN_GAP,
+  );
   return order.map((player, i) => ({ player, at: at[i] ?? 0 }));
 }

@@ -1,6 +1,7 @@
 import type { FinalResult, GameView, PlayerView } from '@paths/engine';
 import { useEffect, useState } from 'react';
 import { standings } from '../../game/standing.ts';
+import { tellStories } from '../../game/story.ts';
 import { useText } from '../../i18n/index.ts';
 import { PlayerBadge } from '../../ui/PlayerBadge.tsx';
 import { Sign } from '../../ui/Sign.tsx';
@@ -27,6 +28,7 @@ export function OwnResult({ view, result, player }: OwnResultProps) {
   const all = standings(view, result);
   const standing = all.find(({ members }) => members.some(({ id }) => id === player.id));
   const isTeamGame = view.config.teams;
+  const story = tellStories(text, view, result, 3).find((other) => other.player.id === player.id);
   return (
     <Sign
       title={text(isTeamGame ? 'result.placeTeam' : 'result.place', {
@@ -55,6 +57,12 @@ export function OwnResult({ view, result, player }: OwnResultProps) {
           </div>
         )}
       </dl>
+      {story && (
+        <div className="rounded-button bg-paper px-5 py-4 leading-snug">
+          <p className="font-bold text-choice">{story.nickname}</p>
+          <p className="mt-1.5 text-body">{story.lines.join(' ')}</p>
+        </div>
+      )}
     </Sign>
   );
 }

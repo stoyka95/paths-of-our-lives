@@ -1,4 +1,5 @@
 import { boardFor } from './board.ts';
+import { cloneJson } from './clone.ts';
 import { createContext } from './context.ts';
 import { advance, decide, destination } from './machine.ts';
 import { askSetup, createState } from './setup.ts';
@@ -62,7 +63,7 @@ export function apply(content: Content, state: GameState, action: Action): Resul
   const option = decision.options.find((candidate) => candidate.id === optionId);
   if (!option || option.locked) return { ok: false, error: 'ILLEGAL_OPTION' };
 
-  const next = structuredClone(state);
+  const next = cloneJson(state);
   const ctx = createContext(content, next);
   next.pending = next.pending.filter((candidate) => candidate.id !== decision.id);
   const player = next.players.find((candidate) => candidate.id === decision.playerId);

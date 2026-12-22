@@ -8,7 +8,9 @@ import {
   type GameView,
   viewFor,
 } from '@paths/engine';
-import { type ReactNode, useMemo, useState } from 'react';
+import { type ReactNode, useEffect, useMemo, useState } from 'react';
+import { describeDecision } from '../game/describe.ts';
+import { type Language, translate, useLanguage } from '../i18n/index.ts';
 import { OwnResult } from '../screens/room/OwnResult.tsx';
 import { DecisionSign } from '../screens/table/DecisionSign.tsx';
 import { DicePanel } from '../screens/table/DicePanel.tsx';
@@ -27,9 +29,38 @@ interface Sample {
   decision: Decision;
 }
 
-/** Ze skutečných partií vybere od každého druhu rozhodnutí to s nejvíc volbami. */
+/** Od každého druhu rozhodnutí to s nejvíc volbami. */
 function collectSamples(): Sample[] {
   const best = new Map<DecisionKind, Sample>();
+  visitDecisions((sample) => {
+    const { kind, options } = sample.decision;
+    if (options.length > (best.get(kind)?.decision.options.length ?? 0)) best.set(kind, sample);
+  });
+  return [...best.values()].sort((a, b) => a.decision.kind.localeCompare(b.decision.kind));
+}
+
+/** Rozhodnutí s nejdelším textem v daném jazyce. */
+function findLongest(language: Language, kinds: readonly string[]): Sample | undefined {
+  let longest: Sample | undefined;
+  let record = 0;
+  visitDecisions((sample) => {
+    if (kinds.length > 0 && !kinds.includes(sample.decision.kind)) return;
+    const { title, body, choices } = describeDecision(
+      (key, params) => translate(language, key, params),
+      sample.view,
+      sample.decision,
+    );
+    const parts = [title, body, ...choices.flatMap((choice) => [choice.title, choice.detail])];
+    const length = parts.reduce((sum, part) => sum + (part?.length ?? 0), 0);
+    if (length <= record) return;
+    record = length;
+    longest = sample;
+  });
+  return longest;
+}
+
+/** Projde rozhodnutí ze skutečných partií. */
+function visitDecisions(visit: (sample: Sample) => void): void {
   for (let game = 0; game < 16; game++) {
     const seats = PLAYER_COLORS.slice(0, game % 2 === 0 ? 4 : 6).map((color, i) => ({
       name: ['Ema', 'Bartoloměj', 'Kristýna', 'Jan', 'Žofie', 'Maxmilián'][i] ?? '',
@@ -41,17 +72,15 @@ function collectSamples(): Sample[] {
     const seed = `ui-${game}`;
     let { state } = createGame(content, { teams: false, houseRules }, seats, seed);
     for (let decision = state.pending[0]; decision; decision = state.pending[0]) {
-      const { playerId, id: decisionId, kind } = decision;
+      const { playerId, id: decisionId } = decision;
       const view = viewFor(state, playerId);
-      const known = best.get(kind)?.decision.options.length ?? 0;
-      if (decision.options.length > known) best.set(kind, { view, decision });
+      visit({ view, decision });
       const optionId = chooseForBot(content, view, decision, 'NORMAL', seed);
       const result = apply(content, state, { type: 'DECIDE', playerId, decisionId, optionId });
       if (!result.ok) break;
       state = result.value.state;
     }
   }
-  return [...best.values()].sort((a, b) => a.decision.kind.localeCompare(b.decision.kind));
 }
 
 const noop = () => {};
@@ -61,6 +90,7 @@ export default function DevUi() {
   const samples = useMemo(collectSamples, []);
   const only = new URLSearchParams(window.location.search).get('part');
   if (only === 'results') return <Finished />;
+  if (only === 'longest') return <Longest />;
   return (
     <main data-screen="table" className="min-h-dvh bg-[#a9c79a] p-6">
       {(only === null || only === 'parts') && <Parts />}
@@ -84,6 +114,31 @@ export default function DevUi() {
   );
 }
 
+/** Nejdelší karta v místě, které na ni má televize nebo mobil: ?part=longest&lang=en&kind=HOUSE. */
+function Longest() {
+  const params = new URLSearchParams(window.location.search);
+  const language = params.get('lang') === 'en' ? 'en' : 'cs';
+  const kinds = params.getAll('kind').join(',');
+  const sample = useMemo(
+    () => findLongest(language, kinds.split(',').filter(Boolean)),
+    [language, kinds],
+  );
+  useEffect(() => useLanguage.setState({ language }), [language]);
+  if (!sample) return null;
+  const isPhone = params.has('phone');
+  // Zbytek výšky patří na televizi liště a štítkům hráčů, na mobilu hlavičce a záložkám.
+  return (
+    <main
+      data-screen={isPhone ? 'controller' : 'table'}
+      className={`flex h-dvh flex-col justify-center bg-[#a9c79a] ${isPhone ? 'px-3 pt-[8.75rem] pb-[5rem]' : 'items-end px-4 pt-24 pb-36'}`}
+    >
+      <div className={`flex max-h-full min-h-0 flex-col ${isPhone ? '' : 'w-[38rem]'}`}>
+        <DecisionSign view={sample.view} decision={sample.decision} onChoose={noop} />
+      </div>
+    </main>
+  );
+}
+
 /** Závěrečná tabulka: ?part=results&seats=8&teams. */
 function Finished() {
   const params = new URLSearchParams(window.location.search);
@@ -99,7 +154,13 @@ function Finished() {
       {player ? (
         <OwnResult view={view} result={view.result} player={player} />
       ) : (
-        <Results view={view} result={view.result} onHome={noop} onAgain={noop} />
+        <Results
+          view={view}
+          result={view.result}
+          onHome={noop}
+          onAgain={noop}
+          startsWithStories={params.has('stories')}
+        />
       )}
     </main>
   );
