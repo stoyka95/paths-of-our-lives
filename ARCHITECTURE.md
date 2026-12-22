@@ -75,12 +75,13 @@ paths-of-our-lives/
         screens/                 local, room, table a úvod
         ui/                      sdílené komponenty a tokeny
         i18n/                    cs.ts, en.ts, výběr jazyka
-      public/models/             budoucí .glb
+      public/models/             modely .glb a LICENSES.md
     server/
       src/                       main, server, room, game, messages, limits, snapshots, lan
   tools/
     balance/                     simulace vyvážení nad skutečným enginem
     screenshots/                 Playwright scénáře a výstup shots/
+    assets/                      výroba a kontrola modelů .glb
 ```
 
 **Povolené závislosti:** `content -> engine (jen typy)`, testy enginu smějí číst `content`, `protocol -> engine (jen typy)`, `server -> engine, content, protocol`, `web -> engine, content, protocol`. Engine nezávisí na ničem; obsah dostává parametrem. Biome hlídá zakázané importy, zvlášť `three` a `react` mimo `apps/web`.

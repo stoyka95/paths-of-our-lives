@@ -8,6 +8,8 @@
     "node": ">=24"
   },
   "scripts": {
+    "assets:build": "pnpm --filter @paths/assets run build",
+    "assets:check": "pnpm --filter @paths/assets run check",
     "balance": "pnpm --filter @paths/balance run balance",
     "dev": "pnpm --parallel --filter @paths/server --filter @paths/web run dev",
     "typecheck": "pnpm -r run typecheck",

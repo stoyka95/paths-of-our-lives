@@ -8,6 +8,7 @@ export default defineConfig({
       'packages/protocol',
       'apps/server',
       'apps/web',
+      'tools/assets',
     ].map((root) => ({
       test: {
         name: root,

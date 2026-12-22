@@ -434,10 +434,18 @@ export const manifest: Readonly<Record<AssetId, AssetSpec>>;
 - 1 jednotka = 1 jednotka scény, střed na zemi v počátku, přední strana míří do -Z.
 - Model se vejde do `size` s odchylkou 5 %.
 - Vozidlo má materiál `Body` (přebarvuje se). Posádku přidává scéna. Kola jsou uzly `Wheel_FL`, `Wheel_FR`, `Wheel_RL`, `Wheel_RR`; skútr má `Wheel_F` a `Wheel_R`.
-- Limity: vozidlo 3 tisíce trojúhelníků, budova 1,5 tisíce, dům hráče 4 tisíce. Komprese Meshopt, textury KTX2 nejvýš 1024.
+- Limity: vozidlo 3 tisíce trojúhelníků, budova 1,5 tisíce, dům hráče 4 tisíce. Nad 200 KB komprese Meshopt. Barvy jsou ve vrcholech, textury hra zatím nenačítá.
 - Selže-li načtení `.glb`, `<Model>` použije procedurální verzi a zapíše varování. Hra se nikdy nezastaví kvůli modelu.
 
-Výměna modelu je změna jednoho záznamu v `manifest.ts`. Skript `pnpm assets:check` ověří rozměr, materiál, kola a limity.
+### Jak vyměnit model
+
+1. Ulož soubor do `apps/web/public/models/vehicles/` a připiš řádek s autorem a licencí do `public/models/LICENSES.md`.
+2. V `manifest.ts` změň `source` jediného záznamu na `{ kind: 'glb', url: '/models/vehicles/<soubor>.glb' }`. Nesedí-li měřítko nebo směr, pomůžou `scale`, `rotationY` a `yOffset`.
+3. Spusť `pnpm assets:check`. Vypíše všechny odchylky najednou: rozměr, střed, kontakt se zemí, chybějící kola a materiál, trojúhelníky, textury a chybějící licenci. Běží i v CI.
+4. Soubor nad 200 KB zmenši: `pnpm dlx @gltf-transform/cli meshopt vstup.glb vystup.glb`.
+5. Otevři snímek `pnpm shots vehicles`.
+
+Prvním skutečným modelem je kupé. Vyrábí ho `pnpm assets:build` z `tools/assets/src/coupe.ts`, je tedy celé naše.
 
 ## 10. Kontrola vzhledu
 

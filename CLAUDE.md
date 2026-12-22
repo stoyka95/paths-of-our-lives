@@ -91,6 +91,7 @@ Příkazy s uvedenou fází vzniknou až v ní. Po prvním `pnpm install` je pro
 | `pnpm play`           | dohraje celou partii na jednom zařízení |
 | `pnpm online tv 2 1 40` | partie přes server: `tv` nebo `map`, lidé, boti, zrychlení |
 | `pnpm rooms [cs\|en]` | snímky stavů místnosti a ovladače      |
+| `pnpm assets:check`   | kontrola modelů `.glb`; `assets:build` vyrobí naše |
 | `pnpm balance`        | simulace vyvážení                     |
 | `pnpm host`           | hra na gauči v místní síti            |
 

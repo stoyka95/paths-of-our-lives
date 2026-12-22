@@ -1,0 +1,17 @@
+{
+  "name": "@paths/assets",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "build": "node src/build.ts",
+    "check": "node src/check.ts",
+    "typecheck": "tsc -p ."
+  },
+  "dependencies": {
+    "three": "~0.188.0"
+  },
+  "devDependencies": {
+    "@types/three": "~0.188.0"
+  }
+}

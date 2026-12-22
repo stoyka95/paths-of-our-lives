@@ -50,6 +50,9 @@ export const manifest: Readonly<Record<AssetId, AssetSpec>> = {
   'vehicle.ev': vehicle('ev', 0.6),
   'vehicle.wagon': vehicle('wagon', 0.64),
   'vehicle.van': vehicle('van', 0.7),
-  'vehicle.coupe': vehicle('coupe', 0.5),
+  'vehicle.coupe': {
+    ...vehicle('coupe', 0.5),
+    source: { kind: 'glb', url: '/models/vehicles/coupe.glb' },
+  },
   'vehicle.scooter': vehicle('scooter', 0.62),
 };

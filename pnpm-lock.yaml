@@ -315,6 +315,16 @@ importers:
         specifier: workspace:*
         version: link:../content
 
+  tools/assets:
+    dependencies:
+      three:
+        specifier: ~0.188.0
+        version: 0.188.0
+    devDependencies:
+      '@types/three':
+        specifier: ~0.188.0
+        version: 0.188.0
+
   tools/balance:
     dependencies:
       '@paths/content':
