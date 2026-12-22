@@ -117,4 +117,5 @@ export const scenarios: Readonly<Record<string, Scenario>> = {
 export const brokenScenarios: Readonly<Record<string, Scenario>> = {
   'broken-blank': scene('broken-blank'),
   'broken-console': scene('broken-console'),
+  'broken-access': { path: '/dev/ui?part=broken', sizes: ['phone'], scene: false },
 };

@@ -37,6 +37,9 @@
   --color-player-7: #0b9fa8;
   --color-player-8: #e560a8;
 
+  /* Nejmenší cíl pro prst: 44 px i tam, kde je základní písmo zmenšené. */
+  --spacing-touch: max(3.25rem, 44px);
+
   --radius-sign: 26px;
   --radius-button: 18px;
   --radius-plate: 11px;
@@ -194,6 +197,12 @@
 
 .big-news {
   animation: pop 0.5s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+
+/* Řádek vítěze. Šedý text by na žluté nebyl čitelný. */
+.winner {
+  --color-ink-soft: var(--color-ink);
+  background: var(--color-sign-yellow);
 }
 
 /* Slavnostní zpráva má zlatou medaili, která se jednou otočí. */

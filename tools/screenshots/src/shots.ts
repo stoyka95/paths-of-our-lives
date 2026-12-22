@@ -1,6 +1,7 @@
 import { mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import type { Browser, Page } from '@playwright/test';
+import { audit } from './audit.ts';
 import { openStage } from './browser.ts';
 import { brokenScenarios, type Scenario, SIZES, type Size, scenarios } from './scenarios.ts';
 
@@ -71,6 +72,7 @@ async function capture(
     await page.locator(scenario.waitFor ?? 'main').waitFor({ timeout: READY_TIMEOUT_MS });
     if (scenario.click) await page.locator(scenario.click).click();
     await page.evaluate(() => document.fonts.ready);
+    problems.push(...(await audit(page, size)));
     // Dlouhá stránka se fotí po oknech: snímek vcelku by přepnul rozvržení na výšku.
     const pages = scenario.isFull
       ? await page.evaluate(() => Math.ceil(document.body.scrollHeight / window.innerHeight))

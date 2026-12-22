@@ -205,13 +205,13 @@ Obsah v této fázi: **startovní sada** (4 profese na obor, aby v komorním re�
   - DoD: délky podle D 8; varianta pro omezený pohyb.
 - [x] **T5.3 [S] Zvuky.** Správce zvuku, hlasitost, ztlumení, seznam zdrojů a licencí. Závisí: KB4.
   - DoD: hra funguje bez zvukových souborů; každý soubor má uvedenou licenci.
-- [ ] **T5.4 [A] Výkon.** Měření na skutečném zařízení, úrovně kvality, AR 9. Závisí: T5.1.
+- [x] **T5.4 [A] Výkon.** Měření na skutečném zařízení, úrovně kvality, AR 9. Závisí: T5.1.
   - DoD: naměřené hodnoty před a po v `PROGRESS.md`; cíle splněné, nebo popsaná odchylka.
 - [x] **T5.5 [S] Kontrola `.glb`.** `pnpm assets:check`, komprese, návod na výměnu. Závisí: T2.3.
   - DoD: skript zachytí špatný rozměr, chybějící kotvu a překročený limit.
 - [x] **T5.6 [A] První skutečný model.** Jedno vozidlo v `.glb` přes manifest. Závisí: T5.5.
   - DoD: změna jen v `manifest.ts` a `public/models`; snímek; licence zapsaná.
-- [ ] **T5.7 [S] Přístupnost.** Klávesnice, kontrast, čtečka na ovladači. Závisí: T5.1.
+- [x] **T5.7 [S] Přístupnost.** Klávesnice, kontrast, čtečka na ovladači. Závisí: T5.1.
   - DoD: celá partie na ovladači jde odehrát klávesnicí; automatická kontrola bez závažných chyb.
 - [ ] **T5.8 [S] Vydání pro místní síť.** Spuštění jedním příkazem, zálohy na disk, `README.md` česky a anglicky. Závisí: T5.4.
   - DoD: na čistém klonu se hra spustí podle návodu; restart partii nezničí.

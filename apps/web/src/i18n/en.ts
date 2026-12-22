@@ -367,6 +367,7 @@ export const en: Dictionary = {
   'result.and': '{names} and {last}',
   'result.winner': 'Winner: {names}',
   'result.dream': 'Dream',
+  'result.dreamDone': 'Fulfilled dream:',
   'result.awards': 'Awards',
   'result.total': 'Total',
   'result.skip': 'Skip to the result',

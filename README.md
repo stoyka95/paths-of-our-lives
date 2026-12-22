@@ -25,6 +25,12 @@ Okno vypíše dvě adresy. První (`http://localhost:3000`) otevři na počíta�
 
 Chybějící hráče doplní boti.
 
+## Ovládání a ukládání
+
+Na počítači stačí klávesnice: mezerník hází kostkami, čísla vybírají volbu a Tab s Enterem projdou všechno ostatní. Zvuk ztlumíš jedním klepnutím v horní liště, hlasitost zvuků a hudby je v nabídce.
+
+Hra se ukládá po každém tahu. Zavřeš-li okno nebo se počítač restartuje, spusť znovu `pnpm host` a na televizi i mobilech obnov stránku. Partie pokračuje tam, kde skončila. Hra na jednom zařízení se ukládá v prohlížeči.
+
 ## Když se mobil nepřipojí
 
 1. Mobil musí být na stejné Wi-Fi jako počítač, ne na mobilních datech ani v síti pro hosty.
@@ -64,6 +70,12 @@ The window prints two addresses. Open the first one (`http://localhost:3000`) on
 | Everyone at their own computer | “Play online without a TV”, then send the room code to the others. |
 
 Bots fill the empty seats.
+
+### Controls and saving
+
+A keyboard is enough on a computer: the space bar rolls the dice, numbers pick an option, and Tab with Enter reaches everything else. One tap in the top bar mutes the sound; the menu has separate volumes for effects and music.
+
+The game saves after every move. If you close the window or the computer restarts, run `pnpm host` again and refresh the page on the TV and the phones. The game continues where it stopped. A game on one device is saved in the browser.
 
 ### If a phone cannot connect
 

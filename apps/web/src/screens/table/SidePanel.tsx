@@ -1,7 +1,7 @@
 import type { GameView } from '@paths/engine';
 import { isSimultaneous } from '@paths/engine';
 import { type Roll, secondsOf } from '@paths/protocol';
-import { type ReactNode, useState } from 'react';
+import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { useGame } from '../../client/gameStore.ts';
 import { ownDecision, shownDecision, type Viewer } from '../../client/shown.ts';
 import { keyOf, useText } from '../../i18n/index.ts';
@@ -31,9 +31,24 @@ const DICE_REST = 0.9;
 export function SidePanel(props: SidePanelProps) {
   const { beat, isPlaying } = useGame();
   const waiting = isPlaying ? null : ownDecision(props.view, props.viewer);
-  // Podle druhu rozhodnutí se orientuje automatická hra.
+  const panel = useRef<HTMLDivElement>(null);
+  const waitingId = waiting?.id;
+  useEffect(() => {
+    // Zmáčknuté tlačítko zmizelo i se zaměřením. Klávesnice a čtečka mají pokračovat u nové karty,
+    // ne na začátku stránky. Kdo má zaměřené něco jiného, toho hra neruší.
+    if (!waitingId || document.activeElement !== document.body) return;
+    panel.current?.querySelector('h2')?.focus({ preventScroll: true });
+  }, [waitingId]);
+  // Podle druhu rozhodnutí se orientuje automatická hra. Zprávy čte čtečka sama,
+  // vlastní volbu až se zaměřením.
   return (
-    <div data-waiting={waiting?.kind} data-beat={beat?.kind} className="contents">
+    <div
+      ref={panel}
+      data-waiting={waiting?.kind}
+      data-beat={beat?.kind}
+      aria-live={waiting ? 'off' : 'polite'}
+      className="contents"
+    >
       <PanelContent {...props} />
     </div>
   );

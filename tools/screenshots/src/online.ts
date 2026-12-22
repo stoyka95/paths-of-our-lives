@@ -2,14 +2,16 @@ import { mkdir, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import { startServer } from '@paths/server';
 import type { Page } from '@playwright/test';
+import { audit } from './audit.ts';
 import { openStage } from './browser.ts';
 import { SIZES } from './scenarios.ts';
 
 /**
  * Odehraje partii přes server: `tv` = televize a mobily, `map` = dva prohlížeče bez televize.
- * Použití: pnpm online [tv|map] [lidé] [boti] [zrychlení]
+ * Použití: pnpm online [tv|map] [lidé] [boti] [zrychlení] [klavesnice]
+ * S `klavesnice` se celá partie odehraje jen klávesami Tab a Enter. Přístupnost se hlídá vždy.
  */
-const [mode = 'tv', humans = '2', bots = '1', speed = '40'] = process.argv.slice(2);
+const [mode = 'tv', humans = '2', bots = '1', speed = '40', input] = process.argv.slice(2);
 const OUTPUT = join(import.meta.dirname, `../shots/online-${mode}`);
 const STUCK_MS = 15_000;
 const NAMES = ['Ema', 'Jan', 'Klára', 'Tomáš', 'Nela', 'Petr', 'Olga', 'Vít'];
@@ -23,7 +25,7 @@ await mkdir(OUTPUT, { recursive: true });
 const isMap = mode === 'map';
 // Dvě mapy vykreslované najednou hrají zhruba poloviční rychlostí.
 // Osm hráčů má dvakrát víc kol k přehrání než čtyři.
-const LIMIT_MS = isMap || Number(humans) + Number(bots) > 4 ? 170_000 : 75_000;
+const LIMIT_MS = isMap || input || Number(humans) + Number(bots) > 4 ? 170_000 : 75_000;
 const people = Array.from({ length: Number(humans) }, (_, i) => NAMES[i] ?? `Hráč ${i + 1}`);
 
 /** Každé zařízení má vlastní úložiště, jinak by si klíče k místnosti přepsala. */
@@ -51,6 +53,7 @@ async function shoot(page: Page, name: string, pause = 250): Promise<void> {
   seen.add(name);
   await page.waitForTimeout(pause);
   await page.screenshot({ path: join(OUTPUT, `${name}.jpg`), type: 'jpeg', quality: 85 });
+  problems.push(...(await audit(page, name)));
 }
 
 async function enterRoom(page: Page, name: string): Promise<void> {
@@ -65,6 +68,33 @@ const pick = (count: number): number => {
   return picks % count;
 };
 
+const CHOICES = '.choice:enabled, .road:enabled';
+const MAX_TABS = 40;
+
+/** Dojde na `turn`-tou volbu tabulátorem a potvrdí ji Enterem. */
+async function pressKeys(page: Page, selector: string, turn: number): Promise<boolean> {
+  let passed = -1;
+  for (let i = 0; i < MAX_TABS; i++) {
+    await page.keyboard.press('Tab');
+    const focused = await page.evaluate((wanted) => {
+      const { activeElement } = document;
+      if (!activeElement?.matches(wanted)) return null;
+      const { outlineStyle, outlineWidth } = getComputedStyle(activeElement);
+      return { isVisible: outlineStyle !== 'none' && Number.parseFloat(outlineWidth) >= 2 };
+    }, selector);
+    if (!focused) continue;
+    if (!focused.isVisible) problems.push('Zaměřené tlačítko nemá viditelný obrys.');
+    passed += 1;
+    if (passed < turn) continue;
+    await page.keyboard.press('Enter');
+    tabs.push(i + 1);
+    return true;
+  }
+  return false;
+}
+
+const tabs: number[] = [];
+
 /** Zvolí jednu z nabídnutých možností; `false`, když hráč zrovna nevybírá. */
 async function play(page: Page, prefix: string): Promise<boolean> {
   const waiting = page.locator('[data-waiting]').first();
@@ -72,8 +102,12 @@ async function play(page: Page, prefix: string): Promise<boolean> {
   if (!kind) return false;
   await shoot(page, `${prefix}-${kind}`);
   const throwDice = page.locator('.key-main:enabled').last();
-  const choices = page.locator('.choice:enabled, .road:enabled');
+  const choices = page.locator(CHOICES);
   const count = await choices.count();
+  if (input === 'klavesnice') {
+    const isMain = kind === 'PREP' || count === 0;
+    return pressKeys(page, isMain ? '.key-main:enabled' : CHOICES, isMain ? 0 : pick(count));
+  }
   const target = kind === 'PREP' || count === 0 ? throwDice : choices.nth(pick(count));
   // Mezitím mohl vypršet limit nebo přijít nový stav; příští průchod to zkusí znovu.
   return await target.click({ timeout: 1500 }).then(
@@ -154,6 +188,10 @@ try {
   await host.getByRole('button', { name: 'Nová hra' }).click();
   await shoot(host, 'again', 1500);
   const seconds = Math.round((Date.now() - start) / 1000);
+  if (tabs.length > 0) {
+    const average = tabs.reduce((sum, count) => sum + count, 0) / tabs.length;
+    console.info(`Klávesnice: průměrně ${average.toFixed(1)} stisků Tab na volbu`);
+  }
   console.info(`Kliknutí ${clicks}, ${seconds} s, snímky: ${[...seen].join(', ')}`);
 } catch (error) {
   problems.push(error instanceof Error ? error.message : String(error));

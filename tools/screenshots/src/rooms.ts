@@ -2,6 +2,7 @@ import { mkdir, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import { startServer } from '@paths/server';
 import type { Page } from '@playwright/test';
+import { audit } from './audit.ts';
 import { openStage } from './browser.ts';
 import { SIZES } from './scenarios.ts';
 
@@ -40,6 +41,7 @@ async function openDevice(name: string, size: keyof typeof SIZES): Promise<Page>
 const shoot = async (page: Page, name: string, pause = 300) => {
   await page.waitForTimeout(pause);
   await page.screenshot({ path: join(OUTPUT, `${name}.jpg`), type: 'jpeg', quality: 85 });
+  problems.push(...(await audit(page, name)));
 };
 const press = (page: Page, cs: string, en: string) =>
   page.getByRole('button', { name: say(cs, en), exact: true }).click({ timeout: 8000 });

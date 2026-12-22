@@ -91,6 +91,7 @@ export default function DevUi() {
   const only = new URLSearchParams(window.location.search).get('part');
   if (only === 'results') return <Finished />;
   if (only === 'longest') return <Longest />;
+  if (only === 'broken') return <Inaccessible />;
   return (
     <main data-screen="table" className="min-h-dvh bg-[#a9c79a] p-6">
       {(only === null || only === 'parts') && <Parts />}
@@ -110,6 +111,20 @@ export default function DevUi() {
           ))}
         </div>
       )}
+    </main>
+  );
+}
+
+/** Schválně nepřístupná stránka: dokazuje, že kontrola snímků takové chyby najde. */
+function Inaccessible() {
+  return (
+    <main className="bg-paper p-6">
+      <button type="button" className="size-12 bg-sign-blue" />
+      <button type="button" className="h-6 text-ink">
+        Malé tlačítko
+      </button>
+      <p className="text-[#b8c0c8] text-base">Bledý text na bílé</p>
+      <input className="h-12 border" />
     </main>
   );
 }

@@ -44,7 +44,8 @@ export function Sign(props: SignProps) {
           {(icon || badge) && <Medal icon={icon} badge={badge} isHero={isHero} />}
           <div className="min-w-0 flex-1">
             <h2
-              className={`text-balance pt-[0.1em] font-extrabold leading-[1.06] ${isHero ? 'text-hero' : 'text-title'}`}
+              tabIndex={-1}
+              className={`text-balance outline-none pt-[0.1em] font-extrabold leading-[1.06] ${isHero ? 'text-hero' : 'text-title'}`}
             >
               {title}
             </h2>

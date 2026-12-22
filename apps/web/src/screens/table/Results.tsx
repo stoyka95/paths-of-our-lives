@@ -119,7 +119,7 @@ export function Results(props: ResultsProps) {
               {groups.map((group) => (
                 <tbody
                   key={seatOf(group)}
-                  className={`border-sky border-b-2 last:border-b-0 ${isDone && group.isWinner ? 'bg-sign-yellow' : ''}`}
+                  className={`border-sky border-b-2 last:border-b-0 ${isDone && group.isWinner ? 'winner' : ''}`}
                 >
                   {group.members.map((player, i) => (
                     <Row
@@ -212,7 +212,18 @@ function Row({ player, own, revealed, isCrowded, children }: RowProps) {
         ))}
       </span>
     ),
-    dream: text(keyOf('dream', own.dreamId)),
+    dream: (
+      <>
+        {own.dreamPoints > 0 && (
+          <Icon
+            name="check"
+            label={text('result.dreamDone')}
+            className="mr-1.5 inline size-[1em] align-[-0.12em] text-wealth"
+          />
+        )}
+        {text(keyOf('dream', own.dreamId))}
+      </>
+    ),
   };
   return (
     <tr>

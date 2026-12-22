@@ -66,24 +66,24 @@ interface ToggleProps {
 function Toggle({ name, how, isOn, isDisabled = false, onChange }: ToggleProps) {
   const id = useId();
   return (
-    <div className="flex items-start gap-3">
+    <label className="flex min-h-touch cursor-pointer items-start gap-3">
       <input
-        id={id}
         type="checkbox"
         checked={isOn}
         disabled={isDisabled}
+        aria-labelledby={`${id}-name`}
         aria-describedby={`${id}-how`}
         onChange={(event) => onChange(event.target.checked)}
         className="mt-1 size-7 shrink-0 cursor-pointer accent-sign-blue"
       />
       <span className="text-detail leading-snug">
-        <label htmlFor={id} className="block cursor-pointer font-semibold">
+        <span id={`${id}-name`} className="block font-semibold">
           {name}
-        </label>
+        </span>
         <span id={`${id}-how`} className="text-ink-soft">
           {how}
         </span>
       </span>
-    </div>
+    </label>
   );
 }

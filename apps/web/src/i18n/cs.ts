@@ -364,6 +364,7 @@ export const cs = {
   'result.and': '{names} a\u00a0{last}',
   'result.winner': 'Vítězí {names}',
   'result.dream': 'Sen',
+  'result.dreamDone': 'Splněný sen:',
   'result.awards': 'Ocenění',
   'result.total': 'Celkem',
   'result.skip': 'Rovnou výsledek',

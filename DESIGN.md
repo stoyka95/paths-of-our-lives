@@ -367,6 +367,9 @@ Rozhraní je česky a anglicky, jazyk se volí na úvodu a na mobilu zvlášť p
 
 - Kontrast textu nejméně 4,5 : 1, velkého 3 : 1.
 - Ovládání klávesnicí: mezerník hází, čísla 1 až 4 vybírají volbu, Tab prochází, viditelný obrys 3 px.
+- Po volbě přejde zaměření na nadpis nové karty, ne na začátek stránky. Zprávy ohlásí čtečka sama.
+- Dotykový cíl má aspoň 44 px (`touch`).
+- Každý snímek z `pnpm shots`, `pnpm online` a `pnpm rooms` projde kontrolou `audit.ts`: jména prvků, velikost cílů a kontrast. Celou partii klávesnicí odehraje `pnpm online tv 2 1 60 klavesnice`.
 - Informace nikdy nenese jen barva nebo zvuk.
 - `prefers-reduced-motion` vypne přejezdy kamery, náklon aut a let kostek i točení kola nahradí rychlým odkrytím.
 

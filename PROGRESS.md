@@ -5,8 +5,8 @@ Slouží k návratu do práce po `/clear`. Drž ho krátký: část **Teď** se 
 ## Teď
 
 - **Fáze:** 5, vzhled, zvuk a výkon (větev `phase-5`); fáze 0 až 4 jsou v `main`
-- **Další úkol:** T5.5 a T5.6 kontrola a první `.glb`, T5.7 přístupnost, T5.4 výkon, T5.8 vydání
-- **Stav `pnpm check`:** prochází, 414 testů; `pnpm balance` 15 z 15 ukazatelů v pásmu
+- **Další úkol:** T5.8 vydání, potom KB5 a T6.0
+- **Stav `pnpm check`:** prochází, 423 testů; `pnpm balance` 15 z 15 ukazatelů v pásmu
 - **Co potřebuje vědět další session:**
   1. Celé partie dohrají skripty `pnpm play`, `pnpm online map 2 1 80` a `pnpm online tv 2 6 80`; stavy místnosti fotí `pnpm rooms cs`.
   2. Návod pro hráče je v `README.md`.
@@ -64,6 +64,10 @@ Zásadní rozhodnutí z návrhu jsou v `ARCHITECTURE.md` kap. 11 a `RULES.md` ka
 | 2026-12-22 | Kolo 8 hráčů v párty režimu | průměr 24 s, nejvýš 31 s | `pace.test.ts` |
 | 2026-12-22 | Přehled mapy, 8 aut, kvalita `medium` | 87 volání, 296 tisíc trojúhelníků, 11 ms | Intel UHD, 1920×1080 |
 | 2026-12-22 | Sledování auta, kvalita `medium` | 39 až 51 volání, 6 až 7 ms | Intel UHD, 1920×1080 |
+| 2026-12-22 | T5.4 přehled mapy, `medium`, před a po | 15,3 ms → 10 až 12 ms | Intel UHD, 1920×1080, po zlevnění ptáků |
+| 2026-12-22 | T5.4 ostatní scény, `medium` | 7,3 až 12,4 ms, nejvýš 113 volání a 284 tisíc trojúhelníků | Intel UHD |
+| 2026-12-22 | T5.4 `low` / `high` na Intel UHD | 7 až 9 ms / 33 ms | `high` se na ní sama nezvolí |
+| 2026-12-22 | T5.4 `high`, výkonná karta | 4,8 ms | RTX 5060 Laptop, `pnpm perf high silna` |
 
 ## Log
 
@@ -76,6 +80,12 @@ Ověřeno: které testy a snímky, s výsledkem.
 Odchylky: co je jinak než v zadání a proč; jinak "žádné".
 Dál: co by měl vědět další úkol.
 ```
+
+### 2026-12-22  T5.4 až T5.7  Výkon, první skutečný model a přístupnost
+Hotovo: `pnpm assets:check` hlídá modely, kupé je první `.glb` a vyrábí ho vlastní skript. Přehled mapy je o čtvrtinu rychlejší. Kontrola přístupnosti běží při každém snímkování, zaměření po volbě přechází na novou kartu, tlačítka v lobby mají na mobilu 44 px a splněný sen má ve výsledcích fajfku.
+Ověřeno: 423 testů; `pnpm perf` na Intel UHD i RTX 5060; celá partie na dvou mobilech jen klávesami (110 voleb, průměrně 3,8 stisku Tab); schválně rozbitá stránka `broken-access` kontrolou neprojde.
+Odchylky: zastínění koutů se na integrované grafice do 3 ms nevejde, proto ho má jen `high`. Telefon jako hlavní obrazovka je ověřený jen velikostí okna, ne rychlostí.
+Dál: hra zatím neumí `.glb` s texturami.
 
 ### 2026-12-22  T5.1 až T5.3  Revize vzhledu, slavnostní okamžiky a zvuk
 Hotovo: tráva, dlažba a asfalt mají zblízka kresbu, večer svítí lampy, bonus na políčku je čitelný. Úspěchy oslaví konfety, srdíčka a ohňostroj. Zvuky a hudba osmi čtvrtí se skládají v prohlížeči bez souborů.

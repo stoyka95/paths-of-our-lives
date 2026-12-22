@@ -66,7 +66,7 @@ export function Lobby({ seats, rules, onSeats, onRules, onStart }: LobbyProps) {
             <button
               type="button"
               onClick={() => onSeats(addSeat(seats, 'NORMAL'))}
-              className="min-h-12 cursor-pointer rounded-button border-2 border-ink-soft/50 border-dashed pt-1 font-semibold text-body text-ink-soft hover:border-ink hover:text-ink"
+              className="min-h-touch cursor-pointer rounded-button border-2 border-ink-soft/50 border-dashed pt-1 font-semibold text-body text-ink-soft hover:border-ink hover:text-ink"
             >
               {text('lobby.add')}
             </button>
@@ -103,7 +103,7 @@ function SeatRow({ seat, index, canRemove, onChange, onNextColor, onRemove }: Se
         type="button"
         onClick={onNextColor}
         aria-label={text('lobby.nextColor', { color: text(keyOf('color', seat.color)) })}
-        className="flex size-13 cursor-pointer items-center justify-center rounded-plate bg-sky hover:bg-sign-yellow"
+        className="flex size-touch cursor-pointer items-center justify-center rounded-plate bg-sky hover:bg-sign-yellow"
       >
         <PlayerBadge color={seat.color} seat={index} className="size-10" />
       </button>
@@ -114,13 +114,13 @@ function SeatRow({ seat, index, canRemove, onChange, onNextColor, onRemove }: Se
         aria-label={text('lobby.name')}
         maxLength={MAX_NAME}
         autoComplete="off"
-        className="h-13 w-0 min-w-32 flex-1 rounded-plate border-2 border-sky bg-paper px-3 pt-1 font-semibold text-body placeholder:text-ink-soft"
+        className="h-touch w-0 min-w-32 flex-1 rounded-plate border-2 border-sky bg-paper px-3 pt-1 font-semibold text-body placeholder:text-ink-soft"
       />
       <button
         type="button"
         onClick={() => onChange({ vehicle: nextVehicle(seat.vehicle) })}
         aria-label={text('lobby.nextVehicle', { vehicle })}
-        className="h-13 w-[9.6em] cursor-pointer rounded-plate bg-sky px-3 pt-1 text-left font-semibold text-detail hover:bg-sign-yellow"
+        className="h-touch w-[9.6em] cursor-pointer rounded-plate bg-sky px-3 pt-1 text-left font-semibold text-detail hover:bg-sign-yellow"
       >
         {vehicle}
       </button>
@@ -130,7 +130,7 @@ function SeatRow({ seat, index, canRemove, onChange, onNextColor, onRemove }: Se
         onClick={onRemove}
         disabled={!canRemove}
         aria-label={text('lobby.remove', { name: seat.name || fallback })}
-        className="flex size-13 cursor-pointer items-center justify-center rounded-plate text-ink-soft hover:bg-sky disabled:invisible"
+        className="flex size-touch cursor-pointer items-center justify-center rounded-plate text-ink-soft hover:bg-sky disabled:invisible"
       >
         <Icon name="close" className="size-5" />
       </button>
@@ -160,7 +160,7 @@ function ControlSelect({
         if (next) onChange(next);
       }}
       aria-label={text('lobby.control')}
-      className="h-13 w-[9.6em] cursor-pointer rounded-plate bg-sky px-2 pt-1 font-semibold text-detail hover:bg-sign-yellow"
+      className="h-touch w-[9.6em] cursor-pointer rounded-plate bg-sky px-2 pt-1 font-semibold text-detail hover:bg-sign-yellow"
     >
       {CONTROLS.map((control) => (
         <option key={control} value={control}>
