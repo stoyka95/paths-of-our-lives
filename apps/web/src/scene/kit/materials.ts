@@ -2,9 +2,11 @@ import {
   Color,
   FrontSide,
   MeshLambertMaterial,
+  Vector2,
   type WebGLProgramParametersWithUniforms,
 } from 'three';
-import { WINDOW } from '../palette.ts';
+import { FOLIAGE, WINDOW } from '../palette.ts';
+import { hazeInSky, SKY_GLSL, skyUniforms } from './skyShader.ts';
 
 /** Společné hodnoty shaderů; mění je jen `SceneClock` a světlo dne. */
 export const shared = {
@@ -15,6 +17,8 @@ export const shared = {
   uCloud: { value: 0.16 },
   /** Zvětšení desek políček, aby šly číst i z přehledu mapy. */
   uPlate: { value: 1 },
+  /** Podíl jara a podzimu; zbytek je léto. */
+  uSeason: { value: new Vector2() },
   uGlow: { value: new Color(WINDOW.glow) },
 };
 
@@ -28,6 +32,20 @@ const CLOUDS = /* glsl */ `
 `;
 
 type Surface = 'solid' | 'ground' | 'road';
+
+const rgb = (hex: string) => `vec3(${new Color(hex).toArray().map((part) => part.toFixed(4))})`;
+
+/** Listnaté koruny a keře se v průběhu života přebarví; jehličí a palmy zůstanou. */
+const SEASONS = /* glsl */ `
+  uniform vec2 uSeason;
+  vec3 inSeason(vec3 tone, float dice) {
+    float light = dot(tone, vec3(0.3, 0.6, 0.1)) * 3.1;
+    vec3 leaf = mix(${rgb(FOLIAGE.gold)}, ${rgb(FOLIAGE.orange)}, smoothstep(0.25, 0.5, dice));
+    leaf = mix(leaf, ${rgb(FOLIAGE.red)}, smoothstep(0.7, 0.85, dice));
+    tone = mix(tone, leaf * light, uSeason.y * smoothstep(0.0, 0.12, dice) * 0.92);
+    return mix(tone, ${rgb(FOLIAGE.blossom)} * light, uSeason.x * step(0.74, dice) * 0.9);
+  }
+`;
 
 /**
  * Kresba povrchu z polohy ve světě. Každá vrstva slábne dřív, než by se její vzor
@@ -63,7 +81,9 @@ const SURFACES: Readonly<Record<Surface, string>> = {
       float shade = fract(sin(dot(cell, vec2(127.1, 311.7))) * 43758.5453);
       paving = ((shade - 0.5) * 0.06 - joint * 0.13) * (1.0 - smoothstep(0.04, 0.16, pixel));
     }
-    diffuseColor.rgb *= 1.0 + mix(paving, lawn, grass);`,
+    diffuseColor.rgb *= 1.0 + mix(paving, lawn, grass);
+    diffuseColor.rgb *= mix(vec3(1.0), vec3(1.08, 0.97, 0.8), grass * uSeason.y * 0.55);
+    diffuseColor.rgb *= mix(vec3(1.0), vec3(0.95, 1.05, 0.9), grass * uSeason.x * 0.7);`,
   road: /* glsl */ `
     float pixel = max(fwidth(vGround.x), fwidth(vGround.y));
     float wear = speckle(vGround * 0.42) * 0.6 + speckle(vGround * 1.7) * 0.4;
@@ -73,7 +93,7 @@ const SURFACES: Readonly<Record<Surface, string>> = {
 };
 
 function patchWorld(shader: WebGLProgramParametersWithUniforms, surface: Surface): void {
-  Object.assign(shader.uniforms, shared);
+  Object.assign(shader.uniforms, shared, skyUniforms);
   shader.vertexShader = shader.vertexShader
     .replace(
       '#include <common>',
@@ -82,7 +102,8 @@ function patchWorld(shader: WebGLProgramParametersWithUniforms, surface: Surface
       varying float vGlow;
       varying vec2 vGround;
       uniform float uTime;
-      uniform float uWind;`,
+      uniform float uWind;
+      ${SEASONS}`,
     )
     .replace(
       '#include <begin_vertex>',
@@ -101,9 +122,17 @@ function patchWorld(shader: WebGLProgramParametersWithUniforms, surface: Surface
         transformed.x += (sin(phase) + 0.4 * sin(phase * 2.3)) * aEffect.y * uWind * 0.07;
         transformed.z += cos(phase * 0.8) * aEffect.y * uWind * 0.04;
       }
-      vGround = worldSpot.xz;`,
+      vGround = worldSpot.xz;
+      if (aEffect.x < 0.0) {
+        #ifdef USE_INSTANCING
+          vec2 root = instanceMatrix[3].xz;
+        #else
+          vec2 root = floor(worldSpot.xz * 0.4);
+        #endif
+        vColor.rgb = inSeason(vColor.rgb, fract(sin(dot(root, vec2(12.9898, 78.233))) * 43758.5453));
+      }`,
     );
-  shader.fragmentShader = shader.fragmentShader
+  shader.fragmentShader = hazeInSky(shader.fragmentShader)
     .replace(
       '#include <common>',
       `#include <common>
@@ -113,6 +142,8 @@ function patchWorld(shader: WebGLProgramParametersWithUniforms, surface: Surface
       uniform float uNight;
       uniform float uCloud;
       uniform vec3 uGlow;
+      uniform vec2 uSeason;
+      ${SKY_GLSL}
       ${CLOUDS}
       float speckle(vec2 p) {
         vec2 i = floor(p);
@@ -136,6 +167,16 @@ function patchWorld(shader: WebGLProgramParametersWithUniforms, surface: Surface
       '#include <emissivemap_fragment>',
       `#include <emissivemap_fragment>
       if (vGlow > 0.0) {
+        // Sklo odráží oblohu, u obzoru siluetu okolí. Každá tabule je nepatrně nakloněná.
+        vec3 out_ = inverseTransformDirection(normal, viewMatrix);
+        vec3 eye = inverseTransformDirection(normalize(vViewPosition), viewMatrix);
+        vec3 mirrored = reflect(-eye, out_);
+        mirrored.xy += (vec2(speckle(vGround * 1.7), speckle(vGround * 1.7 + 9.0)) - 0.5) * 0.12;
+        float facing = 1.0 - max(dot(eye, out_), 0.0);
+        float shine = (0.3 + 0.6 * facing * facing * facing) * (1.0 - uNight * 0.6);
+        vec3 seen = skyAt(normalize(mirrored)) * mix(0.42, 1.0, smoothstep(0.02, 0.16, mirrored.y));
+        diffuseColor.rgb *= 1.0 - shine * 0.6;
+        totalEmissiveRadiance += seen * shine * 0.62;
         float lit = smoothstep(1.0 - vGlow, 1.12 - vGlow, uNight * 0.85);
         totalEmissiveRadiance += uGlow * lit * 1.15;
       }`,

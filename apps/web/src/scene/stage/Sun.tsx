@@ -9,8 +9,9 @@ import {
   Vector3,
 } from 'three';
 import { shared } from '../kit/materials.ts';
+import { skyUniforms } from '../kit/skyShader.ts';
 import { sceneClock } from './clock.ts';
-import { lightAt } from './daylight.ts';
+import { lightAt, seasonAt } from './daylight.ts';
 import { useStage } from './store.ts';
 import { view } from './view.ts';
 
@@ -52,6 +53,12 @@ export function Sun({ shadowSize }: { shadowSize: number }) {
     fog.far = view.distance * 1.5 + 290;
     scene.fog = fog;
     scene.background = fog.color;
+    skyUniforms.uHaze.value.copy(light.haze);
+    skyUniforms.uZenith.value.copy(light.zenith);
+    skyUniforms.uSunColor.value.copy(light.sun);
+    skyUniforms.uSunWay.value.set(light.x, light.y, light.z).normalize();
+    const { spring, autumn } = seasonAt(current.current);
+    shared.uSeason.value.set(spring, autumn);
 
     if (fill.current) {
       fill.current.color.copy(light.sky);

@@ -5,7 +5,6 @@ import {
   Float32BufferAttribute,
   Matrix4,
   Uint32BufferAttribute,
-  Vector3,
 } from 'three';
 
 import { hidesNorth, NORTH } from './culling.ts';
@@ -18,6 +17,8 @@ export interface Paint {
   top?: string;
   /** 0 = nesvítí, jinak náhodné číslo do 1: určuje, kdy se okno večer rozsvítí. */
   glow?: number;
+  /** Listí, které se přebarví podle ročního období. */
+  leaf?: boolean;
   /** Jak moc se vrchol hýbe ve větru. */
   sway?: number;
 }
@@ -37,6 +38,9 @@ function linear(hex: string): Color {
 
 const paintOf = (paint: PaintLike): Paint => (typeof paint === 'string' ? { color: paint } : paint);
 
+/** Listí nikdy nesvítí, proto se do shaderu posílá jako záporná záře. */
+const LEAF = -1;
+
 const GROUND_SHADE = 0.8;
 const GROUND_SHADE_HEIGHT = 1.1;
 
@@ -53,8 +57,6 @@ export class Kit {
   private readonly decor: number[] = [];
   private isDecor = false;
   private matrix = new Matrix4();
-  private readonly point = new Vector3();
-  private readonly direction = new Vector3();
   private readonly shadeGround: boolean;
 
   /** `shadeGround` ztmaví paty staveb, aby seděly na zemi i bez zastínění koutů. */
@@ -108,16 +110,25 @@ export class Kit {
   }
 
   private vertex(position: Vec, normal: Vec, color: Color, paint: Paint): void {
-    const p = this.point.set(...position).applyMatrix4(this.matrix);
-    const n = this.direction.set(...normal).transformDirection(this.matrix);
+    // Statisíce vrcholů, proto bez pomocných objektů.
+    const m = this.matrix.elements;
+    const [x, y, z] = position;
+    const [i, j, k] = normal;
+    const px = m[0] * x + m[4] * y + m[8] * z + m[12];
+    const py = m[1] * x + m[5] * y + m[9] * z + m[13];
+    const pz = m[2] * x + m[6] * y + m[10] * z + m[14];
+    const nx = m[0] * i + m[4] * j + m[8] * k;
+    const ny = m[1] * i + m[5] * j + m[9] * k;
+    const nz = m[2] * i + m[6] * j + m[10] * k;
+    const size = Math.sqrt(nx * nx + ny * ny + nz * nz) || 1;
     const shade =
-      this.shadeGround && p.y < GROUND_SHADE_HEIGHT
-        ? GROUND_SHADE + (1 - GROUND_SHADE) * Math.max(0, p.y / GROUND_SHADE_HEIGHT)
+      this.shadeGround && py < GROUND_SHADE_HEIGHT
+        ? GROUND_SHADE + (1 - GROUND_SHADE) * Math.max(0, py / GROUND_SHADE_HEIGHT)
         : 1;
-    this.positions.push(p.x, p.y, p.z);
-    this.normals.push(n.x, n.y, n.z);
+    this.positions.push(px, py, pz);
+    this.normals.push(nx / size, ny / size, nz / size);
     this.colors.push(color.r * shade, color.g * shade, color.b * shade);
-    this.effects.push(paint.glow ?? 0, paint.sway ?? 0);
+    this.effects.push(paint.leaf ? LEAF : (paint.glow ?? 0), paint.sway ?? 0);
   }
 
   /** Trojúhelník proti směru hodin při pohledu zvenku. */
@@ -128,10 +139,10 @@ export class Kit {
     const flat = normalOf(a, b, c);
     const high = Math.max(a[1], b[1], c[1]);
     this.face(this.next, this.next + 1, this.next + 2);
-    [a, b, c].forEach((position, i) => {
-      const isTop = paint.top !== undefined && position[1] > high - 1e-4;
-      this.vertex(position, normals?.[i] ?? flat, isTop ? top : color, paint);
-    });
+    const toneOf = (at: Vec) => (paint.top !== undefined && at[1] > high - 1e-4 ? top : color);
+    this.vertex(a, normals?.[0] ?? flat, toneOf(a), paint);
+    this.vertex(b, normals?.[1] ?? flat, toneOf(b), paint);
+    this.vertex(c, normals?.[2] ?? flat, toneOf(c), paint);
   }
 
   /** Rovinný čtyřúhelník; oba trojúhelníky sdílejí vrcholy. */
@@ -438,7 +449,7 @@ function normalOf(a: Vec, b: Vec, c: Vec): Vec {
   const [ux, uy, uz] = [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
   const [vx, vy, vz] = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];
   const n: Vec = [uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx];
-  const size = Math.hypot(...n) || 1;
+  const size = Math.sqrt(n[0] * n[0] + n[1] * n[1] + n[2] * n[2]) || 1;
   return [n[0] / size, n[1] / size, n[2] / size];
 }
 

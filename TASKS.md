@@ -227,7 +227,7 @@ Přání uživatele z 22. 12. 2026: po dokončení verze 1.0 špičková grafika
   - DoD: nálezy se snímky a prioritou, z nich nové úkoly fáze 6; pokračuje se bez čekání.
 - [x] **T6.6 [A] Kamera a tempo.** Nižší úhel s obzorem při jízdě, auto na tahu vždy v záběru, překážky v popředí zmizí, příprava hry ukazuje hráče, který volí. Závisí: T6.0.
   - DoD: film partie po sekundách nemá snímek bez hráče na tahu; testy polohy kamery; `pnpm perf` drží limity.
-- [ ] **T6.2 [A] Světlo a materiály.** Prostředí pro odrazy, měkčí stíny, obloha s mraky, počasí a roční doby, bohatší povrchy. Závisí: T6.6.
+- [x] **T6.2 [A] Světlo a materiály.** Prostředí pro odrazy, měkčí stíny, obloha s mraky, počasí a roční doby, bohatší povrchy. Závisí: T6.6.
   - DoD: snímky před a po; `pnpm perf` drží limity v kvalitě `medium`, novinky navíc jsou v `high`.
 - [ ] **T6.7 [A] Okolí silnice.** Chodníky, vedlejší ulice, ploty, zahrady a členitý povrch; parkovací kapsy zapadnou do silnice. Závisí: T6.2.
   - DoD: snímky všech čtvrtí před a po; 8 aut na políčku se stále vejde; limity platí.

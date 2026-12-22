@@ -9,7 +9,7 @@ export const WOOD = '#c99a63';
 export const DECK = '#d3ab7a';
 export const IRON = '#46515d';
 export const LAWN = '#a3cb88';
-export const LEAVES = { color: '#5f9455', top: '#a4cd82', sway: 0.3 } as const;
+export const LEAVES = { color: '#5f9455', top: '#a4cd82', sway: 0.3, leaf: true } as const;
 export const BLOOMS = ['#ef7d6b', '#f6c64f', '#ffffff', '#c58be0', '#f59bb5'] as const;
 
 /** Domy hráčů jsou obydlené: večer se v nich svítí častěji než ve městě. */

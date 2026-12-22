@@ -5,7 +5,7 @@ Slouží k návratu do práce po `/clear`. Drž ho krátký: část **Teď** se 
 ## Teď
 
 - **Fáze:** 6, velká verze (větev `phase-6`); fáze 0 až 5 jsou v `main` jako verze 1.0
-- **Další úkol:** T6.2 světlo a materiály
+- **Další úkol:** T6.7 okolí silnice
 - **Stav `pnpm check`:** prochází, 428 testů; `pnpm balance` 15 z 15 ukazatelů v pásmu
 - **Co potřebuje vědět další session:**
   1. Celé partie dohrají skripty `pnpm play`, `pnpm online map 2 1 80` a `pnpm online tv 2 6 80`; stavy místnosti fotí `pnpm rooms cs`.
@@ -32,6 +32,7 @@ Slouží k návratu do práce po `/clear`. Drž ho krátký: část **Teď** se 
 | Č.  | Popis       | Dopad | Úkol |
 | :-- | :---------- | :---- | :--- |
 | P1 | Node 24.15 na Windows občas sám spadne s kódem 3221226505, i v testech (`Worker exited unexpectedly`) | test se pustí znovu; server má zálohy | T5.8 |
+| P2 | Úvodní mapa se v novém prohlížeči ukáže za 3,9 s (`medium`) a kolem 6 s (`high`), limit jsou 3 s. Z toho 0,75 s stavba města, 1 až 1,5 s probuzení výkonné karty, zbytek překlad shaderů | nabídka funguje hned, čeká jen obraz za ní | KB6 |
 
 ## Technická rozhodnutí
 
@@ -80,6 +81,12 @@ Ověřeno: které testy a snímky, s výsledkem.
 Odchylky: co je jinak než v zadání a proč; jinak "žádné".
 Dál: co by měl vědět další úkol.
 ```
+
+### 2026-12-22  T6.2  Světlo a materiály
+Hotovo: obloha s mraky, odlesky v oknech a na hladině, opar v barvě oblohy, lem u pat staveb, jaro, léto a podzim podle postupu životem, poletující lístky. Rostliny mimo záběr se nekreslí.
+Ověřeno: 428 testů, snímky `docs/review/T6.2-pred-a-po.jpg`; `pnpm perf` na Intel UHD 9 až 12,7 ms, nejvýš 91 volání a 265 tisíc trojúhelníků (dřív 113 a 296 tisíc).
+Načtení: shadery efektů se už nepřekládají dvakrát, zásek v `high` klesl z 1,5 na 0,8 s; limit 3 s ale splněný není (P2).
+Déšť ani sníh hra nemá: zakrývaly by desku a zimě neodpovídá žádná část života.
 
 ### 2026-12-22  T6.6  Kamera
 Hotovo: kamera jede nízko a hledí k obzoru; `sight.ts` z půdorysů staveb počítá, kdy se musí zvednout, aby auto nic nezakrylo. Příprava hry ukazuje hráče, který vybírá. Dlouhé přejezdy vedou obloukem.

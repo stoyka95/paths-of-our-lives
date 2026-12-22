@@ -15,7 +15,7 @@ export const broadleafGeometry = () =>
       1.75,
       0,
       1.02,
-      { color: '#6d9b5f', top: '#a9d08e', sway: 1 },
+      { color: '#6d9b5f', top: '#a9d08e', sway: 1, leaf: true },
       { segments: 8, rings: 5, squash: 0.92 },
     );
   });
@@ -40,7 +40,12 @@ export const coniferGeometry = () =>
 export const farBroadleafGeometry = () =>
   kitOf((kit) => {
     // Spodek koruny je shora vždy zakrytý, proto koule začíná až v třetině.
-    const crown = { color: mixHex('#6d9b5f', '#a9d08e', 1 / 3), top: '#a9d08e', sway: 1 };
+    const crown = {
+      color: mixHex('#6d9b5f', '#a9d08e', 1 / 3),
+      top: '#a9d08e',
+      sway: 1,
+      leaf: true,
+    };
     kit.ball(0, 1.6, 0, 1.06, crown, { segments: 6, rings: 2, squash: 0.92, from: 1 / 3 });
   });
 
@@ -55,8 +60,8 @@ export const farConiferGeometry = () =>
 export const bushGeometry = () =>
   kitOf((kit) => {
     const [large, small] = [
-      { color: '#6f9d62', top: '#a6cc8b', sway: 0.4 },
-      { color: '#79a669', top: '#b0d394', sway: 0.4 },
+      { color: '#6f9d62', top: '#a6cc8b', sway: 0.4, leaf: true },
+      { color: '#79a669', top: '#b0d394', sway: 0.4, leaf: true },
     ];
     kit.ball(0, 0.26, 0, 0.46, large, { segments: 6, rings: 3, squash: 0.8 });
     kit.ball(0.36, 0.2, 0.14, 0.3, small, { segments: 5, rings: 2, squash: 0.85 });
@@ -132,3 +137,21 @@ export const tuftGeometry = () =>
       );
     }
   });
+
+const EVERYWHERE = Number.POSITIVE_INFINITY;
+
+/** Tvary podle vzdálenosti od kamery. */
+export const PLANTS = {
+  broadleaf: [
+    { build: broadleafGeometry, until: 70 },
+    { build: farBroadleafGeometry, until: EVERYWHERE },
+  ],
+  conifer: [
+    { build: coniferGeometry, until: 70 },
+    { build: farConiferGeometry, until: EVERYWHERE },
+  ],
+  bush: [{ build: bushGeometry, until: EVERYWHERE }],
+  palm: [{ build: palmGeometry, until: EVERYWHERE }],
+  lamp: [{ build: lampGeometry, until: EVERYWHERE }],
+  tuft: [{ build: tuftGeometry, until: EVERYWHERE }],
+} as const;

@@ -50,6 +50,14 @@ export const GROUND = {
   wetSand: '#d8c595',
 } as const;
 
+/** Listí a květy, které se střídají s ročním obdobím. */
+export const FOLIAGE = {
+  gold: '#e3b445',
+  orange: '#dd8a3c',
+  red: '#c4583f',
+  blossom: '#f6bfd0',
+} as const;
+
 export const WATER = { shallow: '#93dcd8', deep: '#2f8fb5', foam: '#ffffff' } as const;
 
 /** Slavnostní okamžiky. */

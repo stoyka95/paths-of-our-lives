@@ -117,10 +117,13 @@ Na hlavní obrazovce není nic menší než 24 px, na mobilu nic menší než 15
 ## 4. Světlo a stíny
 
 - Jedna směrová lampa (slunce) se stínem, jedna `hemisphereLight` jako výplň, žádná další světla.
-- Materiály `MeshStandardMaterial`, `roughness` 0,85, `metalness` 0. Okna jsou tmavší plochy, ne průhledné sklo.
+- Stavby, stromy a auta mají matný materiál. Okna nejsou průhledná, odrážejí oblohu spočítanou v `skyShader.ts`; stejnou oblohu odráží i hladina. Skutečné odrazy okolí by byly příliš drahé.
 - Obraz: tónování `NeutralToneMapping` (AgX ve zkoušce barvy z kapitoly 2 zašedlo), výstup sRGB, vyhlazení hran a jemné zastínění koutů (ambient occlusion). Zastínění je to, co modelu dává hloubku, proto patří už do fáze 2.
 - Stín: mapa 2048, měkký okraj, stínová kamera sleduje cíl hlavní kamery. V nízké kvalitě jen kruhový stín pod autem.
-- Mlha barvy oblohy skrývá okraj mapy.
+- Obloha přechází od oparu na obzoru do modré nad hlavou a plují po ní mraky. Opar v krajině má barvu oblohy za daným místem, proto skryje okraj mapy a vzdálené hory zmodrají.
+- Kolem pat staveb leží měkký tmavší lem (`contact.ts`), protože zastínění koutů má jen kvalita `high`.
+- **Roční období jde s životem hráče:** do `t` 0,3 jaro s rozkvetlými korunami a okvětními lístky ve vzduchu, pak léto, od 0,55 podzim se zlatým listím. Mění se listnáče, keře a odstín trávy, jehličnany a palmy ne. Listí se v modelu značí `leaf: true`.
+- Rostliny kreslí `Flora.tsx`: jen ty v záběru a vzdálené jednodušším tvarem.
 
 Čas dne se plynule prolíná podle postupu sledovaného hráče `t` (0 start, 1 důchod):
 

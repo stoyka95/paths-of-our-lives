@@ -1,4 +1,4 @@
-import { Color } from 'three';
+import { Color, MathUtils } from 'three';
 
 interface Hour {
   t: number;
@@ -6,6 +6,8 @@ interface Hour {
   elevation: number;
   sun: string;
   sky: string;
+  /** Barva oblohy nad hlavou. */
+  zenith: string;
   /** Barva oparu na obzoru. */
   haze: string;
   ground: string;
@@ -21,7 +23,8 @@ const HOURS: readonly Hour[] = [
     elevation: 34,
     sun: '#ffe2bd',
     sky: '#cfe0f6',
-    haze: '#f6e3d0',
+    zenith: '#7fb2e6',
+    haze: '#f4e2d2',
     ground: '#c9c2a4',
     sunPower: 3.9,
     skyPower: 1.75,
@@ -32,7 +35,8 @@ const HOURS: readonly Hour[] = [
     elevation: 43,
     sun: '#fff1dc',
     sky: '#d5e9f7',
-    haze: '#d9ecf6',
+    zenith: '#58a3e8',
+    haze: '#d5eaf6',
     ground: '#c6cfae',
     sunPower: 3.55,
     skyPower: 1.5,
@@ -43,7 +47,8 @@ const HOURS: readonly Hour[] = [
     elevation: 56,
     sun: '#fffaf0',
     sky: '#d6eaf8',
-    haze: '#d3e9f6',
+    zenith: '#4797e6',
+    haze: '#cfe7f6',
     ground: '#c8d2b2',
     sunPower: 3.4,
     skyPower: 1.35,
@@ -54,7 +59,8 @@ const HOURS: readonly Hour[] = [
     elevation: 34,
     sun: '#ffe0b0',
     sky: '#d9e2f2',
-    haze: '#f3e6d2',
+    zenith: '#69a0da',
+    haze: '#f3e2ca',
     ground: '#d0c6a2',
     sunPower: 3.5,
     skyPower: 1.45,
@@ -65,7 +71,8 @@ const HOURS: readonly Hour[] = [
     elevation: 15,
     sun: '#ffb184',
     sky: '#b9bdf0',
-    haze: '#f7bfa3',
+    zenith: '#6b6cb8',
+    haze: '#f8b897',
     ground: '#a88ea0',
     sunPower: 3.3,
     skyPower: 1.9,
@@ -80,6 +87,7 @@ export interface Light {
   z: number;
   sun: Color;
   sky: Color;
+  zenith: Color;
   haze: Color;
   ground: Color;
   sunPower: number;
@@ -103,6 +111,7 @@ export function lightAt(t: number, out?: Light): Light {
     z: 0,
     sun: new Color(),
     sky: new Color(),
+    zenith: new Color(),
     haze: new Color(),
     ground: new Color(),
     sunPower: 0,
@@ -114,6 +123,7 @@ export function lightAt(t: number, out?: Light): Light {
   light.z = Math.sin(azimuth) * Math.cos(elevation) * 0.8;
   light.sun.set(a.sun).lerp(target.set(b.sun), k);
   light.sky.set(a.sky).lerp(target.set(b.sky), k);
+  light.zenith.set(a.zenith).lerp(target.set(b.zenith), k);
   light.haze.set(a.haze).lerp(target.set(b.haze), k);
   light.ground.set(a.ground).lerp(target.set(b.ground), k);
   light.sunPower = mix(a.sunPower, b.sunPower);
@@ -123,3 +133,11 @@ export function lightAt(t: number, out?: Light): Light {
 }
 
 const target = new Color();
+
+/** Roční období jde s životem hráče: jaro v mládí, léto v půli, podzim před důchodem. */
+export function seasonAt(t: number): { spring: number; autumn: number } {
+  return {
+    spring: 1 - MathUtils.smoothstep(t, 0.1, 0.3),
+    autumn: MathUtils.smoothstep(t, 0.55, 0.78),
+  };
+}

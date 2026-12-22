@@ -70,6 +70,8 @@ function prepare(gl: WebGLRenderer, scene: Scene, camera: Camera, composer: Comp
   }
   const quads = new Scene();
   const plane = new PlaneGeometry();
+  // Průchody kreslí trojúhelník bez normál; s nimi by se přeložila jiná varianta a práce propadla.
+  plane.deleteAttribute('normal');
   for (const material of materialsIn(composer.passes)) quads.add(new Mesh(plane, material));
   // Varianta shaderu závisí i na tom, jestli se kreslí na obrazovku, nebo do mezikroku.
   const target = new WebGLRenderTarget(1, 1);

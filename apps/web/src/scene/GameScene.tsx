@@ -1,6 +1,7 @@
 import type { Board } from '@paths/engine';
 import { Canvas, useFrame } from '@react-three/fiber';
 import { type ReactNode, useMemo } from 'react';
+import { Drift } from './air/Drift.tsx';
 import { Dice } from './dice/Dice.tsx';
 import { Houses } from './houses/Houses.tsx';
 import { Life } from './life/Life.tsx';
@@ -12,6 +13,7 @@ import { Labels } from './stage/Labels.tsx';
 import { Picture } from './stage/Picture.tsx';
 import { QualityGuard } from './stage/QualityGuard.tsx';
 import { QUALITY } from './stage/quality.ts';
+import { Sky } from './stage/Sky.tsx';
 import { Sun } from './stage/Sun.tsx';
 import { obstaclesOf } from './stage/sight.ts';
 import { useStage } from './stage/store.ts';
@@ -33,7 +35,7 @@ export function GameScene({ board, traffic, seats, children }: GameSceneProps) {
   const quality = useStage((stage) => stage.quality);
   const city = useMemo(buildCity, []);
   const obstacles = useMemo(() => obstaclesOf(city), [city]);
-  const { dpr, shadowSize, hasEffects } = QUALITY[quality];
+  const { dpr, shadowSize, hasEffects, hasDetail } = QUALITY[quality];
   return (
     <Canvas
       shadows="percentage"
@@ -43,11 +45,13 @@ export function GameScene({ board, traffic, seats, children }: GameSceneProps) {
       <Clock />
       <QualityGuard />
       <CameraDirector traffic={traffic} obstacles={obstacles} />
+      <Sky />
       <Sun shadowSize={shadowSize} />
       <World board={board} seats={seats} city={city} />
       <Houses />
       <Tiles board={board} />
       <Life />
+      {hasDetail && <Drift />}
       <Cars traffic={traffic} />
       <Pins traffic={traffic} />
       <Labels traffic={traffic} />

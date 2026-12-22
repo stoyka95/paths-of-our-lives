@@ -93,13 +93,14 @@ class CityBuilder {
 
   /** Volné místo: dost daleko od silnice, od moře i od ostatních staveb. */
   isFree(x: number, z: number, w: number, d: number, rotation: number, gap = 0.5): boolean {
+    // Obsazené místo je nejčastější důvod odmítnutí a pozná se nejrychleji.
+    const wanted = { x, z, w: w + gap, d: d + gap, rotation };
+    if (this.placements.some((other) => rectanglesTouch(wanted, other))) return false;
     for (const [cx, cz] of outline(x, z, w, d, rotation)) {
       if (distanceToRoad(cx, cz, 12) < MIN_ROAD_DISTANCE + 0.2) return false;
       if (shore(cx, cz) < 8 || pondEdge(cx, cz) < 1.5) return false;
     }
-    return this.placements.every(
-      (other) => !rectanglesTouch({ x, z, w: w + gap, d: d + gap, rotation }, other),
-    );
+    return true;
   }
 
   add(building: Building, x: number, z: number, rotation: number, region: Region): void {
@@ -153,7 +154,8 @@ export function outline(
 }
 
 export function rectanglesTouch(a: Rectangle, b: Rectangle): boolean {
-  if (Math.hypot(a.x - b.x, a.z - b.z) > (a.w + a.d + b.w + b.d) / 2) return false;
+  const [dx, dz, far] = [a.x - b.x, a.z - b.z, (a.w + a.d + b.w + b.d) / 2];
+  if (dx * dx + dz * dz > far * far) return false;
   const reach = (r: Rectangle, x: number, z: number) => {
     const [cos, sin] = [Math.cos(r.rotation), Math.sin(r.rotation)];
     return (Math.abs(cos * x - sin * z) * r.w + Math.abs(sin * x + cos * z) * r.d) / 2;
@@ -630,6 +632,8 @@ function plant(city: CityBuilder, random: Random, plan: CityPlan): void {
     blocks.every((other) => {
       const [dx, dz] = [x - other.x, z - other.z];
       const reach = gap + other.margin;
+      const far = other.w + other.d + reach * 2;
+      if (Math.abs(dx) > far || Math.abs(dz) > far) return true;
       return (
         Math.abs(dx * other.cos - dz * other.sin) > other.w / 2 + reach ||
         Math.abs(dx * other.sin + dz * other.cos) > other.d / 2 + reach
@@ -720,7 +724,8 @@ function meadow(city: CityBuilder, random: Random, plan: CityPlan): void {
       if (fractal(x * 0.13, z * 0.13 + 20, 2) < 0.46) continue;
       if (
         city.placements.some(
-          (other) => Math.hypot(other.x - x, other.z - z) < Math.hypot(other.w, other.d) / 2,
+          (other) =>
+            4 * ((other.x - x) ** 2 + (other.z - z) ** 2) < other.w * other.w + other.d * other.d,
         )
       )
         continue;

@@ -6,6 +6,7 @@ import {
   type WebGLProgramParametersWithUniforms,
 } from 'three';
 import { shared } from '../kit/materials.ts';
+import { hazeInSky, SKY_GLSL, skyUniforms } from '../kit/skyShader.ts';
 import { WATER } from '../palette.ts';
 import { pondEdge, shore, WATER_LEVEL } from './terrain.ts';
 
@@ -79,7 +80,7 @@ export function waterGeometry(): BufferGeometry {
 }
 
 function patchWater(shader: WebGLProgramParametersWithUniforms): void {
-  Object.assign(shader.uniforms, shared, {
+  Object.assign(shader.uniforms, shared, skyUniforms, {
     uDeep: { value: new Color(WATER.deep) },
     uFoam: { value: new Color(WATER.foam) },
   });
@@ -97,7 +98,7 @@ function patchWater(shader: WebGLProgramParametersWithUniforms): void {
       vDepth = aDepth;
       vSpot = position.xz;`,
     );
-  shader.fragmentShader = shader.fragmentShader
+  shader.fragmentShader = hazeInSky(shader.fragmentShader)
     .replace(
       '#include <common>',
       `#include <common>
@@ -106,12 +107,14 @@ function patchWater(shader: WebGLProgramParametersWithUniforms): void {
       uniform float uTime;
       uniform vec3 uDeep;
       uniform vec3 uFoam;
-      vec2 ripple(vec2 p, float t) {
+      ${SKY_GLSL}
+      // Vlnka drobnější než pár pixelů by v dálce dělala pruhy, proto zmizí dřív.
+      vec2 ripple(vec2 p, float t, float pixel) {
         vec2 g = vec2(0.0);
         g += vec2(0.8, 0.6) * cos(dot(p, vec2(0.8, 0.6)) * 0.55 + t * 0.9);
         g += vec2(-0.5, 0.87) * cos(dot(p, vec2(-0.5, 0.87)) * 0.93 + t * 1.3) * 0.7;
-        g += vec2(0.95, -0.3) * cos(dot(p, vec2(0.95, -0.3)) * 1.7 + t * 1.9) * 0.45;
-        g += vec2(0.2, 0.98) * cos(dot(p, vec2(0.2, 0.98)) * 3.1 + t * 2.6) * 0.3;
+        g += vec2(0.95, -0.3) * cos(dot(p, vec2(0.95, -0.3)) * 1.7 + t * 1.9) * 0.45 * smoothstep(0.9, 0.3, pixel);
+        g += vec2(0.2, 0.98) * cos(dot(p, vec2(0.2, 0.98)) * 3.1 + t * 2.6) * 0.3 * smoothstep(0.5, 0.15, pixel);
         return g;
       }`,
     )
@@ -129,9 +132,19 @@ function patchWater(shader: WebGLProgramParametersWithUniforms): void {
     .replace(
       '#include <normal_fragment_maps>',
       `#include <normal_fragment_maps>
-      float calm = smoothstep(500.0, 60.0, length(vViewPosition));
-      vec2 tiltedness = ripple(vSpot, uTime) * 0.055 * calm;
+      float calm = smoothstep(150.0, 25.0, length(vViewPosition));
+      vec2 tiltedness = ripple(vSpot, uTime, max(fwidth(vSpot.x), fwidth(vSpot.y))) * 0.055 * calm;
       normal = normalize((viewMatrix * vec4(-tiltedness.x, 1.0, -tiltedness.y, 0.0)).xyz);`,
+    )
+    .replace(
+      '#include <emissivemap_fragment>',
+      `#include <emissivemap_fragment>
+      vec3 eye = inverseTransformDirection(normalize(vViewPosition), viewMatrix);
+      vec3 top = inverseTransformDirection(normal, viewMatrix);
+      float grazing = pow(1.0 - max(dot(eye, top), 0.0), 3.0);
+      float mirror = 0.06 + 0.62 * grazing;
+      diffuseColor.rgb *= 1.0 - mirror * 0.7;
+      totalEmissiveRadiance += skyAt(reflect(-eye, top)) * mirror * 0.8;`,
     );
 }
 
