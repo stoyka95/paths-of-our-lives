@@ -4,7 +4,7 @@ import { expect, test } from 'vitest';
 import { distanceToRoad, layoutOf } from '../../src/scene/road/layout.ts';
 import { stallPose } from '../../src/scene/road/planMoves.ts';
 import { buildCity } from '../../src/scene/world/city.ts';
-import { gapsBetweenTiles } from '../../src/scene/world/streets.ts';
+import { crossings, gapsBetweenTiles } from '../../src/scene/world/streets.ts';
 
 const { streets } = buildCity();
 
@@ -25,7 +25,14 @@ test.each([false, true])(
     const stalls = Object.keys(layout).flatMap((id) =>
       Array.from({ length: 8 }, (_, seat) => stallPose(layout, id, seat)),
     );
-    for (const gap of gapsBetweenTiles()) {
+    // Jen mezery, kde opravdu něco je; ostatní smějí být užší.
+    const used = gapsBetweenTiles().filter(
+      (gap) =>
+        streets.some(({ x, z }) => x === gap.x && z === gap.z) ||
+        crossings().some(({ x, z }) => x === gap.x && z === gap.z),
+    );
+    expect(used.length).toBeGreaterThan(25);
+    for (const gap of used) {
       const nearest = Math.min(
         ...stalls.map((stall) => {
           const [dx, dz] = [stall.x - gap.x, stall.z - gap.z];

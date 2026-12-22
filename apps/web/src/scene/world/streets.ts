@@ -24,7 +24,7 @@ export interface Gap extends RoadPoint {
   index: number;
 }
 
-/** Mezery mezi políčky plné desky; zrychlená hra má políčka na týchž místech nebo jich má míň. */
+/** Mezery mezi políčky plné desky. Zrychlená hra má na venkově políčka jinde, tam proto nic neústí. */
 export function gapsBetweenTiles(): Gap[] {
   const nodes = Object.values(layoutOf(boardFor(content, false)));
   return ROAD_IDS.flatMap((road) => {
