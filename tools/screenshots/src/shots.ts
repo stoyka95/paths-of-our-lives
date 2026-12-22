@@ -69,6 +69,7 @@ async function capture(
     }
     // Obrazovky se načítají až při otevření, prázdná stránka by prošla bez povšimnutí.
     await page.locator(scenario.waitFor ?? 'main').waitFor({ timeout: READY_TIMEOUT_MS });
+    if (scenario.click) await page.locator(scenario.click).click();
     await page.evaluate(() => document.fonts.ready);
     // Dlouhá stránka se fotí po oknech: snímek vcelku by přepnul rozvržení na výšku.
     const pages = scenario.isFull

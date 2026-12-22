@@ -1,6 +1,7 @@
 import type { Board, BoardNode } from '@paths/engine';
 import { CanvasTexture, SRGBColorSpace } from 'three';
 import { ICONS, type IconName } from '../../ui/icons.ts';
+import { BONUS } from '../palette.ts';
 
 const COLUMNS = 4;
 const CELL = 256;
@@ -71,11 +72,19 @@ export function iconAtlas(): CanvasTexture {
     context.translate(x + CELL * 0.08, y + CELL * 0.08);
     context.scale((CELL * 0.84) / 24, (CELL * 0.84) / 24);
     if (symbol === 'bonus1' || symbol === 'bonus2') {
-      context.fill(new Path2D(ICONS.book), 'evenodd');
-      context.globalCompositeOperation = 'destination-out';
+      for (const [radius, color] of [
+        [12, BONUS.ring],
+        [10.2, BONUS.fill],
+      ] as const) {
+        context.fillStyle = color;
+        context.beginPath();
+        context.arc(12, 12, radius, 0, Math.PI * 2);
+        context.fill();
+      }
+      context.fillStyle = BONUS.text;
       context.font = '800 13px "Overpass Variable", sans-serif';
       context.textAlign = 'center';
-      context.fillText(symbol === 'bonus1' ? '1' : '2', 12, 17);
+      context.fillText(symbol === 'bonus1' ? '+1' : '+2', 11.7, 16.7);
     } else {
       context.fill(new Path2D(ICONS[symbol]), 'evenodd');
     }

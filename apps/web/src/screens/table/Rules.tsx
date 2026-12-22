@@ -1,5 +1,6 @@
 import { useId, useState } from 'react';
 import { keyOf, useText } from '../../i18n/index.ts';
+import { Icon } from '../../ui/Icon.tsx';
 import { canPlayInTeams } from '../local/setup.ts';
 import type { LobbyRules } from './noRules.ts';
 
@@ -20,10 +21,17 @@ export function Rules({ seats, rules, onRules }: RulesProps) {
   const active = [...HOUSE_RULES.filter((rule) => houseRules[rule]), ...(inTeams ? ['teams'] : [])];
   return (
     <details open={isOpen} onToggle={(event) => setOpen(event.currentTarget.open)}>
-      <summary className="cursor-pointer font-semibold text-body">
-        {text('lobby.rules')}
-        {active.length > 0 &&
-          `: ${active.map((rule) => text(keyOf('rule', rule)).toLowerCase()).join(', ')}`}
+      <summary className="flex cursor-pointer items-center gap-3 font-semibold text-body">
+        <Icon name="gear" className="size-[1.2em] text-sign-blue" />
+        <span className="min-w-0 flex-1 pt-[0.1em]">
+          {text('lobby.rules')}
+          {active.length > 0 &&
+            `: ${active.map((rule) => text(keyOf('rule', rule)).toLowerCase()).join(', ')}`}
+        </span>
+        <Icon
+          name="chevron"
+          className={`size-[0.9em] text-ink-soft transition-transform ${isOpen ? '-rotate-90' : 'rotate-90'}`}
+        />
       </summary>
       <div className="mt-3 grid grid-cols-2 gap-x-6 gap-y-3">
         {HOUSE_RULES.map((rule) => (

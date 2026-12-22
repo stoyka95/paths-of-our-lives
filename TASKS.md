@@ -191,8 +191,16 @@ Obsah v této fázi: **startovní sada** (4 profese na obor, aby v komorním re�
 
 ## Fáze 5: Vzhled, zvuk, výkon
 
-- [ ] **T5.1 [A] Vizuální revize.** Projít všechny snímky podle D 10 a sepsat opravy. Závisí: KB4.
+- [x] **T5.1 [A] Vizuální revize.** Projít všechny snímky podle D 10 a sepsat opravy. Závisí: KB4.
   - DoD: seznam nálezů jako nové úkoly, nejvýš 10.
+- [x] **T5.1a [A] Povrchy zblízka.** Tráva a dlažba jsou v záběru za autem jen ploché barvy: jemná kresba trávy, spáry dlažby, zrno asfaltu. Závisí: T5.1.
+  - DoD: `follow-*` bez prázdných ploch, z přehledu mapy žádné moaré, `pnpm perf` v limitech.
+- [x] **T5.1b [S] Večerní lampy.** Lampy večer svítí a mají pod sebou teplou louži světla. Závisí: T5.1.
+  - DoD: snímky `follow-evening`, `finish` a `title`; ve dne nic nesvítí.
+- [x] **T5.1c [S] Odznak bonusu na políčku.** Knížka s číslem je useknutá a nečitelná. Závisí: T5.1.
+  - DoD: číslo i znak čitelné ve `follow-morning` zmenšeném na 480 px.
+- [x] **T5.1d [H] Pravidla v lobby.** Rozbalení má výchozí trojúhelník prohlížeče místo znaku hry. Závisí: T5.1.
+  - DoD: snímek lobby zavřeného i otevřeného.
 - [ ] **T5.2 [S] Slavnostní okamžiky.** Povýšení, nový člen rodiny, splněný sen, závěr. Závisí: T5.1.
   - DoD: délky podle D 8; varianta pro omezený pohyb.
 - [ ] **T5.3 [S] Zvuky.** Správce zvuku, hlasitost, ztlumení, seznam zdrojů a licencí. Závisí: KB4.

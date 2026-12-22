@@ -5,6 +5,8 @@ export interface Scenario {
   scene: boolean;
   /** Prvek, který se objeví až po odkrývání. */
   waitFor?: string;
+  /** Na co klepnout před snímkem. */
+  click?: string;
   /** Celá stránka po jednotlivých oknech, ne jen začátek. */
   isFull?: boolean;
 }
@@ -68,6 +70,7 @@ export const scenarios: Readonly<Record<string, Scenario>> = {
   },
   'ui-decisions': { path: '/dev/ui?part=decisions', sizes: ['table'], scene: false, isFull: true },
   lobby: { path: '/local', sizes: ['table'], scene: true },
+  'lobby-rules': { path: '/local', sizes: ['table', 'phone'], scene: true, click: 'summary' },
   'overview-8': scene('overview-8'),
   'same-tile-8': scene('same-tile-8'),
   'follow-morning': scene('follow-morning'),

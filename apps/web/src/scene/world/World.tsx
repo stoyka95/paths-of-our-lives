@@ -3,12 +3,13 @@ import { useFrame } from '@react-three/fiber';
 import { type ReactNode, useLayoutEffect, useMemo, useRef } from 'react';
 import { type BufferGeometry, Color, type Group, type InstancedMesh, Object3D } from 'three';
 import { castSolids } from '../kit/Kit.ts';
-import { groundMaterial, solidMaterial } from '../kit/materials.ts';
+import { groundMaterial, roadMaterial, solidMaterial } from '../kit/materials.ts';
 import { roadGeometry } from '../road/roadGeometry.ts';
 import { QUALITY } from '../stage/quality.ts';
 import { useStage } from '../stage/store.ts';
 import { NEAR_DETAIL, view } from '../stage/view.ts';
 import { buildCity, type Plant } from './city.ts';
+import { LampGlow } from './LampGlow.tsx';
 import {
   broadleafGeometry,
   bushGeometry,
@@ -41,7 +42,7 @@ export function World({ board, seats }: { board: Board; seats: number }) {
     <group>
       <mesh geometry={terrain} material={groundMaterial} receiveShadow />
       <mesh geometry={water} material={waterMaterial} receiveShadow />
-      <mesh geometry={road} material={solidMaterial} receiveShadow />
+      <mesh geometry={road} material={roadMaterial} receiveShadow />
       {buildings.map(({ name, geometry }) => (
         <mesh
           key={name}
@@ -68,6 +69,7 @@ export function World({ board, seats }: { board: Board; seats: number }) {
       <Plants plants={city.bush} build={bushGeometry} tint={['#ffffff', '#f4dfb4']} />
       <Plants plants={city.palm} build={palmGeometry} tint={['#ffffff', '#f3f0c4']} />
       <Plants plants={city.lamps} build={lampGeometry} tint={['#ffffff', '#ffffff']} />
+      <LampGlow lamps={city.lamps} />
     </group>
   );
 }

@@ -24,6 +24,9 @@ export const TILE_HEX: Readonly<Record<NodeType, string>> = {
   STOP: '#c81e2b',
 };
 
+/** Štítek s bonusem znalostí na desce políčka. */
+export const BONUS = { ring: '#ffffff', fill: '#6b46b8', text: '#ffffff' } as const;
+
 export const ROAD = {
   asphalt: '#46525f',
   bay: '#525f6e',

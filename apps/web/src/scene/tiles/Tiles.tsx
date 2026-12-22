@@ -128,15 +128,15 @@ export function Tiles({ board }: { board: Board }) {
     symbols.forEach(({ node, bonus }, i) => {
       const spot = placed(layout, node.id);
       const isStop = node.type === 'STOP';
-      const size = bonus ? 0.85 : isStop ? 1.9 : 1.55;
-      const reach = bonus ? 0.62 : 0;
+      const size = bonus ? 0.92 : isStop ? 1.9 : 1.55;
+      const reach = bonus ? 0.72 : 0;
       helper.position.set(spot.x + reach, BASE_Y + HEIGHT + 0.035, spot.z + reach);
       helper.scale.set(size, 1, size);
       helper.rotation.set(0, 0, 0);
       if (node.bonusKnowledge > 0 && !bonus) {
-        helper.position.x -= 0.2;
-        helper.position.z -= 0.2;
-        helper.scale.setScalar(1.25);
+        helper.position.x -= 0.14;
+        helper.position.z -= 0.14;
+        helper.scale.setScalar(1.4);
       }
       helper.updateMatrix();
       icons.current?.setMatrixAt(i, helper.matrix);
