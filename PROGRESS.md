@@ -7,12 +7,12 @@ Slouží k návratu do práce po `/clear`. Drž ho krátký: část **Teď** se 
 - **Fáze:** 2 a 3 zároveň (větev `phase-2`), KB2 zatím nesloučený
 - **Další úkol:** dokončit T2.15 a KB2, potom T3.4 až T3.13 a KB3
 - **Rozpracováno:** hra na jednom zařízení, server, místnosti a mobilní ovladač fungují; chybí část testů, kontrola snímků a dokumenty
-- **Stav `pnpm check`:** prochází, 383 testů
+- **Stav `pnpm check`:** prochází, 399 testů
 - **Co potřebuje vědět další session:**
-  1. `pnpm online tv 2 1 40` dohrál celou partii (TV, dva mobily, bot). `pnpm online map` (bez televize) v limitu nedohrál: za 75 s došel do kola 14, chyba v konzoli žádná. Limit je zvýšený na 150 s, zbývá ho pustit.
+  1. `pnpm online tv 2 1 40` i `pnpm online map 2 1 80` (dva prohlížeče bez televize, 105 kliknutí, 94 s) dohrály celou partii až k výsledkům bez chyby v konzoli.
   2. `pnpm play` dohrál celou partii na jednom zařízení až k výsledkům (93 kliknutí, 54 s).
-  3. Uzel přehlídky `COUNTRY:08` v `Parade.tsx` zakrývá lampa, vybrat jiný. Kamera u rozhodnutí `HOUSE` míří moc doprava.
-  4. Chybí testy: stejná sada pro `LocalClient` i `Room`, `lobbyBots`, velikost ovladače do 200 KB bez Three.js.
+  3. Přehlídka aut stojí na `COUNTRY:12`, kde nic nezakrývá výhled.
+  4. T3.4 splněn: `clients.test.ts` pouští stejnou sadu na `LocalClient` i `Room` proti skutečnému serveru. `bundle.test.ts` hlídá velikost ovladače.
   5. Neprohlédnuté: domovská obrazovka a stavy místnosti na mobilu, angličtina, výsledky pro 4 a 8 hráčů, tablet, dům více vlastníků.
   6. Dokumenty: `RULES.md` kap. 3, 4, 8.3 a 17, `DESIGN.md` kap. 2, 3 a 7 (karty, kostky, ovladač), `ARCHITECTURE.md` (role, `limits.ts`, domy, tempo), příkazy v `CLAUDE.md`, zaškrtnutí v `TASKS.md`, `README.md`.
 
@@ -60,6 +60,8 @@ Zásadní rozhodnutí z návrhu jsou v `ARCHITECTURE.md` kap. 11 a `RULES.md` ka
 | Datum | Co  | Hodnota | Podmínky |
 | :---- | :-- | :------ | :------- |
 | 2026-12-22 | Hlavní balíček webu bez Three.js | 71 KB | po kompresi, `vite build` |
+| 2026-12-22 | Mobilní ovladač | 143 KB | po kompresi, `bundle.test.ts` |
+| 2026-12-22 | Zpráva `view` pro 8 hráčů | průměr 10,5 KB, nejvýš 16,7 KB | JSON bez komprese |
 | 2026-12-22 | Balíček zkušební 3D scény | 250 KB | po kompresi, `vite build` |
 | 2026-12-22 | `pnpm shots`, 4 snímky | 12 s | softwarové WebGL |
 | 2026-12-22 | Přehled mapy, 8 aut, kvalita `medium` | 87 volání, 296 tisíc trojúhelníků, 11 ms | Intel UHD, 1920×1080 |

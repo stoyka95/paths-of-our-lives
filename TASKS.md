@@ -135,7 +135,7 @@ Obsah v této fázi: **startovní sada** (4 profese na obor, aby v komorním re�
   - DoD: testy plné místnosti, obsazené barvy, cizího tokenu, překročení limitu.
 - [ ] **T3.3 [A] Hra na serveru.** Fronta akcí, `game:update`, ořezané pohledy, časovače, boti. Závisí: T3.2.
   - DoD: 8 testovacích klientů dohraje partii; žádný nedostal cizí tajný údaj; změřená velikost `view` je zapsaná v `PROGRESS.md`.
-- [ ] **T3.4 [S] `SocketClient`.** Stejné rozhraní jako `LocalClient`, posun hodin, `game:sync`. Závisí: T3.3.
+- [x] **T3.4 [S] `SocketClient`.** Stejné rozhraní jako `LocalClient`, posun hodin, `game:sync`. Závisí: T3.3.
   - DoD: stejná sada testů projde pro oba klienty.
 - [ ] **T3.5 [S] Lobby na TV a QR.** Místní adresa, přepnutí adresy, kód. Závisí: T3.4.
   - DoD: snímek; přečtený QR dá správnou adresu, nikdy `localhost`.
@@ -147,7 +147,7 @@ Obsah v této fázi: **startovní sada** (4 profese na obor, aby v komorním re�
   - DoD: snímky `overview-8` a `table-party-resolve`; kolo 8 botů trvá do 45 s.
 - [ ] **T3.9 [A] Odpojení a návrat.** Všechny řádky tabulky z AR 7. Závisí: T3.3.
   - DoD: test každého řádku včetně restartu serveru.
-- [ ] **T3.10 [S] Online hra bez TV.** Stůl i ovladač v jednom okně. Závisí: T3.7.
+- [x] **T3.10 [S] Online hra bez TV.** Stůl i ovladač v jednom okně. Závisí: T3.7.
   - DoD: dva prohlížeče v Playwrightu dohrají partii.
 - [ ] **T3.11 [S] Týmový mód.** R 15. Závisí: T3.8.
   - DoD: test součtů; výsledky ukazují dvojice.
