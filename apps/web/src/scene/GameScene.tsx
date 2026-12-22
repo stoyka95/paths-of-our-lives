@@ -50,7 +50,7 @@ export function GameScene({ board, traffic, seats, children }: GameSceneProps) {
       <World board={board} seats={seats} city={city} />
       <Houses />
       <Tiles board={board} />
-      <Life />
+      <Life streets={city.streets} />
       {hasDetail && <Drift />}
       <Cars traffic={traffic} />
       <Pins traffic={traffic} />

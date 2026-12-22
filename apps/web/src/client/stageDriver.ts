@@ -8,6 +8,7 @@ import {
 } from '@paths/engine';
 import { type Beat, type Change, SECONDS } from '@paths/protocol';
 import { sceneClock } from '../scene/stage/clock.ts';
+import { FIRST_ROUND } from '../scene/stage/growth.ts';
 import {
   type CarView,
   type DiceView,
@@ -20,6 +21,7 @@ import type { Traffic } from '../scene/stage/traffic.ts';
 import { signed } from '../ui/format.ts';
 import { partiesOf } from './celebrate.ts';
 import type { StageDriver } from './EventPlayer.ts';
+import { growthOf } from './growth.ts';
 import { progressAt, shownDecision, type Viewer } from './shown.ts';
 
 const POPUP_MS = 1800;
@@ -57,6 +59,7 @@ export function createStageDriver(board: Board, traffic: Traffic, viewer: Viewer
   let popupId = 0;
   let throwId = 0;
   let partyId = 0;
+  let growth = FIRST_ROUND;
 
   const diceOf = (
     view: GameView,
@@ -83,11 +86,15 @@ export function createStageDriver(board: Board, traffic: Traffic, viewer: Viewer
   const show = (view: GameView, shot: Shot, focusId: string | null, activeIds: string[]) => {
     const focus = view.players.find((player) => player.id === focusId);
     const { cars, houses } = useStage.getState();
+    const grown = growthOf(board, view.players, growth);
+    // Beze změny zůstane týž objekt, scéna se pak zbytečně nepřekresluje.
+    if (JSON.stringify(grown) !== JSON.stringify(growth)) growth = grown;
     const next = view.players.map(carOf);
     const nextHouses = housesOf(view);
     useStage.setState({
       shot,
       activeIds,
+      growth,
       // Beze změny posádky se auta nesmí stavět znovu.
       ...(JSON.stringify(cars) === JSON.stringify(next) ? {} : { cars: next }),
       ...(JSON.stringify(houses) === JSON.stringify(nextHouses) ? {} : { houses: nextHouses }),

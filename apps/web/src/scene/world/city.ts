@@ -27,6 +27,7 @@ import {
   townHall,
 } from './buildings.ts';
 import { GARDEN, terrace } from './facades.ts';
+import { MONUMENTS } from './monuments.ts';
 import { gapsBetweenTiles, PAVEMENT_END, type Street } from './streets.ts';
 import {
   heightAt,
@@ -62,6 +63,20 @@ export interface Plant {
   tint: number;
 }
 
+/** Domy, které ve čtvrti přibudou, až dosáhne daného stupně. */
+export interface GrowingDistrict {
+  region: Region;
+  level: 1 | 2;
+  kit: Kit;
+}
+
+/** Blok drobností; bez `level` patří domům, které stojí od začátku. */
+export interface FacadeBlock {
+  region: Region;
+  level: 0 | 1 | 2;
+  kit: Kit;
+}
+
 export interface CityPlan {
   placements: Placement[];
   streets: Street[];
@@ -69,7 +84,8 @@ export interface CityPlan {
   /** Lavičky, květináče a zaparkovaná auta; kreslí se jen zblízka. */
   details: Kit;
   /** Drobnosti na domech po blocích, aby karta kreslila jen ty v záběru. */
-  facades: ReadonlyMap<string, Kit>;
+  facades: ReadonlyMap<string, FacadeBlock>;
+  growing: readonly GrowingDistrict[];
   broadleaf: Plant[];
   conifer: Plant[];
   /** Stromy daleko od silnice, kam se kamera nikdy nepřiblíží; mají jednodušší tvar. */
@@ -92,7 +108,8 @@ const seededAt = (x: number, z: number) => seeded(Math.round(x * 131 + z * 977))
 class CityBuilder {
   readonly placements: Placement[] = [];
   readonly kits = new Map<string, Kit>();
-  readonly facades = new Map<string, Kit>();
+  readonly facades = new Map<string, FacadeBlock>();
+  readonly growing: GrowingDistrict[] = [];
   private readonly random: Random = seeded(SEED);
 
   kit(name: string): Kit {
@@ -104,10 +121,20 @@ class CityBuilder {
     return kit;
   }
 
-  private facade(x: number, z: number): Kit {
-    const cell = `${Math.floor(x / FACADE_CELL)} ${Math.floor(z / FACADE_CELL)}`;
-    const kit = this.facades.get(cell) ?? new Kit();
-    this.facades.set(cell, kit);
+  private facade(x: number, z: number, region: Region, level: 0 | 1 | 2): Kit {
+    const place = `${Math.floor(x / FACADE_CELL)} ${Math.floor(z / FACADE_CELL)}`;
+    // Rostoucí domy mají vlastní bloky, aby se jejich zábradlí neukázalo dřív než zeď.
+    const cell = level === 0 ? place : `${place} ${region} ${level}`;
+    const block = this.facades.get(cell) ?? { region, level, kit: new Kit() };
+    this.facades.set(cell, block);
+    return block.kit;
+  }
+
+  growingKit(region: Region, level: 1 | 2): Kit {
+    const known = this.growing.find((one) => one.region === region && one.level === level);
+    if (known) return known.kit;
+    const kit = new Kit();
+    this.growing.push({ region, level, kit });
     return kit;
   }
 
@@ -123,15 +150,23 @@ class CityBuilder {
     return true;
   }
 
-  add(building: Building, x: number, z: number, rotation: number, region: Region): void {
+  add(
+    building: Building,
+    x: number,
+    z: number,
+    rotation: number,
+    region: Region,
+    level: 0 | 1 | 2 = 0,
+  ): Kit {
     this.placements.push({ x, z, rotation, w: building.w, d: building.d, h: building.h, region });
-    const kit = this.kit(region);
+    const kit = level === 0 ? this.kit(region) : this.growingKit(region, level);
     kit.at(x, baseHeight(x, z), z, rotation, () => building.draw(kit, this.random));
     const { detail } = building;
-    if (!detail) return;
+    if (!detail) return kit;
     const random = seededAt(x, z);
-    const facade = this.facade(x, z);
+    const facade = this.facade(x, z, region, level);
     facade.at(x, baseHeight(x, z), z, rotation, () => detail(facade, random));
+    return kit;
   }
 
   /** Zabere místo bez stavby (náměstí, hřiště, pole). */
@@ -299,6 +334,8 @@ function openStreets(city: CityBuilder, random: Random, plan: CityPlan): void {
       const middle = STREET_FROM + length / 2;
       const [mx, mz] = [gap.x + dx * middle, gap.z + dz * middle];
       city.reserve(mx, mz, STREET_WIDTH, length, rotation, gap.region);
+      // V každé druhé ulici se jezdí, ve zbylých se parkuje.
+      const isBusy = plan.streets.length % 2 === 0;
       plan.streets.push({
         x: gap.x,
         z: gap.z,
@@ -306,7 +343,9 @@ function openStreets(city: CityBuilder, random: Random, plan: CityPlan): void {
         dz,
         length: STREET_FROM + length - 1.6,
         region: gap.region,
+        isBusy,
       });
+      if (isBusy) continue;
       for (
         let s = STREET_FROM + 1.5;
         s < STREET_FROM + length - 4;
@@ -399,6 +438,17 @@ function fences(random: Random, kit: Kit): void {
   }
 }
 
+/** Podíl domů, které přibudou v prvním a ve druhém kroku růstu čtvrti. */
+const [FIRST_WAVE, SECOND_WAVE] = [0.24, 0.48];
+
+function growthLevel(x: number, z: number): 0 | 1 | 2 {
+  // Skupina stojí na rovině, aby se mohla celá zvednout ze země.
+  if (baseHeight(x, z) > 0) return 0;
+  const chance = seeded(Math.round(x * 53 + z * 389))();
+  if (chance < FIRST_WAVE) return 1;
+  return chance < SECOND_WAVE ? 2 : 0;
+}
+
 function lineRoads(city: CityBuilder, random: Random, plan: CityPlan): void {
   for (const id of ROAD_IDS) {
     const region = REGION_OF[id];
@@ -423,13 +473,14 @@ function lineRoads(city: CityBuilder, random: Random, plan: CityPlan): void {
             const building = draft.h <= limit ? draft : MAKERS[region](random, limit);
             if (!building) continue;
             if (!city.isFree(x, z, building.w, building.d, rotation, gap * 0.5)) continue;
-            city.add(building, x, z, rotation, region);
-            if (row === 0 && building.shop && seededAt(x, z)() < 0.4) {
+            const level = growthLevel(x, z);
+            const kit = city.add(building, x, z, rotation, region, level);
+            if (row === 0 && level === 0 && building.shop && seededAt(x, z)() < 0.4) {
               plan.details.at(x, 0, z, rotation, () =>
                 terrace(plan.details, 0, building.d / 2 + 0.3, building.shop ?? ''),
               );
             }
-            if (row === 0) forecourt(city.kit(region), building, x, z, rotation, region);
+            if (row === 0) forecourt(kit, building, x, z, rotation, region);
             advance = building.w + gap * (0.7 + random() * 0.6);
             break;
           }
@@ -512,10 +563,10 @@ function tramLine(city: CityBuilder): void {
   }
 }
 
-const PAINTS = ['#e9ecec', '#c9d1d6', '#8d99a5', '#efe6d3', '#a8b7a2'] as const;
+export const PAINTS = ['#e9ecec', '#c9d1d6', '#8d99a5', '#efe6d3', '#a8b7a2'] as const;
 
 /** Zaparkované auto obyvatel: schválně tlumené, aby se nepletlo s auty hráčů. */
-function residentCar(kit: Kit, x: number, z: number, rotation: number, color: string): void {
+export function residentCar(kit: Kit, x: number, z: number, rotation: number, color: string): void {
   kit.at(x, 0, z, rotation, () => {
     for (const wx of [-0.27, 0.27]) {
       for (const wz of [-0.36, 0.36])
@@ -913,6 +964,7 @@ export function buildCity(): CityPlan {
     kits: city.kits,
     details: new Kit(),
     facades: city.facades,
+    growing: city.growing,
     broadleaf: [],
     conifer: [],
     farBroadleaf: [],
@@ -925,6 +977,9 @@ export function buildCity(): CityPlan {
   rails(city);
   tramLine(city);
   city.reservePlots();
+  for (const { x, z, w, d, h } of Object.values(MONUMENTS)) {
+    city.placements.push({ x, z, rotation: 0, w, d, h, region: regionAt(x, z) });
+  }
   landmarks(city, random);
   openStreets(city, random, plan);
   lineRoads(city, random, plan);

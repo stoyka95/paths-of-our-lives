@@ -11,6 +11,7 @@ import { NEAR_DETAIL, view } from '../stage/view.ts';
 import type { CityPlan } from './city.ts';
 import { contactGeometry, contactMaterial } from './contact.ts';
 import { Flora } from './Flora.tsx';
+import { Districts, Monuments } from './Growing.tsx';
 import { LampGlow } from './LampGlow.tsx';
 import { PLANTS } from './plants.ts';
 import { pavementGeometry } from './streets.ts';
@@ -68,6 +69,8 @@ export function World({ board, seats, city }: WorldProps) {
           receiveShadow
         />
       ))}
+      <Districts districts={city.growing} />
+      <Monuments />
       {hasDetail && (
         <NearOnly>
           <mesh geometry={details} material={solidMaterial} {...castSolids} receiveShadow />
@@ -90,20 +93,24 @@ const FACADE_REACH = 48;
 
 /** Drobnosti na domech po blocích: kreslí se jen ty nejbližší. */
 function Facades({ kits }: { kits: CityPlan['facades'] }) {
+  const levels = useStage((stage) => stage.growth.districts);
   const group = useRef<Group>(null);
   const blocks = useMemo(
     () =>
-      [...kits].map(([cell, kit]) => {
+      [...kits].map(([cell, { kit, region, level }]) => {
         const geometry = kit.build({ isStill: true });
         geometry.computeBoundingSphere();
-        return { cell, geometry, sphere: geometry.boundingSphere };
+        return { cell, region, level, geometry, sphere: geometry.boundingSphere };
       }),
     [kits],
   );
   useFrame(({ camera }) => {
     group.current?.children.forEach((mesh, i) => {
-      const sphere = blocks[i]?.sphere;
-      if (sphere) mesh.visible = sphere.distanceToPoint(camera.position) < FACADE_REACH;
+      const block = blocks[i];
+      if (!block?.sphere) return;
+      mesh.visible =
+        levels[block.region] >= block.level &&
+        block.sphere.distanceToPoint(camera.position) < FACADE_REACH;
     });
   });
   return (

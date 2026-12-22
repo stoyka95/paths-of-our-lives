@@ -233,6 +233,21 @@ Mapa nesmí působit jako nehybná maketa. Všechno se počítá ve vertex shade
 | stíny mraků plynoucí po krajině                         | celá mapa                          | vypnuto              |
 | okna a lampy se rozsvěcují při `t` nad 0,85             | celá mapa                          | ano                  |
 
+#### Růst města
+
+Kraj na začátku hry není hotový. Co v něm přibude, určují životy hráčů (`client/growth.ts`); scéna dostane jen hotové stupně (`stage/growth.ts`). Nic se nikdy nezbourá.
+
+| Co roste                          | Podle čeho                                                                  | Stupně |
+| :-------------------------------- | :-------------------------------------------------------------------------- | :----- |
+| domy ve čtvrti                    | průměrný postup životem a volby, které ke čtvrti patří (tituly, děti, domy) | 2      |
+| věž ve finanční čtvrti            | průměrné bohatství                                                          | 4      |
+| ruské kolo u pobřeží              | průměrné štěstí                                                             | 4      |
+| hvězdárna nad kampusem            | průměrné znalosti                                                           | 4      |
+
+Prázdná parcela má ohradu a ceduli v barvě pilíře, rozestavěná stavba jeřáb. Meze jsou odladěné podle simulace tak, aby poslední stupeň dokončila jen úspěšná parta.
+
+Auta obyvatel jezdí v každé druhé vedlejší ulici a zastaví před chodníkem. Chodci mají na své trase čtyři cíle a u každého se zastaví čelem k domům.
+
 Pohyb v okolí je vždy pomalejší a méně sytý než auta hráčů. Okolní provoz nikdy nejezdí po herní silnici.
 
 ### Úrovně kvality
@@ -458,7 +473,7 @@ export const manifest: Readonly<Record<AssetId, AssetSpec>>;
 4. Soubor nad 200 KB zmenši: `pnpm dlx @gltf-transform/cli meshopt vstup.glb vystup.glb`.
 5. Otevři snímek `pnpm shots vehicles`.
 
-Prvním skutečným modelem je kupé. Vyrábí ho `pnpm assets:build` z `tools/assets/src/coupe.ts`, je tedy celé naše.
+Kupé, elektromobil, kombi a dodávka jsou skutečné modely. Vyrábí je `pnpm assets:build` z `tools/assets/src/fleet.ts`, jsou tedy celé naše.
 
 ## 10. Kontrola vzhledu
 

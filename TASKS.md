@@ -233,7 +233,7 @@ Přání uživatele z 22. 12. 2026: po dokončení verze 1.0 špičková grafika
   - DoD: snímky všech čtvrtí před a po; 8 aut na políčku se stále vejde; limity platí.
 - [x] **T6.4 [S] Detailní modely.** Budovy, vozidla a postavy s víc detaily a úrovněmi podle vzdálenosti. Závisí: T6.2.
   - DoD: snímky zblízka i z přehledu; limity platí.
-- [ ] **T6.3 [A] Živé město.** Provoz, chodci s cílem, stavby, které během hry rostou podle voleb hráčů. Závisí: T6.2.
+- [x] **T6.3 [A] Živé město.** Provoz, chodci s cílem, stavby, které během hry rostou podle voleb hráčů. Závisí: T6.2.
   - DoD: město v posledním kole vypadá znatelně jinak než v prvním; limity platí.
 - [ ] **T6.8 [S] Čekání na mobilu.** Kdo nehraje, vidí na telefonu, kdo je na tahu, svůj další cíl a pokrok ke snu. Závisí: T6.0.
   - DoD: snímky v obou jazycích, `pnpm rooms` bez nálezů, tajné údaje jiných hráčů se neukážou.

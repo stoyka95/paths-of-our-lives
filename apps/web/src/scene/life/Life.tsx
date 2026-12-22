@@ -1,11 +1,14 @@
 import { useFrame } from '@react-three/fiber';
 import { useLayoutEffect, useMemo, useRef } from 'react';
-import { DynamicDrawUsage, type Group, type InstancedMesh, Object3D, Vector3 } from 'three';
+import { Color, DynamicDrawUsage, type Group, type InstancedMesh, Object3D, Vector3 } from 'three';
+import { Kit } from '../kit/Kit.ts';
 import { solidMaterial } from '../kit/materials.ts';
 import { sceneClock } from '../stage/clock.ts';
 import { QUALITY } from '../stage/quality.ts';
 import { useStage } from '../stage/store.ts';
 import { NEAR_DETAIL, view } from '../stage/view.ts';
+import { PAINTS, residentCar } from '../world/city.ts';
+import type { Street } from '../world/streets.ts';
 import { heightAt } from '../world/terrain.ts';
 import {
   balloonGeometry,
@@ -19,10 +22,11 @@ import {
   walkerGeometry,
 } from './models.ts';
 import { RAIL_LENGTH, railPoint, TRAM } from './rail.ts';
+import { residentAt, residents } from './residents.ts';
 import { crowd, walkerAt } from './walks.ts';
 
 /** Všechno, co se v kraji hýbe samo. Polohy jsou funkcí času, proto jdou snímky opakovat. */
-export function Life() {
+export function Life({ streets }: { streets: readonly Street[] }) {
   const { hasDetail } = QUALITY[useStage((stage) => stage.quality)];
   return (
     <group>
@@ -31,6 +35,7 @@ export function Life() {
       <Turbines />
       <Boats />
       <Balloons />
+      {hasDetail && <Residents streets={streets} />}
       {hasDetail && <Walkers />}
       {hasDetail && <Birds />}
     </group>
@@ -228,8 +233,60 @@ const LOOKS: readonly Look[] = [
 
 const helper = new Object3D();
 
+/** Dál už zaparkované a jedoucí auto nikdo nerozezná. */
+const RESIDENTS_REACH = 55;
+
+/** Auta obyvatel ve vedlejších ulicích: pomalá a tlumená, aby se nepletla s auty hráčů. */
+function Residents({ streets }: { streets: readonly Street[] }) {
+  const mesh = useRef<InstancedMesh>(null);
+  const cars = useMemo(
+    () =>
+      residents(streets, PAINTS.length).map((car) => ({
+        ...car,
+        color: new Color(PAINTS[car.paint]),
+      })),
+    [streets],
+  );
+  const geometry = useMemo(() => {
+    const kit = new Kit({ shadeGround: false });
+    // Bílá karoserie; lak dostane až instance.
+    residentCar(kit, 0, 0, 0, '#ffffff');
+    return kit.build();
+  }, []);
+  useLayoutEffect(() => {
+    mesh.current?.instanceMatrix.setUsage(DynamicDrawUsage);
+  }, []);
+  useFrame(({ camera }) => {
+    if (!mesh.current) return;
+    let count = 0;
+    for (const car of view.distance < NEAR_DETAIL ? cars : []) {
+      const { x, z, heading } = residentAt(car, sceneClock.time);
+      if (Math.hypot(x - camera.position.x, z - camera.position.z) > RESIDENTS_REACH) continue;
+      helper.position.set(x, 0, z);
+      helper.rotation.set(0, heading, 0);
+      helper.scale.setScalar(1);
+      helper.updateMatrix();
+      mesh.current.setMatrixAt(count, helper.matrix);
+      mesh.current.setColorAt(count++, car.color);
+    }
+    mesh.current.count = count;
+    mesh.current.visible = count > 0;
+    if (count === 0) return;
+    mesh.current.instanceMatrix.needsUpdate = true;
+    if (mesh.current.instanceColor) mesh.current.instanceColor.needsUpdate = true;
+  });
+  return (
+    <instancedMesh
+      ref={mesh}
+      args={[geometry, solidMaterial, cars.length]}
+      castShadow
+      frustumCulled={false}
+    />
+  );
+}
+
 /** Dál od kamery má chodec na výšku pár bodů. */
-const WALKERS_REACH = 60;
+const WALKERS_REACH = 45;
 
 function Walkers() {
   const meshes = useRef<(InstancedMesh | null)[]>([]);

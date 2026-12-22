@@ -129,7 +129,9 @@ function patchWorld(shader: WebGLProgramParametersWithUniforms, surface: Surface
           float side = aEffect.y < -1.5 ? -1.0 : 1.0;
           // Každý chodec je jinak vysoký, a proto vykročí v jinou chvíli.
           float gait = uTime * 3.0 + length(instanceMatrix[1].xyz) * 90.0;
-          transformed.z += sin(gait) * side * (hinge - position.y) * 0.75;
+          transformed.z += sin(gait) * side * (hinge - position.y) * 0.75
+            // Kdo stojí u cíle, má nohy na zemi a nehýbe jimi.
+            * step(0.006, instanceMatrix[3].y);
         }
       #endif
       vGround = worldSpot.xz;

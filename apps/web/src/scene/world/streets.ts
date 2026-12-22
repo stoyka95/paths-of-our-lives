@@ -15,6 +15,8 @@ export interface Street {
   dz: number;
   length: number;
   region: Region;
+  /** Jezdí tu auta obyvatel; v ostatních ulicích parkují. */
+  isBusy: boolean;
 }
 
 /** Místo mezi dvěma sousedními políčky, kam nezasahují stání. */

@@ -5,8 +5,8 @@ Slouží k návratu do práce po `/clear`. Drž ho krátký: část **Teď** se 
 ## Teď
 
 - **Fáze:** 6, velká verze (větev `phase-6`); fáze 0 až 5 jsou v `main` jako verze 1.0
-- **Další úkol:** T6.3 živé město
-- **Stav `pnpm check`:** prochází, 437 testů; `pnpm balance` 15 z 15 ukazatelů v pásmu
+- **Další úkol:** T6.8 čekání na mobilu
+- **Stav `pnpm check`:** prochází, 447 testů; `pnpm balance` 15 z 15 ukazatelů v pásmu
 - **Co potřebuje vědět další session:**
   1. Celé partie dohrají skripty `pnpm play`, `pnpm online map 2 1 80` a `pnpm online tv 2 6 80`; stavy místnosti fotí `pnpm rooms cs`.
   2. Návod pro hráče je v `README.md`.
@@ -81,6 +81,11 @@ Ověřeno: které testy a snímky, s výsledkem.
 Odchylky: co je jinak než v zadání a proč; jinak "žádné".
 Dál: co by měl vědět další úkol.
 ```
+
+### 2026-12-23  T6.3  Živé město
+Hotovo: skoro polovina domů přibude až během hry, ve dvou vlnách podle toho, čemu se hráči věnují; tři společné stavby (věž bohatství, kolo štěstí, hvězdárna znalostí) rostou ve čtyřech stupních; v každé druhé vedlejší ulici jezdí auto obyvatel; chodci chodí mezi cíli a u nich se zastaví; kamera se zvedne i nad střechu, která by zakryla spodek obrazu.
+Ověřeno: nové testy růstu, provozu a kamery; celá partie natočená v prohlížeči bez chyby v konzoli; první a poslední kolo v `docs/review/T6.3-prvni-a-posledni-kolo.jpg`; `pnpm perf` na Intel UHD nejvýš 115 volání a 256 tisíc trojúhelníků.
+Zůstává: záběr cíle má 14,3 ms (cíl 14 ms). Vypnutí jednotlivých předmětů rozdíl nezměnilo, dořeší se v KB6.
 
 ### 2026-12-22  T6.4  Detailní modely
 Hotovo: stromy ve třech úrovních (koruny ze shluků, cípatá patra jehličnanů); balkony, okenice, římsy, okapy, tašky, zahrádky kaváren a vybavení zahrad; elektromobil, kombi a dodávka jako `.glb` ze společného stavitele `car.ts`; chodci mají ruce, chodí nohama a liší se výškou a doplňky.

@@ -5,7 +5,7 @@ import { prefersReducedMotion } from '../../ui/motion.ts';
 import { PLOTS } from '../houses/plots.ts';
 import { heightAt } from '../world/terrain.ts';
 import { sceneClock } from './clock.ts';
-import { clearPitch, type Obstacle } from './sight.ts';
+import { clearPitch, type Obstacle, openPitch } from './sight.ts';
 import { type Shot, useStage } from './store.ts';
 import type { Traffic } from './traffic.ts';
 import { view } from './view.ts';
@@ -109,7 +109,9 @@ function frame(
         : [pose];
       // Strom jedoucí auto jen mine, kvůli němu by kamera zbytečně poskakovala.
       const inWay = isMoving ? obstacles.filter((obstacle) => !obstacle.isTree) : obstacles;
-      const clear = spots.map((at) => clearPitch(inWay, at.x, at.z, yaw));
+      const clear = spots.map((at) =>
+        Math.max(clearPitch(inWay, at.x, at.z, yaw), openPitch(inWay, at.x, at.z, yaw)),
+      );
       return {
         target: new Vector3(pose.x + pose.dx * ahead, 0.4, pose.z + pose.dz * ahead * 0.7),
         distance: (isMoving ? 25 : 21) * narrow,
@@ -169,7 +171,7 @@ function frame(
       return {
         target: new Vector3(node.x + shift, 0.3, node.z - 0.6),
         distance: 19 * narrow,
-        ...lowAngle(Math.max(...clear), 26),
+        ...lowAngle(Math.max(openPitch(obstacles, node.x, node.z, 0), ...clear), 26),
         yaw: 0,
       };
     }

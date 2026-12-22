@@ -1,5 +1,6 @@
 import type { NodeId, PlayerColor, Renovation, VehicleKind } from '@paths/engine';
 import { create } from 'zustand';
+import { FULLY_GROWN, type Growth } from './growth.ts';
 import type { Quality } from './quality.ts';
 
 export type Passenger = 'PARTNER' | 'CHILD' | 'PET';
@@ -79,6 +80,8 @@ interface StageStore {
   shot: Shot;
   /** Postup životem 0 až 1, řídí denní dobu. */
   progress: number;
+  /** Jak daleko je postavený kraj. */
+  growth: Growth;
   popups: readonly Popup[];
   dice: DiceView | null;
   celebrations: Celebrations | null;
@@ -96,6 +99,7 @@ export const useStage = create<StageStore>((set) => ({
   targets: [],
   shot: { mode: 'OVERVIEW' },
   progress: 0.5,
+  growth: FULLY_GROWN,
   popups: [],
   dice: null,
   celebrations: null,

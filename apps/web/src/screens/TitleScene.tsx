@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { GameScene } from '../scene/GameScene.tsx';
 import { layoutOf } from '../scene/road/layout.ts';
 import { SceneReady } from '../scene/SceneReady.tsx';
+import { FULLY_GROWN } from '../scene/stage/growth.ts';
 import { useStage } from '../scene/stage/store.ts';
 import { Traffic } from '../scene/stage/traffic.ts';
 import { PLAYER_COLORS } from '../ui/players.ts';
@@ -28,7 +29,13 @@ export default function TitleScene() {
         passengers: [],
       };
     });
-    useStage.setState({ cars, activeIds: [], shot: { mode: 'TITLE' }, progress: 0.3 });
+    useStage.setState({
+      cars,
+      activeIds: [],
+      shot: { mode: 'TITLE' },
+      progress: 0.3,
+      growth: FULLY_GROWN,
+    });
   }, [traffic]);
   return (
     <div

@@ -56,6 +56,23 @@ export function clearPitch(
   return (Math.atan(slope) * 180) / Math.PI;
 }
 
+/** Kolik země před autem směrem ke kameře má zůstat vidět a o kolik se kvůli ní smí kamera zvednout. */
+const FOREGROUND = 3.6;
+const MAX_FOREGROUND_PITCH = 38;
+
+/** Sklon, při kterém střecha domu před kamerou nezakryje celý spodek obrazu. */
+export function openPitch(
+  obstacles: readonly Obstacle[],
+  x: number,
+  z: number,
+  yaw: number,
+): number {
+  const angle = (yaw * Math.PI) / 180;
+  const houses = obstacles.filter((obstacle) => !obstacle.isTree);
+  const [nx, nz] = [x + Math.sin(angle) * FOREGROUND, z + Math.cos(angle) * FOREGROUND];
+  return Math.min(MAX_FOREGROUND_PITCH, clearPitch(houses, nx, nz, yaw));
+}
+
 /** Vzdálenost, ve které paprsek vstoupí do půdorysu; `null`, když ho mine. */
 function entryOf(
   { w, d, rotation }: Obstacle,

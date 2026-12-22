@@ -84,6 +84,13 @@ export const scenarios: Readonly<Record<string, Scenario>> = {
   lobby: { path: '/local', sizes: ['table'], scene: true },
   'lobby-rules': { path: '/local', sizes: ['table', 'phone'], scene: true, click: 'summary' },
   'overview-8': scene('overview-8'),
+  'overview-start': scene('overview-start'),
+  'overview-middle': scene('overview-middle'),
+  ...Object.fromEntries(
+    ['tower', 'wheel', 'observatory'].flatMap((name) =>
+      [0, 1, 2, 3, 4].map((level) => [`${name}-${level}`, scene(`${name}-${level}`)]),
+    ),
+  ),
   'same-tile-8': scene('same-tile-8'),
   'follow-morning': scene('follow-morning'),
   'follow-center': scene('follow-center'),

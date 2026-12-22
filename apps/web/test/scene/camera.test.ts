@@ -4,7 +4,7 @@ import { describe, expect, test } from 'vitest';
 import { layoutOf } from '../../src/scene/road/layout.ts';
 import { stallPose } from '../../src/scene/road/planMoves.ts';
 import { lowAngle } from '../../src/scene/stage/CameraDirector.tsx';
-import { clearPitch, obstaclesOf } from '../../src/scene/stage/sight.ts';
+import { clearPitch, obstaclesOf, openPitch } from '../../src/scene/stage/sight.ts';
 import { buildCity } from '../../src/scene/world/city.ts';
 
 const house = { x: 0, z: 10, w: 6, d: 4, h: 5, rotation: 0 };
@@ -21,6 +21,13 @@ describe('výhled na auto', () => {
     const near = clearPitch([{ ...house, z: 6 }], 0, 0, 0);
     expect(far).toBeGreaterThan(25);
     expect(near).toBeGreaterThan(far);
+  });
+
+  test('střecha těsně před autem se do popředí nevejde, ale kameru nezvedne až k plánu', () => {
+    const low = { ...house, h: 1.8 };
+    expect(openPitch([low], 0, 0, 0)).toBeGreaterThan(clearPitch([low], 0, 0, 0));
+    expect(openPitch([{ ...house, z: 5, h: 20 }], 0, 0, 0)).toBeLessThan(40);
+    expect(openPitch([{ ...low, isTree: true }], 0, 0, 0)).toBe(0);
   });
 
   test('počítá s natočením kamery i domu', () => {

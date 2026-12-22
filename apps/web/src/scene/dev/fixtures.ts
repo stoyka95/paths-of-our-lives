@@ -9,6 +9,7 @@ import {
 import { HOUSE_IDS } from '../houses/model.ts';
 import { PLOTS } from '../houses/plots.ts';
 import { layoutOf } from '../road/layout.ts';
+import { FIRST_ROUND, FULLY_GROWN, type Growth, type PillarLevel } from '../stage/growth.ts';
 import type { CarView, HouseView, Passenger, Shot } from '../stage/store.ts';
 import { Traffic } from '../stage/traffic.ts';
 
@@ -19,6 +20,7 @@ export interface Fixture {
   houses: HouseView[];
   shot: Shot;
   progress: number;
+  growth: Growth;
   activeIds: string[];
 }
 
@@ -74,7 +76,7 @@ function stage(
       passengers: CREW[seat] ?? [],
     };
   });
-  return { board, traffic, cars, houses, shot, progress, activeIds: ['p0'] };
+  return { board, traffic, cars, houses, shot, progress, growth: FULLY_GROWN, activeIds: ['p0'] };
 }
 
 const same = (node: NodeId) => Array.from({ length: 8 }, () => node);
@@ -112,9 +114,34 @@ const PLOT_FIXTURES = Object.fromEntries(
 const showroom = (progress = 0.4) =>
   stage(['COAST:13'], { mode: 'TILE', node: 'COUNTRY:08' }, progress, []);
 
+const halfGrown = (level: PillarLevel): Growth => ({
+  pillars: { wealth: level, happiness: level, knowledge: level },
+  districts: { ...FULLY_GROWN.districts, coast: 1, outskirts: 1, suburb: 1, techpark: 1 },
+});
+
+/** Stavby pilířů zblízka v každém stupni: `tower-0` až `tower-4` a podobně. */
+const MONUMENT_FIXTURES = Object.fromEntries(
+  Object.entries({ tower: 'CITY2:03', wheel: 'COAST:01', observatory: 'UNI:08' }).flatMap(
+    ([name, node]) =>
+      ([0, 1, 2, 3, 4] as const).map((level) => [
+        `${name}-${level}`,
+        () => ({ ...stage([node], { mode: 'TILE', node }, 0.4), growth: halfGrown(level) }),
+      ]),
+  ),
+);
+
 /** Pevné stavy pro snímky; popis v DESIGN.md kap. 10. */
 export const fixtures: Readonly<Record<string, () => Fixture>> = {
   'overview-8': () => stage(SPREAD, { mode: 'OVERVIEW' }, 0.5),
+  'overview-start': () => ({
+    ...stage(SPREAD, { mode: 'OVERVIEW' }, 0.5, []),
+    growth: FIRST_ROUND,
+  }),
+  'overview-middle': () => ({
+    ...stage(SPREAD, { mode: 'OVERVIEW' }, 0.5, owned(3)),
+    growth: halfGrown(2),
+  }),
+  ...MONUMENT_FIXTURES,
   'same-tile-8': () => stage(same('CITY1:11'), { mode: 'TILE', node: 'CITY1:11' }, 0.3),
   meet: () => stage(['START', 'START', 'START', 'START'], { mode: 'MEET', playerId: 'p0' }, 0),
   'follow-morning': () => stage(['UNI:06', 'JOB:04'], { mode: 'FOLLOW', playerId: 'p0' }, 0.05),

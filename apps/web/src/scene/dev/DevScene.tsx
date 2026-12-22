@@ -39,6 +39,7 @@ export default function DevScene() {
       houses: state.houses,
       shot: state.shot,
       progress: state.progress,
+      growth: state.growth,
       activeIds: state.activeIds,
       quality: (params.get('quality') as Quality | null) ?? 'high',
       isQualityAuto: false,
