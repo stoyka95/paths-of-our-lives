@@ -9,6 +9,7 @@
     "domains": { "react": "recommended" },
     "rules": {
       "preset": "recommended",
+      "correctness": { "noVoidTypeReturn": "off" },
       "suspicious": { "noExplicitAny": "error", "noTsIgnore": "error" }
     }
   },

@@ -76,26 +76,24 @@ Nejkratší cesta má 95 políček, nejdelší 102. Celý graf má 143 políček
 
 **Křižovatka** je každý `STOP` a každé první políčko úseku, kde se cesty spojují (`CITY1`, `MID`, `COUNTRY`). Pojem používá perk Dobrodruh.
 
-**Turbo režim:** `CITY2` se zkrátí na samotnou zastávku `Sr` a `COUNTRY` na `A P H E A`. Turbo hraje vždy simultánně (kap. 5), i ve 2 až 4 hráčích.
+**Turbo režim:** `CITY2` se zkrátí na samotnou zastávku `Sr` a `COUNTRY` na `A P H E A`. Turbo hraje vždy simultánně (kap. 4), i ve 2 až 4 hráčích. Profese a domy jsou v něm proto neomezené jako v párty režimu (kap. 10).
 
 ## 4. Stavový automat
 
 Komorní i párty režim používají **stejný automat**. Liší se jen velikostí dávky: v komorním režimu má dávka (`batch`) jednoho hráče, v párty režimu všechny hráče najednou.
 
 ```text
-LOBBY
-  -> SETUP                 tajný sen, startovní cesta, obor, profese (všichni najednou)
-  -> ROUND_START           trendy, výběr první dávky
-  -> PREP                  volitelné: tempo práce, splátka půjček; končí roztočením
-  -> SPIN                  výsledek kola 1 až 10
-  -> ADJUST                volitelný žeton: +1, -1, nebo nový hod
-  -> MOVE                  pohyb a efekty průjezdu (bez vstupu hráče)
-  -> RESOLVE               rozhodnutí na políčku, u každého hráče v dávce nezávisle
-  -> INTERACT              fronta událostí mezi hráči: projekt, prodej domu, loterie, setkání
-  -> BATCH_END             další dávka -> PREP, nebo ROUND_END
-  -> ROUND_END             závěrečná rovinka, kontrola konce -> ROUND_START nebo SCORING
-  -> SCORING -> FINISHED
+SETUP                 tajný sen, startovní cesta, obor; pak první profese (všichni najednou)
+  -> začátek kola     trendy, rozdělení na dávky
+  -> PREP             tempo práce, splátka půjček, roztočení, volitelný žeton; hráč v důchodu volí svěřence
+  -> pohyb            všechna auta dávky a efekty průjezdu (bez vstupu hráče)
+  -> RESOLVE          rozhodnutí na políčku, u každého hráče v dávce nezávisle
+  -> INTERACT         fronta událostí mezi hráči: projekt, prodej domu, loterie, setkání
+  -> další dávka -> PREP, nebo konec kola
+  -> konec kola       Závěrečná rovinka, kontrola konce -> nové kolo, FORCED_RETIREMENT, nebo FINISHED
 ```
+
+Roztočení i žeton patří do `PREP`, aby hráč viděl svůj hod hned a nečekal na ostatní.
 
 Pravidla automatu:
 
@@ -156,7 +154,7 @@ Pořadí na políčku: nejdřív výplata podle staré úrovně, potom povýšen
 
 ### Tempo práce
 
-Přepíná se zdarma v `PREP` a na políčku `CAREER`. Volí se `FULL` (výchozí po nástupu), `FLEX_HAPPINESS` nebo `FLEX_TOKEN`.
+Přepíná se zdarma v `PREP`, tedy před každým hodem. Volí se `FULL` (výchozí po nástupu), `FLEX_HAPPINESS` nebo `FLEX_TOKEN`.
 
 ## 7. Půjčky
 
@@ -188,7 +186,7 @@ Povýšení podle kapitoly 6.
 Připočte se bonus K políčka. Lízne se vrchní karta z balíčku akcí (kap. 14); prázdný balíček se zamíchá z odhozených.
 
 - **Volba** (`CHOICE`): hráč vybere jednu ze dvou možností. Výchozí je ta, která nic nestojí; stojí-li nebo nestojí-li obě, druhá.
-- **Projekt** (`PROJECT`): vlastník karty vybere projekt a pozve jednoho hráče. Vklad je 20K na osobu. Přijme-li pozvaný (a má 20K), oba zaplatí a oba dostanou odměnu. Odmítne-li, vlastník dostane 10K a karta končí. Výchozí odpověď pozvaného je odmítnutí, výchozí volba vlastníka je nikoho nezvat (10K).
+- **Projekt** (`PROJECT`): vlastník karty pozve k projektu z karty jednoho hráče. Oba musí mít celý vklad v hotovosti. Vklad je 20K na osobu. Přijme-li pozvaný (a má 20K), oba zaplatí a oba dostanou odměnu. Odmítne-li, vlastník dostane 10K a karta končí. Výchozí odpověď pozvaného je odmítnutí, výchozí volba vlastníka je nikoho nezvat (10K).
 - **Koníček** (`HOBBY`): výběr ze 2 náhodných koníčků, nebo ponechat dosavadní a vzít si 20K. Výchozí: bez koníčku první nabídnutý, s koníčkem 20K.
 
 Úpravy ceny volby: Rok pohody `pct(cena, 50)` u voleb označených „volný čas"; Inflační vlna `pct(cena, 125)` u všech.
@@ -231,7 +229,7 @@ Je-li auto plné, hráč dostane +2 H.
 Hraje celý stůl včetně hráčů v důchodu. Kdo chce, vsadí 10K na číslo 1 až 10; hráč, který na políčku zastavil, vybírá dvě čísla za jednu sázku. Výchozí: vsadit na náhodné číslo, má-li hráč 10K, jinak nehrát.
 
 - Bank = 10K za každého sázejícího + 40K v komorním, + 80K v párty režimu.
-- Losuje se 1 číslo, v párty režimu 2 čísla a každé hraje o polovinu banku.
+- Losuje se 1 číslo, v párty režimu 2 různá čísla a každé hraje o polovinu banku.
 - Vyhrává nejbližší číslo v kruhové vzdálenosti `min(|a-b|, 10-|a-b|)`. Při shodě se část dělí, zaokrouhleno dolů. Kdo číslo trefí přesně, má navíc +1 H.
 - V párty režimu proběhne nejvýš jedna loterie za kolo; druhé číslo mají všichni, kdo toho kola na políčku loterie zastavili. V komorním režimu proběhne při každém zastavení.
 - Nevsadí-li nikdo, loterie odpadá.
@@ -369,7 +367,7 @@ Všechny profese mají 6 úrovní. Sloupce L1 až L6 jsou plat v K.
 | `EXPENSE_HALF`          | poloviční výdaje na políčku `EXPENSE`                    |
 | `HOUSE_10`              | nemovitosti o 10 % levněji                               |
 
-**Dostupnost:** v komorním režimu je každá profese i dům jen jednou; obsazené se nenabízejí a při odchodu se vracejí. V párty režimu jsou profese neomezené a dům může vlastnit víc hráčů, jeden hráč ale stejný typ jen jednou. Nabídka má vždy 2 různé karty, zbývá-li méně, nabídne se zbytek.
+**Dostupnost:** v komorním režimu je každá profese i dům jen jednou; obsazené se nenabízejí a při odchodu se vracejí. V párty režimu a v turbu jsou profese neomezené a dům může vlastnit víc hráčů, jeden hráč ale stejný typ jen jednou. Nabídka má vždy 2 různé karty, zbývá-li méně, nabídne se zbytek.
 
 ## 11. Koníčky, perky a trendy
 
@@ -393,7 +391,7 @@ Každé označené rozhodnutí přidá 1 bod stylu. Jakmile má některý styl 3
 | `SAVER`     | volby na kartách                                  | Minimalista | výdaje na políčku `EXPENSE` -25 %                                   |
 | `WORK`      | volby na kartách, žádost o povýšení               | Workoholik  | bonus při povýšení +50 %                                            |
 | `ADVENTURE` | volby na kartách, změna profese, pozdní studium   | Dobrodruh   | +1 H na každé křižovatce (průjezd i zastavení)                      |
-| `SOCIAL`    | volby na kartách, vlastní projekt, políčko Rodina | Srdcař      | hráčova odměna z projektu `pct(odměna, 150)`, u každé složky zvlášť |
+| `SOCIAL`    | volby na kartách, dokončený vlastní projekt, dítě nebo mazlíček na políčku Rodina | Srdcař      | hráčova odměna z projektu `pct(odměna, 150)`, u každé složky zvlášť |
 
 ### Globální trendy
 

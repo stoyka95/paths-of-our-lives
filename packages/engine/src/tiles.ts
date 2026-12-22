@@ -1,0 +1,376 @@
+import { nodeId } from './board.ts';
+import {
+  availableCareers,
+  careerOf,
+  missingDegrees,
+  offerCareers,
+  promote,
+  salaryOf,
+} from './careers.ts';
+import {
+  BABY_GIFT,
+  BUSINESS_PRICE,
+  COURSE_PRICE,
+  KEEP_HOBBY,
+  LATE_TUITION,
+  MAX_LEVEL,
+  MAX_PASSENGERS,
+  PET_PRICE,
+  PROJECT_DECLINED,
+  PROMOTION_ROLL,
+  WEDDING_GIFT,
+  WEDDING_PRICE,
+} from './constants.ts';
+import {
+  addStyle,
+  ask,
+  type Context,
+  cardDef,
+  change,
+  milestone,
+  nodeAt,
+  others,
+  seatStream,
+  spin,
+  success,
+} from './context.ts';
+import { startHouseTile } from './houses.ts';
+import { pct } from './money.ts';
+import { arrive } from './retirement.ts';
+import { nextInt, sample, shuffle } from './rng.ts';
+import type { CardOption, DecisionOption, Effect, FieldId, GameState, Player } from './types.ts';
+
+export function enterTile(ctx: Context, player: Player): void {
+  const node = nodeAt(ctx, player);
+  switch (node.type) {
+    case 'START':
+      return;
+    case 'PAYDAY':
+      return promote(ctx, player);
+    case 'ACTION':
+      change(ctx, player, { knowledge: node.bonusKnowledge }, 'tile');
+      return drawAction(ctx, player);
+    case 'HOUSE':
+      return startHouseTile(ctx, player);
+    case 'CAREER':
+      return careerTile(ctx, player);
+    case 'FAMILY':
+      return familyTile(ctx, player);
+    case 'EXPENSE':
+      return expenseTile(ctx, player);
+    case 'LOTTERY':
+      return lotteryTile(ctx, player);
+    case 'STOP':
+      return stopTile(ctx, player);
+  }
+}
+
+// ---- Akce ----
+
+function drawAction(ctx: Context, player: Player): void {
+  const deck = ctx.state.actionDeck;
+  if (deck.draw.length === 0) {
+    deck.draw = shuffle(ctx.state.rng, 'world', deck.discard);
+    deck.discard = [];
+  }
+  const cardId = deck.draw.shift();
+  if (!cardId) return;
+  deck.discard.push(cardId);
+  ctx.events.push({ type: 'CARD_DRAWN', playerId: player.id, cardId });
+
+  const card = cardDef(ctx.content, cardId);
+  if (card.kind === 'CHOICE') return askChoice(ctx, player, cardId, card.options);
+  if (card.kind === 'HOBBY') return askHobby(ctx, player, cardId);
+  if (card.kind === 'TEASE') {
+    const targets = others(ctx, player);
+    const options = targets.map((target) => ({ id: target.id, params: { playerId: target.id } }));
+    return ask(ctx, player, 'TEASE_TARGET', options, (targets[0] as Player).id, { cardId });
+  }
+  const guests = others(ctx, player).map(
+    (guest): DecisionOption => ({
+      id: guest.id,
+      params: { playerId: guest.id },
+      ...(guest.cash >= card.cost && player.cash >= card.cost ? {} : { locked: true as const }),
+    }),
+  );
+  ask(
+    ctx,
+    player,
+    'PROJECT_INVITE',
+    [...guests, { id: 'alone', preview: { cash: PROJECT_DECLINED } }],
+    'alone',
+    { cardId, price: card.cost },
+  );
+}
+
+/** Cena volby po trendech: Rok pohody zlevní volný čas, Inflační vlna zdraží vše. */
+export function optionEffect(state: GameState, option: CardOption): Effect {
+  let cash = option.effect.cash ?? 0;
+  if (cash < 0) {
+    let price = -cash;
+    if (state.trend?.id === 'WELLNESS_YEAR' && option.leisure) price = pct(price, 50);
+    if (state.trend?.id === 'INFLATION') price = pct(price, 125);
+    cash = -price;
+  }
+  return cash === 0 ? option.effect : { ...option.effect, cash };
+}
+
+function askChoice(
+  ctx: Context,
+  player: Player,
+  cardId: string,
+  cardOptions: readonly [CardOption, CardOption],
+): void {
+  const effects = cardOptions.map((option) => optionEffect(ctx.state, option));
+  const prices = effects.map((effect) => Math.max(0, -(effect.cash ?? 0)));
+  const cheapest = Math.min(...prices);
+  const options = effects.map((preview, i): DecisionOption => {
+    const price = prices[i] as number;
+    const canPay = price <= player.cash || price === cheapest;
+    return { id: i === 0 ? 'a' : 'b', preview, ...(canPay ? {} : { locked: true as const }) };
+  });
+  const onlyFirstIsFree = prices[0] === 0 && prices[1] !== 0;
+  ask(ctx, player, 'CARD_CHOICE', options, onlyFirstIsFree ? 'a' : 'b', { cardId });
+}
+
+function askHobby(ctx: Context, player: Player, cardId: string): void {
+  const pool = ctx.content.hobbies.map((hobby) => hobby.id).filter((id) => id !== player.hobbyId);
+  const offers = sample(ctx.state.rng, seatStream(player), pool, 2);
+  const options: DecisionOption[] = offers.map((hobbyId) => ({ id: hobbyId, params: { hobbyId } }));
+  if (player.hobbyId) options.push({ id: 'keep', preview: { cash: KEEP_HOBBY } });
+  const fallback = player.hobbyId ? 'keep' : (offers[0] as string);
+  ask(ctx, player, 'HOBBY_OFFER', options, fallback, { cardId });
+}
+
+// ---- Kariéra ----
+
+function careerTile(ctx: Context, player: Player): void {
+  if (!player.career) {
+    change(ctx, player, { knowledge: 3 }, 'career');
+    return;
+  }
+  change(ctx, player, { knowledge: 1 }, 'career');
+  const options: DecisionOption[] = [];
+  const isTop = player.career.level >= MAX_LEVEL;
+  if (!isTop) options.push({ id: 'promote', params: { roll: PROMOTION_ROLL } });
+  if (availableCareers(ctx, player, changeFields(player)).length > 0) {
+    options.push({ id: 'change', params: { level: Math.max(1, player.career.level - 1) } });
+  }
+  options.push({
+    id: 'course',
+    preview: { cash: -COURSE_PRICE, knowledge: 3 },
+    ...(player.cash >= COURSE_PRICE ? {} : { locked: true as const }),
+  });
+  if (careerOf(ctx.content, player)?.field === 'COURSE' && !player.hasBusiness) {
+    options.push({
+      id: 'business',
+      params: { price: BUSINESS_PRICE },
+      preview: { cash: -BUSINESS_PRICE },
+      ...(player.cash >= BUSINESS_PRICE ? {} : { locked: true as const }),
+    });
+  }
+  if (isTop) options.push({ id: 'rest', preview: { knowledge: 1 } });
+  const topDefault = player.cash >= COURSE_PRICE ? 'course' : 'rest';
+  ask(ctx, player, 'CAREER_TILE', options, isTop ? topDefault : 'promote');
+}
+
+function changeFields(player: Player): FieldId[] {
+  return ['DIRECT', ...player.degrees];
+}
+
+export function decideCareerTile(ctx: Context, player: Player, optionId: string): void {
+  switch (optionId) {
+    case 'promote':
+      addStyle(ctx, player, 'WORK');
+      if (spin(ctx, player, 'PROMOTION') >= PROMOTION_ROLL) promote(ctx, player);
+      else change(ctx, player, { knowledge: 1 }, 'career');
+      return;
+    case 'change': {
+      const level = Math.max(1, (player.career?.level ?? 1) - 1);
+      return offerCareers(ctx, player, changeFields(player), level, 'CHANGE', true);
+    }
+    case 'course':
+      return change(ctx, player, { cash: -COURSE_PRICE, knowledge: 3 }, 'course');
+    case 'business':
+      player.hasBusiness = true;
+      milestone(ctx, player, 'BUSINESS', player.career?.careerId ?? null);
+      return change(ctx, player, { cash: -BUSINESS_PRICE }, 'business');
+    default:
+      return change(ctx, player, { knowledge: 1 }, 'career');
+  }
+}
+
+// ---- Rodina ----
+
+function familyTile(ctx: Context, player: Player): void {
+  if (player.children + player.pets >= MAX_PASSENGERS) {
+    change(ctx, player, { happiness: 2 }, 'fullCar');
+    return;
+  }
+  ask(
+    ctx,
+    player,
+    'FAMILY',
+    [
+      { id: 'child', preview: { happiness: 3 } },
+      { id: 'pet', preview: { cash: -PET_PRICE, happiness: 2 } },
+      { id: 'no' },
+    ],
+    'pet',
+  );
+}
+
+export function decideFamily(ctx: Context, player: Player, optionId: string): void {
+  if (optionId === 'no') return;
+  addStyle(ctx, player, 'SOCIAL');
+  if (optionId === 'pet') {
+    player.pets += 1;
+    ctx.events.push({ type: 'PASSENGER_ADDED', playerId: player.id, passenger: 'PET' });
+    milestone(ctx, player, 'PET', null);
+    change(ctx, player, { cash: -PET_PRICE, happiness: 2 }, 'family');
+    return success(ctx, player);
+  }
+  const hasRoomForTwo = player.children + player.pets + 2 <= MAX_PASSENGERS;
+  const count = spin(ctx, player, 'CHILD') === 10 && hasRoomForTwo ? 2 : 1;
+  for (let i = 0; i < count; i++) {
+    player.children += 1;
+    ctx.events.push({ type: 'PASSENGER_ADDED', playerId: player.id, passenger: 'CHILD' });
+  }
+  milestone(ctx, player, count === 2 ? 'TWINS' : 'CHILD', null);
+  change(ctx, player, { happiness: 3 * count }, 'family');
+  ctx.state.gifts.push({
+    toId: player.id,
+    amount: BABY_GIFT[ctx.state.config.mode],
+    from: 'RIVALS',
+  });
+  success(ctx, player);
+}
+
+// ---- Výdaje a loterie ----
+
+function expenseTile(ctx: Context, player: Player): void {
+  if (ctx.state.trend?.id === 'TAX_HOLIDAY') {
+    ctx.events.push({ type: 'EXPENSE_WAIVED', playerId: player.id });
+    return;
+  }
+  const { expenses } = ctx.content;
+  const card = expenses[nextInt(ctx.state.rng, seatStream(player), expenses.length)];
+  if (!card) return;
+  let amount =
+    card.fixed +
+    pct(salaryOf(ctx.content, player), card.salaryPercent) +
+    card.perChild * player.children;
+  if (player.perk === 'SAVER') amount = pct(amount, 75);
+  if (careerOf(ctx.content, player)?.bonus === 'EXPENSE_HALF') amount = pct(amount, 50);
+  ctx.events.push({ type: 'EXPENSE_DRAWN', playerId: player.id, expenseId: card.id, amount });
+  change(ctx, player, { cash: -amount }, 'expense');
+}
+
+function lotteryTile(ctx: Context, player: Player): void {
+  const existing = ctx.state.interactions.find((interaction) => interaction.kind === 'LOTTERY');
+  if (existing?.kind === 'LOTTERY') {
+    existing.landedIds.push(player.id);
+    return;
+  }
+  ctx.state.interactions.push({
+    kind: 'LOTTERY',
+    ownerId: player.id,
+    landedIds: [player.id],
+    picks: {},
+  });
+}
+
+// ---- Zastávky ----
+
+function stopTile(ctx: Context, player: Player): void {
+  const node = nodeAt(ctx, player);
+  switch (node.stop) {
+    case 'GRADUATION':
+      return graduate(ctx, player);
+    case 'WEDDING':
+      return ask(
+        ctx,
+        player,
+        'WEDDING',
+        [
+          {
+            id: 'yes',
+            params: { gift: WEDDING_GIFT[ctx.state.config.mode] * (ctx.state.players.length - 1) },
+            preview: { cash: -WEDDING_PRICE, happiness: 4 },
+          },
+          { id: 'no', preview: { cash: 40, knowledge: 2, tokens: 1 } },
+        ],
+        'no',
+      );
+    case 'ROUTE':
+      return ask(ctx, player, 'ROUTE', [{ id: 'FAMILY' }, { id: 'URBAN' }], 'URBAN');
+    case 'LEARNING': {
+      const options: DecisionOption[] = [{ id: 'work', preview: { cash: 40, knowledge: 2 } }];
+      if (missingDegrees(player).length > 0) {
+        options.unshift({ id: 'study', preview: { cash: -LATE_TUITION } });
+      }
+      return ask(ctx, player, 'LEARNING', options, 'work');
+    }
+    case 'RETIREMENT':
+      return arrive(ctx, player);
+    default:
+      return;
+  }
+}
+
+function graduate(ctx: Context, player: Player): void {
+  const field = player.studying ?? 'COURSE';
+  const segment = nodeAt(ctx, player).segment;
+  if (!player.degrees.includes(field)) player.degrees.push(field);
+  player.studying = null;
+  ctx.events.push({ type: 'GRADUATED', playerId: player.id, field });
+  milestone(ctx, player, 'DEGREE', field);
+  const knowledge = segment === 'COURSE' ? 4 : segment === 'UNI' ? 5 : 6;
+  change(ctx, player, { knowledge }, 'graduation');
+  success(ctx, player);
+  if (segment === 'COURSE') return offerCareers(ctx, player, ['COURSE'], 2, 'COURSE', false);
+  if (segment === 'UNI') return offerCareers(ctx, player, [field], 1, 'DEGREE', false);
+  const level = Math.max(1, (player.career?.level ?? 1) - 1);
+  offerCareers(ctx, player, [field], level, 'STUDY', player.career !== null);
+}
+
+export function decideWedding(ctx: Context, player: Player, optionId: string): void {
+  if (optionId === 'no') {
+    milestone(ctx, player, 'SINGLE', null);
+    return change(ctx, player, { cash: 40, knowledge: 2, tokens: 1 }, 'single');
+  }
+  player.partner = true;
+  ctx.events.push({ type: 'PASSENGER_ADDED', playerId: player.id, passenger: 'PARTNER' });
+  milestone(ctx, player, 'WEDDING', null);
+  change(ctx, player, { cash: -WEDDING_PRICE, happiness: 4 }, 'wedding');
+  ctx.state.gifts.push({
+    toId: player.id,
+    amount: WEDDING_GIFT[ctx.state.config.mode],
+    from: 'RIVALS',
+  });
+  success(ctx, player);
+}
+
+export function decideRoute(player: Player, optionId: string): void {
+  player.nextNode = nodeId(optionId === 'FAMILY' ? 'FAMILY' : 'URBAN', 0);
+}
+
+export function decideLearning(ctx: Context, player: Player, optionId: string): void {
+  if (optionId === 'work') {
+    player.nextNode = nodeId('WORK', 0);
+    return change(ctx, player, { cash: 40, knowledge: 2 }, 'work');
+  }
+  player.nextNode = nodeId('STUDY', 0);
+  addStyle(ctx, player, 'ADVENTURE');
+  milestone(ctx, player, 'LATE_STUDY', null);
+  change(ctx, player, { cash: -LATE_TUITION }, 'tuition');
+  const fields = missingDegrees(player);
+  ask(
+    ctx,
+    player,
+    'FIELD',
+    fields.map((field) => ({ id: field, params: { field } })),
+    fields[0] as string,
+    { reason: 'LATE_FIELD' },
+  );
+}

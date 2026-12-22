@@ -1,0 +1,42 @@
+import * as fc from 'fast-check';
+import { expect, test } from 'vitest';
+import type { Decision } from '../src/index.ts';
+import { newGame, playOut } from './helpers.ts';
+
+test('hotovost nikdy záporná, H a K neklesají, profese v komorní hře unikátní', () => {
+  fc.assert(
+    fc.property(fc.string({ maxLength: 12 }), fc.integer({ min: 2, max: 8 }), (seed, n) => {
+      const start = newGame(n, seed);
+      let previous = start.state.players;
+      playOut(start, seed, (state) => {
+        state.players.forEach((player, i) => {
+          expect(player.cash).toBeGreaterThanOrEqual(0);
+          expect(player.happiness).toBeGreaterThanOrEqual(previous[i]?.happiness ?? 0);
+          expect(player.knowledge).toBeGreaterThanOrEqual(previous[i]?.knowledge ?? 0);
+          expect(player.tokens).toBeLessThanOrEqual(6);
+          expect(player.children + player.pets).toBeLessThanOrEqual(6);
+        });
+        if (n <= 4) {
+          const jobs = state.players.flatMap((p) => (p.career ? [p.career.careerId] : []));
+          expect(new Set(jobs).size).toBe(jobs.length);
+        }
+        previous = state.players;
+      });
+    }),
+    { numRuns: 25 },
+  );
+}, 60_000);
+
+test('pořadí doručení souběžných akcí nemění výsledek', () => {
+  for (let i = 0; i < 12; i++) {
+    const seed = `pořadí${i}`;
+    const plain = playOut(newGame(6, seed), seed).state;
+    const reversed = playOut(
+      newGame(6, seed),
+      seed,
+      undefined,
+      (state) => state.pending.at(-1) as Decision,
+    ).state;
+    expect(reversed).toEqual(plain);
+  }
+});

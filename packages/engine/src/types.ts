@@ -1,0 +1,546 @@
+export type PlayerId = string;
+export type NodeId = string;
+/** Celé číslo v tisících: 50 znamená 50K. */
+export type Thousands = number;
+
+export type NodeType =
+  'START' | 'PAYDAY' | 'ACTION' | 'HOUSE' | 'CAREER' | 'FAMILY' | 'LOTTERY' | 'EXPENSE' | 'STOP';
+export type StopKind = 'GRADUATION' | 'WEDDING' | 'ROUTE' | 'LEARNING' | 'RETIREMENT';
+export type SegmentId =
+  | 'JOB'
+  | 'COURSE'
+  | 'UNI'
+  | 'CITY1'
+  | 'CITY2'
+  | 'FAMILY'
+  | 'URBAN'
+  | 'MID'
+  | 'STUDY'
+  | 'WORK'
+  | 'COUNTRY'
+  | 'COAST';
+
+export interface BoardNode {
+  id: NodeId;
+  segment: SegmentId | 'START';
+  type: NodeType;
+  stop: StopKind | null;
+  bonusKnowledge: number;
+  isJunction: boolean;
+  /** Prázdné = konec trasy, dvě a víc = rozhoduje volba na zastávce. */
+  next: readonly NodeId[];
+}
+
+export interface Board {
+  nodes: Readonly<Record<NodeId, BoardNode>>;
+  order: readonly NodeId[];
+  start: NodeId;
+}
+
+export type FieldId = 'DIRECT' | 'COURSE' | 'MED' | 'TECH' | 'ECON' | 'ART' | 'SCI';
+export type StyleTag = 'SAVER' | 'WORK' | 'ADVENTURE' | 'SOCIAL';
+export type WorkMode = 'FULL' | 'FLEX_HAPPINESS' | 'FLEX_TOKEN';
+export type Renovation = 'SOLAR' | 'GARDEN' | 'LIBRARY';
+export type VehicleKind = 'ev' | 'wagon' | 'van' | 'coupe' | 'scooter';
+export type PlayerColor =
+  'red' | 'blue' | 'yellow' | 'green' | 'purple' | 'orange' | 'teal' | 'pink';
+export type TrendId = 'HOUSING_BOOM' | 'TECH_LEAP' | 'WELLNESS_YEAR' | 'TAX_HOLIDAY' | 'INFLATION';
+export type BotLevel = 'EASY' | 'NORMAL' | 'HARD';
+export type Control = 'HUMAN' | 'BOT';
+export type CareerBonus =
+  | 'NONE'
+  | 'PAYDAY_H'
+  | 'PAYDAY_K'
+  | 'PROMO_H'
+  | 'PROMO_K'
+  | 'TOKEN_3'
+  | 'VOLATILE'
+  | 'EXPENSE_HALF'
+  | 'HOUSE_10';
+export type District =
+  'campus' | 'center' | 'finance' | 'suburb' | 'techpark' | 'countryside' | 'coast';
+export type DreamId =
+  | 'magnate'
+  | 'threejobs'
+  | 'bigfamily'
+  | 'twodegrees'
+  | 'debtfree'
+  | 'top'
+  | 'flexlife'
+  | 'zoo'
+  | 'networker'
+  | 'million'
+  | 'polymath'
+  | 'fullhouse'
+  | 'early'
+  | 'collector';
+
+export interface Effect {
+  cash?: Thousands;
+  happiness?: number;
+  knowledge?: number;
+  tokens?: number;
+}
+
+// ---- Obsah hry (data z packages/content) ----
+
+export interface CareerDef {
+  id: string;
+  field: FieldId;
+  base: Thousands;
+  step: Thousands;
+  bonus: CareerBonus;
+}
+
+export interface CardOption {
+  effect: Effect;
+  style: StyleTag;
+  leisure: boolean;
+}
+
+export type Card =
+  | { kind: 'CHOICE'; id: string; options: readonly [CardOption, CardOption] }
+  | { kind: 'PROJECT'; id: string; cost: Thousands; reward: Effect }
+  | { kind: 'HOBBY'; id: string }
+  | { kind: 'TEASE'; id: string; effect: 'COFFEE' | 'SHORTCUT' | 'BILL' };
+
+export interface ExpenseDef {
+  id: string;
+  fixed: Thousands;
+  salaryPercent: number;
+  perChild: Thousands;
+}
+
+export interface HouseDef {
+  id: string;
+  district: District;
+  price: Thousands;
+  happiness: number;
+  knowledge: number;
+}
+
+export interface HobbyDef {
+  id: string;
+  effect: Effect;
+  everyPayday: boolean;
+}
+
+export interface DreamDef {
+  id: DreamId;
+  points: number;
+}
+
+export interface SegmentDef {
+  id: SegmentId;
+  /** Kódy políček z RULES.md kap. 3 oddělené mezerou. */
+  tiles: string;
+  turboTiles?: string;
+  next: readonly SegmentId[];
+}
+
+export interface Content {
+  segments: readonly SegmentDef[];
+  tuition: Readonly<Record<FieldId, Thousands>>;
+  careers: readonly CareerDef[];
+  cards: readonly Card[];
+  teaseCards: readonly Card[];
+  expenses: readonly ExpenseDef[];
+  houses: readonly HouseDef[];
+  hobbies: readonly HobbyDef[];
+  dreams: readonly DreamDef[];
+}
+
+// ---- Stav hry ----
+
+export interface Loan {
+  takenAtRound: number;
+}
+
+export interface OwnedHouse {
+  houseId: string;
+  paidPrice: Thousands;
+  boughtAtRound: number;
+  renovation: Renovation | null;
+}
+
+export interface CareerState {
+  careerId: string;
+  level: number;
+}
+
+export type RetirementStyle = 'RESORT' | 'VILLA';
+
+export interface RetirementState {
+  round: number;
+  /** null = vynucený odchod v Závěrečné rovince. */
+  rank: number | null;
+  style: RetirementStyle | null;
+  menteeId: PlayerId | null;
+  /** Mentor už za tohoto svěřence bod dostal. */
+  menteeRewarded: boolean;
+}
+
+export interface Player {
+  id: PlayerId;
+  seat: number;
+  name: string;
+  color: PlayerColor;
+  vehicle: VehicleKind;
+  control: Control;
+  botLevel: BotLevel;
+
+  cash: Thousands;
+  happiness: number;
+  knowledge: number;
+  tokens: number;
+  loans: Loan[];
+  everLoan: boolean;
+
+  position: NodeId;
+  /** Určeno volbou na zastávce. */
+  nextNode: NodeId | null;
+  studying: FieldId | null;
+  degrees: FieldId[];
+  career: CareerState | null;
+  careersHeld: string[];
+  workMode: WorkMode;
+  paydays: number;
+  flexPaydays: number;
+
+  partner: boolean;
+  children: number;
+  pets: number;
+  houses: OwnedHouse[];
+  hobbyId: string | null;
+  hasBusiness: boolean;
+  projectsDone: number;
+
+  stylePoints: Record<StyleTag, number>;
+  perk: StyleTag | null;
+  dream: { offered: DreamId[]; chosen: DreamId | null };
+
+  lastMeetingRound: number | null;
+  retirement: RetirementState | null;
+}
+
+export type Phase = 'SETUP' | 'PREP' | 'RESOLVE' | 'INTERACT' | 'FORCED_RETIREMENT' | 'FINISHED';
+
+export interface HouseRules {
+  turbo: boolean;
+  hardEconomy: boolean;
+  chaos: boolean;
+  teasing: boolean;
+}
+
+export interface GameOptions {
+  teams: boolean;
+  houseRules: HouseRules;
+}
+
+export interface GameConfig extends GameOptions {
+  mode: 'INTIMATE' | 'PARTY';
+}
+
+export interface SpinState {
+  rolled: number;
+  adjusted: number;
+}
+
+export type RngStream = 'world' | `seat:${number}`;
+export type RngState = Record<string, [number, number, number, number]>;
+
+export type Interaction =
+  | { kind: 'TEASE'; ownerId: PlayerId; targetId: PlayerId; cardId: string }
+  | { kind: 'PROJECT'; ownerId: PlayerId; guestId: PlayerId; cardId: string; accepted: boolean }
+  | {
+      kind: 'HOUSE_SALE';
+      ownerId: PlayerId;
+      houseId: string;
+      price: Thousands;
+      bidders: PlayerId[];
+    }
+  | { kind: 'LOTTERY'; ownerId: PlayerId; landedIds: PlayerId[]; picks: Record<PlayerId, number[]> }
+  | {
+      kind: 'MEETING';
+      ownerId: PlayerId;
+      nodeId: NodeId;
+      playerIds: PlayerId[];
+      agreed: PlayerId[];
+    };
+
+export type MilestoneType =
+  | 'CAREER'
+  | 'PROMOTED'
+  | 'DEGREE'
+  | 'WEDDING'
+  | 'SINGLE'
+  | 'CHILD'
+  | 'TWINS'
+  | 'PET'
+  | 'HOUSE'
+  | 'HOUSE_SOLD'
+  | 'BUSINESS'
+  | 'HOBBY'
+  | 'PROJECT'
+  | 'LOTTERY'
+  | 'LOAN'
+  | 'PERK'
+  | 'LATE_STUDY'
+  | 'WINDFALL'
+  | 'RETIRED';
+
+export interface Milestone {
+  round: number;
+  playerId: PlayerId;
+  type: MilestoneType;
+  /** Id obsahu, ke kterému se záznam váže (profese, dům, koníček...). */
+  ref: string | null;
+}
+
+export interface GameState {
+  schemaVersion: 1;
+  config: GameConfig;
+  phase: Phase;
+  /** V přípravě: false = sny a cesty, true = první profese. */
+  setupCareers: boolean;
+  round: number;
+  players: Player[];
+  batch: PlayerId[];
+  batchQueue: PlayerId[][];
+  spins: Record<PlayerId, SpinState>;
+  pending: Decision[];
+  decisionSeq: Record<PlayerId, number>;
+  /** Dary se vyplatí až při uzavření fáze, aby nezáleželo na pořadí kliknutí. */
+  gifts: { toId: PlayerId; amount: Thousands; from: 'RIVALS' | 'BANK' }[];
+  interactions: Interaction[];
+  currentInteraction: Interaction | null;
+  meetingsQueued: boolean;
+  arrivedIds: PlayerId[];
+  trend: { id: TrendId; endsAfterRound: number } | null;
+  nextTrendRound: number;
+  lastTrend: TrendId | null;
+  actionDeck: { draw: string[]; discard: string[] };
+  finalStretch: { roundsLeft: number } | null;
+  milestones: Milestone[];
+  result: FinalResult | null;
+  rng: RngState;
+}
+
+// ---- Rozhodnutí a akce ----
+
+export type DecisionKind =
+  | 'DREAM'
+  | 'START_PATH'
+  | 'FIELD'
+  | 'CAREER_OFFER'
+  | 'PREP'
+  | 'ADJUST'
+  | 'CARD_CHOICE'
+  | 'PROJECT_INVITE'
+  | 'PROJECT_REPLY'
+  | 'HOBBY_OFFER'
+  | 'HOBBY_SWAP'
+  | 'HOUSE'
+  | 'HOUSE_BID'
+  | 'CAREER_TILE'
+  | 'FAMILY'
+  | 'LOTTERY'
+  | 'WEDDING'
+  | 'ROUTE'
+  | 'LEARNING'
+  | 'RETIREMENT_STYLE'
+  | 'MENTEE'
+  | 'TEASE_TARGET';
+
+export type CareerOfferReason = 'START' | 'COURSE' | 'DEGREE' | 'STUDY' | 'CHANGE';
+
+/** Souvislosti rozhodnutí pro rozhraní i pro pokračování v enginu. */
+export interface DecisionData {
+  cardId?: string;
+  reason?: CareerOfferReason | 'START_FIELD' | 'LATE_FIELD';
+  level?: number;
+  offers?: string[];
+  bought?: string;
+  selling?: string;
+  houseId?: string;
+  fromId?: PlayerId;
+  price?: Thousands;
+  rolled?: number;
+  picks?: number[];
+}
+
+export interface DecisionOption {
+  id: string;
+  /** Hodnoty pro text volby: id profese, domu, hráče, částky. */
+  params?: Record<string, string | number>;
+  /** Jistý výsledek volby; náhodné výsledky tu nejsou. */
+  preview?: Effect;
+  /** Volba je vidět, ale hráč na ni nemá. */
+  locked?: true;
+}
+
+export interface Decision {
+  id: string;
+  playerId: PlayerId;
+  kind: DecisionKind;
+  options: DecisionOption[];
+  defaultOptionId: string;
+  secret: boolean;
+  data: DecisionData;
+}
+
+export type Action =
+  | { type: 'DECIDE'; playerId: PlayerId; decisionId: string; optionId: string }
+  | { type: 'TIMEOUT'; decisionId: string }
+  | { type: 'SET_CONTROL'; playerId: PlayerId; control: Control };
+
+// ---- Události ----
+
+export type SpinPurpose = 'MOVE' | 'PROMOTION' | 'CHILD' | 'RETIREMENT' | 'BILL';
+export type Reason =
+  | 'payday'
+  | 'promotion'
+  | 'topLevel'
+  | 'studentBonus'
+  | 'tuition'
+  | 'startJob'
+  | 'graduation'
+  | 'tile'
+  | 'card'
+  | 'project'
+  | 'projectDeclined'
+  | 'hobby'
+  | 'house'
+  | 'houseSale'
+  | 'renovation'
+  | 'career'
+  | 'course'
+  | 'business'
+  | 'family'
+  | 'fullCar'
+  | 'gift'
+  | 'lottery'
+  | 'lotteryExact'
+  | 'expense'
+  | 'wedding'
+  | 'single'
+  | 'work'
+  | 'meeting'
+  | 'mentee'
+  | 'mentor'
+  | 'retirement'
+  | 'retirementSpin'
+  | 'loanRepay'
+  | 'token'
+  | 'adventure'
+  | 'techLeap'
+  | 'tease';
+
+export type GameEvent =
+  | { type: 'ROUND_STARTED'; round: number }
+  | { type: 'TURN_STARTED'; playerIds: PlayerId[] }
+  | { type: 'TREND_STARTED'; trend: TrendId }
+  | { type: 'TREND_ENDED'; trend: TrendId }
+  | { type: 'SPUN'; playerId: PlayerId; value: number; purpose: SpinPurpose }
+  | { type: 'SPIN_ADJUSTED'; playerId: PlayerId; value: number }
+  | { type: 'MOVED'; playerId: PlayerId; path: NodeId[] }
+  | { type: 'CHANGED'; playerId: PlayerId; effect: Effect; reason: Reason; atNode?: NodeId }
+  | { type: 'LOAN_TAKEN'; playerId: PlayerId; count: number }
+  | { type: 'LOAN_REPAID'; playerId: PlayerId; count: number }
+  | { type: 'CARD_DRAWN'; playerId: PlayerId; cardId: string }
+  | { type: 'EXPENSE_DRAWN'; playerId: PlayerId; expenseId: string; amount: Thousands }
+  | { type: 'EXPENSE_WAIVED'; playerId: PlayerId }
+  | { type: 'PROMOTED'; playerId: PlayerId; level: number }
+  | { type: 'CAREER_SET'; playerId: PlayerId; careerId: string; level: number }
+  | { type: 'GRADUATED'; playerId: PlayerId; field: FieldId }
+  | { type: 'HOUSE_BOUGHT'; playerId: PlayerId; houseId: string; price: Thousands }
+  | {
+      type: 'HOUSE_SOLD';
+      playerId: PlayerId;
+      houseId: string;
+      price: Thousands;
+      buyerId: PlayerId | null;
+    }
+  | { type: 'HOUSE_RENOVATED'; playerId: PlayerId; houseId: string; renovation: Renovation }
+  | { type: 'PASSENGER_ADDED'; playerId: PlayerId; passenger: 'PARTNER' | 'CHILD' | 'PET' }
+  | { type: 'HOBBY_SET'; playerId: PlayerId; hobbyId: string }
+  | { type: 'PROJECT_DONE'; ownerId: PlayerId; guestId: PlayerId; cardId: string }
+  | { type: 'PROJECT_DECLINED'; ownerId: PlayerId; guestId: PlayerId; cardId: string }
+  | { type: 'TEASED'; ownerId: PlayerId; targetId: PlayerId; cardId: string }
+  | { type: 'PERK_UNLOCKED'; playerId: PlayerId; perk: StyleTag }
+  | {
+      type: 'LOTTERY_DRAWN';
+      numbers: number[];
+      picks: Record<PlayerId, number[]>;
+      winners: { playerId: PlayerId; amount: Thousands }[];
+    }
+  | {
+      type: 'MET';
+      playerIds: PlayerId[];
+      nodeId: NodeId;
+      outcome: 'COFFEE' | 'REFERRAL' | 'INSPIRATION';
+    }
+  | { type: 'RETIRED'; playerId: PlayerId; rank: number | null }
+  | { type: 'FINAL_STRETCH_STARTED' }
+  | { type: 'GAME_FINISHED' };
+
+export type Pillar = 'WEALTH' | 'HAPPINESS' | 'KNOWLEDGE';
+
+export interface PlayerResult {
+  netWorth: Thousands;
+  wealthPoints: number;
+  happiness: number;
+  knowledge: number;
+  awards: { pillar: Pillar; points: number }[];
+  dreamId: DreamId;
+  dreamDone: boolean;
+  dreamPoints: number;
+  total: number;
+}
+
+export interface FinalResult {
+  players: Record<PlayerId, PlayerResult>;
+  /** Od nejlepšího; v týmovém módu po dvojicích. */
+  ranking: PlayerId[];
+  winners: PlayerId[];
+}
+
+// ---- Pohled pro klienta ----
+
+export interface PlayerView extends Omit<Player, 'dream'> {
+  dream: Player['dream'] | null;
+}
+
+/** Cizí tajné rozhodnutí: víme jen, že hráč vybírá. */
+export interface HiddenDecision {
+  id: string;
+  playerId: PlayerId;
+  kind: DecisionKind;
+  hidden: true;
+}
+
+export type DecisionView = (Decision & { hidden?: never }) | HiddenDecision;
+
+export interface GameView
+  extends Omit<GameState, 'rng' | 'actionDeck' | 'players' | 'pending' | 'decisionSeq'> {
+  players: PlayerView[];
+  pending: DecisionView[];
+}
+
+export interface SeatInput {
+  name: string;
+  color: PlayerColor;
+  vehicle: VehicleKind;
+  control: Control;
+  botLevel?: BotLevel;
+}
+
+export interface Step {
+  state: GameState;
+  events: GameEvent[];
+}
+
+export type RuleError =
+  'STALE_DECISION' | 'ILLEGAL_OPTION' | 'NOT_YOUR_DECISION' | 'UNKNOWN_PLAYER' | 'GAME_FINISHED';
+
+export type Result<T, E> = { ok: true; value: T } | { ok: false; error: E };

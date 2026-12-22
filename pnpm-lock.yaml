@@ -263,7 +263,11 @@ importers:
         specifier: workspace:*
         version: link:../engine
 
-  packages/engine: {}
+  packages/engine:
+    devDependencies:
+      '@paths/content':
+        specifier: workspace:*
+        version: link:../content
 
   packages/protocol:
     dependencies:

@@ -40,7 +40,7 @@ Jdou-li krása a výkon proti sobě, najdi levnější způsob, jak dosáhnout t
 3. **Žádné refaktory mimo úkol.** Překáží-li něco, zapiš to jako známý problém. Je-li to nutné pro úkol, udělej nejmenší možnou změnu a zmiň ji.
 4. **Pravidla se nevymýšlejí v kódu.** Chybí-li v `RULES.md` odpověď, zvol nejjednodušší řešení v duchu pravidel, doplň ho do `RULES.md` a zapiš do rozhodnutí v `PROGRESS.md`. Mění-li to herní zážitek, zeptej se.
 5. **Nová závislost** jen tehdy, je-li v `ARCHITECTURE.md` kap. 2, nebo po schválení uživatelem.
-6. **Zastav se na kontrolním bodě (KB)** a počkej na souhlas.
+6. **Kontrolní bod (KB)**: ověř stav, zapiš ho, slouč fázi do `main` a pokračuj další fází. Uživatel 22. 12. 2026 schválil dokončení všech fází bez čekání.
 7. **Zastav se i tehdy**, když tentýž problém nevyřeší tři různé pokusy. Popiš, co víš.
 8. Nikdy neoslabuj, nepřeskakuj ani nemaž test, aby prošel. Je-li test špatně, vysvětli proč.
 

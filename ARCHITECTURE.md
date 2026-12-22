@@ -53,14 +53,14 @@ paths-of-our-lives/
   packages/
     engine/                      čistá logika, nulové běhové závislosti
       src/
-        types/                   GameState, Player, Action, GameEvent
-        rng.ts  money.ts  loans.ts
-        board/                   stavba grafu, pohyb, náhled cílů
-        phases/                  jeden soubor na fázi automatu
-        tiles/                   jeden soubor na typ políčka
-        scoring/                 vyúčtování, sny, ocenění
+        types.ts  constants.ts   typy a čísla z RULES.md
+        rng.ts  money.ts  context.ts
+        board.ts                 graf políček a pohyb
+        machine.ts               automat fází
+        setup, payday, careers, houses, tiles, interactions, retirement
+        dreams.ts  scoring.ts    sny a vyúčtování
         view.ts                  viewFor(): skrytí tajných údajů
-        bots/                    rozhodování botů nad GameView
+        bots.ts                  rozhodování botů nad GameView
         index.ts                 jediný veřejný vstup
       test/
     content/                     data z RULES.md: profese, domy, karty, sny, úseky mapy
@@ -83,326 +83,36 @@ paths-of-our-lives/
     screenshots/                 Playwright scénáře a výstup shots/
 ```
 
-**Povolené závislosti:** `content -> engine (jen typy)`, `protocol -> engine (jen typy)`, `server -> engine, content, protocol`, `web -> engine, content, protocol`. Engine nezávisí na ničem; obsah dostává parametrem. Biome hlídá zakázané importy, zvlášť `three` a `react` mimo `apps/web`.
+**Povolené závislosti:** `content -> engine (jen typy)`, testy enginu smějí číst `content`, `protocol -> engine (jen typy)`, `server -> engine, content, protocol`, `web -> engine, content, protocol`. Engine nezávisí na ničem; obsah dostává parametrem. Biome hlídá zakázané importy, zvlášť `three` a `react` mimo `apps/web`.
 
 ## 4. Datové modely
 
-Zkrácené, ale závazné. Přesný význam hodnot určuje `RULES.md`.
+Typy jsou na jednom místě v `packages/engine/src/types.ts` a tento dokument je neopisuje. Význam hodnot určuje `RULES.md`. Závazné zásady:
 
-```ts
-export type PlayerId = string & { readonly __brand: 'PlayerId' };
-export type NodeId = string; // "CITY1:04"
-export type Thousands = number; // celé číslo, 50 = 50K
+| Typ                 | K čemu je                                                                                                                                                                     |
+| :------------------ | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Content`           | všechna data hry z `packages/content`; engine je dostává parametrem                                                                                                          |
+| `Board`             | graf políček; id má tvar `CITY1:04`. Engine nezná souřadnice, polohu drží `apps/web/src/scene/road/layout.ts`                                                                 |
+| `GameState`         | celý stav partie jako čistý JSON: žádné třídy, `Map`, `Date` ani funkce. Jde uložit, poslat i porovnat                                                                       |
+| `Decision`          | jediný způsob, jak se hráče na něco zeptat. UI, boti i časovače pracují jen s ním                                                                                            |
+| `DecisionOption`    | `params` jsou hodnoty pro text, `preview` jistý výsledek, `locked` volba, na kterou hráč nemá                                                                                |
+| `Action`            | `DECIDE` od hráče; `TIMEOUT` a `SET_CONTROL` jen od serveru                                                                                                                  |
+| `GameEvent`         | co se stalo, v pořadí, v jakém se to má ukázat                                                                                                                               |
+| `Milestone`         | významné okamžiky života; ze `state.milestones` vzniká časová osa v závěru                                                                                                   |
+| `GameView`          | stav bez `rng` a `actionDeck`; `dream` cizích hráčů je `null`, z cizího tajného rozhodnutí zbývá `HiddenDecision`                                                            |
 
-export type NodeType =
-  'START' | 'PAYDAY' | 'ACTION' | 'HOUSE' | 'CAREER' | 'FAMILY' | 'LOTTERY' | 'EXPENSE' | 'STOP';
-export type StopKind = 'GRADUATION' | 'WEDDING' | 'ROUTE' | 'LEARNING' | 'RETIREMENT';
-export type SegmentId =
-  | 'JOB'
-  | 'COURSE'
-  | 'UNI'
-  | 'CITY1'
-  | 'CITY2'
-  | 'FAMILY'
-  | 'URBAN'
-  | 'MID'
-  | 'STUDY'
-  | 'WORK'
-  | 'COUNTRY'
-  | 'COAST';
-
-export interface BoardNode {
-  id: NodeId;
-  segment: SegmentId | 'START';
-  type: NodeType;
-  stop?: StopKind;
-  bonusKnowledge?: 1 | 2;
-  isJunction: boolean;
-  next: readonly NodeId[]; // prázdné = konec, 2 a víc = volba na zastávce
-}
-
-export interface Board {
-  nodes: Readonly<Record<NodeId, BoardNode>>;
-  start: NodeId;
-}
-```
-
-Engine nezná souřadnice. Polohu políček drží `apps/web/src/scene/road/layout.ts` podle `NodeId`.
-
-```ts
-export type FieldId = 'DIRECT' | 'COURSE' | 'MED' | 'TECH' | 'ECON' | 'ART' | 'SCI';
-export type StyleTag = 'SAVER' | 'WORK' | 'ADVENTURE' | 'SOCIAL';
-export type WorkMode = 'FULL' | 'FLEX_HAPPINESS' | 'FLEX_TOKEN';
-export type Renovation = 'SOLAR' | 'GARDEN' | 'LIBRARY';
-
-export interface Loan {
-  takenAtRound: number;
-}
-export interface OwnedHouse {
-  houseId: string;
-  paidPrice: Thousands;
-  boughtAtRound: number;
-  renovation: Renovation | null;
-}
-
-export interface Player {
-  id: PlayerId;
-  seat: number;
-  name: string;
-  color: PlayerColor;
-  vehicle: VehicleKind;
-  control: 'HUMAN' | 'BOT';
-
-  cash: Thousands;
-  happiness: number;
-  knowledge: number;
-  tokens: number;
-  loans: Loan[];
-  everLoan: boolean;
-
-  position: NodeId;
-  nextNode: NodeId | null; // určeno volbou na zastávce
-  studying: FieldId | null;
-  degrees: FieldId[]; // dokončené obory včetně COURSE
-  career: { careerId: string; level: 1 | 2 | 3 | 4 | 5 | 6 } | null;
-  careersHeld: string[];
-  workMode: WorkMode;
-  paydays: number;
-  flexPaydays: number;
-
-  partner: boolean;
-  children: number;
-  pets: number;
-  houses: OwnedHouse[];
-  hobbyId: string | null;
-  hasBusiness: boolean;
-  projectsDone: number;
-
-  stylePoints: Record<StyleTag, number>;
-  perk: StyleTag | null;
-  dream: { offered: string[]; chosen: string | null }; // tajné
-
-  lastMeetingRound: number | null;
-  retirement: {
-    round: number;
-    rank: number | null; // null = vynucený odchod v Závěrečné rovince
-    style: 'RESORT' | 'VILLA';
-    menteeId: PlayerId | null;
-  } | null;
-}
-```
-
-```ts
-export type Phase =
-  | 'LOBBY'
-  | 'SETUP'
-  | 'ROUND_START'
-  | 'PREP'
-  | 'SPIN'
-  | 'ADJUST'
-  | 'MOVE'
-  | 'RESOLVE'
-  | 'INTERACT'
-  | 'BATCH_END'
-  | 'ROUND_END'
-  | 'SCORING'
-  | 'FINISHED';
-
-export interface GameConfig {
-  mode: 'INTIMATE' | 'PARTY';
-  teams: boolean;
-  houseRules: { turbo: boolean; hardEconomy: boolean; chaos: boolean; teasing: boolean };
-  timers: 'STANDARD' | 'OFF';
-}
-
-export interface GameState {
-  schemaVersion: 1;
-  config: GameConfig;
-  phase: Phase;
-  round: number;
-  players: Player[]; // podle seat
-  batch: PlayerId[]; // kdo je právě na tahu; párty = všichni
-  batchQueue: PlayerId[][]; // zbylé dávky kola
-  spins: Record<PlayerId, SpinState>;
-  pending: Decision[]; // na co se čeká
-  interactions: Interaction[]; // fronta fáze INTERACT
-  trend: { id: TrendId; endsAfterRound: number } | null;
-  nextTrendRound: number;
-  lastTrend: TrendId | null;
-  actionDeck: { draw: string[]; discard: string[] }; // tajné
-  finalStretch: { roundsLeft: number } | null;
-  result: FinalResult | null;
-  rng: RngState; // tajné
-}
-
-export interface SpinState {
-  rolled: number;
-  adjusted: number;
-  tokenUsed: boolean;
-}
-```
-
-`GameState` je čistý JSON: žádné třídy, `Map`, `Date` ani funkce. Díky tomu jde uložit, poslat i porovnat v testu.
-
-### Karty
-
-```ts
-export interface Effect {
-  cash?: Thousands;
-  happiness?: number;
-  knowledge?: number;
-  tokens?: number;
-}
-
-export type Card =
-  | { kind: 'CHOICE'; id: string; options: readonly [CardOption, CardOption] }
-  | { kind: 'PROJECT'; id: string; cost: Thousands; reward: Effect }
-  | { kind: 'HOBBY'; id: string }
-  | { kind: 'TEASE'; id: string; effect: 'COFFEE' | 'SHORTCUT' | 'BILL' };
-
-export interface CardOption {
-  effect: Effect;
-  style: StyleTag;
-  leisure: boolean;
-}
-```
-
-Texty karet nejsou v datech enginu, ale v `apps/web/src/i18n/cs.ts` a `en.ts` pod klíčem `card.<id>.title`, `.a`, `.b`.
-
-**Jazyky:** hra je česky a anglicky. Čeština je vzor, `en.ts` musí mít přesně stejné klíče, jinak neprojde kontrola typů. Server a engine posílají jen klíče a parametry, nikdy hotové věty, takže každý hráč může mít na mobilu jiný jazyk než televize.
-
-### Rozhodnutí a akce
-
-Vše, na co se hráče ptáme, je `Decision`. UI i boti pracují jen s ním, proto nová karta nepotřebuje nový kód rozhraní, pokud používá existující druh.
-
-```ts
-export interface Decision {
-  id: string; // jednoznačné v partii, chrání před dvojklikem
-  playerId: PlayerId;
-  kind: DecisionKind;
-  options: DecisionOption[]; // jen právě povolené volby
-  defaultOptionId: string; // použije TIMEOUT
-  secret: boolean; // obsah vidí jen playerId
-}
-
-export type DecisionKind =
-  | 'DREAM'
-  | 'START_PATH'
-  | 'FIELD'
-  | 'CAREER_OFFER'
-  | 'PREP'
-  | 'ADJUST'
-  | 'CARD_CHOICE'
-  | 'PROJECT_INVITE'
-  | 'PROJECT_REPLY'
-  | 'HOBBY_OFFER'
-  | 'HOBBY_SWAP'
-  | 'HOUSE'
-  | 'HOUSE_BID'
-  | 'CAREER_TILE'
-  | 'FAMILY'
-  | 'LOTTERY'
-  | 'WEDDING'
-  | 'ROUTE'
-  | 'LEARNING'
-  | 'RETIREMENT_STYLE'
-  | 'MENTEE'
-  | 'TEASE_TARGET';
-
-export interface DecisionOption {
-  id: string;
-  labelKey: string;
-  params?: Record<string, string | number>;
-  preview?: Effect; // co se stane, pokud to není náhodné
-}
-
-export type Action =
-  | { type: 'DECIDE'; playerId: PlayerId; decisionId: string; optionId: string }
-  | { type: 'TIMEOUT'; decisionId: string } // jen server
-  | { type: 'SET_CONTROL'; playerId: PlayerId; control: 'HUMAN' | 'BOT' }; // jen server
-```
-
-Rozhodnutí `PREP` a `HOUSE` se opakují: po dílčí volbě (splátka, renovace) engine nabídne nové `Decision` se zbylými volbami, dokud hráč nezvolí „Roztočit" nebo „Hotovo".
-
-### Události
-
-Události popisují, co se stalo, v pořadí, v jakém se to má ukázat.
-
-```ts
-export type GameEvent =
-  | { type: 'ROUND_STARTED'; round: number }
-  | { type: 'TREND_STARTED' | 'TREND_ENDED'; trend: TrendId }
-  | { type: 'SPUN'; playerId: PlayerId; value: number }
-  | { type: 'SPIN_ADJUSTED'; playerId: PlayerId; value: number }
-  | { type: 'MOVED'; playerId: PlayerId; path: NodeId[] } // včetně počátku
-  | { type: 'CHANGED'; playerId: PlayerId; effect: Effect; reason: ReasonKey; atNode?: NodeId }
-  | { type: 'LOAN_TAKEN' | 'LOAN_REPAID'; playerId: PlayerId; count: number }
-  | { type: 'CARD_DRAWN'; playerId: PlayerId; cardId: string }
-  | { type: 'PROMOTED'; playerId: PlayerId; level: number }
-  | { type: 'CAREER_SET'; playerId: PlayerId; careerId: string; level: number }
-  | { type: 'HOUSE_BOUGHT' | 'HOUSE_SOLD' | 'HOUSE_RENOVATED'; playerId: PlayerId; houseId: string }
-  | { type: 'PASSENGER_ADDED'; playerId: PlayerId; passenger: 'PARTNER' | 'CHILD' | 'PET' }
-  | { type: 'PERK_UNLOCKED'; playerId: PlayerId; perk: StyleTag }
-  | { type: 'LOTTERY_DRAWN'; numbers: number[]; winners: PlayerId[] }
-  | { type: 'MET'; playerIds: PlayerId[]; nodeId: NodeId; outcome: 'COFFEE' | 'REFERRAL' | 'SWAP' }
-  | { type: 'RETIRED'; playerId: PlayerId; rank: number | null }
-  | { type: 'FINAL_STRETCH_STARTED' }
-  | { type: 'GAME_FINISHED'; result: FinalResult };
-```
-
-Časová osa života v závěru vzniká z téhož seznamu událostí, není potřeba samostatná evidence.
-
-### Pomocné typy
-
-```ts
-export type VehicleKind = 'ev' | 'wagon' | 'van' | 'coupe' | 'scooter';
-export type PlayerColor =
-  'red' | 'blue' | 'yellow' | 'green' | 'purple' | 'orange' | 'teal' | 'pink';
-export type TrendId = 'HOUSING_BOOM' | 'TECH_LEAP' | 'WELLNESS_YEAR' | 'TAX_HOLIDAY' | 'INFLATION';
-export type BotLevel = 'EASY' | 'NORMAL' | 'HARD';
-export type ReasonKey = string; // klíč textu, např. "reason.payday"
-export type RngState = Record<'world' | `seat:${number}`, [number, number, number, number]>;
-
-export type Interaction =
-  | { kind: 'PROJECT'; ownerId: PlayerId; guestId: PlayerId; cardId: string }
-  | {
-      kind: 'HOUSE_SALE';
-      sellerId: PlayerId;
-      houseId: string;
-      price: Thousands;
-      bidders: PlayerId[];
-    }
-  | { kind: 'LOTTERY'; landedIds: PlayerId[]; picks: Record<PlayerId, number[]> }
-  | { kind: 'MEETING'; nodeId: NodeId; playerIds: PlayerId[] };
-
-export interface FinalResult {
-  players: Record<
-    PlayerId,
-    {
-      netWorth: Thousands;
-      wealthPoints: number;
-      happiness: number;
-      knowledge: number;
-      awards: { pillar: 'WEALTH' | 'HAPPINESS' | 'KNOWLEDGE'; points: number }[];
-      dreamId: string;
-      dreamDone: boolean;
-      dreamPoints: number;
-      total: number;
-    }
-  >;
-  winners: PlayerId[]; // víc při sdíleném vítězství, dvojice v týmech
-}
-```
-
-`GameView` je `GameState` bez `rng` a `actionDeck`; `dream` cizích hráčů je `null` a u cizích tajných rozhodnutí zbývá jen `playerId` a `kind`. `ServerUpdate` je sjednocení zpráv ze serveru z kapitoly 7.
+- Rozhodnutí `PREP` a `HOUSE` se opakují: po dílčí volbě (splátka, renovace) přijde nové `Decision`, dokud hráč nezvolí „Roztočit" nebo „Hotovo".
+- Hotovost, body a žetony se mění jen funkcí `change` v `context.ts`; ta hlídá půjčky, strop žetonů a trendy.
+- Výplaty mezi hráči (dary) a fronta setkání se vyhodnotí až při uzavření fáze v pevném pořadí. Proto nezáleží na tom, kdo klikl dřív.
+- **Texty** nejsou v datech enginu, ale v `apps/web/src/i18n/cs.ts` a `en.ts`. Čeština je vzor, `en.ts` musí mít stejné klíče, jinak neprojde kontrola typů. Server posílá jen id a parametry, takže každý hráč může mít na mobilu jiný jazyk než televize.
 
 ### Veřejné rozhraní enginu
 
 ```ts
-createGame(content: Content, config: GameConfig, seats: SeatInput[], seed: string): Step
+createGame(content: Content, options: GameOptions, seats: SeatInput[], seed: string): Step
 apply(content: Content, state: GameState, action: Action): Result<Step, RuleError>
 viewFor(state: GameState, viewer: PlayerId | 'TABLE'): GameView
-previewMoves(content: Content, view: GameView, playerId: PlayerId): Record<'-1' | '0' | '+1', NodeId>
+previewMoves(content: Content, view: GameView, playerId: PlayerId, value: number): Record<'-1' | '0' | '+1', NodeId>
 chooseForBot(content: Content, view: GameView, decision: Decision, level: BotLevel, seed: string): string
 
 interface Step { state: GameState; events: GameEvent[] }

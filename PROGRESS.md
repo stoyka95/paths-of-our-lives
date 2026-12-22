@@ -4,16 +4,17 @@ Slouží k návratu do práce po `/clear`. Drž ho krátký: část **Teď** se 
 
 ## Teď
 
-- **Fáze:** 0 dokončená, kontrolní bod KB0. Fáze 1 čeká na souhlas uživatele.
-- **Další úkol:** T1.1 (nová větev `phase-1`)
+- **Fáze:** 2, 3D svět a lokální hra
+- **Další úkol:** T2.1
 - **Rozpracováno:** nic
-- **Stav `pnpm check`:** prochází
-- **Co potřebuje vědět další session:** `packages/engine`, `content` a `protocol` jsou zatím prázdné. Čísla v `RULES.md` prošla jednorázovou simulací mimo repozitář; skutečný nástroj vznikne v T4.10.
+- **Stav `pnpm check`:** prochází, 121 testů
+- **Co potřebuje vědět další session:** engine je hotový včetně celého obsahu z R 14; z úkolů fáze 4 zbývá zobrazení, vyvážení a texty.
 
 ## Přání uživatele
 
 - 2026-12-22: Hra musí být velmi hezká, s hezkou 3D grafikou, vyrovnaná, optimalizovaná, zajímavá a atraktivní. Promítnuto do `CLAUDE.md`, `DESIGN.md`, `ARCHITECTURE.md` kap. 9 a úkolů T2.16 až T2.18.
 - 2026-12-22: Repozitář veřejný, hra česky a anglicky, běh jen v místní síti, složka `paths-of-our-lives`.
+- 2026-12-22: Dokončit všechny fáze bez zastavování; hra má vypadat jako od profesionálního týmu programátorů a grafiků.
 
 ## Otevřené otázky pro uživatele
 
@@ -60,6 +61,12 @@ Ověřeno: které testy a snímky, s výsledkem.
 Odchylky: co je jinak než v zadání a proč; jinak "žádné".
 Dál: co by měl vědět další úkol.
 ```
+
+### 2026-12-22  T1.1 až T1.21  Herní engine
+Hotovo: celá pravidla včetně turba, chaosu, náročnější ekonomiky, škádlivých karet a týmů; boti tří úrovní; obsah vygenerovaný přímo z tabulek v `RULES.md`.
+Ověřeno: 121 testů; partie 2 až 8 botů se dohrají; pořadí souběžných akcí nemění výsledek; těžký bot poráží lehkého ve více než 60 % z 1000 duelů.
+Odchylky: rovnou plný obsah místo startovní sady; fáze `ADJUST` a `SPIN` sloučené do `PREP` (R 4). Fáze 1 je v jednom commitu.
+Dál: T2.1.
 
 ### 2026-12-22  T0.1 až T0.8  Základ projektu
 Hotovo: workspaces, Biome, Vitest, web ve dvou jazycích, zkušební 3D scéna, `pnpm shots`, server se Socket.IO, `pnpm check`, CI.

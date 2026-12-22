@@ -31,7 +31,7 @@ Odkaz `R 7` znamená kapitolu 7 v `RULES.md`, `D` je `DESIGN.md`, `AR` je `ARCHI
   - DoD: test se připojí klientem a dostane potvrzení na `ping`.
 - [x] **T0.8 [S] Společná kontrola a CI.** `pnpm check` = typy, lint, testy. GitHub Actions spouští totéž. Závisí: T0.2, T0.3, T0.7.
   - DoD: `pnpm check` projde lokálně; po založení repozitáře projde i CI.
-- [ ] **KB0.** Ukázat strukturu, snímek zkušební scény a výsledek `pnpm check`.
+- [x] **KB0.** Ukázat strukturu, snímek zkušební scény a výsledek `pnpm check`.
 
 ---
 
@@ -39,49 +39,49 @@ Odkaz `R 7` znamená kapitolu 7 v `RULES.md`, `D` je `DESIGN.md`, `AR` je `ARCHI
 
 Obsah v této fázi: **startovní sada** (4 profese na obor, aby v komorním režimu vyšla na každého, 4 domy, 8 karet Volba, 2 projekty, všechny výdaje, sny `threejobs`, `twodegrees`, `fullhouse`). Zbytek doplní fáze 4.
 
-- [ ] **T1.1 [A] Typy enginu.** Všechny modely z AR 4. Závisí: KB0.
+- [x] **T1.1 [A] Typy enginu.** Všechny modely z AR 4. Závisí: KB0.
   - DoD: typy se zkompilují, `index.ts` vyváží jen veřejné rozhraní.
-- [ ] **T1.2 [S] Peníze a náhoda.** `pct`, `sfc32`, oddělené proudy, `spin()`. Závisí: T1.1.
+- [x] **T1.2 [S] Peníze a náhoda.** `pct`, `sfc32`, oddělené proudy, `spin()`. Závisí: T1.1.
   - DoD: testy `pct` včetně hranic zaokrouhlení; 100 000 hodů, každé číslo 9,5 až 10,5 %; stejný seed dá stejnou řadu.
-- [ ] **T1.3 [S] Startovní obsah.** Data startovní sady a úseky mapy z R 3. Závisí: T1.1.
+- [x] **T1.3 [S] Startovní obsah.** Data startovní sady a úseky mapy z R 3. Závisí: T1.1.
   - DoD: test jedinečných id a shody čísel s tabulkami v `RULES.md`.
-- [ ] **T1.4 [S] Stavba grafu.** Sestavení `Board` z úseků, křižovatky, turbo varianta. Závisí: T1.3.
+- [x] **T1.4 [S] Stavba grafu.** Sestavení `Board` z úseků, křižovatky, turbo varianta. Závisí: T1.3.
   - DoD: 143 políček a `START`; nejkratší cesta 95, nejdelší 102; každé políčko vede do cíle.
-- [ ] **T1.5 [A] Kostra automatu.** Fáze z R 4, `apply`, `Decision`, `TIMEOUT`, dávky pro oba režimy, rozhodnutí zatím prázdná. Závisí: T1.4.
+- [x] **T1.5 [A] Kostra automatu.** Fáze z R 4, `apply`, `Decision`, `TIMEOUT`, dávky pro oba režimy, rozhodnutí zatím prázdná. Závisí: T1.4.
   - DoD: partie 2 i 8 hráčů projde koly jen přes `TIMEOUT`; neplatná akce vrátí `RuleError` a stav nezmění.
-- [ ] **T1.6 [S] Pohyb a žetony.** R 5, `previewMoves`. Závisí: T1.5.
+- [x] **T1.6 [S] Pohyb a žetony.** R 5, `previewMoves`. Závisí: T1.5.
   - DoD: testy: STOP zastaví pohyb, -1 z hodu 1 nejde, +1 z hodu 10 dá 11, nejvýš 1 žeton za tah, strop 6.
-- [ ] **T1.7 [S] Půjčky.** R 7 včetně náročnější ekonomiky. Závisí: T1.5.
+- [x] **T1.7 [S] Půjčky.** R 7 včetně náročnější ekonomiky. Závisí: T1.5.
   - DoD: schodek 50 = 1 půjčka, 51 = 2; splátka po 5 kolech 70K; property test: hotovost nikdy záporná.
-- [ ] **T1.8 [S] Příprava hry.** R 2: sny, cesty, školné, obor, první profese. Závisí: T1.7.
+- [x] **T1.8 [S] Příprava hry.** R 2: sny, cesty, školné, obor, první profese. Závisí: T1.7.
   - DoD: test každé cesty; rozdání snů 8 hráčům podle pravidla o opakování (se zkušebním balíčkem 14 karet).
-- [ ] **T1.9 [A] Výplata, povýšení, tempo práce.** R 6 v přesném pořadí. Závisí: T1.8.
+- [x] **T1.9 [A] Výplata, povýšení, tempo práce.** R 6 v přesném pořadí. Závisí: T1.8.
   - DoD: test každého kroku výpočtu; zastavení vyplatí starý plat a pak povýší; úroveň 6 dá 20K.
-- [ ] **T1.10 [S] Bonusy oborů a profesí.** R 9 a R 10. Závisí: T1.9.
+- [x] **T1.10 [S] Bonusy oborů a profesí.** R 9 a R 10. Závisí: T1.9.
   - DoD: aspoň jeden test na každý bonus, `VOLATILE` a `ART` s pevným hodem.
-- [ ] **T1.11 [S] Akční karty.** R 8.2 typ Volba, balíček a zamíchání. Závisí: T1.9.
+- [x] **T1.11 [S] Akční karty.** R 8.2 typ Volba, balíček a zamíchání. Závisí: T1.9.
   - DoD: test výchozí volby a vyčerpání balíčku.
-- [ ] **T1.12 [S] Výdaje a rodina.** R 8.5 a R 8.7. Závisí: T1.9.
+- [x] **T1.12 [S] Výdaje a rodina.** R 8.5 a R 8.7. Závisí: T1.9.
   - DoD: testy dvojčat, plného auta, darů v obou režimech a pořadí slev.
-- [ ] **T1.13 [A] Nemovitosti bez renovací.** Nákup, tržní cena, prodej bance i hráči, R 8.3. Závisí: T1.9.
+- [x] **T1.13 [A] Nemovitosti bez renovací.** Nákup, tržní cena, prodej bance i hráči, R 8.3. Závisí: T1.9.
   - DoD: test růstu ceny se stropem, limitu 6 půjček, výběru kupce podle jmění a shody.
-- [ ] **T1.14 [S] Kariérní políčko.** R 8.4 včetně firmy. Závisí: T1.10.
+- [x] **T1.14 [S] Kariérní políčko.** R 8.4 včetně firmy. Závisí: T1.10.
   - DoD: test každé volby i jejích podmínek; obsazená profese se v komorním režimu nenabídne.
-- [ ] **T1.15 [S] Zastávky.** Promoce, svatba, okruh, vzdělávání, R 8.8. Závisí: T1.14.
+- [x] **T1.15 [S] Zastávky.** Promoce, svatba, okruh, vzdělávání, R 8.8. Závisí: T1.14.
   - DoD: test obou voleb každé zastávky a návaznosti trasy.
-- [ ] **T1.16 [A] Události mezi hráči.** Fronta `INTERACT`: projekty, loterie, setkání, R 8.2, 8.6, 8.9. Závisí: T1.12, T1.13.
+- [x] **T1.16 [A] Události mezi hráči.** Fronta `INTERACT`: projekty, loterie, setkání, R 8.2, 8.6, 8.9. Závisí: T1.12, T1.13.
   - DoD: testy shody v loterii, odmítnutí projektu, setkání tří hráčů; pořadí doručení akcí nemění výsledek.
-- [ ] **T1.17 [S] Důchod a konec hry.** Styl, pořadí, důchodové kolo, mentor, Závěrečná rovinka, R 13. Závisí: T1.15, T1.16.
+- [x] **T1.17 [S] Důchod a konec hry.** Styl, pořadí, důchodové kolo, mentor, Závěrečná rovinka, R 13. Závisí: T1.15, T1.16.
   - DoD: testy 4 hráčů i 8 hráčů; rovinka trvá přesně 3 kola s dvojnásobným pohybem.
-- [ ] **T1.18 [S] Vyúčtování.** R 15, startovní sny, ocenění, rozhodnutí shody. Závisí: T1.17.
+- [x] **T1.18 [S] Vyúčtování.** R 15, startovní sny, ocenění, rozhodnutí shody. Závisí: T1.17.
   - DoD: příklad z R 15 dá W 41, H 44, K 30; testy shody u hvězd i medailí.
-- [ ] **T1.19 [A] Skrytí tajností.** `viewFor` podle AR 7. Závisí: T1.18.
+- [x] **T1.19 [A] Skrytí tajností.** `viewFor` podle AR 7. Závisí: T1.18.
   - DoD: test celé partie: v cizím `view` není sen, náhoda ani pořadí balíčku.
-- [ ] **T1.20 [A] Boti.** Tři úrovně, rozhodují nad `GameView`. Závisí: T1.19.
+- [x] **T1.20 [A] Boti.** Tři úrovně, rozhodují nad `GameView`. Závisí: T1.19.
   - DoD: těžký bot porazí lehkého v duelu aspoň v 60 % z 1000 partií; rozhodnutí do 5 ms.
-- [ ] **T1.21 [S] Zátěžové testy.** 200 partií botů v každém režimu a s každým pravidlem, property testy z AR 8. Závisí: T1.20.
+- [x] **T1.21 [S] Zátěžové testy.** 200 partií botů v každém režimu a s každým pravidlem, property testy z AR 8. Závisí: T1.20.
   - DoD: žádná chyba, žádná partie nad 60 kol, běh do 60 s.
-- [ ] **KB1.** Výpis jedné partie botů v terminálu, přehled testů proti kapitolám `RULES.md`.
+- [x] **KB1.** Výpis jedné partie botů v terminálu, přehled testů proti kapitolám `RULES.md`.
 
 ---
 
