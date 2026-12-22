@@ -14,12 +14,14 @@ const CONFIG: RoomConfig = {
 const BOT = { name: 'Bot', color: 'blue', vehicle: 'van' } as const;
 const EMA = { name: 'Ema', color: 'red', vehicle: 'ev' } as const;
 
-/** Čas běží stokrát rychleji a limity hráčů nevyprší; krátké pauzy botů se přeskočí. */
+/**
+ * Čas běží stokrát rychleji a krátké pauzy botů se přeskočí. Dlouhý budík se nesmí zahodit:
+ * přijde-li hlášení o dohrání pozdě, jen on hru znovu rozjede.
+ */
 const fastClock = {
   now: () => performance.now() * 100,
   after: (ms: number, run: () => void) => {
-    if (ms > 3000) return () => {};
-    const timer = setTimeout(run, 0);
+    const timer = setTimeout(run, ms > 3000 ? ms / 100 : 0);
     return () => clearTimeout(timer);
   },
 };
