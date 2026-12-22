@@ -9,8 +9,8 @@ Slouží k návratu do práce po `/clear`. Drž ho krátký: část **Teď** se 
 - **Rozpracováno:** hra na jednom zařízení, server, místnosti a mobilní ovladač fungují; chybí část testů, kontrola snímků a dokumenty
 - **Stav `pnpm check`:** prochází, 383 testů
 - **Co potřebuje vědět další session:**
-  1. `pnpm online tv 2 1 40` dohrál celou partii (TV, dva mobily, bot). `pnpm online map` (bez televize) v limitu nedohrál: za 75 s došel do kola 14, chyba v konzoli žádná. Dát mu delší limit a znovu ověřit.
-  2. `pnpm play` kliká na `.spin-button:enabled`; po zavedení kostek má být `.key-main:enabled`.
+  1. `pnpm online tv 2 1 40` dohrál celou partii (TV, dva mobily, bot). `pnpm online map` (bez televize) v limitu nedohrál: za 75 s došel do kola 14, chyba v konzoli žádná. Limit je zvýšený na 150 s, zbývá ho pustit.
+  2. `pnpm play` dohrál celou partii na jednom zařízení až k výsledkům (93 kliknutí, 54 s).
   3. Uzel přehlídky `COUNTRY:08` v `Parade.tsx` zakrývá lampa, vybrat jiný. Kamera u rozhodnutí `HOUSE` míří moc doprava.
   4. Chybí testy: stejná sada pro `LocalClient` i `Room`, `lobbyBots`, velikost ovladače do 200 KB bez Three.js.
   5. Neprohlédnuté: domovská obrazovka a stavy místnosti na mobilu, angličtina, výsledky pro 4 a 8 hráčů, tablet, dům více vlastníků.

@@ -11,7 +11,6 @@ import { SIZES } from './scenarios.ts';
  */
 const [mode = 'tv', humans = '2', bots = '1', speed = '40'] = process.argv.slice(2);
 const OUTPUT = join(import.meta.dirname, `../shots/online-${mode}`);
-const LIMIT_MS = 75_000;
 const STUCK_MS = 15_000;
 const NAMES = ['Ema', 'Jan', 'Klára', 'Tomáš', 'Nela', 'Petr', 'Olga', 'Vít'];
 
@@ -22,6 +21,8 @@ await rm(OUTPUT, { recursive: true, force: true });
 await mkdir(OUTPUT, { recursive: true });
 
 const isMap = mode === 'map';
+// Dvě mapy vykreslované najednou hrají zhruba poloviční rychlostí.
+const LIMIT_MS = isMap ? 150_000 : 75_000;
 const people = Array.from({ length: Number(humans) }, (_, i) => NAMES[i] ?? `Hráč ${i + 1}`);
 
 /** Každé zařízení má vlastní úložiště, jinak by si klíče k místnosti přepsala. */

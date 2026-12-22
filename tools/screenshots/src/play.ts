@@ -114,7 +114,7 @@ try {
       await reveal.click();
     }
     await shoot(kind);
-    const spin = side.locator('.spin-button:enabled');
+    const spin = side.locator('.key-main:enabled');
     const choices = side.locator('.choice:enabled, .road:enabled');
     const target =
       kind === 'PREP' ? spin.first() : choices.nth(pick(Math.max(1, await choices.count())));
