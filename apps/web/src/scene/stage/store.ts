@@ -26,6 +26,8 @@ export interface HouseView {
 export type Shot =
   | { mode: 'OVERVIEW' }
   | { mode: 'FOLLOW'; playerId: string }
+  /** Zblízka hráč, který si v přípravě vybírá. */
+  | { mode: 'MEET'; playerId: string }
   | { mode: 'GROUP'; playerIds: readonly string[] }
   | { mode: 'JUNCTION'; node: NodeId }
   /** Auto a políčka, mezi kterými hráč vybírá. */

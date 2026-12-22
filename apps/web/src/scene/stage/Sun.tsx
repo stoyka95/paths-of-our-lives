@@ -18,9 +18,13 @@ const NOON = 0.5;
 /** Změna denní doby nikdy netrvá méně než 1,5 s. */
 const SPEED = 1 / 1.5;
 
+/** O kolik dál sahají stíny za každý stupeň pohledu k obzoru. */
+const TILT_REACH = 1.6;
+
 const right = new Vector3();
 const up = new Vector3();
 const forward = new Vector3();
+const middle = new Vector3();
 
 export function Sun({ shadowSize }: { shadowSize: number }) {
   const sun = useRef<DirectionalLight>(null);
@@ -59,7 +63,7 @@ export function Sun({ shadowSize }: { shadowSize: number }) {
     sun.current.intensity = light.sunPower;
 
     // Stín pokrývá jen to, co je v záběru; střed skáče po texelech, aby se okraje netřásly.
-    const reach = Math.min(190, view.distance * 0.62 + 12);
+    const reach = Math.min(190, view.distance * 0.62 + 12 + view.tilt * TILT_REACH);
     const camera = sun.current.shadow.camera;
     if (camera.right !== reach) {
       Object.assign(camera, { left: -reach, right: reach, top: reach, bottom: -reach });
@@ -69,14 +73,14 @@ export function Sun({ shadowSize }: { shadowSize: number }) {
     right.set(0, 1, 0).cross(forward).normalize();
     up.copy(forward).cross(right);
     const texel = (reach * 2) / shadowSize;
+    // Kamera se dívá k severu, proto se zvednutým pohledem posune i střed stínů.
+    middle.copy(view.target);
+    middle.z -= view.tilt * TILT_REACH * 0.8;
     const snap = (axis: Vector3) => {
-      const along = view.target.dot(axis);
+      const along = middle.dot(axis);
       return Math.round(along / texel) * texel - along;
     };
-    target.position
-      .copy(view.target)
-      .addScaledVector(right, snap(right))
-      .addScaledVector(up, snap(up));
+    target.position.copy(middle).addScaledVector(right, snap(right)).addScaledVector(up, snap(up));
     sun.current.position.copy(target.position).addScaledVector(forward, -260);
     target.updateMatrixWorld();
   });

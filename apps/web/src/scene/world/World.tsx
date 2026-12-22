@@ -8,7 +8,7 @@ import { roadGeometry } from '../road/roadGeometry.ts';
 import { QUALITY } from '../stage/quality.ts';
 import { useStage } from '../stage/store.ts';
 import { NEAR_DETAIL, view } from '../stage/view.ts';
-import { buildCity, type Plant } from './city.ts';
+import type { CityPlan, Plant } from './city.ts';
 import { LampGlow } from './LampGlow.tsx';
 import {
   broadleafGeometry,
@@ -25,9 +25,14 @@ import { waterGeometry, waterMaterial } from './water.ts';
 
 const SMALL_TABLE = 4;
 
-export function World({ board, seats }: { board: Board; seats: number }) {
+interface WorldProps {
+  board: Board;
+  seats: number;
+  city: CityPlan;
+}
+
+export function World({ board, seats, city }: WorldProps) {
   const { hasDetail } = QUALITY[useStage((stage) => stage.quality)];
-  const city = useMemo(() => buildCity(), []);
   const terrain = useMemo(() => terrainGeometry(), []);
   const water = useMemo(() => waterGeometry(), []);
   const road = useMemo(() => roadGeometry(board, seats <= SMALL_TABLE ? 2 : 4), [board, seats]);

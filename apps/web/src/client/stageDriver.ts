@@ -185,8 +185,16 @@ function focusOf(view: GameView, beat: Beat | null, decision: Decision | null): 
   return onTurn ?? decision?.playerId ?? null;
 }
 
+/** V přípravě se nejezdí; ukáže se hráč, který vybírá nebo právě vybral. */
+function choosing(beat: Beat | null, decision: Decision | null): string[] {
+  const id = beat?.kind === 'news' && beat.items.length === 1 ? beat.items[0]?.playerId : undefined;
+  const playerId = id ?? (beat ? undefined : decision?.playerId);
+  return playerId ? [playerId] : [];
+}
+
 function activeOf(view: GameView, beat: Beat | null, decision: Decision | null): string[] {
-  if (view.phase === 'SETUP' || view.phase === 'FINISHED') return [];
+  if (view.phase === 'FINISHED') return [];
+  if (view.phase === 'SETUP') return choosing(beat, decision);
   if (!isSimultaneous(view)) return view.batch;
   if (decision) return [decision.playerId];
   if (beat) return [];
@@ -202,7 +210,10 @@ function shotOf(
 ): Shot | null {
   if (view.phase === 'FINISHED' && !beat) return { mode: 'FINISH', isCovered: true };
   if (beat?.kind === 'finish') return { mode: 'FINISH' };
-  if (view.phase === 'SETUP') return { mode: 'TITLE' };
+  if (view.phase === 'SETUP') {
+    const [playerId] = choosing(beat, decision);
+    return playerId ? { mode: 'MEET', playerId } : { mode: 'TITLE' };
+  }
   if (beat?.kind === 'round') return isSimultaneous(view) ? { mode: 'OVERVIEW' } : null;
 
   const focus = view.players.find((player) => player.id === focusId);

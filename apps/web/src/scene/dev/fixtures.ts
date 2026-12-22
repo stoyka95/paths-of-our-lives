@@ -116,6 +116,7 @@ const showroom = (progress = 0.4) =>
 export const fixtures: Readonly<Record<string, () => Fixture>> = {
   'overview-8': () => stage(SPREAD, { mode: 'OVERVIEW' }, 0.5),
   'same-tile-8': () => stage(same('CITY1:11'), { mode: 'TILE', node: 'CITY1:11' }, 0.3),
+  meet: () => stage(['START', 'START', 'START', 'START'], { mode: 'MEET', playerId: 'p0' }, 0),
   'follow-morning': () => stage(['UNI:06', 'JOB:04'], { mode: 'FOLLOW', playerId: 'p0' }, 0.05),
   'follow-center': () => stage(['CITY1:06', 'CITY1:08'], { mode: 'FOLLOW', playerId: 'p0' }, 0.3),
   'follow-finance': () => stage(['CITY2:05'], { mode: 'FOLLOW', playerId: 'p0' }, 0.35),

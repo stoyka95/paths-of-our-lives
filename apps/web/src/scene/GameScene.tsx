@@ -1,6 +1,6 @@
 import type { Board } from '@paths/engine';
 import { Canvas, useFrame } from '@react-three/fiber';
-import type { ReactNode } from 'react';
+import { type ReactNode, useMemo } from 'react';
 import { Dice } from './dice/Dice.tsx';
 import { Houses } from './houses/Houses.tsx';
 import { Life } from './life/Life.tsx';
@@ -13,11 +13,13 @@ import { Picture } from './stage/Picture.tsx';
 import { QualityGuard } from './stage/QualityGuard.tsx';
 import { QUALITY } from './stage/quality.ts';
 import { Sun } from './stage/Sun.tsx';
+import { obstaclesOf } from './stage/sight.ts';
 import { useStage } from './stage/store.ts';
 import type { Traffic } from './stage/traffic.ts';
 import { Tiles } from './tiles/Tiles.tsx';
 import { Cars } from './vehicles/Cars.tsx';
 import { Pins } from './vehicles/Pins.tsx';
+import { buildCity } from './world/city.ts';
 import { World } from './world/World.tsx';
 
 interface GameSceneProps {
@@ -29,6 +31,8 @@ interface GameSceneProps {
 
 export function GameScene({ board, traffic, seats, children }: GameSceneProps) {
   const quality = useStage((stage) => stage.quality);
+  const city = useMemo(buildCity, []);
+  const obstacles = useMemo(() => obstaclesOf(city), [city]);
   const { dpr, shadowSize, hasEffects } = QUALITY[quality];
   return (
     <Canvas
@@ -38,9 +42,9 @@ export function GameScene({ board, traffic, seats, children }: GameSceneProps) {
     >
       <Clock />
       <QualityGuard />
-      <CameraDirector traffic={traffic} />
+      <CameraDirector traffic={traffic} obstacles={obstacles} />
       <Sun shadowSize={shadowSize} />
-      <World board={board} seats={seats} />
+      <World board={board} seats={seats} city={city} />
       <Houses />
       <Tiles board={board} />
       <Life />

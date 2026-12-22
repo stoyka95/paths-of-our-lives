@@ -93,6 +93,7 @@ export const scenarios: Readonly<Record<string, Scenario>> = {
   'follow-tech': scene('follow-tech'),
   'follow-country': scene('follow-country'),
   'follow-evening': scene('follow-evening'),
+  meet: scene('meet'),
   'junction-route': scene('junction-route'),
   'dice-wait': scene('follow-center&dice=yellow'),
   'dice-result': scene('follow-evening&dice=red-6-3'),

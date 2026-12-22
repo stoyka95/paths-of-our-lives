@@ -90,6 +90,9 @@ function patchWorld(shader: WebGLProgramParametersWithUniforms, surface: Surface
       vGlow = aEffect.x;
       vec4 worldSpot = vec4(transformed, 1.0);
       #ifdef USE_INSTANCING
+        // Strom těsně před kamerou by zakryl půl obrazu, proto se před ní složí k zemi.
+        transformed *= smoothstep(5.0, 10.0, distance(instanceMatrix[3].xyz, cameraPosition));
+        worldSpot.xyz = transformed;
         worldSpot = instanceMatrix * worldSpot;
       #endif
       worldSpot = modelMatrix * worldSpot;

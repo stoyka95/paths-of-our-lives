@@ -1,0 +1,51 @@
+import { content } from '@paths/content';
+import { boardFor } from '@paths/engine';
+import { describe, expect, test } from 'vitest';
+import { layoutOf } from '../../src/scene/road/layout.ts';
+import { stallPose } from '../../src/scene/road/planMoves.ts';
+import { lowAngle } from '../../src/scene/stage/CameraDirector.tsx';
+import { clearPitch, obstaclesOf } from '../../src/scene/stage/sight.ts';
+import { buildCity } from '../../src/scene/world/city.ts';
+
+const house = { x: 0, z: 10, w: 6, d: 4, h: 5, rotation: 0 };
+
+describe('výhled na auto', () => {
+  test('volným místem vidí kamera z libovolně nízkého úhlu', () => {
+    expect(clearPitch([], 0, 0, 0)).toBe(0);
+    expect(clearPitch([{ ...house, z: -10 }], 0, 0, 0)).toBe(0);
+    expect(clearPitch([{ ...house, x: 9 }], 0, 0, 0)).toBe(0);
+  });
+
+  test('dům před autem kameru zvedne, a čím je blíž, tím víc', () => {
+    const far = clearPitch([house], 0, 0, 0);
+    const near = clearPitch([{ ...house, z: 6 }], 0, 0, 0);
+    expect(far).toBeGreaterThan(25);
+    expect(near).toBeGreaterThan(far);
+  });
+
+  test('počítá s natočením kamery i domu', () => {
+    expect(clearPitch([{ ...house, x: 9 }], 0, 0, 40)).toBeGreaterThan(0);
+    const long = { ...house, x: 6, w: 14, d: 1 };
+    expect(clearPitch([long], 0, 0, 0)).toBeGreaterThan(0);
+    expect(clearPitch([{ ...long, rotation: Math.PI / 2 }], 0, 0, 0)).toBe(0);
+  });
+
+  test('nízký úhel hledí k obzoru, vysoký na cíl', () => {
+    expect(lowAngle(0).tilt).toBeGreaterThan(5);
+    expect(lowAngle(80)).toMatchObject({ pitch: 60, tilt: 0 });
+  });
+
+  test('na žádném políčku nezakryje auto dům ani strom', () => {
+    const obstacles = obstaclesOf(buildCity());
+    const layout = layoutOf(boardFor(content, false));
+    const hidden = Object.keys(layout).flatMap((id) => {
+      const node = id as keyof typeof layout;
+      return Array.from({ length: 8 }, (_, seat) => {
+        const pose = stallPose(layout, node, seat);
+        const clear = clearPitch(obstacles, pose.x, pose.z, 0);
+        return clear > lowAngle(clear).pitch ? `${id}/${seat} ${clear.toFixed(0)}°` : '';
+      }).filter(Boolean);
+    });
+    expect(hidden).toEqual([]);
+  });
+});

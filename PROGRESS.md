@@ -5,8 +5,8 @@ Slouží k návratu do práce po `/clear`. Drž ho krátký: část **Teď** se 
 ## Teď
 
 - **Fáze:** 6, velká verze (větev `phase-6`); fáze 0 až 5 jsou v `main` jako verze 1.0
-- **Další úkol:** T6.6 kamera a tempo
-- **Stav `pnpm check`:** prochází, 423 testů; `pnpm balance` 15 z 15 ukazatelů v pásmu
+- **Další úkol:** T6.2 světlo a materiály
+- **Stav `pnpm check`:** prochází, 428 testů; `pnpm balance` 15 z 15 ukazatelů v pásmu
 - **Co potřebuje vědět další session:**
   1. Celé partie dohrají skripty `pnpm play`, `pnpm online map 2 1 80` a `pnpm online tv 2 6 80`; stavy místnosti fotí `pnpm rooms cs`.
   2. Návod pro hráče je v `README.md`.
@@ -80,6 +80,11 @@ Ověřeno: které testy a snímky, s výsledkem.
 Odchylky: co je jinak než v zadání a proč; jinak "žádné".
 Dál: co by měl vědět další úkol.
 ```
+
+### 2026-12-22  T6.6  Kamera
+Hotovo: kamera jede nízko a hledí k obzoru; `sight.ts` z půdorysů staveb počítá, kdy se musí zvednout, aby auto nic nezakrylo. Příprava hry ukazuje hráče, který vybírá. Dlouhé přejezdy vedou obloukem.
+Ověřeno: 428 testů, z toho jeden projde všechna stání na mapě; film téže partie před a po, auto na tahu je vidět i během jízdy; `pnpm perf` na Intel UHD 7,6 až 13 ms, nejvýš 113 volání a 296 tisíc trojúhelníků.
+Dál: z nízkého úhlu jsou vidět hranaté koruny vzdálených stromů a prázdné trávníky (T6.7, T6.4).
 
 ### 2026-12-22  T6.0  Revize
 Hotovo: 12 nálezů se snímky a pořadí prací v `REVIEW.md`, fáze 6 má tři nové úkoly.

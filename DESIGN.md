@@ -247,16 +247,19 @@ Perspektivní, zorný úhel 35°. Stavy řídí jediný `CameraDirector` podle f
 | Stav       | Kdy                                           | Chování                                                                                        |
 | :--------- | :-------------------------------------------- | :--------------------------------------------------------------------------------------------- |
 | `OVERVIEW` | lobby, začátek kola v párty režimu, klávesa M | celá mapa, sklon 55°, dopočítá vzdálenost podle poměru stran s okrajem 6 %                     |
-| `FOLLOW`   | tah jednoho hráče                             | za autem a nad ním, vzdálenost 18, za jízdy 22, sklon 37°, hledí před auto                       |
+| `FOLLOW`   | tah jednoho hráče                             | nízko za autem, vzdálenost 21, za jízdy 25, sklon od 21°, pohled zvednutý k obzoru             |
+| `MEET`     | příprava hry                                  | zblízka hráč, který si vybírá nebo právě vybral, pomalý oblouk                                 |
 | `GROUP`    | simultánní pohyb                              | rámuje všechna jedoucí auta; je-li potřebný záběr větší než 140 jednotek, přejde do `OVERVIEW` |
-| `JUNCTION` | rozhodnutí na zastávce s volbou trasy         | 3/4 pohled, obě větve v záběru, na nich ukazatele                                              |
-| `TILE`     | vyhodnocení políčka                           | přiblížení na 17, políčko v levé třetině, vpravo je cedule                                     |
+| `JUNCTION` | rozhodnutí na zastávce s volbou trasy         | sklon 42°, obě větve v záběru, na nich ukazatele                                              |
+| `TILE`     | vyhodnocení políčka                           | přiblížení na 19, sklon od 26°, políčko v levé třetině, vpravo je cedule                                     |
 | `WHEEL`    | hod                                           | scéna zůstává, kolo štěstí se vysune zdola                                                     |
 | `FINISH`   | vyhlášení                                     | pobřeží při západu slunce, pomalý oblouk                                                       |
 
 Pravidla:
 
-- Přechod trvá 0,6 až 1,2 s, přes tlumenou pružinu bez překmitu. Kamera nikdy neklesne pod sklon 25°.
+- Přechod trvá 0,6 až 1,2 s, přes tlumenou pružinu bez překmitu. Kamera nikdy neklesne pod sklon 14°. Přejezd delší než 24 jednotek vede obloukem nad mapou.
+- **Auto na tahu nesmí nic zakrýt.** `sight.ts` spočítá z půdorysů a výšek staveb nejnižší sklon, ze kterého je auto vidět, a kamera se nad překážku zvedne včas podle trasy jízdy. Test projde všechna stání na mapě.
+- Stromy blíž než 10 jednotek od kamery se složí k zemi, aby nezakryly popředí.
 - Hráč smí v `OVERVIEW` a `FOLLOW` přiblížit a otočit pohled. Po 4 s nečinnosti nebo s další událostí se kamera vrátí.
 - Při `prefers-reduced-motion` se místo přejezdu použije prolnutí 200 ms.
 - Sledované auto musí být v každém stavu kromě `OVERVIEW` větší než 60 px na výšku při 1080p.

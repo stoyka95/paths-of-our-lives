@@ -4,6 +4,8 @@ import { Vector3 } from 'three';
 export const view = {
   target: new Vector3(130, 0, 100),
   distance: 260,
+  /** O kolik stupňů se kamera dívá nad cíl; čím víc, tím dál je vidět. */
+  tilt: 0,
 };
 
 /** Dál už drobnosti (tráva, lavičky, chodci) nejsou vidět, proto se nekreslí. */

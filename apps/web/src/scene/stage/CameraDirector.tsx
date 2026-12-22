@@ -5,6 +5,7 @@ import { prefersReducedMotion } from '../../ui/motion.ts';
 import { PLOTS } from '../houses/plots.ts';
 import { heightAt } from '../world/terrain.ts';
 import { sceneClock } from './clock.ts';
+import { clearPitch, type Obstacle } from './sight.ts';
 import { type Shot, useStage } from './store.ts';
 import type { Traffic } from './traffic.ts';
 import { view } from './view.ts';
@@ -15,13 +16,27 @@ interface Framing {
   /** Sklon a natočení ve stupních; 0 = pohled od jihu k severu. */
   pitch: number;
   yaw: number;
+  /** O kolik stupňů se pohled zvedne nad cíl: cíl klesne ve snímku níž a otevře se obzor. */
+  tilt: number;
 }
 
 const FOV = 35;
-const MIN_PITCH = 25;
+const MIN_PITCH = 14;
+/** Nízký úhel ukazuje krajinu do hloubky; zvedne se jen tam, kde by auto zakryl dům. */
+const LOW = { pitch: 21, tilt: 7.5 } as const;
+/** Od tohoto sklonu se už na obzor nedívá. */
+const HIGH_PITCH = 41;
+/** Výš se kvůli zakrytému autu nezvedá, mapa by se změnila v plán. */
+const MAX_PITCH = 60;
+/** O kolik sekund napřed kamera zná trasu, aby se nad dům zvedla včas. */
+const LOOK_AHEAD = [0, 0.35, 0.7] as const;
+/** Delší přejezd vede obloukem nad mapou, aby bylo vidět, kam se děj přesouvá. */
+const ARC = { from: 24, lift: 0.5, max: 70, pitch: 16 } as const;
 const MAX_GROUP_SPAN = 140;
 /** Zmenší čas dojezdu pružiny, celý přechod trvá zhruba dvojnásobek. */
 const SETTLE = 0.42;
+/** Nad dům, který by auto zakryl, se kamera zvedá rychleji, než zase klesá. */
+const SETTLE_UP = 0.2;
 const FREE_LOOK_TIMEOUT = 4;
 const CROSSFADE_MS = 200;
 
@@ -29,6 +44,13 @@ const CROSSFADE_MS = 200;
 const MAP = { left: -12, right: 264, top: 24, bottom: 176 } as const;
 
 const spot = new Vector3();
+
+/** Nejnižší sklon, ze kterého je auto vidět, a k němu odpovídající pohled k obzoru. */
+export function lowAngle(clear: number, base: number = LOW.pitch): { pitch: number; tilt: number } {
+  const pitch = Math.min(MAX_PITCH, Math.max(base, clear));
+  const share = Math.max(0, HIGH_PITCH - pitch) / (HIGH_PITCH - LOW.pitch);
+  return { pitch, tilt: LOW.tilt * share };
+}
 
 /** Vzdálenost, ze které se do záběru vejde obdélník mapy. */
 export function overviewDistance(aspect: number, pitch: number): number {
@@ -61,12 +83,19 @@ function around(spots: readonly Spot[], narrow: number, shift: number): Framing 
   return {
     target: new Vector3((left + right) / 2 + distance * shift, 0, (near + far) / 2),
     distance,
-    pitch: 46,
+    pitch: 42,
     yaw: 0,
+    tilt: 0,
   };
 }
 
-function frame(shot: Shot, traffic: Traffic, aspect: number, time: number): Framing {
+function frame(
+  shot: Shot,
+  traffic: Traffic,
+  obstacles: readonly Obstacle[],
+  aspect: number,
+  time: number,
+): Framing {
   const narrow = aspect < 1 ? 1.35 : 1;
   switch (shot.mode) {
     case 'FOLLOW': {
@@ -74,11 +103,34 @@ function frame(shot: Shot, traffic: Traffic, aspect: number, time: number): Fram
       if (!pose) break;
       const isMoving = traffic.isMoving(shot.playerId, time);
       const ahead = isMoving ? 4 : 1.5;
+      const yaw = isMoving ? -pose.dx * 14 : 0;
+      const spots = isMoving
+        ? LOOK_AHEAD.flatMap((later) => traffic.poseOf(shot.playerId, time + later) ?? [])
+        : [pose];
+      // Strom jedoucí auto jen mine, kvůli němu by kamera zbytečně poskakovala.
+      const inWay = isMoving ? obstacles.filter((obstacle) => !obstacle.isTree) : obstacles;
+      const clear = spots.map((at) => clearPitch(inWay, at.x, at.z, yaw));
       return {
         target: new Vector3(pose.x + pose.dx * ahead, 0.4, pose.z + pose.dz * ahead * 0.7),
-        distance: (isMoving ? 22 : 18) * narrow,
-        pitch: 37,
-        yaw: isMoving ? -pose.dx * 14 : 0,
+        distance: (isMoving ? 25 : 21) * narrow,
+        ...lowAngle(Math.max(...clear)),
+        yaw,
+      };
+    }
+    case 'MEET': {
+      const pose = traffic.poseOf(shot.playerId, time);
+      if (!pose) break;
+      const yaw = Math.sin(time * 0.22) * 9;
+      // Vpravo stojí cedule s volbou, proto auto patří do levé části obrazu.
+      const shift = aspect > 1.2 ? 2.2 : 0;
+      const { pitch, tilt } = lowAngle(clearPitch(obstacles, pose.x, pose.z, yaw), 16);
+      return {
+        target: new Vector3(pose.x + shift, 0.6, pose.z),
+        distance: 12.5 * narrow,
+        pitch,
+        yaw,
+        // Auto je blízko, proto se pohled zvedne méně, ať ho nepřekryje spodní lišta.
+        tilt: tilt * 0.6,
       };
     }
     case 'GROUP': {
@@ -101,8 +153,9 @@ function frame(shot: Shot, traffic: Traffic, aspect: number, time: number): Fram
       return {
         target: new Vector3(node.x + node.dx * 7, 0, node.z + node.dz * 7),
         distance: 40 * narrow,
-        pitch: 48,
+        pitch: 42,
         yaw: 0,
+        tilt: 0,
       };
     }
     case 'TILE': {
@@ -110,10 +163,13 @@ function frame(shot: Shot, traffic: Traffic, aspect: number, time: number): Fram
       if (!node) break;
       // Cedule stojí vpravo, políčko proto patří do levé třetiny.
       const shift = aspect > 1.2 ? 3.2 : 0;
+      const clear = [node, ...traffic.parkedAt(shot.node)].map((at) =>
+        clearPitch(obstacles, at.x, at.z, 0),
+      );
       return {
         target: new Vector3(node.x + shift, 0.3, node.z - 0.6),
-        distance: 17 * narrow,
-        pitch: 37,
+        distance: 19 * narrow,
+        ...lowAngle(Math.max(...clear), 26),
         yaw: 0,
       };
     }
@@ -123,9 +179,10 @@ function frame(shot: Shot, traffic: Traffic, aspect: number, time: number): Fram
       const shift = aspect > 1.2 ? 5 : 0;
       return {
         target: new Vector3(plot.x + shift, 2.5, plot.z),
-        distance: 27 * narrow,
-        pitch: 32,
+        distance: 23 * narrow,
+        pitch: 22,
         yaw: 0,
+        tilt: 3,
       };
     }
     case 'FINISH': {
@@ -137,6 +194,7 @@ function frame(shot: Shot, traffic: Traffic, aspect: number, time: number): Fram
         distance: 44 * narrow,
         pitch: 25,
         yaw,
+        tilt: 0,
       };
     }
     case 'TITLE':
@@ -145,6 +203,7 @@ function frame(shot: Shot, traffic: Traffic, aspect: number, time: number): Fram
         distance: 108 * narrow,
         pitch: 27,
         yaw: 20 + Math.sin(time * 0.035) * 14,
+        tilt: 0,
       };
     case 'OVERVIEW':
       break;
@@ -154,11 +213,18 @@ function frame(shot: Shot, traffic: Traffic, aspect: number, time: number): Fram
     distance: overviewDistance(aspect, 55),
     pitch: 55,
     yaw: 0,
+    tilt: 0,
   };
 }
 
 /** Jediné místo, které hýbe kamerou. */
-export function CameraDirector({ traffic }: { traffic: Traffic }) {
+export function CameraDirector({
+  traffic,
+  obstacles,
+}: {
+  traffic: Traffic;
+  obstacles: readonly Obstacle[];
+}) {
   const { camera, size, gl } = useThree();
   const state = useRef<{ now: Framing; speed: Framing } | null>(null);
   const lastShot = useRef<Shot | null>(null);
@@ -191,7 +257,7 @@ export function CameraDirector({ traffic }: { traffic: Traffic }) {
   useFrame(() => {
     if (!(camera instanceof PerspectiveCamera)) return;
     const { shot } = useStage.getState();
-    const wanted = frame(shot, traffic, size.width / size.height, sceneClock.time);
+    const wanted = frame(shot, traffic, obstacles, size.width / size.height, sceneClock.time);
     const { delta } = sceneClock;
     const look = free.current;
     if (sceneClock.time > look.until) {
@@ -211,12 +277,24 @@ export function CameraDirector({ traffic }: { traffic: Traffic }) {
     if (!state.current || isCut || sceneClock.frozen !== null) {
       state.current = {
         now: wanted,
-        speed: { target: new Vector3(), distance: 0, pitch: 0, yaw: 0 },
+        speed: { target: new Vector3(), distance: 0, pitch: 0, yaw: 0, tilt: 0 },
       };
     } else {
       const { now, speed } = state.current;
-      for (const key of ['distance', 'pitch', 'yaw'] as const) {
-        [now[key], speed[key]] = damp(now[key], wanted[key], speed[key], delta);
+      const way = Math.max(0, now.target.distanceTo(wanted.target) - ARC.from);
+      const lift = Math.min(ARC.max, way * ARC.lift);
+      if (wanted.distance < ARC.max) {
+        wanted.distance += lift;
+        wanted.pitch += (lift / ARC.max) * ARC.pitch;
+      }
+      for (const key of ['distance', 'pitch', 'yaw', 'tilt'] as const) {
+        [now[key], speed[key]] = damp(
+          now[key],
+          wanted[key],
+          speed[key],
+          delta,
+          key === 'pitch' && wanted.pitch > now.pitch ? SETTLE_UP : SETTLE,
+        );
       }
       for (const axis of ['x', 'y', 'z'] as const) {
         [now.target[axis], speed.target[axis]] = damp(
@@ -240,6 +318,7 @@ export function CameraDirector({ traffic }: { traffic: Traffic }) {
     spot.y = Math.max(spot.y, heightAt(spot.x, spot.z) + 4);
     camera.position.copy(spot);
     camera.lookAt(now.target);
+    camera.rotateX((now.tilt * Math.PI) / 180);
     camera.near = Math.max(1, distance * 0.05);
     camera.far = 1100;
     camera.fov = FOV;
@@ -247,13 +326,20 @@ export function CameraDirector({ traffic }: { traffic: Traffic }) {
     camera.updateMatrixWorld();
     view.target.copy(now.target);
     view.distance = distance;
+    view.tilt = now.tilt;
   });
   return null;
 }
 
 /** Tlumená pružina bez překmitu. */
-function damp(value: number, goal: number, speed: number, delta: number): [number, number] {
-  const omega = 2 / SETTLE;
+function damp(
+  value: number,
+  goal: number,
+  speed: number,
+  delta: number,
+  settle = SETTLE,
+): [number, number] {
+  const omega = 2 / settle;
   const x = omega * delta;
   const decay = 1 / (1 + x + 0.48 * x * x + 0.235 * x * x * x);
   const change = value - goal;

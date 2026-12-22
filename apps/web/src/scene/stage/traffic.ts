@@ -45,6 +45,13 @@ export class Traffic {
     return plan !== undefined && now - this.startedAt < plan.end;
   }
 
+  /** Kde stojí auta zaparkovaná na políčku. */
+  parkedAt(node: NodeId): Pose[] {
+    return [...this.cars.values()].flatMap((car) =>
+      car.node === node ? [stallPose(this.layout, node, car.seat)] : [],
+    );
+  }
+
   poseOf(id: string, now: number): Pose | null {
     const car = this.cars.get(id);
     if (!car) return null;
