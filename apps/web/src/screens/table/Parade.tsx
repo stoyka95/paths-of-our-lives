@@ -9,7 +9,8 @@ export interface ParadeCar {
   vehicle: VehicleKind;
 }
 
-const PARADE_NODE = 'COUNTRY:08';
+// Rovné místo, kde před auty nestojí lampa ani strom.
+const PARADE_NODE = 'COUNTRY:12';
 
 /** Auta hráčů vedle sebe, aby bylo hned vidět, kdo v čem pojede. */
 export function Parade({ seats, traffic }: { seats: readonly ParadeCar[]; traffic: Traffic }) {
