@@ -18,6 +18,7 @@ import {
 } from '../scene/stage/store.ts';
 import type { Traffic } from '../scene/stage/traffic.ts';
 import { signed } from '../ui/format.ts';
+import { partiesOf } from './celebrate.ts';
 import type { StageDriver } from './EventPlayer.ts';
 import { progressAt, shownDecision, type Viewer } from './shown.ts';
 
@@ -55,6 +56,7 @@ const housesOf = (view: GameView): HouseView[] =>
 export function createStageDriver(board: Board, traffic: Traffic, viewer: Viewer): StageDriver {
   let popupId = 0;
   let throwId = 0;
+  let partyId = 0;
 
   const diceOf = (
     view: GameView,
@@ -101,6 +103,11 @@ export function createStageDriver(board: Board, traffic: Traffic, viewer: Viewer
       const shot = shotOf(view, beat, decision, focusId) ?? useStage.getState().shot;
       show(view, shot, focusId, activeOf(view, beat, decision));
       useStage.setState({ targets: targetsOf(decision), dice: diceOf(view, beat, decision) });
+      const parties = partiesOf(beat);
+      if (parties.length > 0) {
+        partyId += 1;
+        useStage.setState({ celebrations: { key: partyId, parties } });
+      }
     },
 
     drive(beat, view) {

@@ -7,6 +7,8 @@ export interface Scenario {
   waitFor?: string;
   /** Na co klepnout před snímkem. */
   click?: string;
+  /** Slavnostní efekty se při omezeném pohybu nekreslí. */
+  isMoving?: boolean;
   /** Celá stránka po jednotlivých oknech, ne jen začátek. */
   isFull?: boolean;
 }
@@ -24,8 +26,18 @@ const scene = (fixture: string, sizes: readonly Size[] = ['table']): Scenario =>
   scene: true,
 });
 
+const party = (kind: string, fixture: string, time: number): Scenario => ({
+  path: `/dev/scene?fixture=${fixture}&party=${kind}&time=${time}&quality=high`,
+  sizes: ['table'],
+  scene: true,
+  isMoving: true,
+});
+
 export const scenarios: Readonly<Record<string, Scenario>> = {
   home: { path: '/', sizes: ['table'], scene: true },
+  'party-confetti': party('confetti', 'follow-center', 0.8),
+  'party-hearts': party('hearts', 'follow-suburb', 1.1),
+  fireworks: party('none', 'finish', 2.1),
   'home-phone': { path: '/', sizes: ['phone'], scene: false },
   'ui-parts': { path: '/dev/ui?part=parts', sizes: ['table'], scene: false },
   'ui-dice': { path: '/dev/ui?part=dice', sizes: ['table'], scene: false },

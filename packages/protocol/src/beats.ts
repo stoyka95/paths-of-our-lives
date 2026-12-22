@@ -236,6 +236,7 @@ export const SECONDS = {
 
 /** Jednou za život: zaslouží si delší chvíli. */
 const BIG: readonly GameEvent['type'][] = [
+  'PROMOTED',
   'GRADUATED',
   'PASSENGER_ADDED',
   'RETIRED',

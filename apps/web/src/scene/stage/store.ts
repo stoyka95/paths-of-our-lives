@@ -59,6 +59,14 @@ export interface DiceView {
   seconds: number;
 }
 
+export type CelebrationKind = 'confetti' | 'hearts';
+
+/** Kdo právě slaví. Nová oslava má nový klíč, i když slaví tentýž hráč. */
+export interface Celebrations {
+  key: number;
+  parties: readonly { playerId: string; kind: CelebrationKind }[];
+}
+
 interface StageStore {
   cars: readonly CarView[];
   houses: readonly HouseView[];
@@ -71,6 +79,7 @@ interface StageStore {
   progress: number;
   popups: readonly Popup[];
   dice: DiceView | null;
+  celebrations: Celebrations | null;
   quality: Quality;
   /** Kvalitu volí hra podle rychlosti, dokud ji hráč nezmění. */
   isQualityAuto: boolean;
@@ -87,6 +96,7 @@ export const useStage = create<StageStore>((set) => ({
   progress: 0.5,
   popups: [],
   dice: null,
+  celebrations: null,
   quality: 'medium',
   isQualityAuto: true,
   set,

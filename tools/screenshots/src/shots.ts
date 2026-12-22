@@ -47,7 +47,7 @@ async function capture(
     hasTouch: size === 'phone',
     isMobile: size === 'phone',
     locale: 'cs-CZ',
-    reducedMotion: 'reduce',
+    reducedMotion: scenario.isMoving ? 'no-preference' : 'reduce',
   });
   const page = await context.newPage();
   const problems: string[] = [];

@@ -52,4 +52,10 @@ export const GROUND = {
 
 export const WATER = { shallow: '#93dcd8', deep: '#2f8fb5', foam: '#ffffff' } as const;
 
+/** Slavnostní okamžiky. */
+export const PARTY = {
+  hearts: ['#e8506a', '#f0708f', '#ff96a8'],
+  sparks: ['#ffc861', '#ff7d7d', '#7fd6ff', '#c9a0ff', '#8ff0b0'],
+} as const;
+
 export const WINDOW = { top: '#9db8c9', bottom: '#5d778c', glow: '#ffd489' } as const;

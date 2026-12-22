@@ -4,6 +4,8 @@ import type { ReactNode } from 'react';
 import { Dice } from './dice/Dice.tsx';
 import { Houses } from './houses/Houses.tsx';
 import { Life } from './life/Life.tsx';
+import { Fireworks } from './party/Fireworks.tsx';
+import { Party } from './party/Party.tsx';
 import { CameraDirector } from './stage/CameraDirector.tsx';
 import { tick } from './stage/clock.ts';
 import { Labels } from './stage/Labels.tsx';
@@ -46,6 +48,8 @@ export function GameScene({ board, traffic, seats, children }: GameSceneProps) {
       <Pins traffic={traffic} />
       <Labels traffic={traffic} />
       <Dice />
+      <Party traffic={traffic} />
+      <Fireworks />
       {children}
       <Picture key={hasEffects ? 'effects' : 'direct'} hasEffects={hasEffects} />
     </Canvas>

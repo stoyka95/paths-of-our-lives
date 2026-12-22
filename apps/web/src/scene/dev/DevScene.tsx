@@ -5,7 +5,7 @@ import { HOUSE_IDS } from '../houses/model.ts';
 import { SceneReady } from '../SceneReady.tsx';
 import { sceneClock } from '../stage/clock.ts';
 import type { Quality } from '../stage/quality.ts';
-import { type DiceView, useStage } from '../stage/store.ts';
+import { type Celebrations, type DiceView, useStage } from '../stage/store.ts';
 import { fixtures } from './fixtures.ts';
 import { HouseShowroom } from './HouseShowroom.tsx';
 import { Overload } from './Overload.tsx';
@@ -43,6 +43,7 @@ export default function DevScene() {
       quality: (params.get('quality') as Quality | null) ?? 'high',
       isQualityAuto: false,
       dice: diceFrom(params.get('dice')),
+      celebrations: celebrationFrom(params.get('party')),
     });
     return state;
   }, []);
@@ -63,6 +64,12 @@ export default function DevScene() {
       </GameScene>
     </main>
   );
+}
+
+/** `party=hearts` nechá slavit prvního hráče; stáří oslavy určuje `time`. */
+function celebrationFrom(kind: string | null): Celebrations | null {
+  if (kind !== 'hearts' && kind !== 'confetti') return null;
+  return { key: 1, parties: [{ playerId: 'p0', kind }] };
 }
 
 /** `dice=teal` čeká na hod, `dice=teal-5-4` ukáže výsledek. */
