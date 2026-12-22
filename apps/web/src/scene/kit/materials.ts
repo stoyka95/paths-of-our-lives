@@ -41,24 +41,33 @@ const SURFACES: Readonly<Record<Surface, string>> = {
     float pixel = max(fwidth(vGround.x), fwidth(vGround.y));
     vec3 tone = diffuseColor.rgb;
     float grass = smoothstep(0.1, 0.24, (max(tone.g, tone.r) - tone.b) / max(tone.g, 0.01));
-    // Tráva: měkké trsy dvou odstínů a v nich krátká stébla.
-    float clump = speckle(vGround * 0.95 + speckle(vGround * 2.1) * 0.9);
-    float blades = speckle(vec2(vGround.x * 13.0 + clump * 5.0, vGround.y * 4.6));
-    float lawn = (smoothstep(0.5, 0.62, clump) - 0.45) * 0.085 * (1.0 - smoothstep(0.12, 0.4, pixel))
-      + (smoothstep(0.56, 0.8, blades) - 0.3) * 0.11 * (1.0 - smoothstep(0.02, 0.09, pixel));
-    // Dlažba: řady desek s posunutou spárou, každá deska má trochu jiný odstín.
-    vec2 slab = vGround / vec2(1.3, 0.86);
-    slab.x += 0.5 * mod(floor(slab.y), 2.0);
-    vec2 cell = floor(slab);
-    vec2 edge = min(fract(slab), 1.0 - fract(slab)) * vec2(1.3, 0.86);
-    float joint = 1.0 - smoothstep(0.012, 0.03 + pixel, min(edge.x, edge.y));
-    float shade = fract(sin(dot(cell, vec2(127.1, 311.7))) * 43758.5453);
-    float paving = ((shade - 0.5) * 0.06 - joint * 0.13) * (1.0 - smoothstep(0.04, 0.16, pixel));
+    // Větve šetří grafiku: co na tuhle vzdálenost není vidět, se nepočítá.
+    float lawn = 0.0;
+    if (grass > 0.0 && pixel < 0.4) {
+      // Tráva: měkké trsy dvou odstínů a v nich krátká stébla.
+      float clump = speckle(vGround * 0.95 + speckle(vGround * 2.1) * 0.9);
+      lawn = (smoothstep(0.5, 0.62, clump) - 0.45) * 0.085 * (1.0 - smoothstep(0.12, 0.4, pixel));
+      if (pixel < 0.09) {
+        float blades = speckle(vec2(vGround.x * 13.0 + clump * 5.0, vGround.y * 4.6));
+        lawn += (smoothstep(0.56, 0.8, blades) - 0.3) * 0.11 * (1.0 - smoothstep(0.02, 0.09, pixel));
+      }
+    }
+    float paving = 0.0;
+    if (grass < 1.0 && pixel < 0.16) {
+      // Dlažba: řady desek s posunutou spárou, každá deska má trochu jiný odstín.
+      vec2 slab = vGround / vec2(1.3, 0.86);
+      slab.x += 0.5 * mod(floor(slab.y), 2.0);
+      vec2 cell = floor(slab);
+      vec2 edge = min(fract(slab), 1.0 - fract(slab)) * vec2(1.3, 0.86);
+      float joint = 1.0 - smoothstep(0.012, 0.03 + pixel, min(edge.x, edge.y));
+      float shade = fract(sin(dot(cell, vec2(127.1, 311.7))) * 43758.5453);
+      paving = ((shade - 0.5) * 0.06 - joint * 0.13) * (1.0 - smoothstep(0.04, 0.16, pixel));
+    }
     diffuseColor.rgb *= 1.0 + mix(paving, lawn, grass);`,
   road: /* glsl */ `
     float pixel = max(fwidth(vGround.x), fwidth(vGround.y));
     float wear = speckle(vGround * 0.42) * 0.6 + speckle(vGround * 1.7) * 0.4;
-    float gravel = speckle(vGround * 17.0);
+    float gravel = pixel < 0.07 ? speckle(vGround * 17.0) : 0.5;
     diffuseColor.rgb *= 0.95 + wear * 0.11
       + (gravel - 0.5) * 0.12 * (1.0 - smoothstep(0.015, 0.07, pixel));`,
 };

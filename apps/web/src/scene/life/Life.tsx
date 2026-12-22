@@ -1,6 +1,6 @@
 import { useFrame } from '@react-three/fiber';
 import { useLayoutEffect, useMemo, useRef } from 'react';
-import { type Group, type InstancedMesh, Object3D, Vector3 } from 'three';
+import { DynamicDrawUsage, type Group, type InstancedMesh, Object3D, Vector3 } from 'three';
 import { solidMaterial } from '../kit/materials.ts';
 import { sceneClock } from '../stage/clock.ts';
 import { QUALITY } from '../stage/quality.ts';
@@ -259,6 +259,7 @@ function Walkers() {
       key={geometry.uuid}
       ref={(mesh) => {
         meshes.current[i] = mesh;
+        mesh?.instanceMatrix.setUsage(DynamicDrawUsage);
       }}
       args={[geometry, solidMaterial, walkers.length]}
       castShadow
@@ -288,7 +289,10 @@ function Birds() {
     if (mesh.current) mesh.current.instanceMatrix.needsUpdate = true;
   });
   useLayoutEffect(() => {
-    if (mesh.current) mesh.current.frustumCulled = false;
+    if (!mesh.current) return;
+    mesh.current.frustumCulled = false;
+    // Bez toho karta před každým přepsáním poloh čeká na předchozí snímek (Intel UHD: 4 ms).
+    mesh.current.instanceMatrix.setUsage(DynamicDrawUsage);
   }, []);
   return <instancedMesh ref={mesh} args={[geometry, solidMaterial, FLOCK]} />;
 }
