@@ -349,3 +349,17 @@ Přání uživatele z 23. 12. 2026: víc oborů a profesí, povýšení od zač�
 - [x] **T12.6 Telefon při hře na televizi.** Stálá lišta s tím, kdo je na tahu, a výrazný signál, že má hrát majitel telefonu. Závisí: T11.4.
   - DoD: na telefonu je na první pohled jasné, kdo hraje a co se děje; signál obrazem, zvukem a vibrací, jde vypnout; tři jazyky; snímky z partie.
 - [x] **KB12.** Celé partie na všech třech způsobech hraní, výkon a sloučení do `main`.
+
+## Fáze 13: Auta, barvy a postavy
+
+Přání uživatele z 23. 12. 2026: lepší a větší výběr autíček, víc barev a figurky (avatary) na výběr.
+
+- [x] **T13.1 [A] Barvy a tvary štítků.** 16 barev; tvar štítku a vlajky patří k místu u stolu.
+  - DoD: `DESIGN.md` kap. 2; dva hráči nemají nikdy stejný tvar; text na každé barvě čitelný (test); protokol a uložené hry mají novou verzi.
+- [x] **T13.2 [S] Sedm nových aut.** Supersport, muscle car, teréňák, pickup, mini, limuzína a veterán, každé s vlastní siluetou a osmi místy.
+  - DoD: `pnpm assets:check`; snímek `vehicles`; výkon v limitech kap. 9.
+- [x] **T13.3 [A] Postavy.** 20 postav, 6 odstínů pleti, 8 barev vlasů; tatáž postava řídí auto a je na portrétu. Závisí: T13.1.
+  - DoD: `pnpm portraits`; portrét bez Three.js; mobilní balíček do 200 KB.
+- [x] **T13.4 [A] Výběr vzhledu.** Jeden výběr pro počítač i telefon s okamžitým náhledem místo klikání dokola. Závisí: T13.2, T13.3.
+  - DoD: `DESIGN.md` kap. 7 a 8; tři jazyky; snímky lobby, telefonu a výsledků; celé partie na všech třech způsobech hraní.
+- [ ] **KB13.** Výkon, celé partie a sloučení do `main`.

@@ -10,7 +10,7 @@ import { sceneClock } from '../stage/clock.ts';
 import { type HouseView, useStage } from '../stage/store.ts';
 import { view } from '../stage/view.ts';
 import { DUST_SECONDS, POP_SECONDS, popAt, puffAt } from './animation.ts';
-import { flagGeometry } from './flag.ts';
+import { flagGeometry, type Owner } from './flag.ts';
 import { houseGeometry, houseModel } from './model.ts';
 import { drawLot, onPlot, PLOTS, type Plot } from './plots.ts';
 
@@ -41,7 +41,7 @@ export function Houses() {
             key={houseId}
             houseId={houseId}
             plot={plot}
-            colors={owners.map((owner) => owner.color).join()}
+            owners={owners.map(({ color, seat }) => `${color}:${seat}`).join()}
             renovations={renovationsOf(owners)}
             isReady={isReady}
           />
@@ -73,16 +73,22 @@ function Lots({ taken }: { taken: string }) {
 interface OwnedHouseProps {
   houseId: string;
   plot: Plot;
-  /** Barvy majitelů a renovace oddělené čárkou, aby se dal porovnat obsah. */
-  colors: string;
+  /** Majitelé (barva:místo) a renovace oddělené čárkou, aby se dal porovnat obsah. */
+  owners: string;
   renovations: string;
   isReady: RefObject<boolean>;
 }
 
 const list = <T extends string>(joined: string) => (joined ? joined.split(',') : []) as T[];
 
+const ownersOf = (joined: string): Owner[] =>
+  list(joined).map((owner) => {
+    const [color = 'red', seat = '0'] = owner.split(':');
+    return { color: color as PlayerColor, seat: Number(seat) };
+  });
+
 const OwnedHouse = memo(function OwnedHouse(props: OwnedHouseProps) {
-  const { houseId, plot, colors, renovations, isReady } = props;
+  const { houseId, plot, renovations, isReady } = props;
   const house = useRef<Mesh>(null);
   const flag = useRef<Group>(null);
   const dust = useRef<InstancedMesh>(null);
@@ -90,11 +96,11 @@ const OwnedHouse = memo(function OwnedHouse(props: OwnedHouseProps) {
   const pop = useRef({ since: Number.NEGATIVE_INFINITY, from: 0 });
   const built = useRef<string | null>(null);
 
-  const owners = useMemo(() => list<PlayerColor>(colors), [colors]);
-  const [first = 'red'] = owners;
+  const owners = useMemo(() => ownersOf(props.owners), [props.owners]);
+  const color = owners[0]?.color ?? 'red';
   const geometry = houseGeometry({
     houseId,
-    color: first,
+    color,
     renovations: list(renovations),
     rotation: plot.rotation,
   });

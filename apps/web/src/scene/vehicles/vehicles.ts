@@ -1,9 +1,10 @@
-import type { VehicleKind } from '@paths/engine';
+import type { Avatar, AvatarLook, VehicleKind } from '@paths/engine';
 import { type BufferGeometry, ExtrudeGeometry, Shape } from 'three';
 import { toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js';
 import { Kit, mixHex, type Paint } from '../kit/Kit.ts';
 import { CAR_LIGHTS } from '../palette.ts';
 import type { Passenger } from '../stage/store.ts';
+import { drawFigure } from './figures.ts';
 import { drawPet } from './pets.ts';
 
 type Point = readonly [z: number, y: number];
@@ -146,7 +147,9 @@ const ROWS = {
   coupe: [0.02, 0.19, 0.36, 0.52],
 } as const;
 
-export const VEHICLES: Readonly<Record<VehicleKind, VehicleSpec>> = {
+type FirstKind = 'ev' | 'wagon' | 'van' | 'coupe' | 'scooter';
+
+const FIRST: Readonly<Record<FirstKind, VehicleSpec>> = {
   ev: {
     wheels: pair(-0.41, 0.41, 0.32, 0.142),
     seats: seatGrid(0.35, ROWS.ev),
@@ -329,6 +332,73 @@ export const VEHICLES: Readonly<Record<VehicleKind, VehicleSpec>> = {
   },
 };
 
+/** Řady novějších aut; děti a zvířata od druhé řady jsou menší, proto sedí blíž u sebe. */
+const NEW_ROWS = {
+  sport: [-0.09, 0.075, 0.23, 0.38],
+  muscle: [0.065, 0.225, 0.37, 0.505],
+  offroad: [-0.125, 0.06, 0.235, 0.41],
+  pickup: [-0.17, 0.005, 0.25, 0.425],
+  mini: [-0.13, 0.05, 0.22, 0.385],
+  limo: [-0.04, 0.12, 0.255, 0.387],
+} as const;
+
+const CLASSIC_REAR = [0.15, 0.295, 0.435] as const;
+
+/** Novější auta mají vlastní model v souboru; než se načte, zastoupí ho nejpodobnější starší. */
+export const VEHICLES: Readonly<Record<VehicleKind, VehicleSpec>> = {
+  ...FIRST,
+  sport: {
+    ...FIRST.coupe,
+    wheels: pair(-0.43, 0.415, 0.314, 0.145),
+    seats: seatGrid(0.25, NEW_ROWS.sport, 0.14),
+    cabin: { y: 0.29, width: 0.5, to: 0.46, rows: NEW_ROWS.sport },
+    label: [0, 0.9, 0],
+  },
+  muscle: {
+    ...FIRST.coupe,
+    wheels: pair(-0.44, 0.4, 0.314, 0.148),
+    seats: seatGrid(0.29, NEW_ROWS.muscle, 0.14),
+    cabin: { y: 0.325, width: 0.52, to: 0.58, rows: NEW_ROWS.muscle },
+    label: [0, 0.94, 0],
+  },
+  offroad: {
+    ...FIRST.wagon,
+    wheels: pair(-0.42, 0.42, 0.307, 0.156),
+    seats: seatGrid(0.385, NEW_ROWS.offroad),
+    cabin: { y: 0.42, width: 0.54, to: 0.56, rows: NEW_ROWS.offroad },
+    label: [0, 1.14, 0],
+  },
+  pickup: {
+    ...FIRST.wagon,
+    wheels: pair(-0.42, 0.42, 0.312, 0.15),
+    seats: seatGrid(0.385, NEW_ROWS.pickup),
+    cabin: { y: 0.42, width: 0.54, to: 0.6, rows: NEW_ROWS.pickup },
+    label: [0, 1.08, 0],
+  },
+  mini: {
+    ...FIRST.ev,
+    wheels: pair(-0.455, 0.455, 0.32, 0.144),
+    seats: seatGrid(0.38, NEW_ROWS.mini),
+    cabin: { y: 0.42, width: 0.53, to: 0.54, rows: NEW_ROWS.mini },
+    label: [0, 1, 0],
+  },
+  limo: {
+    ...FIRST.coupe,
+    wheels: pair(-0.45, 0.43, 0.32, 0.144),
+    seats: seatGrid(0.29, NEW_ROWS.limo, 0.14),
+    cabin: { y: 0.325, width: 0.52, to: 0.46, rows: NEW_ROWS.limo },
+    label: [0, 0.94, 0],
+  },
+  classic: {
+    ...FIRST.ev,
+    wheels: pair(-0.44, 0.43, 0.325, 0.148),
+    // Karoserie se dozadu zužuje, děti proto sedí blíž u sebe.
+    seats: [...seatGrid(0.37, [-0.01], 0.135), ...seatGrid(0.37, CLASSIC_REAR, 0.112)],
+    cabin: { y: 0.405, width: 0.45, to: 0.52, rows: [-0.01, ...CLASSIC_REAR] },
+    label: [0, 1, 0],
+  },
+};
+
 export function wheelGeometry(radius: number): BufferGeometry {
   const kit = new Kit({ shadeGround: false });
   kit.tilt(-0.055, 0, 0, 'z', -Math.PI / 2, () => {
@@ -359,68 +429,24 @@ export function vehicleGeometry(kind: VehicleKind, color: string): BufferGeometr
   return kind === 'scooter' ? geometry : geometry.scale(SLIM.x, 1, SLIM.z);
 }
 
-const SKIN = ['#f0c8a4', '#c98f68', '#8a5a3c', '#e8b48c', '#a8714b'] as const;
-const HAIR = ['#4a3528', '#2c2522', '#b9803f', '#7a4a2f', '#d9c08a'] as const;
-const CLOTHES = ['#f4efe4', '#e6b84c', '#3f8f98', '#d9604f', '#7d9c5a', '#9a7fc4'] as const;
-const EYES = '#2a2420';
-/** Účesy a pokrývky hlavy se střídají, aby si dvě posádky nebyly podobné. */
-const STYLES = ['short', 'long', 'cap', 'bun', 'short', 'hat'] as const;
-
-interface Person {
-  size: number;
-  skin: string;
-  hair: string;
-  clothes: string;
-  style: (typeof STYLES)[number];
-  isDriving: boolean;
-}
-
-/** Sedící postava čelem k -z: tvář, ruce a účes. */
-function figure(kit: Kit, { size, skin, hair, clothes, style, isDriving }: Person): void {
-  const u = (value: number) => value * size;
-  kit.cylinder(0, 0, 0, u(0.075), u(0.05), u(0.15), 8, clothes);
-  // Řidič drží volant, ostatní mají ruce v klíně.
-  const [reach, lift] = isDriving ? [0.1, 0.07] : [0.06, 0.03];
-  for (const side of [-1, 1]) {
-    kit.box(side * u(0.07), u(lift), u(-reach / 2), u(0.032), u(0.036), u(reach), clothes, {
-      bevel: 0,
-    });
-    kit.ball(side * u(0.066), u(lift + 0.018), u(-reach), u(0.02), skin, { segments: 5, rings: 3 });
-  }
-  const head = u(0.205);
-  const r = u(0.064);
-  kit.ball(0, head, 0, r, skin, { segments: 9, rings: 6 });
-  for (const side of [-1, 1]) {
-    kit.box(side * r * 0.38, head + r * 0.02, -r * 0.9, r * 0.2, r * 0.3, r * 0.12, EYES, {
-      bevel: 0,
-    });
-  }
-  kit.box(0, head - r * 0.14, -r * 1.02, r * 0.2, r * 0.18, r * 0.16, skin, { bevel: 0 });
-  kit.ball(0, head + u(0.013), u(0.012), u(0.069), hair, { segments: 9, rings: 4, from: 0.46 });
-  if (style === 'long')
-    kit.ball(0, head - u(0.025), u(0.035), u(0.06), hair, { segments: 7, rings: 4 });
-  if (style === 'bun')
-    kit.ball(0, head + u(0.07), u(0.03), u(0.03), hair, { segments: 6, rings: 4 });
-  if (style === 'cap') {
-    kit.ball(0, head + u(0.017), u(0.004), u(0.073), clothes, {
-      segments: 9,
-      rings: 3,
-      from: 0.52,
-    });
-    kit.box(0, head + u(0.02), u(-0.085), u(0.08), u(0.01), u(0.06), clothes, { bevel: 0 });
-  }
-  if (style === 'hat') {
-    kit.cylinder(0, head + u(0.03), 0, u(0.105), u(0.1), u(0.01), 10, '#ecd9ae');
-    kit.cylinder(0, head + u(0.04), 0, u(0.066), u(0.055), u(0.045), 9, '#ecd9ae');
-  }
-}
+/** Rodina řidiče má podobnou pleť a vlasy, účesy se střídají. */
+const PARTNERS: readonly Avatar[] = [
+  { look: 'fringe', skin: 'light', hair: 'chestnut' },
+  { look: 'crop', skin: 'olive', hair: 'black' },
+  { look: 'hat', skin: 'honey', hair: 'brown' },
+  { look: 'bun', skin: 'brown', hair: 'black' },
+  { look: 'cap', skin: 'porcelain', hair: 'ginger' },
+  { look: 'ponytail', skin: 'light', hair: 'blond' },
+];
+const CHILD_LOOKS: readonly AvatarLook[] = ['ponytail', 'cap', 'crop', 'braids', 'beanie', 'curls'];
 
 const at = <T>(items: readonly T[], i: number): T => items[i % items.length] as T;
 
-/** Řidič a cestující jako jedna geometrie; vzhled plyne z místa hráče, takže se nemění. */
+/** Řidič a cestující jako jedna geometrie; rodina plyne z řidiče a místa, takže se nemění. */
 export function crewGeometry(
   kind: VehicleKind,
   seat: number,
+  driver: Avatar,
   passengers: readonly Passenger[],
 ): BufferGeometry {
   const kit = new Kit({ shadeGround: false });
@@ -445,12 +471,18 @@ export function crewGeometry(
     const k = seat * 3 + i;
     kit.at(x, y, z, 0, () => {
       if (who !== 'DRIVER' && who !== 'PARTNER' && who !== 'CHILD') return drawPet(kit, who, k);
-      figure(kit, {
+      const avatar: Avatar =
+        who === 'DRIVER'
+          ? driver
+          : who === 'PARTNER'
+            ? at(PARTNERS, seat)
+            : {
+                look: at(CHILD_LOOKS, k),
+                skin: driver.skin,
+                hair: i % 2 === 0 ? driver.hair : at(PARTNERS, seat).hair,
+              };
+      drawFigure({ skin: kit, hair: kit, rest: kit }, avatar, {
         size: who === 'CHILD' ? 0.95 : 1.28,
-        skin: at(SKIN, k),
-        hair: at(HAIR, k + 2),
-        clothes: at(CLOTHES, k + seat),
-        style: at(STYLES, seat + i * 2),
         isDriving: i === 0,
       });
     });

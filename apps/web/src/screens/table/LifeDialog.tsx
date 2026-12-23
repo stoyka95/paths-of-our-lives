@@ -3,9 +3,9 @@ import { dreamProgress, type GameView, type PlayerView } from '@paths/engine';
 import { useState } from 'react';
 import { describeLife } from '../../game/life.ts';
 import { keyOf, useText } from '../../i18n/index.ts';
+import { PlayerFace } from '../../ui/AvatarArt.tsx';
 import { Dialog } from '../../ui/Dialog.tsx';
 import { Icon } from '../../ui/Icon.tsx';
-import { PlayerBadge } from '../../ui/PlayerBadge.tsx';
 
 interface LifeDialogProps {
   view: GameView;
@@ -19,9 +19,7 @@ export function LifeDialog({ view, player, canSeeDream, onClose }: LifeDialogPro
   return (
     <Dialog
       title={player.name}
-      badge={
-        <PlayerBadge color={player.color} seat={player.seat} className="size-[1.6em] text-title" />
-      }
+      badge={<PlayerFace player={player} className="text-choice" />}
       onClose={onClose}
     >
       <LifeRows view={view} player={player} />

@@ -63,18 +63,24 @@ Každá oblast má barvu, ikonu a slovo, nikdy jen barvu. Pilíř Štěstí tvo�
 
 ### Hráči
 
-Barva je vždy doplněná číslem a tvarem, aby byla rozlišitelná i při poruše barvocitu.
+Barva je vždy doplněná číslem a tvarem, aby byla rozlišitelná i při poruše barvocitu. **Tvar patří k místu u stolu, ne k barvě:** kruh, čtverec, trojúhelník, kosočtverec, pětiúhelník, šestiúhelník, kapka, hvězda (`SEAT_SHAPES`). Barev proto může být víc než hráčů a dva hráči nikdy nemají stejný štítek. Stejný tvar má vlajka u domu.
 
-| Místo | Barva     | Hodnota   | Text na barvě          | Tvar štítku  |
-| ----: | :-------- | :-------- | :--------------------- | :----------- |
-|     1 | červená   | `#D42B3A` | bílá                   | kruh         |
-|     2 | modrá     | `#1D6FE0` | bílá                   | čtverec      |
-|     3 | žlutá     | `#F5BD1F` | `ink`                  | trojúhelník  |
-|     4 | zelená    | `#1C9A5B` | `ink`, jen 24 px a víc | kosočtverec  |
-|     5 | fialová   | `#7C45D6` | bílá                   | pětiúhelník  |
-|     6 | oranžová  | `#EE6C1A` | `ink`                  | šestiúhelník |
-|     7 | tyrkysová | `#0B9FA8` | `ink`                  | kapka        |
-|     8 | růžová    | `#E560A8` | `ink`                  | hvězda       |
+| Barva | Hodnota | Text na barvě | | Barva | Hodnota | Text na barvě |
+| :---- | :------ | :------------ | :-- | :---- | :------ | :------------ |
+| červená | `#D42B3A` | bílá | | černá | `#2C333C` | bílá |
+| modrá | `#1D6FE0` | bílá | | bílá | `#F4F6F8` | `ink`, štítek má šedý obrys |
+| žlutá | `#F5BD1F` | `ink` | | limetková | `#A3D133` | `ink` |
+| zelená | `#1C9A5B` | `ink`, jen 24 px a víc | | tmavě modrá | `#213F8C` | bílá |
+| fialová | `#7C45D6` | bílá | | vínová | `#8C1D3F` | bílá |
+| oranžová | `#EE6C1A` | `ink` | | nebeská | `#62BDF2` | `ink` |
+| tyrkysová | `#0B9FA8` | `ink` | | bronzová | `#94602F` | bílá |
+| růžová | `#E560A8` | `ink` | | levandulová | `#BCA7F0` | `ink` |
+
+Levých osm se od sebe liší nejvíc, proto je hra rozdává sama; zbylé si hráč vybere.
+
+**Postavy.** Hráč si volí jednu z 20 postav (`AvatarLook`), 6 odstínů pleti a 8 barev vlasů. Odstíny jsou v `ui/avatars.ts`, protože je potřebuje scéna i rozhraní. Tatáž postava řídí auto na mapě (`scene/vehicles/figures.ts`) a je na portrétu u jména. Rodina v autě má pleť a vlasy podle řidiče.
+
+**Obrázky aut a postav v rozhraní** nejsou kreslené zvlášť: fotí je `pnpm portraits` ze skutečných modelů v ateliéru `/dev/portraits` a ukládá do `public/portraits`. Každý soubor má pod sebou vrstvy: bílé díly k přebarvení (karoserie; pleť a vlasy) a navrch vše ostatní i s odlesky. Přebarvuje je `ui/Layered.tsx` pouhým CSS, takže telefon nepotřebuje Three.js. Po změně modelu je nutné spustit `pnpm portraits` znovu.
 
 ### Políčka na silnici
 
@@ -343,7 +349,9 @@ Pravidla:
 | `Gantry`       | dvě cesty vedle sebe pro volbu trasy; šipky míří tam, kam cesta opravdu vede   |
 | `ChoiceButton` | bílá plocha s tenkým okrajem. Vlevo znak, text volby, dopady ve štítcích (ikona, znaménko, číslo): zisk je plný, cena jen obrys. Vybraná má mosazný okraj |
 | `Stat`         | ikona oblasti, číslo, u vedoucího hráče korunka; změna se na 1,2 s ukáže vedle čísla se znaménkem                         |
-| `PlayerPlate`  | „registrační značka" hráče: tvar s číslem, jméno, hodnoty                                     |
+| `PlayerPlate`  | štítek hráče: jeho postava na pruhu v jeho barvě, tvar s číslem, jméno, hodnoty |
+| `PlayerFace`   | portrét postavy na barvě hráče, v rohu tvar s číslem; záhlaví telefonu, lobby, výsledky a příběhy |
+| `LookPicker`   | výběr postavy, auta a barvy ve třech záložkách se stejnou výškou; na telefonu má nahoře náhled, na počítači je náhledem scéna |
 | `DayArc`       | oblouk slunce od rána do večera, na něm značky hráčů; ukazuje postup životem                  |
 | `Timer`        | ubývající linka na okraji cedule; posledních 5 s i číslo                                      |
 | `ThrowButton`  | podržením roste výplň zleva, puštění hodí: zlehka, normálně, vší silou; klepnutí je normální hod |
@@ -424,7 +432,8 @@ Dotykové plochy mají nejméně 48 × 48 px s mezerou 8. Kostky se hodí tahem 
 | :-------------- | :----------------------------------------------------------------------------------------------- |
 | Úvod            | živý záběr mapy, název, „Nová hra", „Připojit se kódem"                                          |
 | Lobby na TV     | QR kód, čitelný kód a adresa, seznam hráčů, nastavení hry, „Začít hru"                           |
-| Lobby na mobilu | jméno, barva (obsazené jsou nedostupné), vozidlo, „Jsem připraven/a"                             |
+| Lobby na mobilu | jméno, náhled, výběr postavy, auta a barvy (obsazené barvy mají zámek), „Jsem připraven/a" |
+| Vzhled hráče na počítači | klepnutí na portrét v lobby otevře `LookPicker`; auto stojí samo a kamera (`SHOWCASE`) na něj hledí zblízka zepředu |
 | Příprava        | výběr snu, startovní cesty, oboru, profese; každý krok jedna cedule                              |
 | Výsledky        | postupné odkrývání: majetek, láska, odpočinek, znalosti, ceny a cíle, sny, pořadí, potom časová osa života každého hráče |
 
@@ -533,8 +542,9 @@ export const manifest: Readonly<Record<AssetId, AssetSpec>>;
 3. Spusť `pnpm assets:check`. Vypíše všechny odchylky najednou: rozměr, střed, kontakt se zemí, chybějící kola a materiál, trojúhelníky, textury a chybějící licenci. Běží i v CI.
 4. Soubor nad 200 KB zmenši: `pnpm dlx @gltf-transform/cli meshopt vstup.glb vystup.glb`.
 5. Otevři snímek `pnpm shots vehicles`.
+6. Spusť `pnpm portraits`, ať má nový model i obrázek v rozhraní.
 
-Kupé, elektromobil, kombi a dodávka jsou skutečné modely. Vyrábí je `pnpm assets:build` z `tools/assets/src/fleet.ts`, jsou tedy celé naše.
+Jedenáct aut jsou skutečné modely. Vyrábí je `pnpm assets:build` z `tools/assets/src/fleet.ts`, jsou tedy celé naše. Skútr s vozíkem skládá přímo hra.
 
 ## 10. Kontrola vzhledu
 

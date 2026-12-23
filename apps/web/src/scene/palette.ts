@@ -10,6 +10,14 @@ export const PLAYER_HEX: Readonly<Record<PlayerColor, string>> = {
   orange: '#ee6c1a',
   teal: '#0b9fa8',
   pink: '#e560a8',
+  black: '#2c333c',
+  white: '#f4f6f8',
+  lime: '#a3d133',
+  navy: '#213f8c',
+  burgundy: '#8c1d3f',
+  sky: '#62bdf2',
+  bronze: '#94602f',
+  lavender: '#bca7f0',
 };
 
 /** Tytéž barvy mají znaky na kartách (`--color-tone-*`), shodu hlídá test. */

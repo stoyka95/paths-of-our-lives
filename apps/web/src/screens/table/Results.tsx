@@ -2,10 +2,10 @@ import type { FinalResult, GameView, PlayerResult, PlayerView } from '@paths/eng
 import { type ReactNode, useEffect, useState } from 'react';
 import { type Standing, standings } from '../../game/standing.ts';
 import { keyOf, type Text, type TextKey, useText } from '../../i18n/index.ts';
+import { PlayerFace } from '../../ui/AvatarArt.tsx';
 import { money, signed } from '../../ui/format.ts';
 import { Icon } from '../../ui/Icon.tsx';
 import { prefersReducedMotion } from '../../ui/motion.ts';
-import { PlayerBadge } from '../../ui/PlayerBadge.tsx';
 import { PRIZE_LOOK } from '../../ui/pillars.ts';
 import { Sign } from '../../ui/Sign.tsx';
 import { Stories } from './Stories.tsx';
@@ -238,7 +238,7 @@ function Row({ player, own, revealed, isCrowded, children }: RowProps) {
     <tr>
       <th className={`text-left font-bold text-choice ${isCrowded ? 'px-4 py-1' : 'px-4 py-3'}`}>
         <span className="flex items-center gap-3">
-          <PlayerBadge color={player.color} seat={player.seat} />
+          <PlayerFace player={player} className={isCrowded ? 'text-[0.7em]' : 'text-[0.95em]'} />
           <span className="max-w-[9em] truncate pt-1">{player.name}</span>
         </span>
       </th>

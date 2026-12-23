@@ -1,4 +1,5 @@
 import type {
+  Avatar,
   BotLevel,
   GameOptions,
   HouseRules,
@@ -6,8 +7,9 @@ import type {
   SeatInput,
   VehicleKind,
 } from '@paths/engine';
+import { PLAYER_COLORS } from '@paths/protocol';
 import type { Text } from '../../i18n/index.ts';
-import { PLAYER_COLORS } from '../../ui/players.ts';
+import { starterAvatar, starterVehicle } from '../../ui/avatars.ts';
 
 export type SeatControl = 'HUMAN' | BotLevel;
 
@@ -17,36 +19,26 @@ export interface LobbySeat {
   name: string;
   color: PlayerColor;
   vehicle: VehicleKind;
+  avatar: Avatar;
   control: SeatControl;
 }
 
 export const MIN_SEATS = 2;
 export const MAX_SEATS = 8;
 export const MAX_NAME = 14;
-export const VEHICLES: readonly VehicleKind[] = ['ev', 'wagon', 'van', 'coupe', 'scooter'];
 
-const after = <T>(items: readonly T[], current: T): T[] => {
-  const at = items.indexOf(current);
-  return [...items.slice(at + 1), ...items.slice(0, at)];
-};
-
-export const nextVehicle = (vehicle: VehicleKind): VehicleKind =>
-  after(VEHICLES, vehicle)[0] ?? vehicle;
-
-/** Další barva, kterou ještě nikdo nemá. */
-export function nextColor(seats: readonly LobbySeat[], color: PlayerColor): PlayerColor {
+/** Barvy, které ještě nikdo nemá. */
+export function freeColors(seats: readonly Pick<LobbySeat, 'color'>[]): PlayerColor[] {
   const taken = new Set(seats.map((seat) => seat.color));
-  return after(PLAYER_COLORS, color).find((candidate) => !taken.has(candidate)) ?? color;
+  return PLAYER_COLORS.filter((color) => !taken.has(color));
 }
 
 export function addSeat(seats: readonly LobbySeat[], control: SeatControl): LobbySeat[] {
   if (seats.length >= MAX_SEATS) return [...seats];
   const key = Math.max(-1, ...seats.map((seat) => seat.key)) + 1;
-  const last = seats.at(-1);
-  const color =
-    PLAYER_COLORS.find((candidate) => !seats.some((seat) => seat.color === candidate)) ?? 'red';
-  const vehicle = last ? nextVehicle(last.vehicle) : 'ev';
-  return [...seats, { key, name: '', color, vehicle, control }];
+  const color = freeColors(seats)[0] ?? 'red';
+  const vehicle = starterVehicle(key);
+  return [...seats, { key, name: '', color, vehicle, avatar: starterAvatar(key), control }];
 }
 
 /** Dva lidé a dva boti: nejčastější začátek, který jde hned spustit. */
@@ -74,6 +66,7 @@ export function toGame(
       name: seat.name.trim() || defaultName(seat, i),
       color: seat.color,
       vehicle: seat.vehicle,
+      avatar: seat.avatar,
       ...(seat.control === 'HUMAN'
         ? { control: 'HUMAN' as const }
         : { control: 'BOT' as const, botLevel: seat.control }),

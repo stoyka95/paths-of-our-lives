@@ -86,7 +86,7 @@ function Exhibit({ houseId, renovation, color, size, x, z }: ExhibitProps) {
     <group position={[x, 0, z]} scale={size}>
       <mesh geometry={geometry} material={solidMaterial} {...castSolids} receiveShadow />
       <mesh
-        geometry={flagGeometry([color])}
+        geometry={flagGeometry([{ color, seat: COLORS.indexOf(color) }])}
         material={solidMaterial}
         position={[flagX, 0, flagZ]}
         castShadow

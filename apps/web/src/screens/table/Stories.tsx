@@ -1,8 +1,8 @@
 import type { FinalResult, GameView } from '@paths/engine';
 import { type Story, tellStories } from '../../game/story.ts';
 import { useText } from '../../i18n/index.ts';
+import { PlayerFace } from '../../ui/AvatarArt.tsx';
 import { Icon } from '../../ui/Icon.tsx';
-import { PlayerBadge } from '../../ui/PlayerBadge.tsx';
 import { spreadOut } from '../../ui/spread.ts';
 import { toneColor, toneOf } from '../../ui/tones.ts';
 
@@ -23,11 +23,7 @@ export function Stories({ view, result }: { view: GameView; result: FinalResult 
           className={`flex items-center gap-6 portrait:flex-col portrait:items-stretch portrait:gap-2 ${isCrowded ? 'py-1' : 'py-3.5'}`}
         >
           <div className="flex w-[17em] shrink-0 items-center gap-3 text-value">
-            <PlayerBadge
-              color={story.player.color}
-              seat={story.player.seat}
-              className="size-[1.6em]"
-            />
+            <PlayerFace player={story.player} className={isCrowded ? 'text-[0.8em]' : ''} />
             <div className="min-w-0 leading-tight">
               <p className="truncate font-bold">{story.player.name}</p>
               <p className="text-detail text-ink-soft">{story.nickname}</p>

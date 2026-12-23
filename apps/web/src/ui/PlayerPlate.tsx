@@ -1,6 +1,7 @@
-import type { PlayerColor, Prize } from '@paths/engine';
+import type { Avatar, PlayerColor, Prize } from '@paths/engine';
 import type { ReactNode } from 'react';
 import { useText } from '../i18n/index.ts';
+import { AvatarArt } from './AvatarArt.tsx';
 import { Icon } from './Icon.tsx';
 import type { IconName } from './icons.ts';
 import { PlayerBadge } from './PlayerBadge.tsx';
@@ -19,6 +20,7 @@ interface PlayerPlateProps {
   name: string;
   color: PlayerColor;
   seat: number;
+  avatar: Avatar;
   cash: number;
   love: number;
   rest: number;
@@ -42,10 +44,10 @@ interface PlayerPlateProps {
 }
 
 /** Na výšku je štítek tak úzký, že se čtyři čísla vedle sebe nevejdou a peníze jdou o řádek jinam. */
-const WIDE = 'hidden @min-[11em]:flex';
-const NARROW = 'flex @min-[11em]:hidden';
+const WIDE = 'hidden @min-[10em]:flex';
+const NARROW = 'flex @min-[10em]:hidden';
 
-/** Registrační značka hráče: pruh v jeho barvě, jméno a hodnoty. */
+/** Štítek hráče: jeho postava na pruhu v jeho barvě, jméno a hodnoty. */
 export function PlayerPlate(props: PlayerPlateProps) {
   const { name, color, seat, isActive, isBot, isRetired, isShort, status, leads, onOpen } = props;
   const text = useText();
@@ -63,11 +65,18 @@ export function PlayerPlate(props: PlayerPlateProps) {
       className="plate deck flex min-w-0 items-stretch rounded-plate text-left text-value"
     >
       <span
-        className="flex w-[2em] shrink-0 flex-col items-center justify-center gap-[0.15em] rounded-l-plate"
-        style={{ background: band, color: onBand }}
+        className={`face relative flex shrink-0 items-end overflow-hidden rounded-l-plate ${isShort ? 'w-[2.5em]' : 'w-[3.3em]'}`}
+        style={{ backgroundColor: band, color: onBand }}
       >
-        <PlayerBadge color={color} seat={seat} className="size-[1.45em]" />
-        {role && !isShort && <Icon name={role} className="size-[0.8em]" />}
+        <AvatarArt avatar={props.avatar} className="w-full" />
+        <PlayerBadge
+          color={color}
+          seat={seat}
+          className={`absolute top-[0.1em] left-[0.1em] ${isShort ? 'size-[0.95em]' : 'size-[1.15em]'}`}
+        />
+        {role && !isShort && (
+          <Icon name={role} className="absolute top-[0.25em] right-[0.2em] size-[0.8em]" />
+        )}
       </span>
       <span
         className={`@container flex min-w-0 flex-1 flex-col px-[0.55em] ${isShort ? 'py-[0.1em]' : 'py-[0.25em]'}`}

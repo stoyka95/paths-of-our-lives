@@ -82,6 +82,8 @@ export function TopBar({ view, board, onGoals, onMenu }: TopBarProps) {
 }
 
 const SHORT_FROM = 5;
+/** Víc hráčů má štítky ve dvou řadách. */
+const COLUMNS = 4;
 
 interface PlatesProps {
   view: GameView;
@@ -97,13 +99,17 @@ export function Plates({ view, isPlaying, onOpen }: PlatesProps) {
   const waiting = new Set(view.pending.map((decision) => decision.playerId));
   const showsStatus = isSimultaneous(view) && !isPlaying && waiting.size > 0;
   return (
-    <div className="grid flex-1 grid-cols-[repeat(4,minmax(0,24rem))] gap-3 portrait:grid-cols-2">
+    <div
+      className="grid flex-1 grid-cols-[repeat(var(--columns),minmax(0,27rem))] gap-3 portrait:grid-cols-2"
+      style={{ '--columns': Math.min(view.players.length, COLUMNS) }}
+    >
       {view.players.map((player) => (
         <PlayerPlate
           key={player.id}
           name={player.name}
           color={player.color}
           seat={player.seat}
+          avatar={player.avatar}
           cash={player.cash}
           love={player.love}
           rest={player.rest}

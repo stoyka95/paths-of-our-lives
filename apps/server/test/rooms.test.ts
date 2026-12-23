@@ -1,11 +1,21 @@
-import { type LobbyBot, MAX_PLAYERS } from '@paths/protocol';
+import { type LobbyBot, MAX_PLAYERS, PROTOCOL_VERSION } from '@paths/protocol';
 import { expect, test } from 'vitest';
-import { COLORS, CONFIG, createRoom, joinRoom, startedGame, startWorld, until } from './helpers.ts';
+import {
+  AVATAR,
+  COLORS,
+  CONFIG,
+  createRoom,
+  joinRoom,
+  startedGame,
+  startWorld,
+  until,
+} from './helpers.ts';
 
 const bot = (index: number): LobbyBot => ({
   name: `Bot ${index}`,
   color: COLORS[index] ?? 'red',
   vehicle: 'van',
+  avatar: AVATAR,
   level: 'NORMAL',
 });
 const player = (code: string, index: number) => ({
@@ -13,6 +23,7 @@ const player = (code: string, index: number) => ({
   name: 'Nováček',
   color: COLORS[index] ?? 'red',
   vehicle: 'ev' as const,
+  avatar: AVATAR,
 });
 
 test('televize založí místnost a hráči se objeví v lobby', async () => {
@@ -33,6 +44,7 @@ test('televize založí místnost a hráči se objeví v lobby', async () => {
       name: 'Hráč 1',
       color: 'red',
       vehicle: 'ev',
+      avatar: AVATAR,
       isReady: false,
       presence: 'ONLINE',
     },
@@ -203,7 +215,8 @@ test('nejvýš 10 zpráv za sekundu, záplava spojení ukončí', async () => {
   clock.advance(1000);
   expect(await client.send('game:sync', {})).toEqual({ ok: false, code: 'ROOM_NOT_FOUND' });
 
-  for (let i = 0; i < 80; i += 1) client.socket.emit('game:sync', { v: 1 }, () => {});
+  for (let i = 0; i < 80; i += 1)
+    client.socket.emit('game:sync', { v: PROTOCOL_VERSION }, () => {});
   await until(() => client.socket.disconnected);
 });
 

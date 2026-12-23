@@ -7,6 +7,7 @@
     "online": "node src/online.ts",
     "perf": "node src/perf.ts",
     "play": "node src/play.ts",
+    "portraits": "node src/portraits.ts",
     "rooms": "node src/rooms.ts",
     "shots": "node src/shots.ts",
     "typecheck": "tsc -p ."

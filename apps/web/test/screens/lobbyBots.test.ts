@@ -1,7 +1,7 @@
 import type { LobbyBot, LobbyPlayer } from '@paths/protocol';
+import { PLAYER_COLORS } from '@paths/protocol';
 import { expect, test } from 'vitest';
 import { canStart, freeColors, withNewBot } from '../../src/screens/room/lobbyBots.ts';
-import { PLAYER_COLORS } from '../../src/ui/players.ts';
 
 const NAMES = ['Adam', 'Bára'];
 const ema: LobbyPlayer = {
@@ -9,6 +9,7 @@ const ema: LobbyPlayer = {
   name: 'Adam',
   color: 'red',
   vehicle: 'ev',
+  avatar: { look: 'bun', skin: 'olive', hair: 'silver' },
   isReady: false,
   presence: 'ONLINE',
 };
@@ -25,8 +26,11 @@ test('boti zaplní nejvýš osm míst a každý má jinou barvu i jméno', () =>
   expect(bots).toHaveLength(7);
   expect(new Set(bots.map((bot) => bot.color)).size).toBe(7);
   expect(new Set(bots.map((bot) => bot.name)).size).toBe(7);
-  expect(freeColors({ players: [ema], bots })).toEqual([]);
-  expect(PLAYER_COLORS).toHaveLength(8);
+  // Sami od sebe dostanou jen prvních osm barev, které se od sebe liší nejvíc.
+  const first = PLAYER_COLORS.slice(0, 8);
+  expect(freeColors({ players: [ema], bots })).toEqual(PLAYER_COLORS.slice(8));
+  expect(first).toEqual(expect.arrayContaining(bots.map((bot) => bot.color)));
+  expect(new Set(bots.map((bot) => bot.avatar.look)).size).toBe(7);
 });
 
 test('začít jde až ve dvou a nikdy bez člověka', () => {

@@ -9,6 +9,8 @@ export const DARK = '#222a33';
 export const CHROME = '#e4e9ed';
 export const RUBBER = '#262c34';
 const GLASS = { color: '#7f9fb3', top: '#d5e6ef' } as const;
+/** Šířka boku na horní hraně, na začátku zaoblení a na jeho konci. */
+const ROUND_SHOULDER = [0.985, 0.93, 0.84] as const;
 
 /** Řez karoserií: z, poloviční šířka, spodek, rameno, střed kapoty. */
 export type Station = readonly [number, number, number, number, number];
@@ -19,17 +21,42 @@ interface GlassEdge {
   half: number;
 }
 
+/** Kolo; míry jsou v poměru k jeho poloměru, `half` v jednotkách scény. */
+export interface WheelStyle {
+  /** Polovina šířky pneumatiky. */
+  half: number;
+  /** Barevný bok pneumatiky mezi diskem a běhounem. */
+  wall?: string;
+  /** Hrubý vzorek: pneumatika má po obvodu špalky. */
+  isKnobby?: boolean;
+  rim: { radius: number; lip: string; dish: string; brake?: string };
+  /** `twin` je polovina úhlu mezi dvěma paprsky jedné dvojice, 0 = paprsky jsou po jednom. */
+  spokes: { count: number; twin: number; near: number; far: number; color: string };
+  hub: { radius: number; color: string };
+}
+
 /** Předpis otevřeného auta. Přední strana míří do -Z, 1 jednotka = 1 jednotka scény. */
 export interface CarSpec {
   kind: Exclude<keyof typeof VEHICLES, 'scooter'>;
   stations: readonly Station[];
-  arch: { y: number; radius: number };
-  cabin: { from: number; to: number; half: number; floor: number };
-  windshield: { base: GlassEdge; top: GlassEdge };
+  /**
+   * Výřez nad kolem; nulový poloměr patří autu, které má kola vedle karoserie.
+   * `steps` říká, jak je oblouk jemný; pod blatníkem stačí hrubý.
+   */
+  arch: { y: number; radius: number; steps?: number };
+  /** Hranatý bok má čísla blízko jedničky; bez údaje je rameno oblé. */
+  shoulder?: readonly [number, number, number];
+  /** `rim` je nejširší kabina v poměru k šířce karoserie. */
+  cabin: { from: number; to: number; half: number; floor: number; rim?: number };
+  /** `bend` říká, o kolik jdou okraje skla dozadu. */
+  windshield: { base: GlassEdge; top: GlassEdge; bend?: number; frame?: string };
   /** Opěradla za řadami posádky. */
   backrests: { z: readonly number[]; y: number; color: string };
   /** Světla, maska a ozdoby; `car` zná tvar karoserie. */
   fittings: (kit: Kit, car: Car) => void;
+  /** Díly v barvě hráče mimo hlavní karoserii: blatníky, křídlo, sání. */
+  panels?: (kit: Kit, car: Car) => void;
+  wheel?: WheelStyle;
 }
 
 export interface Car {
@@ -40,7 +67,11 @@ export interface Car {
 }
 
 const ARCH_STEPS = 8;
-const HALF_LENGTH = 0.66;
+
+const endsOf = ({ stations }: CarSpec): [front: number, rear: number] => [
+  stations[0]?.[0] ?? 0,
+  stations.at(-1)?.[0] ?? 0,
+];
 
 /** Hladká křivka mezi řezy (Catmull–Rom). */
 function sectionAt(
@@ -83,7 +114,8 @@ function profile(spec: CarSpec, z: number): Vec[] {
   const arch = archAt(spec, z);
   const low = Math.max(bottom, arch);
   const middle = low + (shoulder - low) * 0.45;
-  const inner = Math.min(spec.cabin.half, width * 0.72);
+  const inner = Math.min(spec.cabin.half, width * (spec.cabin.rim ?? 0.72));
+  const [edge, bend, top] = spec.shoulder ?? ROUND_SHOULDER;
   const slope = (share: number) => shoulder + (crown - shoulder) * share + 0.006 * (1 - share);
   return [
     [0, bottom, z],
@@ -91,9 +123,9 @@ function profile(spec: CarSpec, z: number): Vec[] {
     [arch > 0 ? 0.235 : width * 0.88, low, z],
     [width * 0.975, low + (arch > 0 ? 0 : 0.012), z],
     [width, middle, z],
-    [width * 0.985, shoulder - (shoulder - low) * 0.22, z],
-    [width * 0.93, shoulder - 0.004, z],
-    [width * 0.84, shoulder + 0.006, z],
+    [width * edge, shoulder - (shoulder - low) * 0.22, z],
+    [width * bend, shoulder - 0.004, z],
+    [width * top, shoulder + 0.006, z],
     [inner, slope(0.4), z],
     [inner * 0.5, slope(0.85), z],
     [0, crown, z],
@@ -104,11 +136,11 @@ const UNDERBODY = 3;
 const COCKPIT_FROM = 8;
 
 function rows(spec: CarSpec): number[] {
-  const { radius } = spec.arch;
+  const { radius, steps = ARCH_STEPS } = spec.arch;
   const centers = archCenters(spec);
   const arches = centers.flatMap((center) =>
-    Array.from({ length: ARCH_STEPS + 1 }, (_, i) => {
-      const angle = (i / ARCH_STEPS) * Math.PI;
+    Array.from({ length: steps + 1 }, (_, i) => {
+      const angle = (i / steps) * Math.PI;
       return center - Math.cos(angle) * radius * 0.9999;
     }),
   );
@@ -116,8 +148,9 @@ function rows(spec: CarSpec): number[] {
   const edges = centers.flatMap((center) => [center - radius * 1.004, center + radius * 1.004]);
   const body = spec.stations.map(([z]) => z).filter((z) => archAt(spec, z) === 0);
   const { from, to } = spec.cabin;
+  const [front, rear] = endsOf(spec);
   const all = [...arches, ...edges, ...body, 0.15, -0.6, 0.63, from, to];
-  return [...new Set(all)].sort((a, b) => a - b);
+  return [...new Set(all)].filter((z) => z >= front && z <= rear).sort((a, b) => a - b);
 }
 
 const mirrored = ([x, y, z]: Vec): Vec => [-x, y, z];
@@ -166,7 +199,7 @@ function shell(spec: CarSpec, body: Kit, detail: Kit): void {
       else detail.quad(wall[1], wall[0], wall[3], wall[2], DARK);
     }
   }
-  for (const z of [-HALF_LENGTH, HALF_LENGTH]) {
+  for (const z of endsOf(spec)) {
     const cut = profile(spec, z);
     const ring = [...cut, ...cut.slice(1, -1).reverse().map(mirrored)];
     const center: Vec = [0, (ring[0]?.[1] ?? 0) * 0.5 + (cut.at(-1)?.[1] ?? 0) * 0.5, z];
@@ -179,11 +212,14 @@ function shell(spec: CarSpec, body: Kit, detail: Kit): void {
   }
 }
 
-function windshield(kit: Kit, { base, top }: CarSpec['windshield']): void {
+function windshield(
+  kit: Kit,
+  { base, top, bend = 0.045, frame = CHROME }: CarSpec['windshield'],
+): void {
   const at = (share: number, isTop: boolean): Vec => {
     const { y, z, half } = isTop ? top : base;
     // Sklo je do oblouku: okraje jdou dozadu.
-    return [share * half, y - (isTop ? 0 : share * share * 0.012), z + share * share * 0.045];
+    return [share * half, y - (isTop ? 0 : share * share * 0.012), z + share * share * bend];
   };
   const steps = [-1, -0.5, 0, 0.5, 1];
   for (const [i, from] of steps.entries()) {
@@ -193,14 +229,14 @@ function windshield(kit: Kit, { base, top }: CarSpec['windshield']): void {
     kit.quad(b, a, d, c, GLASS);
     kit.quad(a, b, c, d, GLASS);
     const lift = ([x, y, z]: Vec): Vec => [x, y + 0.014, z];
-    kit.quad(c, d, lift(d), lift(c), CHROME);
-    kit.quad(d, c, lift(c), lift(d), CHROME);
+    kit.quad(c, d, lift(d), lift(c), frame);
+    kit.quad(d, c, lift(c), lift(d), frame);
     kit.quad(
       lift(c),
       lift(d),
       [d[0], d[1] + 0.014, d[2] + 0.014],
       [c[0], c[1] + 0.014, c[2] + 0.014],
-      CHROME,
+      frame,
     );
   }
 }
@@ -214,29 +250,74 @@ function plate(kit: Kit, y: number, radius: number, segments: number, color: str
   for (let i = 0; i < segments; i++) kit.triangle([0, y, 0], at(i), at(i + 1), color);
 }
 
-/** Nízká pneumatika a litý disk s pěti dvojitými paprsky na vnější straně (+X). */
-function wheel(radius: number): Kit {
+const ALLOY: WheelStyle = {
+  half: 0.052,
+  rim: { radius: 0.78, lip: CHROME, dish: '#20262d', brake: '#8d969e' },
+  spokes: { count: 5, twin: 0.16, near: 0.005, far: 0.007, color: CHROME },
+  hub: { radius: 0.022, color: CHROME },
+};
+const TIRE_SEGMENTS = 14;
+const LUGS = 10;
+
+/** Obvod terénní pneumatiky: střídá se špalek a mezera se zkosenými stěnami. */
+function lugs(kit: Kit, radius: number, from: number, to: number): void {
+  const at = (step: number, depth: number, y: number): Vec => {
+    const angle = (step / LUGS) * Math.PI * 2;
+    return [Math.sin(angle) * radius * depth, y, Math.cos(angle) * radius * depth];
+  };
+  for (let i = 0; i < LUGS; i++) {
+    const edges = [
+      [i, 1],
+      [i + 0.6, 1],
+      [i + 0.8, 0.92],
+      [i + 1, 1],
+    ] as const;
+    for (const [k, [start, near]] of edges.entries()) {
+      const [end, far] = edges[k + 1] ?? [0, 0];
+      if (far === 0) continue;
+      const color = near === far ? RUBBER : DARK;
+      kit.quad(
+        at(start, near, from),
+        at(end, far, from),
+        at(end, far, to),
+        at(start, near, to),
+        color,
+      );
+    }
+  }
+}
+
+/** Pneumatika a disk s paprsky na vnější straně (+X). */
+function wheel(radius: number, { half, wall, isKnobby, rim, spokes, hub }: WheelStyle): Kit {
   const kit = new Kit({ shadeGround: false });
-  const half = 0.052;
   const width = half * 2;
-  const segments = 14;
+  const segments = TIRE_SEGMENTS;
   kit.tilt(-half, 0, 0, 'z', -Math.PI / 2, () => {
     kit.cylinder(0, 0, 0, radius * 0.93, radius, 0.014, segments, RUBBER, null);
-    kit.cylinder(0, 0.014, 0, radius, radius, width - 0.028, segments, RUBBER, null);
+    if (isKnobby) lugs(kit, radius, 0.014, width - 0.014);
+    else kit.cylinder(0, 0.014, 0, radius, radius, width - 0.028, segments, RUBBER, null);
     kit.cylinder(0, width - 0.014, 0, radius, radius * 0.93, 0.014, segments, RUBBER);
-    plate(kit, width + 0.002, radius * 0.78, segments, CHROME);
-    plate(kit, width + 0.004, radius * 0.71, segments, '#20262d');
+    if (wall) plate(kit, width + 0.001, radius * 0.88, segments, wall);
+    plate(kit, width + 0.002, radius * rim.radius, segments, rim.lip);
+    plate(kit, width + 0.004, radius * (rim.radius - 0.07), segments, rim.dish);
     // Za paprsky je vidět brzdový kotouč.
-    plate(kit, width + 0.006, radius * 0.42, 10, '#8d969e');
-    const [near, far, y] = [radius * 0.08, radius * 0.74, width + 0.009];
-    for (let i = 0; i < 5; i++) {
-      for (const twin of [-0.16, 0.16]) {
-        kit.at(0, 0, 0, (i / 5) * Math.PI * 2 + twin, () =>
-          kit.quad([-0.007, y, far], [0.007, y, far], [0.005, y, near], [-0.005, y, near], CHROME),
+    if (rim.brake) plate(kit, width + 0.006, radius * 0.42, 10, rim.brake);
+    const [near, far, y] = [radius * 0.08, radius * (rim.radius - 0.04), width + 0.009];
+    const { count, twin, near: inside, far: outside, color } = spokes;
+    for (let i = 0; i < count; i++) {
+      for (const turn of twin > 0 ? [-twin, twin] : [0]) {
+        kit.at(0, 0, 0, (i / count) * Math.PI * 2 + turn, () =>
+          kit.quad(
+            [-outside, y, far],
+            [outside, y, far],
+            [inside, y, near],
+            [-inside, y, near],
+            color,
+          ),
         );
       }
     }
-    kit.cylinder(0, y, 0, 0.022, 0.018, 0.008, 6, CHROME);
+    kit.cylinder(0, y, 0, hub.radius, hub.radius - 0.004, 0.008, 6, hub.color);
   });
   kit.tilt(-half, 0, 0, 'z', Math.PI / 2, () => plate(kit, 0, radius * 0.93, segments, RUBBER));
   return kit;
@@ -275,13 +356,15 @@ export function buildCar(spec: CarSpec): Buffer {
   const { z: rests, y, color } = spec.backrests;
   for (const z of rests)
     detail.box(0, y, z, spec.cabin.half * 1.76, 0.1, 0.05, color, { bevel: 0.018 });
-  spec.fittings(detail, {
+  const car: Car = {
     cuts: (from, to) =>
       rows(spec)
         .filter((z) => z > from && z < to)
         .map((z) => profile(spec, z)),
     at: (z) => profile(spec, z),
-  });
+  };
+  spec.panels?.(body, car);
+  spec.fittings(detail, car);
 
   const writer = new GlbWriter();
   writer.material('Body', 0.32);
@@ -295,7 +378,10 @@ export function buildCar(spec: CarSpec): Buffer {
   );
   const [first] = VEHICLES[spec.kind].wheels;
   const rim = writer.mesh('Wheel', [
-    { geometry: packed(wheel(first?.radius ?? 0.142), false, false), material: 'Detail' },
+    {
+      geometry: packed(wheel(first?.radius ?? 0.142, spec.wheel ?? ALLOY), false, false),
+      material: 'Detail',
+    },
   ]);
   for (const { name, x, z, radius } of VEHICLES[spec.kind].wheels) {
     writer.node(name, rim, [x, radius, z], x < 0);

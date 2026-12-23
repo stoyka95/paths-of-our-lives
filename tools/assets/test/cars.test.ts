@@ -1,7 +1,9 @@
-import { Raycaster, Vector3 } from 'three';
+import { Mesh, type Object3D, Raycaster, Triangle, Vector3 } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { describe, expect, test, vi } from 'vitest';
 import { manifest } from '../../../apps/web/src/assets3d/manifest.ts';
+import { HEAD } from '../../../apps/web/src/scene/vehicles/figures.ts';
+import { VEHICLES } from '../../../apps/web/src/scene/vehicles/vehicles.ts';
 import { buildCar } from '../src/car.ts';
 import { FLEET } from '../src/fleet.ts';
 import { readGlb, writeGlb } from '../src/glb.ts';
@@ -66,6 +68,50 @@ describe('auta z pohledu hráče', () => {
       const [hit] = new Raycaster(from, direction).intersectObject(scene, true);
       const material = hit && 'material' in hit.object ? hit.object.material : undefined;
       expect(material, name).toMatchObject({ name: 'Body' });
+    }
+  });
+});
+
+/** Nejmenší vzdálenost bodu od povrchu modelu. */
+function clearance(model: Object3D, point: Vector3): number {
+  const triangle = new Triangle();
+  const closest = new Vector3();
+  let nearest = Number.POSITIVE_INFINITY;
+  model.traverse((part) => {
+    if (!(part instanceof Mesh)) return;
+    const { index } = part.geometry;
+    const position = part.geometry.getAttribute('position');
+    if (!index) throw new Error('Díl nemá indexy.');
+    for (let i = 0; i < index.count; i += 3) {
+      triangle.setFromAttributeAndIndices(
+        position,
+        index.getX(i),
+        index.getX(i + 1),
+        index.getX(i + 2),
+      );
+      for (const corner of [triangle.a, triangle.b, triangle.c])
+        corner.applyMatrix4(part.matrixWorld);
+      triangle.closestPointToPoint(point, closest);
+      nearest = Math.min(nearest, closest.distanceTo(point));
+    }
+  });
+  return nearest;
+}
+
+describe('posádka v autě', () => {
+  // Velikosti postav z `crewGeometry`: vpředu dospělí, za nimi děti.
+  const [ADULT, CHILD] = [1.28, 0.95];
+
+  test.each(Object.values(FLEET))('$kind má osm míst a hlavám nic nepřekáží', async (spec) => {
+    const { seats } = VEHICLES[spec.kind];
+    expect(seats).toHaveLength(8);
+    const model = new Uint8Array(buildCar(spec)).buffer;
+    const { scene } = await new GLTFLoader().parseAsync(model, '');
+    scene.updateMatrixWorld(true);
+    for (const [i, [x, y, z]] of seats.entries()) {
+      const size = i < 2 ? ADULT : CHILD;
+      const head = new Vector3(x, y + HEAD.y * size, z);
+      expect(clearance(scene, head), `místo ${i}`).toBeGreaterThan(HEAD.r * size);
     }
   });
 });

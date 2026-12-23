@@ -1,25 +1,9 @@
-import type { BotLevel, PlayerColor, VehicleKind } from '@paths/engine';
+import type { Avatar, BotLevel, PlayerColor, VehicleKind } from '@paths/engine';
 import { z } from 'zod';
 import { MAX_NAME, MAX_PLAYERS, PROTOCOL_VERSION } from './limits.ts';
+import { AVATAR_LOOKS, HAIR_TONES, PLAYER_COLORS, SKIN_TONES, VEHICLES } from './looks.ts';
 import type { GameUpdate } from './updates.ts';
 
-const COLORS = [
-  'red',
-  'blue',
-  'yellow',
-  'green',
-  'purple',
-  'orange',
-  'teal',
-  'pink',
-] as const satisfies readonly PlayerColor[];
-const VEHICLES = [
-  'ev',
-  'wagon',
-  'van',
-  'coupe',
-  'scooter',
-] as const satisfies readonly VehicleKind[];
 const LEVELS = ['EASY', 'NORMAL', 'HARD'] as const satisfies readonly BotLevel[];
 
 const message = <T extends z.ZodRawShape>(shape: T) =>
@@ -28,8 +12,13 @@ const message = <T extends z.ZodRawShape>(shape: T) =>
 const code = z.string().regex(/^[A-HJKMNP-Z2-9]{5}$/);
 const token = z.string().min(20).max(64);
 const id = z.string().min(1).max(80);
-const color = z.enum(COLORS);
+const color = z.enum(PLAYER_COLORS);
 const vehicle = z.enum(VEHICLES);
+const avatar = z.strictObject({
+  look: z.enum(AVATAR_LOOKS),
+  skin: z.enum(SKIN_TONES),
+  hair: z.enum(HAIR_TONES),
+});
 const name = z.string().trim().min(1).max(MAX_NAME);
 
 export const configSchema = z.strictObject({
@@ -42,19 +31,20 @@ export const configSchema = z.strictObject({
 });
 export type RoomConfig = z.infer<typeof configSchema>;
 
-const bot = z.strictObject({ name, color, vehicle, level: z.enum(LEVELS) });
+const bot = z.strictObject({ name, color, vehicle, avatar, level: z.enum(LEVELS) });
 export type LobbyBot = z.infer<typeof bot>;
 
 /** Vše, co smí klient poslat. Neznámé položky zprávu zneplatní. */
 export const clientMessages = {
   'room:create': message({ config: configSchema }),
   'room:watch': message({ code, hostToken: token.optional() }),
-  'room:join': message({ code, name, color, vehicle }),
+  'room:join': message({ code, name, color, vehicle, avatar }),
   'room:resume': message({ code, playerToken: token }),
   'lobby:update': message({
     name: name.optional(),
     color: color.optional(),
     vehicle: vehicle.optional(),
+    avatar: avatar.optional(),
     ready: z.boolean().optional(),
   }),
   'lobby:configure': message({
@@ -110,6 +100,7 @@ export interface LobbyPlayer {
   name: string;
   color: PlayerColor;
   vehicle: VehicleKind;
+  avatar: Avatar;
   isReady: boolean;
   presence: Presence;
 }

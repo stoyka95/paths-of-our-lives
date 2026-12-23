@@ -11,8 +11,9 @@ const CONFIG: RoomConfig = {
   teams: false,
   houseRules: { hardEconomy: false, chaos: false, teasing: false },
 };
-const BOT = { name: 'Bot', color: 'blue', vehicle: 'van' } as const;
-const EMA = { name: 'Ema', color: 'red', vehicle: 'ev' } as const;
+const avatar = { look: 'bun', skin: 'olive', hair: 'silver' } as const;
+const BOT = { name: 'Bot', color: 'blue', vehicle: 'van', avatar } as const;
+const EMA = { name: 'Ema', color: 'red', vehicle: 'ev', avatar } as const;
 
 /**
  * Čas běží stokrát rychleji a krátké pauzy botů se přeskočí. Dlouhý budík se nesmí zahodit:

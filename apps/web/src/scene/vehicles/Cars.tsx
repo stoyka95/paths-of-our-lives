@@ -28,9 +28,17 @@ const Car = memo(function Car({ car, traffic }: { car: CarView; traffic: Traffic
   const last = useRef({ x: 0, z: 0, heading: 0, lean: 0 });
 
   const passengers = car.passengers.join();
+  // Každá změna stavu přinese nový objekt, geometrie se ale staví jen pro novou postavu.
+  const { look, skin, hair } = car.avatar;
   const crew = useMemo(
-    () => crewGeometry(car.vehicle, car.seat, passengers ? (passengers.split(',') as never) : []),
-    [car.vehicle, car.seat, passengers],
+    () =>
+      crewGeometry(
+        car.vehicle,
+        car.seat,
+        { look, skin, hair },
+        passengers ? (passengers.split(',') as never) : [],
+      ),
+    [car.vehicle, car.seat, look, skin, hair, passengers],
   );
   useEffect(() => () => crew.dispose(), [crew]);
 

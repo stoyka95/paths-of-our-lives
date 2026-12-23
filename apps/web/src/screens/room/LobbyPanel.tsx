@@ -4,12 +4,14 @@ import { QRCodeSVG } from 'qrcode.react';
 import { type ReactNode, useState } from 'react';
 import { type Room, useRoom } from '../../client/room.ts';
 import { keyOf, useText } from '../../i18n/index.ts';
+import { PlayerFace } from '../../ui/AvatarArt.tsx';
 import { Icon } from '../../ui/Icon.tsx';
-import { PlayerBadge } from '../../ui/PlayerBadge.tsx';
 import { Sign } from '../../ui/Sign.tsx';
+import { VehicleArt } from '../../ui/VehicleArt.tsx';
+import { LookSign } from '../lobby/LookSign.tsx';
 import { canPlayInTeams, minutesFor } from '../local/setup.ts';
 import { Rules } from '../table/Rules.tsx';
-import { canStart, countOf, withNewBot } from './lobbyBots.ts';
+import { canStart, countOf, freeColors, withNewBot } from './lobbyBots.ts';
 
 interface LobbyPanelProps {
   room: Room;
@@ -25,6 +27,7 @@ export function LobbyPanel({ room, lobby }: LobbyPanelProps) {
   const isParty = count > 4;
   const minutes = minutesFor(count);
   const own = players.find((player) => player.playerId === playerId);
+  const [isEditing, setEditing] = useState(false);
   const setBots = (next: LobbyBot[]) => void room.ask('lobby:configure', { bots: next });
   const start = async () => {
     if (config.teams && !canPlayInTeams(count)) {
@@ -32,6 +35,18 @@ export function LobbyPanel({ room, lobby }: LobbyPanelProps) {
     }
     await room.ask('game:start', {});
   };
+  if (own && isEditing) {
+    return (
+      <LookSign
+        name={own.name}
+        seat={players.indexOf(own)}
+        look={own}
+        free={freeColors(lobby)}
+        onChange={(change) => void room.ask('lobby:update', change)}
+        onDone={() => setEditing(false)}
+      />
+    );
+  }
   return (
     <Sign
       title={text('room.scan')}
@@ -48,6 +63,7 @@ export function LobbyPanel({ room, lobby }: LobbyPanelProps) {
             key={player.playerId}
             player={player}
             seat={seat}
+            onEdit={player === own ? () => setEditing(true) : undefined}
             onKick={
               isHost && player !== own
                 ? () => void room.ask('lobby:kick', { playerId: player.playerId })
@@ -147,16 +163,18 @@ function Invitation({ code }: { code: string }) {
 interface PlayerRowProps {
   player: LobbyPlayer;
   seat: number;
+  /** Jen vlastní řádek na obrazovce hráče bez telefonu. */
+  onEdit?: (() => void) | undefined;
   onKick?: (() => void) | undefined;
 }
 
-function PlayerRow({ player, seat, onKick }: PlayerRowProps) {
+function PlayerRow({ player, seat, onEdit, onKick }: PlayerRowProps) {
   const text = useText();
-  const { name, color, isReady, presence } = player;
+  const { isReady, presence } = player;
   const state =
     presence === 'AWAY' ? 'room.away' : isReady ? ('room.ready' as const) : 'room.notReady';
   return (
-    <Row color={color} seat={seat} name={name} onRemove={onKick}>
+    <Row player={player} seat={seat} onEdit={onEdit} onRemove={onKick}>
       <span
         className={`flex items-center gap-1 text-detail ${isReady && presence !== 'AWAY' ? 'font-semibold text-wealth' : 'text-ink-soft'}`}
       >
@@ -179,7 +197,7 @@ interface BotRowProps {
 function BotRow({ bot, seat, onChange, onRemove }: BotRowProps) {
   const text = useText();
   return (
-    <Row color={bot.color} seat={seat} name={bot.name} onRemove={onRemove}>
+    <Row player={bot} seat={seat} onRemove={onRemove}>
       {onChange ? (
         <select
           value={bot.level}
@@ -204,22 +222,35 @@ function BotRow({ bot, seat, onChange, onRemove }: BotRowProps) {
 }
 
 interface RowProps {
-  color: LobbyBot['color'];
+  player: Pick<LobbyBot, 'name' | 'color' | 'vehicle' | 'avatar'>;
   seat: number;
-  name: string;
+  onEdit?: (() => void) | undefined;
   onRemove?: (() => void) | undefined;
   children: ReactNode;
 }
 
-function Row({ color, seat, name, onRemove, children }: RowProps) {
+function Row({ player, seat, onEdit, onRemove, children }: RowProps) {
   const text = useText();
+  const { name, color, vehicle, avatar } = player;
   return (
     <li className="reveal flex min-h-16 items-center gap-3 rounded-button bg-paper py-1.5 pr-1.5 pl-3">
-      <PlayerBadge color={color} seat={seat} className="size-10" />
+      {onEdit ? (
+        <button
+          type="button"
+          onClick={onEdit}
+          aria-label={text('look.edit', { name })}
+          className="flex min-h-touch cursor-pointer items-center rounded-button bg-sky p-1.5 hover:bg-brass"
+        >
+          <PlayerFace player={{ avatar, color, seat }} className="text-[1.35rem]" />
+        </button>
+      ) : (
+        <PlayerFace player={{ avatar, color, seat }} className="text-[1.35rem]" />
+      )}
       <div className="min-w-0 flex-1">
         <p className="truncate pt-1 font-bold text-body leading-tight">{name}</p>
         {children}
       </div>
+      <VehicleArt vehicle={vehicle} color={color} className="h-14 shrink-0" />
       {onRemove && (
         <button
           type="button"
@@ -240,7 +271,7 @@ export function ReadyButton({ room, isReady }: { room: Room; isReady: boolean })
     <button
       type="button"
       onClick={() => void room.ask('lobby:update', { ready: !isReady })}
-      className={`key min-h-18 rounded-button px-6 pt-1 font-extrabold text-choice text-ink ${isReady ? 'bg-paper' : 'key-main bg-brass'}`}
+      className={`key min-h-18 shrink-0 rounded-button px-6 pt-1 font-extrabold text-choice text-ink ${isReady ? 'bg-paper' : 'key-main bg-brass'}`}
     >
       {text(isReady ? 'join.unready' : 'join.ready')}
     </button>

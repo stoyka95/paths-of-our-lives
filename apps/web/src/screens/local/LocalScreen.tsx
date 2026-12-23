@@ -25,6 +25,7 @@ export default function LocalScreen() {
   const text = useText();
   const [game, setGame] = useState<Running | null>(resumeFromAddress);
   const [seats, setSeats] = useState<LobbySeat[]>(() => [...FIRST_SEATS]);
+  const [editing, setEditing] = useState<number | null>(null);
   const [rules, setRules] = useState<LobbyRules>(NO_RULES);
 
   const board = boardFor(content);
@@ -54,10 +55,12 @@ export default function LocalScreen() {
         />
       ) : (
         <>
-          <Parade seats={seats} traffic={traffic} />
+          <Parade seats={seats} focus={editing} traffic={traffic} />
           <Lobby
             seats={seats}
             rules={rules}
+            editing={editing}
+            onEdit={setEditing}
             onSeats={setSeats}
             onRules={setRules}
             onStart={start}

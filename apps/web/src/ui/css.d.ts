@@ -8,5 +8,7 @@ declare module 'react' {
     '--die-body'?: string;
     /** Kdy se na silnici života objeví zastávka. */
     '--delay'?: string;
+    /** Kolik štítků hráčů stojí vedle sebe. */
+    '--columns'?: number;
   }
 }

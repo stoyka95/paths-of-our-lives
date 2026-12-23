@@ -1,5 +1,6 @@
 import { content } from '@paths/content';
 import { boardFor } from '@paths/engine';
+import { PLAYER_COLORS } from '@paths/protocol';
 import { useEffect, useMemo, useState } from 'react';
 import { GameScene } from '../scene/GameScene.tsx';
 import { layoutOf } from '../scene/road/layout.ts';
@@ -7,8 +8,7 @@ import { SceneReady } from '../scene/SceneReady.tsx';
 import { FULLY_GROWN } from '../scene/stage/growth.ts';
 import { useStage } from '../scene/stage/store.ts';
 import { Traffic } from '../scene/stage/traffic.ts';
-import { PLAYER_COLORS } from '../ui/players.ts';
-import { VEHICLES } from './local/setup.ts';
+import { starterAvatar, starterVehicle } from '../ui/avatars.ts';
 
 const SPOTS = ['COUNTRY:03', 'COUNTRY:07', 'COUNTRY:12', 'COAST:03', 'COAST:07'];
 
@@ -25,7 +25,8 @@ export default function TitleScene() {
         id,
         seat,
         color: PLAYER_COLORS[seat] ?? 'red',
-        vehicle: VEHICLES[seat] ?? 'ev',
+        vehicle: starterVehicle(seat),
+        avatar: starterAvatar(seat),
         passengers: [],
       };
     });

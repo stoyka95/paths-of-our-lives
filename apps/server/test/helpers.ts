@@ -29,6 +29,8 @@ export const COLORS = [
   'pink',
 ] as const;
 
+export const AVATAR = { look: 'bun', skin: 'olive', hair: 'silver' } as const;
+
 /** Hodiny, které jdou jen tehdy, když jim test řekne. */
 export class ManualClock implements Clock {
   private time = 1_000_000;
@@ -194,6 +196,7 @@ export async function joinRoom(world: World, code: string, index: number, socket
       name: `Hráč ${index + 1}`,
       color: COLORS[index] ?? 'red',
       vehicle: 'ev',
+      avatar: AVATAR,
     }),
   );
   player.playerId = reply.playerId;

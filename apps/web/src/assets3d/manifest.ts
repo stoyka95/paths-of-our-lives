@@ -57,4 +57,11 @@ export const manifest: Readonly<Record<AssetId, AssetSpec>> = {
   'vehicle.van': fromFile('van', 0.7),
   'vehicle.coupe': fromFile('coupe', 0.5),
   'vehicle.scooter': vehicle('scooter', 0.62),
+  'vehicle.sport': fromFile('sport', 0.55),
+  'vehicle.muscle': fromFile('muscle', 0.52),
+  'vehicle.offroad': fromFile('offroad', 0.84),
+  'vehicle.pickup': fromFile('pickup', 0.76),
+  'vehicle.mini': fromFile('mini', 0.62),
+  'vehicle.limo': fromFile('limo', 0.53),
+  'vehicle.classic': fromFile('classic', 0.62),
 };

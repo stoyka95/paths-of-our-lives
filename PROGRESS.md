@@ -4,8 +4,8 @@ Slouží k návratu do práce po `/clear`. Drž ho krátký: část **Teď** se 
 
 ## Teď
 
-- **Fáze:** 12 (obory, kariéra, podnikání, telefon u televize) je hotová a sloučená do `main`
-- **Další úkol:** žádný otevřený; rozhodnou poznámky uživatele ze hry
+- **Fáze:** 13 (auta, barvy a postavy) na větvi `phase-13`
+- **Další úkol:** T13.1 až T13.4; potom rozhodne uživatel o nálezech auditu (`REVIEW.md`, čtvrtá revize)
 - **Stav `pnpm check`:** prochází, 524 testů; `pnpm balance` 32 z 32 ukazatelů v pásmu
 - **Co potřebuje vědět další session:**
   1. Celé partie dohrají skripty `pnpm play`, `pnpm online map 2 1 80` a `pnpm online tv 2 6 80`; stavy místnosti fotí `pnpm rooms cs`.
@@ -27,6 +27,7 @@ Slouží k návratu do práce po `/clear`. Drž ho krátký: část **Teď** se 
 - 2026-12-23: V loterii točí kolem ten, kdo na ni přijel, dokud někdo nevyhraje; zážitek jako The Game of Life 2 s více možnostmi; přehled, co mám a vlastním; vážnější a modernější vzhled; kostky mají stálé místo na mapě (fáze 11).
 - 2026-12-23: Vidět, kde se rodí děti a berou mazlíčci; body za vzdělání, lásku a odpočinek s penězi pro nejlepšího na konci; delší cesta na větší mapě; vymyslet, čím hru udělat zajímavější; síla hodu kostkami (T11.7 až T11.11).
 - 2026-12-23: Více studijních oborů a profesí; povýšení od začátečníka až po vysokou pozici, kam se nedostane každý; podnikání v různých oborech, někdy lepší než zaměstnání, někdy horší; platy podobné skutečným, z evropských zdrojů, ne jen českých, a zjednodušené pro hru. Televize s mobily přehlednější: lišta s tím, kdo je na tahu, a signál, že má hrát majitel telefonu (fáze 12).
+- 2026-12-23: Audit hry (čtvrtá revize v `REVIEW.md`) a po něm lepší a větší výběr aut, víc barev a figurek na výběr (fáze 13).
 
 ## Otevřené otázky pro uživatele
 
@@ -102,6 +103,10 @@ Hotovo: celá fáze 12, partie dohrané na jednom zařízení, online i na telev
 
 Školné, platy a tržby doladěné simulací, 32 z 32 ukazatelů v pásmu; kontroluje se nově i každý obor a podíl hráčů, kteří se dostanou na vrchol. Telefon má stálou lištu s tím, kdo hraje a kdo přijde po něm, a signál přes celý displej se zvoněním a vibrací, když je na řadě jeho majitel. Čekající hráč vidí jednou větou, co se děje; cíle a ceny se přestěhovaly na záložku Cíle.
 Ověřeno: partie televize se dvěma telefony dohraná do konce, snímky telefonů ve všech stavech; ovladač zůstal bez Three.js (hlídá test). Vibraci a zvuk na skutečném telefonu ověří uživatel; iPhone webovým stránkám vibrovat nedovolí.
+
+### 2026-12-23: T13.1 až T13.4, auta, barvy a postavy
+
+12 aut (sedm nových: supersport, muscle car, teréňák, pickup, mini, limuzína, veterán), 16 barev a 20 postav se 6 odstíny pleti a 8 barvami vlasů. Tvar štítku i vlajky patří k místu u stolu, ne k barvě, takže barev může být víc než hráčů. Vzhled se vybírá v jednom okně se třemi záložkami; na počítači u toho kamera zblízka ukazuje vlastní auto, na telefonu je nahoře náhled. Auta a postavy v rozhraní fotí `pnpm portraits` ze skutečných modelů po vrstvách, přebarvuje je CSS a telefon nestahuje Three.js. `pnpm perf medium` beze změny (11 až 14,5 ms, nejvýš 299 782 trojúhelníků). Nezávislá kontrola našla deset rozdílů proti zbytku rozhraní, hlavně chybějící zaměření klávesnicí; opraveno. Rozehrané partie z dřívějška se neotevřou (`schemaVersion` 6, protokol 2).
 
 ### 2026-12-23  T12.1 až T12.4  Obory, pohovory, vlastní firmy
 

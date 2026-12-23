@@ -58,7 +58,7 @@ export function Dice() {
   const color = dice?.color;
   useEffect(() => {
     if (!color) return;
-    const hasLightDots = PLAYER_LOOKS[color].text.includes('on-color');
+    const hasLightDots = PLAYER_LOOKS[color].hasLightText;
     for (const { uniforms } of parts.dies) {
       uniforms.uPaint?.value.set(PLAYER_HEX[color]);
       uniforms.uDots?.value.set(hasLightDots ? DICE_TRAY.paper : DICE_TRAY.ink);

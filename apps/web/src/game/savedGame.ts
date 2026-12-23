@@ -25,7 +25,7 @@ export function loadGame(): SavedGame | null {
   try {
     const stored = localStorage.getItem(KEY);
     const game: SavedGame | null = stored ? JSON.parse(stored) : null;
-    return game?.state.schemaVersion === 5 ? game : null;
+    return game?.state.schemaVersion === 6 ? game : null;
   } catch {
     return null;
   }

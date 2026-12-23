@@ -1,6 +1,6 @@
 import type { Board, NodeType } from '@paths/engine';
+import { PLAYER_COLORS } from '@paths/protocol';
 import { useMemo } from 'react';
-import { PLAYER_COLORS } from '../../ui/players.ts';
 import { GameScene } from '../GameScene.tsx';
 import { HOUSE_IDS } from '../houses/model.ts';
 import { SceneReady } from '../SceneReady.tsx';
@@ -67,7 +67,9 @@ export default function DevScene() {
         <SceneReady />
         <SceneStats />
         {isOverloaded && <Overload />}
-        {stand && name === 'vehicles' && <Showroom x={stand.x + 3.2} z={stand.z} />}
+        {stand && name.startsWith('vehicles') && (
+          <Showroom x={stand.x + 3.2} z={stand.z} isCrewed={name === 'vehicles-crew'} />
+        )}
         {stand && homes && <HouseShowroom x={stand.x + 3.2} z={stand.z} houseIds={homes} />}
       </GameScene>
     </main>

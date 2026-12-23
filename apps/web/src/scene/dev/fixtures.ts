@@ -1,11 +1,7 @@
 import { content } from '@paths/content';
-import {
-  type Board,
-  boardFor,
-  type NodeId,
-  type PlayerColor,
-  type VehicleKind,
-} from '@paths/engine';
+import { type Board, boardFor, type NodeId } from '@paths/engine';
+import { PLAYER_COLORS, VEHICLES } from '@paths/protocol';
+import { starterAvatar } from '../../ui/avatars.ts';
 import { HOUSE_IDS } from '../houses/model.ts';
 import { PLOTS } from '../houses/plots.ts';
 import { layoutOf } from '../road/layout.ts';
@@ -24,17 +20,6 @@ export interface Fixture {
   activeIds: string[];
 }
 
-const COLORS: readonly PlayerColor[] = [
-  'red',
-  'blue',
-  'yellow',
-  'green',
-  'purple',
-  'orange',
-  'teal',
-  'pink',
-];
-const KINDS: readonly VehicleKind[] = ['ev', 'wagon', 'van', 'coupe', 'scooter'];
 const CREW: readonly (readonly Passenger[])[] = [
   ['PARTNER', 'CHILD', 'dog'],
   ['PARTNER'],
@@ -46,15 +31,16 @@ const CREW: readonly (readonly Passenger[])[] = [
   [],
 ];
 
+const SEATS = 8;
 const RENOVATIONS = [null, 'SOLAR', 'GARDEN', 'LIBRARY'] as const;
 
 /** Domy rozdané hráčům; `every` = 2 nechá každou druhou parcelu na prodej. */
 const owned = (every = 1): HouseView[] =>
   HOUSE_IDS.flatMap((houseId, i) => {
     if (i % every > 0) return [];
-    const seat = i % COLORS.length;
+    const seat = i % SEATS;
     const renovation = RENOVATIONS[(i + Math.floor(i / 4)) % RENOVATIONS.length] ?? null;
-    return [{ houseId, seat, color: COLORS[seat] ?? 'red', renovation }];
+    return [{ houseId, seat, color: PLAYER_COLORS[seat] ?? 'red', renovation }];
   });
 
 function stage(
@@ -71,8 +57,9 @@ function stage(
     return {
       id,
       seat,
-      color: COLORS[seat] ?? 'red',
-      vehicle: KINDS[seat % KINDS.length] ?? 'ev',
+      color: PLAYER_COLORS[seat] ?? 'red',
+      vehicle: VEHICLES[seat % VEHICLES.length] ?? 'ev',
+      avatar: starterAvatar(seat),
       passengers: CREW[seat] ?? [],
     };
   });
@@ -172,6 +159,7 @@ export const fixtures: Readonly<Record<string, () => Fixture>> = {
     stage(['CITY2:11', 'CITY2:11'], { mode: 'JUNCTION', node: 'CITY2:11' }, 0.45),
   ...PLOT_FIXTURES,
   vehicles: () => showroom(),
+  'vehicles-crew': () => showroom(),
   'houses-map': () => stage(SPREAD, { mode: 'OVERVIEW' }, 0.5, owned(2)),
   'houses-1': () => showroom(),
   'houses-2': () => showroom(),

@@ -1,4 +1,12 @@
-import type { NodeId, NodeType, PetId, PlayerColor, Renovation, VehicleKind } from '@paths/engine';
+import type {
+  Avatar,
+  NodeId,
+  NodeType,
+  PetId,
+  PlayerColor,
+  Renovation,
+  VehicleKind,
+} from '@paths/engine';
 import { create } from 'zustand';
 import { FULLY_GROWN, type Growth } from './growth.ts';
 import type { Quality, Sharpness } from './quality.ts';
@@ -10,6 +18,7 @@ export interface CarView {
   seat: number;
   color: PlayerColor;
   vehicle: VehicleKind;
+  avatar: Avatar;
   passengers: readonly Passenger[];
 }
 
@@ -29,6 +38,8 @@ export type Shot =
   | { mode: 'FOLLOW'; playerId: string }
   /** Zblízka hráč, který si v přípravě vybírá. */
   | { mode: 'MEET'; playerId: string }
+  /** Ještě blíž a zepředu: hráč si vybírá postavu a auto. */
+  | { mode: 'SHOWCASE'; playerId: string }
   | { mode: 'GROUP'; playerIds: readonly string[] }
   | { mode: 'JUNCTION'; node: NodeId }
   /** Auto a políčka, mezi kterými hráč vybírá. */
