@@ -332,7 +332,7 @@ Pravidla:
 | `DayArc`       | oblouk slunce od rána do večera, na něm značky hráčů; ukazuje postup životem                  |
 | `Timer`        | ubývající linka na okraji cedule; posledních 5 s i číslo                                      |
 | `FlatDice`     | dvě kostky v barvě hráče; na kartě letí velké, po dopadu se zmenší vedle součtu               |
-| `Wheel`        | kolo 1 až 10; jen loterie, povýšení, dítě a setkání                                           |
+| `Wheel`        | kolo 1 až 10 v tmavém laku a mosazi; loterie, povýšení, dítě a důchod. Svítí jen dílky, na kterých záleží: v loterii barvou sázejícího hráče, jinde zlatě. Zhaslá čísla ztmavnou. Točí se tlačítkem uprostřed, mezerníkem i tažením |
 
 Karta má jeden měkký stín, který ji odlepí od mapy; uvnitř karty stíny nejsou. Tlačítka mají místo stínu tmavší spodní hranu jako klávesa. Poloměry: karta 26, tlačítko 18, značka hráče 11.
 

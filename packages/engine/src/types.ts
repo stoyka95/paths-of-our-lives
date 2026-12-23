@@ -280,7 +280,14 @@ export type Interaction =
       price: Thousands;
       bidders: PlayerId[];
     }
-  | { kind: 'LOTTERY'; ownerId: PlayerId; landedIds: PlayerId[]; picks: Record<PlayerId, number[]> }
+  | {
+      kind: 'LOTTERY';
+      ownerId: PlayerId;
+      landedIds: PlayerId[];
+      picks: Record<PlayerId, number[]>;
+      /** Čísla, která už na kole padla a nikdo na ně nevsadil. */
+      drawn: number[];
+    }
   | {
       kind: 'MEETING';
       ownerId: PlayerId;
@@ -368,6 +375,7 @@ export type DecisionKind =
   | 'CAREER_TILE'
   | 'FAMILY'
   | 'LOTTERY'
+  | 'LOTTERY_SPIN'
   | 'WEDDING'
   | 'ROUTE'
   | 'LEARNING'
@@ -392,6 +400,14 @@ export interface DecisionData {
   price?: Thousands;
   rolled?: number;
   picks?: number[];
+  lottery?: LotteryTable;
+}
+
+/** Co je na kole loterie vidět: kdo na co vsadil, co už zhaslo a o kolik se hraje. */
+export interface LotteryTable {
+  bets: Record<PlayerId, number[]>;
+  drawn: number[];
+  bank: Thousands;
 }
 
 export interface DecisionOption {
@@ -421,7 +437,7 @@ export type Action =
 
 // ---- Události ----
 
-export type SpinPurpose = 'MOVE' | 'PROMOTION' | 'CHILD' | 'RETIREMENT' | 'BILL';
+export type SpinPurpose = 'MOVE' | 'PROMOTION' | 'CHILD' | 'RETIREMENT' | 'BILL' | 'LOTTERY';
 export type Reason =
   | 'payday'
   | 'promotion'
@@ -474,6 +490,7 @@ export type GameEvent =
       value: number;
       purpose: SpinPurpose;
       dice?: [number, number];
+      lottery?: LotteryTable;
     }
   | { type: 'SPIN_ADJUSTED'; playerId: PlayerId; value: number }
   | { type: 'MOVED'; playerId: PlayerId; path: NodeId[] }

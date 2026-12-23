@@ -1,6 +1,8 @@
+import type { PlayerColor } from '@paths/engine';
 import { type PointerEvent, useEffect, useRef, useState } from 'react';
 import { useText } from '../i18n/index.ts';
 import { prefersReducedMotion } from './motion.ts';
+import { PLAYER_LOOKS } from './players.ts';
 import { angleFor, SECTOR_ANGLE, SECTORS } from './wheel.ts';
 
 export interface WheelSpin {
@@ -10,16 +12,27 @@ export interface WheelSpin {
   seconds: number;
 }
 
+export interface WheelBet {
+  value: number;
+  color: PlayerColor;
+  seat: number;
+}
+
 interface WheelProps {
   spin: WheelSpin | null;
   /** Chybí, když hráč právě točit nemá. */
   onSpin?: (() => void) | undefined;
+  /** Kdo na které číslo vsadil; jeho dílek svítí barvou hráče. */
+  bets?: readonly WheelBet[] | undefined;
+  /** Dílky, na kterých záleží, když se nesází. */
+  lucky?: readonly number[] | undefined;
+  /** Zhaslá čísla, která už padnout nemůžou. */
+  dead?: readonly number[] | undefined;
   className?: string;
 }
 
 const RIM = 82;
 const HUB = 27;
-const TREADS = 40;
 /** O kolik stupňů se musí kolo potáhnout, aby se roztočilo. */
 const DRAG_TO_SPIN = 18;
 const NUMBERS = Array.from({ length: SECTORS }, (_, i) => i + 1);
@@ -35,13 +48,16 @@ const sector = (value: number) => {
   return `M${point(from, HUB)}L${point(from, RIM)}A${RIM} ${RIM} 0 0 1 ${point(to, RIM)}L${point(to, HUB)}Z`;
 };
 
-const fillOf = (value: number) => {
-  if (value === SECTORS) return 'var(--color-sign-yellow)';
-  return value % 2 === 0 ? 'var(--color-paper)' : 'var(--color-sign-blue)';
+/** Dílek v poměrné šířce, aby se o jedno číslo mohlo podělit víc sázejících. */
+const slice = (value: number, index: number, count: number, from: number, to: number) => {
+  const start = (value - 1.5) * SECTOR_ANGLE + (index / count) * SECTOR_ANGLE;
+  const end = start + SECTOR_ANGLE / count;
+  return `M${point(start, from)}L${point(start, to)}A${to} ${to} 0 0 1 ${point(end, to)}L${point(end, from)}A${from} ${from} 0 0 0 ${point(start, from)}Z`;
 };
 
-/** Kolo auta s čísly 1 až 10. Výsledek určil engine, kolo k němu jen dojede. */
-export function Wheel({ spin, onSpin, className = '' }: WheelProps) {
+/** Kolo štěstí s čísly 1 až 10. Výsledek určil engine, kolo k němu jen dojede. */
+export function Wheel(props: WheelProps) {
+  const { spin, onSpin, bets = [], lucky = [], dead = [], className = '' } = props;
   const text = useText();
   const box = useRef<HTMLDivElement>(null);
   const drag = useRef<{ pointer: number; last: number; total: number } | null>(null);
@@ -111,35 +127,71 @@ export function Wheel({ spin, onSpin, className = '' }: WheelProps) {
                 : 'none',
           }}
         >
-          <circle r="100" fill="var(--color-ink)" />
-          <circle
-            r="98.500"
-            fill="none"
-            stroke="var(--color-ink-soft)"
-            strokeWidth="5"
-            strokeDasharray={`${(Math.PI * 197) / TREADS / 2.6} ${(Math.PI * 197) / TREADS / 1.625}`}
-          />
-          <circle r="90.500" fill="none" stroke="var(--color-paper)" strokeWidth="1.600" />
+          <circle r="100" fill="var(--color-wheel-rim)" />
+          <circle r="92" fill="none" stroke="var(--color-wheel-gold)" strokeWidth="2" />
+          {NUMBERS.map((number) => {
+            const isDead = dead.includes(number);
+            const owners = bets.filter((bet) => bet.value === number);
+            const isLucky = lucky.includes(number);
+            const [first] = owners;
+            const onSector =
+              first && owners.length === 1
+                ? PLAYER_LOOKS[first.color].text
+                : `var(--color-${isLucky ? 'ink' : 'paper'})`;
+            return (
+              <g key={number} opacity={isDead ? 0.28 : 1}>
+                <path
+                  d={sector(number)}
+                  fill={
+                    isLucky
+                      ? 'var(--color-wheel-gold)'
+                      : `var(--color-wheel-${number % 2 === 0 ? 'even' : 'odd'})`
+                  }
+                  stroke="var(--color-wheel-rim)"
+                  strokeWidth="1.500"
+                />
+                {owners.map(({ color, seat }, index) => (
+                  <path
+                    key={seat}
+                    d={slice(number, index, owners.length, HUB, RIM - 1)}
+                    fill={PLAYER_LOOKS[color].color}
+                    stroke="var(--color-wheel-rim)"
+                  />
+                ))}
+                <text
+                  transform={`rotate(${(number - 1) * SECTOR_ANGLE}) translate(0 ${-RIM + 25})`}
+                  textAnchor="middle"
+                  fontSize="22"
+                  fontWeight="800"
+                  fill={onSector}
+                  {...(owners.length > 1
+                    ? { stroke: 'var(--color-wheel-rim)', strokeWidth: 5, paintOrder: 'stroke' }
+                    : {})}
+                >
+                  {number}
+                </text>
+              </g>
+            );
+          })}
           {NUMBERS.map((number) => (
-            <g key={number}>
-              <path d={sector(number)} fill={fillOf(number)} stroke="var(--color-ink)" />
-              <text
-                transform={`rotate(${(number - 1) * SECTOR_ANGLE}) translate(0 ${-RIM + 23})`}
-                textAnchor="middle"
-                fontSize="24"
-                fontWeight="800"
-                fill={number % 2 === 0 ? 'var(--color-ink)' : 'var(--color-paper)'}
-              >
-                {number}
-              </text>
-            </g>
+            <circle
+              key={number}
+              r="2.600"
+              transform={`rotate(${(number - 0.5) * SECTOR_ANGLE}) translate(0 -92)`}
+              fill="var(--color-paper)"
+            />
           ))}
         </g>
-        <circle r={HUB + 3} fill="var(--color-ink)" />
+        <circle
+          r={HUB + 2}
+          fill="var(--color-wheel-rim)"
+          stroke="var(--color-wheel-gold)"
+          strokeWidth="2"
+        />
         <path
           d="M-11 -103h22l-11 25Z"
-          fill="var(--color-sign-yellow)"
-          stroke="var(--color-ink)"
+          fill="var(--color-wheel-gold)"
+          stroke="var(--color-wheel-rim)"
           strokeWidth="3"
           strokeLinejoin="round"
         />
@@ -149,16 +201,15 @@ export function Wheel({ spin, onSpin, className = '' }: WheelProps) {
           type="button"
           onClick={onSpin}
           onPointerDown={(event) => event.stopPropagation()}
-          className="spin-button absolute inset-[33%] flex cursor-pointer items-center justify-center rounded-full bg-sign-yellow pt-[0.12em] font-extrabold text-choice text-ink"
+          className="key-main spin-button absolute inset-[33%] flex cursor-pointer items-center justify-center rounded-full bg-sign-yellow pt-[0.12em] font-extrabold text-choice text-ink"
         >
           {text('wheel.spin')}
         </button>
       )}
       {isDone && !onSpin && (
-        <div className="result-sign absolute inset-[21%] flex items-center justify-center">
-          <span className="absolute inset-[9%] rotate-45 rounded-sign border-4 border-ink bg-sign-yellow outline-6 outline-sign-yellow" />
+        <div className="result-sign absolute inset-[29%] flex items-center justify-center rounded-full border-4 border-wheel-gold bg-wheel-rim">
           <output
-            className="relative pt-[0.08em] font-extrabold text-ink text-result leading-none tabular-nums"
+            className="relative pt-[0.08em] font-extrabold text-paper text-result leading-none tabular-nums"
             style={value === SECTORS ? { fontSize: 'calc(var(--text-result) * 0.8)' } : undefined}
           >
             <span className="sr-only">{text('wheel.result', { value: '' })}</span>

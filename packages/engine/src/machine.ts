@@ -26,6 +26,7 @@ import {
   decideLottery,
   finishInteraction,
   queueMeetings,
+  spinLottery,
   startInteraction,
 } from './interactions.ts';
 import { payday } from './payday.ts';
@@ -374,6 +375,8 @@ export function decide(ctx: Context, player: Player, decision: Decision, optionI
       return decideFamily(ctx, player, optionId);
     case 'LOTTERY':
       return decideLottery(ctx, player, decision, optionId);
+    case 'LOTTERY_SPIN':
+      return spinLottery(ctx, player);
     case 'WEDDING':
       return decideWedding(ctx, player, optionId);
     case 'ROUTE':

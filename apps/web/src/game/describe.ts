@@ -60,6 +60,7 @@ const ICONS: Readonly<Record<DecisionKind, IconName>> = {
   CAREER_TILE: 'briefcase',
   FAMILY: 'family',
   LOTTERY: 'wheel',
+  LOTTERY_SPIN: 'wheel',
   WEDDING: 'rings',
   ROUTE: 'fork',
   LEARNING: 'book',
@@ -78,7 +79,7 @@ export function describeDecision(text: Text, view: GameView, decision: Decision)
   const nameOf = (id: string | number | undefined) =>
     view.players.find((player) => player.id === id)?.name ?? '';
   const params = {
-    name: nameOf(kind === 'PREP' ? decision.playerId : data.fromId),
+    name: nameOf(kind === 'PREP' || kind === 'LOTTERY_SPIN' ? decision.playerId : data.fromId),
     rolled: data.rolled ?? '',
     price: money(data.price ?? 0),
     card: data.cardId ? text(cardKey(data.cardId)) : '',
@@ -118,6 +119,9 @@ function bodyOf(
   params: Record<string, string | number>,
 ): { body?: string } {
   const { kind, data } = decision;
+  if (kind === 'LOTTERY_SPIN') {
+    return { body: text('lottery.turn', { name: String(params.name) }) };
+  }
   if (kind === 'CARD_CHOICE' || kind === 'PREP') return {};
   if (kind === 'HOUSE') return { body: text(houseBody(decision)) };
   if (kind === 'TEASE_TARGET') return { body: text(keyOf('card', data.cardId ?? '', 'how')) };
@@ -256,6 +260,8 @@ function faceOf(
         ...(id === 'child' ? { detail: text('family.child.how') } : {}),
         icon: id === 'no' ? 'forward' : id === 'pet' ? 'pet' : 'child',
       };
+    case 'LOTTERY_SPIN':
+      return { title: text('wheel.spin'), icon: 'wheel' };
     case 'LOTTERY':
       return id === 'skip' ? { title: text('lottery.skip'), icon: 'forward' } : { title: id };
     case 'WEDDING':

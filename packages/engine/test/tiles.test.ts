@@ -333,7 +333,7 @@ describe('8.5 rodina', () => {
 });
 
 describe('8.6 loterie', () => {
-  test('nejbližší v kruhu bere bank, přesný zásah +1 H, shoda dělí', () => {
+  test('točí se, dokud nepadne vsazené číslo; bank roste a shoda ho dělí', () => {
     const ctx = sandbox(3);
     land(ctx, seat(ctx), TILE.lottery);
     advance(ctx);
@@ -341,15 +341,28 @@ describe('8.6 loterie', () => {
     answer(ctx, seat(ctx), '6');
     answer(ctx, seat(ctx, 1), '1');
     answer(ctx, seat(ctx, 2), 'skip');
-    closeBatch(ctx);
+    advance(ctx);
+    let spins = 0;
+    // Točí jen majitel políčka a točí tak dlouho, dokud nepadne vsazené číslo.
+    while (ctx.state.pending.some((decision) => decision.kind === 'LOTTERY_SPIN')) {
+      expect(pendingOf(ctx, seat(ctx)).data.lottery).toMatchObject({
+        bank: 60 + 10 * spins,
+        bets: { [seat(ctx).id]: [1, 6], [seat(ctx, 1).id]: [1] },
+      });
+      answer(ctx, seat(ctx), 'spin');
+      advance(ctx);
+      spins += 1;
+    }
     const drawn = ctx.events.find((event) => event.type === 'LOTTERY_DRAWN');
     if (drawn?.type !== 'LOTTERY_DRAWN') throw new Error('Loterie neproběhla.');
-    const bank = 40 + 20;
+    expect([1, 6]).toContain(drawn.numbers[0]);
+    expect(spins).toBeLessThanOrEqual(9);
+    const bank = 60 + 10 * (spins - 1);
     const paid = drawn.winners.reduce((sum, winner) => sum + winner.amount, 0);
     expect(paid).toBe(bank);
+    expect(drawn.winners).toHaveLength(drawn.numbers[0] === 1 ? 2 : 1);
     expect(seat(ctx, 2).cash).toBe(50);
-    const cash = seat(ctx).cash + seat(ctx, 1).cash;
-    expect(cash).toBe(100 - 20 + bank);
+    expect(seat(ctx).cash + seat(ctx, 1).cash).toBe(100 - 20 + bank);
   });
 
   test('bez sázek loterie odpadá', () => {

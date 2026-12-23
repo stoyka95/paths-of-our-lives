@@ -39,6 +39,7 @@ const KINDS: Readonly<Record<DecisionKind, true>> = {
   CAREER_TILE: true,
   FAMILY: true,
   LOTTERY: true,
+  LOTTERY_SPIN: true,
   WEDDING: true,
   ROUTE: true,
   LEARNING: true,

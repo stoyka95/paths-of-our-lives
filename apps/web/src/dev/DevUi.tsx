@@ -15,6 +15,7 @@ import { OwnResult } from '../screens/room/OwnResult.tsx';
 import { Watch } from '../screens/room/Watch.tsx';
 import { DecisionSign } from '../screens/table/DecisionSign.tsx';
 import { DicePanel } from '../screens/table/DicePanel.tsx';
+import { LotteryPanel } from '../screens/table/LotteryPanel.tsx';
 import { Results } from '../screens/table/Results.tsx';
 import { ChoiceButton } from '../ui/ChoiceButton.tsx';
 import { DayArc } from '../ui/DayArc.tsx';
@@ -98,6 +99,7 @@ export default function DevUi() {
   if (only === 'results') return <Finished />;
   if (only === 'longest') return <Longest />;
   if (only === 'watch') return <Waiting />;
+  if (only === 'lottery') return <Lottery />;
   if (only === 'broken') return <Inaccessible />;
   return (
     <main data-screen="table" className="min-h-dvh bg-[#a9c79a] p-6">
@@ -184,6 +186,48 @@ function Finished() {
           onHome={noop}
           onAgain={noop}
           startsWithStories={params.has('stories')}
+        />
+      )}
+    </main>
+  );
+}
+
+/** Loterie před prvním točením, po prázdném čísle a s výsledkem: ?part=lottery&lang=uk. */
+function Lottery() {
+  const params = new URLSearchParams(window.location.search);
+  const language = pickLanguage(params.get('lang'), []);
+  const view = useMemo(() => play(4, false, { viewer: 'p1', round: 3 }), []);
+  useEffect(() => useLanguage.setState({ language }), [language]);
+  const bets = { p1: [3, 8], p2: [8], p3: [5], p4: [10] };
+  const spin = { key: 'dev', value: 8, seconds: 0 };
+  const isPhone = params.has('phone');
+  return (
+    <main
+      data-screen={isPhone ? 'controller' : 'table'}
+      className="flex min-h-dvh items-start justify-center gap-6 bg-[#a9c79a] p-4 *:w-[38rem] *:max-w-full"
+    >
+      {!isPhone && (
+        <LotteryPanel
+          view={view}
+          spinnerId="p1"
+          table={{ bets, drawn: [], bank: 80 }}
+          spin={null}
+          onSpin={noop}
+        />
+      )}
+      <LotteryPanel
+        view={view}
+        spinnerId="p1"
+        table={{ bets, drawn: [1, 7], bank: 100 }}
+        spin={null}
+        onSpin={noop}
+      />
+      {!isPhone && (
+        <LotteryPanel
+          view={view}
+          spinnerId="p1"
+          table={{ bets, drawn: [1, 7], bank: 100 }}
+          spin={spin}
         />
       )}
     </main>

@@ -1,4 +1,10 @@
-import { LOTTERY_BASE, LOTTERY_BET, PROJECT_DECLINED, TEASE_DAMAGE } from './constants.ts';
+import {
+  LOTTERY_BASE,
+  LOTTERY_BET,
+  LOTTERY_GROWTH,
+  PROJECT_DECLINED,
+  TEASE_DAMAGE,
+} from './constants.ts';
 import {
   addStyle,
   ask,
@@ -16,8 +22,15 @@ import {
 } from './context.ts';
 import { acquireHouse, bankPrice, marketPrice, netWorth } from './houses.ts';
 import { pct } from './money.ts';
-import { nextInt, shuffle } from './rng.ts';
-import type { Decision, DecisionOption, Effect, Interaction, Player } from './types.ts';
+import { nextInt } from './rng.ts';
+import type {
+  Decision,
+  DecisionOption,
+  Effect,
+  Interaction,
+  LotteryTable,
+  Player,
+} from './types.ts';
 
 type Of<K extends Interaction['kind']> = Extract<Interaction, { kind: K }>;
 
@@ -50,8 +63,7 @@ export function finishInteraction(ctx: Context, interaction: Interaction): Inter
       sellHouse(ctx, interaction);
       return null;
     case 'LOTTERY':
-      drawLottery(ctx, interaction);
-      return null;
+      return turnLottery(ctx, interaction);
     case 'MEETING':
       return meet(ctx, interaction);
   }
@@ -191,45 +203,56 @@ export function decideLottery(
   }
 }
 
-export function lotteryDistance(a: number, b: number): number {
-  const gap = Math.abs(a - b);
-  return Math.min(gap, 10 - gap);
+function tableOf(ctx: Context, { picks, drawn }: Of<'LOTTERY'>): LotteryTable {
+  const base = LOTTERY_BASE[ctx.state.config.mode] + LOTTERY_BET * Object.keys(picks).length;
+  return { bets: { ...picks }, drawn: [...drawn], bank: base + LOTTERY_GROWTH * drawn.length };
 }
 
-function drawLottery(ctx: Context, lottery: Of<'LOTTERY'>): void {
-  const bettors = evaluationOrder(ctx.state).filter((player) => lottery.picks[player.id]);
-  if (bettors.length === 0) return;
-  const { mode } = ctx.state.config;
-  const bank = LOTTERY_BASE[mode] + LOTTERY_BET * bettors.length;
-  const drawCount = mode === 'PARTY' ? 2 : 1;
-  const all = Array.from({ length: 10 }, (_, i) => i + 1);
-  const numbers = shuffle(ctx.state.rng, 'world', all).slice(0, drawCount);
+/** Točí ten, kdo na políčku zastavil. Číslo bez sázky zhasne, takže vždy někdo vyhraje. */
+export function spinLottery(ctx: Context, player: Player): void {
+  const lottery = ctx.state.currentInteraction;
+  if (lottery?.kind !== 'LOTTERY') return;
+  const left = Array.from({ length: 10 }, (_, i) => i + 1).filter(
+    (n) => !lottery.drawn.includes(n),
+  );
+  const value = left[nextInt(ctx.state.rng, 'world', left.length)] as number;
+  ctx.events.push({
+    type: 'SPUN',
+    playerId: player.id,
+    value,
+    purpose: 'LOTTERY',
+    lottery: tableOf(ctx, lottery),
+  });
+  if (!payLottery(ctx, lottery, value)) lottery.drawn.push(value);
+}
 
-  const won = new Map<string, number>();
-  const exact = new Set<string>();
-  for (const number of numbers) {
-    const distances = bettors.map((player) =>
-      Math.min(...(lottery.picks[player.id] ?? []).map((pick) => lotteryDistance(pick, number))),
-    );
-    const best = Math.min(...distances);
-    const winners = bettors.filter((_, i) => distances[i] === best);
-    const share = Math.floor(bank / drawCount / winners.length);
-    for (const player of winners) {
-      won.set(player.id, (won.get(player.id) ?? 0) + share);
-      if (best === 0) exact.add(player.id);
-    }
-  }
+/** Vrátí loterii zpět, dokud se má točit dál. */
+function turnLottery(ctx: Context, lottery: Of<'LOTTERY'>): Interaction | null {
+  if (Object.keys(lottery.picks).length === 0) return null;
+  const owner = playerById(ctx.state, lottery.ownerId);
+  ask(ctx, owner, 'LOTTERY_SPIN', [{ id: 'spin' }], 'spin', { lottery: tableOf(ctx, lottery) });
+  return lottery;
+}
+
+function payLottery(ctx: Context, lottery: Of<'LOTTERY'>, value: number): boolean {
+  const winners = evaluationOrder(ctx.state).filter((player) =>
+    lottery.picks[player.id]?.includes(value),
+  );
+  if (winners.length === 0) return false;
+  const amount = Math.floor(tableOf(ctx, lottery).bank / winners.length);
   ctx.events.push({
     type: 'LOTTERY_DRAWN',
-    numbers,
+    numbers: [value],
     picks: { ...lottery.picks },
-    winners: [...won].map(([playerId, amount]) => ({ playerId, amount })),
+    winners: winners.map(({ id }) => ({ playerId: id, amount })),
   });
-  for (const [playerId, amount] of won) {
-    const player = playerById(ctx.state, playerId);
+  for (const player of winners) {
     milestone(ctx, player, 'LOTTERY', String(amount));
-    change(ctx, player, { cash: amount, happiness: exact.has(playerId) ? 1 : 0 }, 'lottery');
+    change(ctx, player, { cash: amount, happiness: 1 }, 'lottery');
   }
+  // Bez sázek už není o co hrát a smyčka loterii uzavře.
+  lottery.picks = {};
+  return true;
 }
 
 // ---- Škádlivé karty ----

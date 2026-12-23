@@ -13,6 +13,12 @@
   --color-sign-blue: #1560bd;
   --color-sign-yellow: #ffc933;
 
+  /* Kolo štěstí: tmavý lak a mosaz, svítí na něm jen to, na čem záleží. */
+  --color-wheel-rim: #161d29;
+  --color-wheel-odd: #2b3a50;
+  --color-wheel-even: #3a4c66;
+  --color-wheel-gold: #e9bd5b;
+
   --color-wealth: #1f7a4d;
   --color-happiness: #c2412d;
   --color-knowledge: #6b46b8;

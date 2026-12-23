@@ -4,8 +4,8 @@ Slouží k návratu do práce po `/clear`. Drž ho krátký: část **Teď** se 
 
 ## Teď
 
-- **Fáze:** 10, skutečnější svět, hotová a sloučená do `main`
-- **Další úkol:** žádný otevřený kromě výkonu v centru města (T10.2, KB8, KB10; P3) a ověření uživatelem
+- **Fáze:** 11, hra jako zážitek (větev `phase-11`)
+- **Další úkol:** první nezaškrtnutý z fáze 11 v `TASKS.md`
 - **Stav `pnpm check`:** prochází, 477 testů; `pnpm balance` bez ukazatele mimo pásmo
 - **Co potřebuje vědět další session:**
   1. Celé partie dohrají skripty `pnpm play`, `pnpm online map 2 1 80` a `pnpm online tv 2 6 80`; stavy místnosti fotí `pnpm rooms cs`.
@@ -24,6 +24,7 @@ Slouží k návratu do práce po `/clear`. Drž ho krátký: část **Teď** se 
 - 2026-12-23: Velmi bohatá a krásná grafika (fáze 8) a ukrajinština jako třetí jazyk (fáze 7); plán, fáze, úkoly a pokračovat.
 
 - 2026-12-23: 3D svět hezčí, modernější a bližší skutečnosti (GTA V, NFS Payback), realističtější hod kostkami, hezčí a veselejší barvy. Nic se nestahuje, vše vzniká kódem, a hra musí běžet na každém počítači i na mobilech (fáze 10).
+- 2026-12-23: V loterii točí kolem ten, kdo na ni přijel, dokud někdo nevyhraje; zážitek jako The Game of Life 2 s více možnostmi; přehled, co mám a vlastním; vážnější a modernější vzhled; kostky mají stálé místo na mapě (fáze 11).
 
 ## Otevřené otázky pro uživatele
 

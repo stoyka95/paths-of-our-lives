@@ -21,6 +21,7 @@ export const MAX_PASSENGERS = 6; // 8.5
 export const PET_PRICE = 10; // 8.5
 export const BABY_GIFT = { INTIMATE: 5, PARTY: 2 } as const; // 8.5
 export const LOTTERY_BET = 10; // 8.6
+export const LOTTERY_GROWTH = 10; // 8.6
 export const LOTTERY_BASE = { INTIMATE: 40, PARTY: 80 } as const; // 8.6
 export const WEDDING_PRICE = 20; // 8.8
 export const WEDDING_GIFT = { INTIMATE: 10, PARTY: 4 } as const; // 8.8

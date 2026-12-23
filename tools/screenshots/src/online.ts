@@ -105,10 +105,13 @@ async function play(page: Page, prefix: string): Promise<boolean> {
   const choices = page.locator(CHOICES);
   const count = await choices.count();
   if (input === 'klavesnice') {
-    const isMain = kind === 'PREP' || count === 0;
+    const isMain = kind === 'PREP' || kind === 'LOTTERY_SPIN' || count === 0;
     return pressKeys(page, isMain ? '.key-main:enabled' : CHOICES, isMain ? 0 : pick(count));
   }
-  const target = kind === 'PREP' || count === 0 ? throwDice : choices.nth(pick(count));
+  const target =
+    kind === 'PREP' || kind === 'LOTTERY_SPIN' || count === 0
+      ? throwDice
+      : choices.nth(pick(count));
   // Mezitím mohl vypršet limit nebo přijít nový stav; příští průchod to zkusí znovu.
   return await target.click({ timeout: 1500 }).then(
     () => true,

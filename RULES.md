@@ -119,7 +119,8 @@ Pravidla automatu:
 | `RESOLVE`                           |    45 s |          20 s |
 | Pozvánka k projektu, výměna koníčků |    15 s |          10 s |
 | Nabídka domu ostatním               |     5 s |           5 s |
-| Loterie                             |    15 s |          10 s |
+| Loterie, sázka                      |    15 s |          10 s |
+| Loterie, roztočení kola             |    10 s |           6 s |
 
 Limity platí jen na serveru, na jednom zařízení se hraje bez nich. Opakovaná volba v `PREP` nebo u nemovitosti limit neprodlouží, platí původní konec.
 
@@ -236,8 +237,9 @@ Je-li auto plné, hráč dostane +2 H.
 Hraje celý stůl včetně hráčů v důchodu. Kdo chce, vsadí 10K na číslo 1 až 10; hráč, který na políčku zastavil, vybírá dvě čísla za jednu sázku. Výchozí: vsadit na náhodné číslo, má-li hráč 10K, jinak nehrát.
 
 - Bank = 10K za každého sázejícího + 40K v komorním, + 80K v párty režimu.
-- Losuje se 1 číslo, v párty režimu 2 různá čísla a každé hraje o polovinu banku.
-- Vyhrává nejbližší číslo v kruhové vzdálenosti `min(|a-b|, 10-|a-b|)`. Při shodě se část dělí, zaokrouhleno dolů. Kdo číslo trefí přesně, má navíc +1 H.
+- Kolem točí hráč, který na políčku zastavil, i když sám nevsadil. Zastavilo-li jich víc, točí první z nich.
+- Padne-li číslo, na které nikdo nevsadil, zhasne, bank vzroste o 10K a točí se znovu. Zhaslé číslo už padnout nemůže, takže loterie vždycky skončí výhrou.
+- Kdo vsadil na číslo, které padlo, bere celý bank a +1 H. Je-li výherců víc, bank si rozdělí, zaokrouhleno dolů.
 - V párty režimu proběhne nejvýš jedna loterie za kolo; druhé číslo mají všichni, kdo toho kola na políčku loterie zastavili. V komorním režimu proběhne při každém zastavení.
 - Nevsadí-li nikdo, loterie odpadá.
 

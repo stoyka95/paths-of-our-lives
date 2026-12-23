@@ -47,6 +47,8 @@ export const scenarios: Readonly<Record<string, Scenario>> = {
   'home-phone': { path: '/', sizes: ['phone'], scene: false },
   'ui-parts': { path: '/dev/ui?part=parts', sizes: ['table'], scene: false },
   'ui-dice': { path: '/dev/ui?part=dice', sizes: ['table'], scene: false },
+  lottery: { path: '/dev/ui?part=lottery', sizes: ['table'], scene: false },
+  'lottery-phone': { path: '/dev/ui?part=lottery&phone&lang=uk', sizes: ['phone'], scene: false },
   'results-uk': { path: '/dev/ui?part=results&seats=8&lang=uk', sizes: ['table'], scene: false },
   'stories-uk': {
     path: '/dev/ui?part=results&seats=4&stories&lang=uk',

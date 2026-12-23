@@ -12,6 +12,7 @@ import { PlayerBadge } from '../../ui/PlayerBadge.tsx';
 import { Sign } from '../../ui/Sign.tsx';
 import { DecisionSign } from './DecisionSign.tsx';
 import { DicePanel } from './DicePanel.tsx';
+import { LotteryPanel } from './LotteryPanel.tsx';
 import { NewsSign } from './NewsSign.tsx';
 import { WheelPanel } from './WheelPanel.tsx';
 
@@ -26,6 +27,7 @@ interface SidePanelProps {
 
 /** Zastavení kola a chvíle, kdy je vidět výsledek. */
 const WHEEL_REST = 0.5;
+const LOTTERY_REST = 0.9;
 const DICE_REST = SECONDS.spin - THROW_SECONDS;
 
 /** Pravá strana hlavní obrazovky: ukazuje vždy jen to, co se právě děje. */
@@ -80,6 +82,24 @@ function PanelContent({ view, viewer, timer, hasOwnDice, onChoose }: SidePanelPr
     decision && decision === ownDecision(view, viewer)
       ? (optionId: string) => onChoose(decision.playerId, decision.id, optionId)
       : undefined;
+  // Stejný klíč po celou loterii: kolo se mezi točeními nevrací na začátek.
+  const [turn] = spin?.spins ?? [];
+  const table = turn?.lottery ?? decision?.data.lottery;
+  const spinnerId = turn?.playerId ?? decision?.playerId;
+  if (table && spinnerId) {
+    const seconds = SECONDS.spinLottery - LOTTERY_REST;
+    return (
+      <LotteryPanel
+        key="lottery"
+        view={view}
+        spinnerId={spinnerId}
+        table={table}
+        spin={turn ? { key: String(beatId), value: turn.value, seconds } : null}
+        timer={turn ? undefined : timer}
+        onSpin={choose && (() => choose('spin'))}
+      />
+    );
+  }
   if (spin && spin.purpose !== 'MOVE') {
     const seconds = secondsOf(spin, { isSimultaneous: isSimultaneous(view) }) - WHEEL_REST;
     return (

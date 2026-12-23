@@ -287,6 +287,7 @@ function lotteryTile(ctx: Context, player: Player): void {
     ownerId: player.id,
     landedIds: [player.id],
     picks: {},
+    drawn: [],
   });
 }
 

@@ -1,4 +1,12 @@
-import type { Effect, GameEvent, NodeId, PlayerId, Reason, SpinPurpose } from '@paths/engine';
+import type {
+  Effect,
+  GameEvent,
+  LotteryTable,
+  NodeId,
+  PlayerId,
+  Reason,
+  SpinPurpose,
+} from '@paths/engine';
 
 /** Změna hodnot hráče; `loans` jsou nové nebo splacené půjčky. */
 export interface Change {
@@ -30,6 +38,7 @@ export interface Roll {
   playerId: PlayerId;
   value: number;
   dice?: [number, number];
+  lottery?: LotteryTable;
 }
 
 /** Scéna, kterou hlavní obrazovka přehraje v celku. */
@@ -120,8 +129,13 @@ export function toBeats(events: readonly GameEvent[], { isSimultaneous }: BeatOp
         item = null;
         break;
       case 'SPUN': {
-        const { playerId, value, purpose, dice } = event;
-        const roll: Roll = { playerId, value, ...(dice ? { dice } : {}) };
+        const { playerId, value, purpose, dice, lottery } = event;
+        const roll: Roll = {
+          playerId,
+          value,
+          ...(dice ? { dice } : {}),
+          ...(lottery ? { lottery } : {}),
+        };
         // Hod o útratu je součástí škádlivé karty, výsledek ukáže její zpráva.
         if (purpose === 'BILL') break;
         if (purpose !== 'MOVE' && isCrowded) {
@@ -232,6 +246,8 @@ export const SECONDS = {
   round: 0.5,
   turn: 0.7,
   spin: 2.9,
+  /** U loterie napínají poslední dílky, proto kolo dojíždí déle. */
+  spinLottery: 4,
   spinParty: 1.6,
   adjust: 0.6,
   quiet: 0.35,
@@ -276,6 +292,7 @@ export function secondsOf(beat: Beat, { isSimultaneous }: BeatOptions): number {
       return Math.min(SECONDS.newsMax, base + SECONDS.newsRow * (beat.items.length - 1));
     }
     case 'spin':
+      if (beat.purpose === 'LOTTERY') return SECONDS.spinLottery;
       return isSimultaneous ? SECONDS.spinParty : SECONDS.spin;
     case 'finish':
       return 0;
