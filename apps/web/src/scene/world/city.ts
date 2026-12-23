@@ -26,7 +26,7 @@ import {
   tower,
   townHall,
 } from './buildings.ts';
-import { CORNERS } from './corners.ts';
+import { CORNERS, emptyLot } from './corners.ts';
 import { cabin, camp, jetty, party, researchStation, solarField, TURBINES } from './countryside.ts';
 import { GARDEN, terrace } from './facades.ts';
 import { MONUMENTS } from './monuments.ts';
@@ -569,6 +569,11 @@ function lineRoads(city: CityBuilder, random: Random, plan: CityPlan): void {
             if (row === 0 && level === 0 && building.shop && seededAt(x, z)() < 0.4) {
               plan.details.at(x, 0, z, rotation, () =>
                 terrace(plan.details, 0, building.d / 2 + 0.3, building.shop ?? ''),
+              );
+            }
+            if (level > 0) {
+              plan.details.at(x, 0, z, rotation, () =>
+                emptyLot(plan.details, seededAt(x, z), building.w, building.d),
               );
             }
             if (row === 0) forecourt(kit, building, x, z, rotation, region);

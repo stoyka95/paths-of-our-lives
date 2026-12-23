@@ -86,10 +86,15 @@ function visitDecisions(visit: (sample: Sample) => void): void {
 
 const noop = () => {};
 
-/** Přehled prvků rozhraní pro kontrolu vzhledu: /dev/ui, jen ve vývoji. */
+/** Přehled prvků rozhraní pro kontrolu vzhledu: /dev/ui?part=decisions&lang=en, jen ve vývoji. */
 export default function DevUi() {
   const samples = useMemo(collectSamples, []);
-  const only = new URLSearchParams(window.location.search).get('part');
+  const params = new URLSearchParams(window.location.search);
+  const only = params.get('part');
+  const lang = params.get('lang');
+  useEffect(() => {
+    if (lang) useLanguage.setState({ language: pickLanguage(lang, []) });
+  }, [lang]);
   if (only === 'results') return <Finished />;
   if (only === 'longest') return <Longest />;
   if (only === 'watch') return <Waiting />;

@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react';
 import { Icon } from './Icon.tsx';
 import type { IconName } from './icons.ts';
-import { type Place, Skyline } from './Skyline.tsx';
-import { type Tone, toneColor, toneOf } from './tones.ts';
+import { Picture, sceneOf } from './Picture.tsx';
+import { toneColor, toneOf } from './tones.ts';
 
 interface SignProps {
   title: string;
@@ -19,27 +19,24 @@ interface SignProps {
   className?: string;
 }
 
-const PLACES: Partial<Record<Tone, Place>> = {
-  home: 'suburb',
-  family: 'suburb',
-  free: 'country',
-  sunset: 'country',
-};
-
-/** Herní karta: barevné záhlaví s krajinou a velkým znakem, pod ním světlá plocha s obsahem. */
+/**
+ * Herní karta: obrázek, pod ním barevné záhlaví s velkým znakem a světlá plocha s obsahem.
+ * Obrázek ustoupí jako první, takže nikdy nevezme místo volbám.
+ */
 export function Sign(props: SignProps) {
   const { title, body, icon, badge, timer, children, isHero, className = '' } = props;
-  const tone = toneOf(icon);
+  const scene = isHero ? undefined : sceneOf(icon);
   return (
     <section
       className={`card relative flex min-h-0 flex-col overflow-hidden rounded-sign bg-mist text-ink ${className}`}
-      style={{ '--tone': toneColor(tone) }}
+      style={{ '--tone': toneColor(toneOf(icon)) }}
     >
+      {scene && (
+        <div className="card-picture relative min-h-0 overflow-hidden">
+          <Picture scene={scene} className="absolute inset-x-0 bottom-0 h-full w-full" />
+        </div>
+      )}
       <header className="card-head relative shrink-0 px-6 py-5 text-paper portrait:px-5 portrait:py-4">
-        <Skyline
-          place={PLACES[tone] ?? 'town'}
-          className="card-view absolute right-0 bottom-0 h-[82%] max-h-36"
-        />
         <div className={`relative flex gap-5 ${body ? 'items-start' : 'items-center'}`}>
           {(icon || badge) && <Medal icon={icon} badge={badge} isHero={isHero} />}
           <div className="min-w-0 flex-1">

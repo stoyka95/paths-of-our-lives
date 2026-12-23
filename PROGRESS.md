@@ -5,7 +5,7 @@ Slouží k návratu do práce po `/clear`. Drž ho krátký: část **Teď** se 
 ## Teď
 
 - **Fáze:** 8, bohatá grafika (větev `phase-8`); fáze 0 až 7 jsou v `main`
-- **Další úkol:** T8.8 obrázky na cedulích
+- **Další úkol:** KB8, závěrečná kontrola fáze 8
 - **Stav `pnpm check`:** prochází, 459 testů; `pnpm balance` bez ukazatele mimo pásmo
 - **Co potřebuje vědět další session:**
   1. Celé partie dohrají skripty `pnpm play`, `pnpm online map 2 1 80` a `pnpm online tv 2 6 80`; stavy místnosti fotí `pnpm rooms cs`.
@@ -85,6 +85,10 @@ Ověřeno: které testy a snímky, s výsledkem.
 Odchylky: co je jinak než v zadání a proč; jinak "žádné".
 Dál: co by měl vědět další úkol.
 ```
+
+### 2026-12-23  T8.8  Obrázky na cedulích
+Hotovo: 21 barevných obrázků místo jednobarevných siluet, na televizi i na mobilu. Dlouhé cedule obrázek samy schovají. Doplněk T8.5: parcely, na kterých dům teprve vyroste, mají zahrádku nebo staveniště. V prvních kolech tam byla holá dlažba; snímky to neukázaly, protože zkušební scény měly vždy dostavěné město. Nové scény `young-*` ukazují první kolo.
+Ověřeno: `ui-decisions` ve třech jazycích, `longest-*`, `lobby`, film partie; ovladač má 169 KB.
 
 ### 2026-12-23  T7.1 až T7.3, KB7  Ukrajinština
 Hotovo: třetí jazyk v celé hře, výběr na úvodu i v nabídce, rozpoznání podle prohlížeče, ukrajinský návod v `README.md`. Seznam jazyků je jen v `i18n/index.ts`. Jména hráčů se neskloňují, proto ukrajinské věty vystačí s prvním pádem. Test hlídá cizí písmena a latinku zamíchanou do azbuky.

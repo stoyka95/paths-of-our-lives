@@ -267,6 +267,8 @@ Kraj na začátku hry není hotový. Co v něm přibude, určují životy hráč
 | ruské kolo u pobřeží              | průměrné štěstí                                                             | 4      |
 | hvězdárna nad kampusem            | průměrné znalosti                                                           | 4      |
 
+Dokud na místě domu ve čtvrti nic nestojí, je tam zahrádka nebo připravené staveniště; leží uvnitř půdorysu, takže je hotový dům schová.
+
 Prázdná parcela má ohradu a ceduli v barvě pilíře, rozestavěná stavba jeřáb. Meze jsou odladěné podle simulace tak, aby poslední stupeň dokončila jen úspěšná parta.
 
 Auta obyvatel jezdí v každé druhé vedlejší ulici a zastaví před chodníkem. Chodci mají na své trase čtyři cíle a u každého se zastaví čelem k domům.
@@ -317,7 +319,8 @@ Pravidla:
 
 | Prvek          | Popis                                                                                         |
 | :------------- | :-------------------------------------------------------------------------------------------- |
-| `Sign`         | karta: barevné záhlaví (tón, ikona v kroužku, obrys krajiny) a světlé tělo s volbami, poloměr 26 |
+| `Sign`         | karta: obrázek podle znaku, barevné záhlaví (tón, ikona v kroužku) a světlé tělo s volbami, poloměr 26 |
+| `Picture`      | barevný obrázek ze světa hry (`ui/pictures/`), jeden pro každý druh rozhodnutí; barvy jen z `paints.ts`. Je to ozdoba: když volbám dochází výška, zmenší se a zmizí jako první |
 | `Gantry`       | portál se dvěma cedulemi vedle sebe pro volbu trasy; šipky míří tam, kam cesta opravdu vede   |
 | `ChoiceButton` | bílá klávesa s viditelnou hranou, při stisku se zamáčkne. Vlevo ikona, text volby, dopady ve štítcích (ikona, znaménko, číslo). Vybraná má žlutý okraj |
 | `Stat`         | ikona pilíře, číslo; změna se na 1,2 s ukáže vedle čísla se znaménkem                         |

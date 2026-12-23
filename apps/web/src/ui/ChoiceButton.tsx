@@ -27,7 +27,7 @@ export function ChoiceButton(props: ChoiceButtonProps) {
   const { title, detail, effect, icon, badge, hotkey, onChoose } = props;
   const { isSelected = false, isLocked = false, isCompact = false, isTile = false } = props;
   const layout = isTile
-    ? 'flex-col items-start gap-2 p-3'
+    ? 'flex-col items-start gap-2 px-2 py-3'
     : `items-center gap-4 ${isCompact ? 'min-h-14 px-3 py-2' : 'min-h-20 px-4 py-3'}`;
   return (
     <button

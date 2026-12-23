@@ -18,13 +18,13 @@ interface DecisionSignProps {
 }
 
 /** Pohlednice, která láká na jednotlivé cesty. */
-const VIEWS: Readonly<Record<string, Pick<Road, 'tone' | 'place'>>> = {
-  FAMILY: { tone: 'family', place: 'suburb' },
-  URBAN: { tone: 'sky', place: 'town' },
-  LAKE: { tone: 'family', place: 'country' },
-  WIND: { tone: 'work', place: 'country' },
-  study: { tone: 'study', place: 'town' },
-  work: { tone: 'work', place: 'suburb' },
+const VIEWS: Readonly<Record<string, Pick<Road, 'tone' | 'scene'>>> = {
+  FAMILY: { tone: 'family', scene: 'home' },
+  URBAN: { tone: 'sky', scene: 'work' },
+  LAKE: { tone: 'family', scene: 'lake' },
+  WIND: { tone: 'work', scene: 'wind' },
+  study: { tone: 'study', scene: 'study' },
+  work: { tone: 'work', scene: 'work' },
 };
 
 /** Úhly šipek odpovídají tomu, kam větve na mapě z křižovatky opravdu vedou. */
@@ -100,7 +100,7 @@ export function DecisionSign({ view, decision, selectedId, timer, onChoose }: De
         <Gantry
           roads={choices.map((choice) => ({
             ...choice,
-            ...(VIEWS[choice.id] ?? { tone: 'sky', place: 'town' }),
+            ...(VIEWS[choice.id] ?? { tone: 'sky', scene: 'journey' }),
             heading: HEADINGS[choice.id] ?? 90,
           }))}
           selectedId={selectedId}

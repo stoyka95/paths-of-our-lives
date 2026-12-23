@@ -102,9 +102,9 @@
   background: var(--tone);
 }
 
-.card-view {
-  color: color-mix(in srgb, var(--tone) 72%, var(--color-ink));
-  mask-image: linear-gradient(to right, transparent, black 55%);
+/* Obrázek na ceduli: ustupuje dřív, než by se volby musely posouvat, a pod pár řádků zmizí. */
+.card-picture {
+  flex: 0 9999 clamp(5.5rem, 15dvh, 9.5rem);
 }
 
 .medal {

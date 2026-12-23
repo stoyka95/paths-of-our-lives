@@ -1,7 +1,8 @@
 import type { Effect } from '@paths/engine';
 import { Effects } from './Effects.tsx';
 import { Icon } from './Icon.tsx';
-import { type Place, Skyline } from './Skyline.tsx';
+import { Picture } from './Picture.tsx';
+import type { SceneName } from './pictures/scenes.tsx';
 import { type Tone, toneColor } from './tones.ts';
 
 export interface Road {
@@ -13,7 +14,7 @@ export interface Road {
   /** Směr větve na obrazovce ve stupních; 0 = nahoru, 90 = doprava. */
   heading: number;
   tone: Tone;
-  place: Place;
+  scene: SceneName;
 }
 
 interface GantryProps {
@@ -39,7 +40,7 @@ export function Gantry({ roads, selectedId, hotkeys = false, onChoose }: GantryP
           style={{ '--tone': toneColor(road.tone) }}
         >
           <span className="card-head relative block h-32 w-full text-paper">
-            <Skyline place={road.place} className="card-view absolute right-0 bottom-0 h-full" />
+            <Picture scene={road.scene} className="absolute inset-0 size-full" />
             <span className="medal absolute top-3 left-3 flex size-[2.1em] items-center justify-center rounded-full border-4 border-paper text-choice">
               <svg
                 viewBox="0 0 24 24"

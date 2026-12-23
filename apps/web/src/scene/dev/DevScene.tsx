@@ -5,6 +5,7 @@ import { GameScene } from '../GameScene.tsx';
 import { HOUSE_IDS } from '../houses/model.ts';
 import { SceneReady } from '../SceneReady.tsx';
 import { sceneClock } from '../stage/clock.ts';
+import { FIRST_ROUND } from '../stage/growth.ts';
 import type { Quality } from '../stage/quality.ts';
 import { type Celebrations, type DiceView, type Landing, useStage } from '../stage/store.ts';
 import type { Traffic } from '../stage/traffic.ts';
@@ -43,6 +44,8 @@ export default function DevScene() {
       progress: state.progress,
       growth: state.growth,
       activeIds: state.activeIds,
+      // ?young: město z prvního kola, kde řada parcel na dům teprve čeká.
+      ...(params.has('young') ? { growth: FIRST_ROUND } : {}),
       quality: (params.get('quality') as Quality | null) ?? 'high',
       isQualityAuto: false,
       dice: diceFrom(params.get('dice')),
