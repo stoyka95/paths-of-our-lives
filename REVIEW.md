@@ -70,3 +70,29 @@ Podklad: film partie čtyř hráčů v normální rychlosti po sekundách, celé
 | 23 | 3 | První mapa v kvalitě `high` trvá 3,8 až 5,7 s. | P2 |
 
 Zvuk, plynulost na skutečném telefonu, čitelnost z gauče a zábavnost s lidmi se ze snímků poznat nedají. Další plán má vzniknout až z prvního skutečného hraní.
+
+## Čtvrtá revize (23. 12. 2026)
+
+Podklad: pravidla změřená na enginu (duely po 1200 partiích, ve kterých se od stejného základu liší jediná volba, ±1,5 %; totéž ve čtyřech hráčích), film partie po dvou sekundách v normální rychlosti, scény z `pnpm shots`, telefon a televize z `pnpm online` a `pnpm perf medium`.
+
+V pořádku: 24 až 25 z 28 kol nabídne volbu na políčku, náhodné klikání proti botovi vyhraje 11 % duelů, žádný sen není nesplnitelný (kdo o něj cíleně hraje, splní ho v 33 až 100 % partií), výkon a načtení v `medium`.
+
+| # | P | Nález | Měření |
+| :- | :- | :--- | :--- |
+| 24 | 1 | Tempo práce není volba: „Víc života“ je skoro vždy lepší než výchozí „Naplno“ a „Víc možností“ je past. | výhry 56 % a 28 %; ve čtyřech 32 % a 10 % proti 22 % základu |
+| 25 | 1 | Peníze nemají od poloviny hry na co jít. Dům jde koupit jen na políčku, kam se hráč dostane dvakrát až třikrát za hru. | hotovost 350K po 10. kole, 930K po 25., na konci přes milion |
+| 26 | 1 | Koupit dům se vyplatí vždy, i celý na dluh. Půjčka stojí 10K, ať trvá jedno kolo, nebo celou hru. | bez domu 26 % výher; šest půjček 47,5 %, bez půjčky 47,5 % |
+| 27 | 1 | Karta se čtyřmi volbami se nevejde: na startu je „Vlastní firma“ uříznutá i v 1920×1080, na telefonu a menším okně také „Hodit znovu“ a „Koupit žeton“. | film, `p-START_PATH`, `p-ADJUST`, `p-PREP` |
+| 28 | 1 | Po „Vyrazit“ se 14 sekund přehrávají volby botů, než smí vybrat první člověk. | film, 2 lidé a 2 boti |
+| 29 | 2 | Boti kupují žetony, které se jim nevrátí, a neznají klidnější tempo. Prohrávají proto i s jednoduchou strategií a zkreslují `pnpm balance`. | běžný bot 41 %, těžký 48 % proti stejnému hráči bez těchto chyb |
+| 30 | 2 | Odmítnutí dítěte, mazlíčka nebo sázky v loterii je skoro vždy horší. Na kartách prohrává volba peněz. | 44 %, 41 %, 41 % a 42 % výher |
+| 31 | 2 | Velká výplata přijde beze slova: „šance 1 z 5 na +80K“ a honorář u umění jen změní číslo. | film, 31. až 33. sekunda |
+| 32 | 2 | Tabulky hráčů: při osmi hráčích číslo přeteče ven, názvy profesí se krátí, i když je vedle volno, a při trendu se rozložení přeskládá. | `p-LEARNING`, `tv-207` |
+| 33 | 2 | Okvětní lístky a listí prolétají těsně před kamerou jako velké plochy; motýli jsou velcí jako hlava postavy a na silnici vypadají jako papírky. | film, `follow-center` |
+| 34 | 2 | Hory na přehledu mapy jsou rozmazané bílé šmouhy. | `overview-8` |
+| 35 | 3 | Porodnice, útulek a statky mají jednodušší povrch a okna než ostatní domy. | `clinic`, `shelter` |
+| 36 | 3 | Auto hráče zabírá asi 6 % šířky obrazu, řada stejných parkovacích míst kolem políček (nález 4) zůstává. | `follow-*` |
+| 37 | 3 | Motiv života se na postavách neprojeví: hra nikde neukazuje věk a děti nerostou. | |
+| 38 | 3 | `RULES.md` kap. 9 uvádí pozdní studium za 140K, platí 180K (kap. 8.8 i kód). | |
+
+Pořadí: 27, 28, 31 až 34 a 38 jsou opravy bez zásahu do pravidel. Potom 24 až 26 a 30, které mění hru, a s nimi 29, protože vyvážení se bez lepších botů nedá spolehlivě změřit. Nakonec 35 až 37.
