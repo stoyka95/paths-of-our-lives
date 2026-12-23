@@ -5,22 +5,25 @@
 @theme static {
   --font-sans: "Overpass Variable", system-ui, sans-serif;
 
-  --color-ink: #1f2a37;
-  --color-ink-soft: #54657a;
-  --color-sky: #e8f0f5;
+  --color-ink: #1b2430;
+  --color-ink-soft: #55616f;
+  --color-sky: #e3e8ed;
   --color-paper: #ffffff;
-  --color-mist: #eaf1f6;
+  --color-mist: #f0f3f6;
+  --color-line: #ccd4dd;
   /* Text na barvě hráče nebo políčka; na tmavé liště se na rozdíl od `paper` nepřevrací. */
   --color-on-color: #ffffff;
-  --color-on-light: #1f2a37;
-  --color-sign-blue: #1560bd;
-  --color-sign-yellow: #ffc933;
+  --color-on-light: #1b2430;
 
-  /* Kolo štěstí: tmavý lak a mosaz, svítí na něm jen to, na čem záleží. */
+  /* Tmavý lak a mosaz: záhlaví karet, lišty, kolo i stůl na kostky. Mosaz je jediný akcent. */
+  --color-lacquer: #18212e;
+  --color-brass: #e9bd5b;
+  --color-brass-deep: #80590c;
+
+  /* Kolo štěstí: svítí na něm jen to, na čem záleží. */
   --color-wheel-rim: #161d29;
   --color-wheel-odd: #2b3a50;
   --color-wheel-even: #3a4c66;
-  --color-wheel-gold: #e9bd5b;
 
   --color-wealth: #1f7a4d;
   --color-love: #c2412d;
@@ -28,15 +31,17 @@
   --color-knowledge: #6b46b8;
 
   /* Barvy karet podle políček na mapě; bílý text na nich má kontrast aspoň 4,5. */
-  --color-tone-sky: #1560bd;
-  --color-tone-home: #a35a22;
-  --color-tone-family: #cc3f2c;
-  --color-tone-work: #47627f;
-  --color-tone-money: #1b7d50;
-  --color-tone-study: #6d47c0;
-  --color-tone-free: #0c7680;
-  --color-tone-sunset: #b9500c;
-  --color-tone-bill: #43536a;
+  --color-tone-sky: #265f9e;
+  --color-tone-home: #8f5a2b;
+  --color-tone-family: #b5402f;
+  --color-tone-work: #4d6580;
+  --color-tone-money: #22714c;
+  --color-tone-study: #6449a8;
+  --color-tone-free: #17707a;
+  --color-tone-sunset: #a5551c;
+  --color-tone-bill: #46525f;
+  --color-tone-luck: #8d3f72;
+  --color-tone-duel: #80590c;
 
   --color-player-1: #d42b3a;
   --color-player-2: #1d6fe0;
@@ -50,9 +55,9 @@
   /* Nejmenší cíl pro prst: 44 px i tam, kde je základní písmo zmenšené. */
   --spacing-touch: max(3.25rem, 44px);
 
-  --radius-sign: 26px;
-  --radius-button: 18px;
-  --radius-plate: 11px;
+  --radius-sign: 16px;
+  --radius-button: 10px;
+  --radius-plate: 7px;
 
   /* Velikosti pro mobil a běžné stránky; hlavní obrazovka je níže přepíše. */
   --text-result: 6rem;
@@ -107,10 +112,11 @@
 .deck {
   --color-paper: #18212e;
   --color-mist: #263345;
-  --color-sky: #2f3e53;
+  --color-sky: #34435a;
+  --color-line: #44536a;
   --color-ink: #f3f6f9;
   --color-ink-soft: #aebccc;
-  --color-sign-blue: #7fb2f0;
+  --color-brass-deep: #e9bd5b;
   --color-wealth: #63d19a;
   --color-love: #ff917c;
   --color-rest: #63d3d8;
@@ -122,39 +128,32 @@
 
 /* Stavy prvků. Jsou mimo vrstvy, aby přebily základní vzhled z tříd Tailwindu. */
 .card {
-  box-shadow: 0 0.9rem 2.2rem rgb(31 42 55 / 28%);
+  box-shadow: 0 0.9rem 2.2rem rgb(16 22 32 / 32%);
 }
 
+/* Barva tématu je jen tenká linka a znak, aby karta zůstala klidná. */
 .card-head {
-  background: var(--tone);
+  background: var(--color-lacquer);
+  border-bottom: 3px solid var(--tone);
+  color: var(--color-on-color);
 }
 
-/* Obrázek na ceduli: ustupuje dřív, než by se volby musely posouvat, a pod pár řádků zmizí. */
-.card-picture {
-  flex: 0 9999 clamp(5.5rem, 15dvh, 9.5rem);
-}
-
-.medal {
-  background: color-mix(in srgb, var(--tone) 78%, var(--color-ink));
-}
-
+.medal,
 .tile {
   background: var(--tone);
-  color: var(--color-paper);
+  color: var(--color-on-color);
 }
 
 .choice {
   background: var(--color-paper);
-  border-color: var(--color-paper);
 }
 
-/* Tlačítko s hranou jako herní žeton: při stisku se zamáčkne. */
 .choice,
 .key {
-  --edge: color-mix(in srgb, var(--color-ink) 24%, var(--color-mist));
-  box-shadow: 0 0.3rem 0 var(--edge);
+  border: 1px solid var(--color-line);
+  box-shadow: 0 1px 2px rgb(16 22 32 / 10%);
   transition:
-    translate 0.12s,
+    scale 0.12s,
     box-shadow 0.12s,
     border-color 0.12s;
 
@@ -163,18 +162,24 @@
   }
 
   &:enabled:hover {
-    translate: 0 -0.15rem;
-    box-shadow: 0 0.45rem 0 var(--edge);
+    border-color: var(--color-ink-soft);
+    box-shadow: 0 0.2rem 0.7rem rgb(16 22 32 / 18%);
   }
 
   &:enabled:active {
-    translate: 0 0.25rem;
-    box-shadow: 0 0.05rem 0 var(--edge);
+    scale: 0.985;
+    box-shadow: none;
   }
 }
 
+/* Hlavní krok na obrazovce, vždy nejvýš jeden. */
 .key-main {
-  --edge: color-mix(in srgb, var(--color-sign-yellow) 62%, var(--color-ink));
+  border-color: color-mix(in srgb, var(--color-brass) 70%, var(--color-lacquer));
+  color: var(--color-on-light);
+
+  & svg {
+    color: inherit;
+  }
 }
 
 /* Síla hodu: výplň roste zleva a dvě rysky dělí tlačítko na zlehka, normálně a vší silou. */
@@ -187,7 +192,7 @@
     inset: 0;
     transform: scaleX(var(--power));
     transform-origin: left;
-    background: color-mix(in srgb, var(--color-sign-yellow) 60%, var(--color-player-6));
+    background: color-mix(in srgb, var(--color-brass) 66%, var(--color-tone-sunset));
   }
 
   &::after {
@@ -204,14 +209,10 @@
 }
 
 .choice {
-  &:enabled:hover {
-    border-color: color-mix(in srgb, var(--tone, var(--color-sign-blue)) 45%, var(--color-paper));
-  }
-
   &[aria-pressed="true"] {
-    --edge: color-mix(in srgb, var(--color-sign-yellow) 62%, var(--color-ink));
-    background: color-mix(in srgb, var(--color-sign-yellow) 22%, var(--color-paper));
-    border-color: var(--color-sign-yellow);
+    background: color-mix(in srgb, var(--color-brass) 16%, var(--color-paper));
+    border-color: var(--color-brass);
+    box-shadow: inset 0 0 0 2px var(--color-brass);
   }
 
   &[data-locked="true"] {
@@ -236,7 +237,7 @@
   }
 
   &[data-active="true"] {
-    outline-color: var(--color-sign-yellow);
+    outline-color: var(--color-brass);
   }
 }
 
@@ -258,16 +259,16 @@
   animation: pop 0.5s cubic-bezier(0.3, 1.5, 0.5, 1);
 }
 
-/* Řádek vítěze. Šedý text by na žluté nebyl čitelný. */
+/* Řádek vítěze. Šedý text by na mosazi nebyl čitelný. */
 .winner {
   --color-ink-soft: var(--color-ink);
-  background: var(--color-sign-yellow);
+  background: color-mix(in srgb, var(--color-brass) 45%, var(--color-paper));
 }
 
 /* Slavnostní zpráva má zlatou medaili, která se jednou otočí. */
 .big-news .medal {
-  background: var(--color-sign-yellow);
-  color: var(--color-ink);
+  background: var(--color-brass);
+  color: var(--color-on-light);
   animation: spin-in 1.1s 0.15s cubic-bezier(0.2, 0.9, 0.3, 1) backwards;
 }
 

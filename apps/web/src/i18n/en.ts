@@ -63,6 +63,7 @@ export const en: Dictionary = {
   'hud.done': 'Done',
   'hud.progress': 'Path through life',
   'hud.student': 'Studying: {field}',
+  'hud.studying': 'Studying',
   'hud.retired': 'Retired',
   'hud.finalStretch': 'Final stretch, rounds left: {rounds}',
 
@@ -162,6 +163,7 @@ export const en: Dictionary = {
 
   'assets.career': '{career}, level\u00a0{level}',
   'assets.noCareer': 'No career yet',
+  'hud.noCareer': 'No career',
   'assets.payday': 'Spaces to payday',
   'assets.noHouse': 'No home yet',
   'assets.noFamily': 'No family yet',

@@ -26,7 +26,7 @@ export function Volume({ label, value, onChange }: VolumeProps) {
         step={STEP}
         value={percent}
         onChange={(event) => onChange(Number(event.target.value) / 100)}
-        className="h-12 w-full cursor-pointer accent-sign-blue"
+        className="h-12 w-full cursor-pointer accent-brass-deep"
       />
     </div>
   );

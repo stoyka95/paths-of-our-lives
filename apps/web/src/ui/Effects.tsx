@@ -28,8 +28,8 @@ export const PILLARS = {
   tokens: {
     icon: 'token',
     name: 'pillar.tokens',
-    tone: 'text-sign-blue',
-    pill: 'bg-sign-blue',
+    tone: 'text-brass-deep',
+    pill: 'bg-brass-deep',
     unit: '',
   },
 } as const satisfies Record<string, PillarLook>;
@@ -39,7 +39,7 @@ export type PillarKey = keyof typeof PILLARS;
 const ORDER: readonly PillarKey[] = ['cash', 'love', 'rest', 'knowledge', 'tokens'];
 
 const PILL =
-  'flex items-center gap-[0.35em] rounded-full border-2 px-[0.6em] py-[0.08em] font-bold leading-snug';
+  'flex items-center gap-[0.35em] rounded-plate border px-[0.5em] py-[0.08em] font-bold leading-snug';
 
 interface EffectsProps {
   effect: Effect;

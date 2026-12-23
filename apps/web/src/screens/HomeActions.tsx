@@ -31,7 +31,7 @@ export function HomeActions() {
   return (
     <div className="mt-8 flex flex-col gap-3.5">
       {hasSavedGame() && (
-        <a href="/local?continue" className={`${LOOK} key-main bg-sign-yellow`}>
+        <a href="/local?continue" className={`${LOOK} key-main bg-brass`}>
           <Label icon="flag">{text('home.continue')}</Label>
         </a>
       )}
@@ -40,23 +40,23 @@ export function HomeActions() {
         type="button"
         disabled={isBusy}
         onClick={() => open((code) => `/table/${code}`)}
-        className={`${LOOK} bg-paper disabled:opacity-60`}
+        className={`${LOOK} bg-mist disabled:opacity-60`}
       >
         <Label icon="phone">{text('home.tv')}</Label>
       </button>
-      <a href="/local" className={`${LOOK} bg-paper`}>
+      <a href="/local" className={`${LOOK} bg-mist`}>
         <Label icon="dice">{text('home.newGame')}</Label>
       </a>
       <button
         type="button"
         disabled={isBusy}
         onClick={() => open((code) => `/play/${code}?map`)}
-        className={`${LOOK} bg-paper disabled:opacity-60`}
+        className={`${LOOK} bg-mist disabled:opacity-60`}
       >
         <Label icon="map">{text('home.online')}</Label>
       </button>
       {problem && (
-        <p role="alert" className="font-semibold text-lg text-sign-yellow lg:text-xl">
+        <p role="alert" className="font-semibold text-lg text-brass lg:text-xl">
           {text(problem)}
         </p>
       )}
@@ -67,7 +67,7 @@ export function HomeActions() {
 function Label({ icon, children }: { icon: IconName; children: ReactNode }) {
   return (
     <>
-      <Icon name={icon} className="size-7 shrink-0 text-sign-blue" />
+      <Icon name={icon} className="size-7 shrink-0 text-brass-deep" />
       <span className="pt-1 leading-tight">{children}</span>
     </>
   );
@@ -96,11 +96,11 @@ function JoinByCode() {
         autoComplete="off"
         autoCapitalize="characters"
         spellCheck={false}
-        className="h-16 w-0 min-w-0 flex-1 rounded-button bg-paper px-4 pt-1 font-extrabold text-ink text-lg tracking-widest placeholder:font-semibold placeholder:text-ink-soft placeholder:tracking-normal lg:text-2xl"
+        className="h-16 w-0 min-w-0 flex-1 rounded-button border border-line bg-paper px-4 pt-1 font-extrabold text-ink text-lg tracking-widest placeholder:font-semibold placeholder:text-ink-soft placeholder:tracking-normal lg:text-2xl"
       />
       <button
         type="submit"
-        className="key key-main min-h-16 rounded-button bg-sign-yellow px-6 pt-1 font-extrabold text-ink text-lg lg:text-2xl"
+        className="key key-main min-h-16 rounded-button bg-brass px-6 pt-1 font-extrabold text-ink text-lg lg:text-2xl"
       >
         {text('home.go')}
       </button>

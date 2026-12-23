@@ -17,7 +17,7 @@ export function Loading() {
       role="status"
       className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-4 bg-sky"
     >
-      <Icon name="wheel" className="loading-wheel size-24 text-sign-blue" />
+      <Icon name="wheel" className="loading-wheel size-24 text-brass-deep" />
       <p className={`font-semibold text-xl ${isSlow ? '' : 'invisible'}`}>
         {text('screen.loading')}
       </p>

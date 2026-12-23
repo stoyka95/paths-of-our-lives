@@ -36,7 +36,7 @@ const careerName = (text: Text, { career, studying }: PlayerView): string | null
 };
 
 export const ownedBy = (text: Text, player: PlayerView): Owned => ({
-  career: careerName(text, player),
+  career: player.studying && !player.career ? text('hud.studying') : careerName(text, player),
   level: player.career?.level ?? 0,
   houses: player.houses.length,
   family: crew(player),

@@ -172,7 +172,7 @@ function Action({ onClick, children, isMain = false }: ActionProps) {
     <button
       type="button"
       onClick={onClick}
-      className={`key min-h-16 rounded-button px-7 pt-1 font-bold text-body text-ink ${isMain ? 'key-main bg-sign-yellow' : 'bg-paper'}`}
+      className={`key min-h-16 rounded-button px-7 pt-1 font-bold text-body text-ink ${isMain ? 'key-main bg-brass' : 'bg-paper'}`}
     >
       {children}
     </button>
@@ -217,7 +217,7 @@ function Row({ player, own, revealed, isCrowded, children }: RowProps) {
           />
         ))}
         {own.goalPoints > 0 && (
-          <Icon name="flag" label={text('result.goals')} className="size-[1em] text-sign-blue" />
+          <Icon name="flag" label={text('result.goals')} className="size-[1em] text-brass-deep" />
         )}
       </span>
     ),

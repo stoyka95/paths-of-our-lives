@@ -62,6 +62,7 @@ export const cs = {
   'hud.done': 'Hotovo',
   'hud.progress': 'Cesta životem',
   'hud.student': 'Studuje: {field}',
+  'hud.studying': 'Studuje',
   'hud.retired': 'V důchodu',
   'hud.finalStretch': 'Závěrečná rovinka, zbývá kol: {rounds}',
 
@@ -161,6 +162,7 @@ export const cs = {
 
   'assets.career': '{career}, úroveň\u00a0{level}',
   'assets.noCareer': 'Zatím bez profese',
+  'hud.noCareer': 'Bez profese',
   'assets.payday': 'Políček do výplaty',
   'assets.noHouse': 'Zatím bez domu',
   'assets.noFamily': 'Zatím bez rodiny',

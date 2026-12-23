@@ -30,7 +30,7 @@ export function Stage({ board, traffic, seats, children }: StageProps) {
     return (
       <main className="flex min-h-dvh flex-col items-start justify-center gap-6 p-6 lg:p-16">
         <p className="max-w-[40ch] text-2xl leading-normal">{text('screen.noWebgl')}</p>
-        <a href="/" className="font-semibold text-sign-blue text-xl underline underline-offset-4">
+        <a href="/" className="font-semibold text-ink text-xl underline underline-offset-4">
           {text('screen.back')}
         </a>
       </main>

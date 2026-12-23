@@ -26,14 +26,14 @@ export function AssetPanel({ view, player, onOpen }: AssetPanelProps) {
       </span>
       {assets.map(({ id, icon, title, value, isEmpty }) => (
         <span key={id} className="flex items-center gap-2.5 py-1.5 leading-tight">
-          <Icon name={icon} className="size-[1.1em] shrink-0 text-sign-yellow" />
+          <Icon name={icon} className="size-[1.1em] shrink-0 text-brass" />
           <span className={`min-w-0 flex-1 pt-0.5 ${isEmpty ? 'text-ink-soft' : ''}`}>{title}</span>
           {value && <span className="pt-0.5 font-bold">{value}</span>}
         </span>
       ))}
       <span className="mt-1 flex items-center justify-between border-sky border-t pt-2 font-bold">
         <span className="pt-0.5">{text('assets.worth')}</span>
-        <span className="pt-0.5 text-sign-yellow text-value">{worth}</span>
+        <span className="pt-0.5 text-brass text-value">{worth}</span>
       </span>
     </>
   );

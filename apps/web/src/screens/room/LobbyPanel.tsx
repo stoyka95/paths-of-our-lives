@@ -93,7 +93,7 @@ export function LobbyPanel({ room, lobby }: LobbyPanelProps) {
           type="button"
           onClick={start}
           disabled={!canStart(lobby)}
-          className="key key-main min-h-18 rounded-button bg-sign-yellow px-6 pt-1.5 font-extrabold text-choice text-ink disabled:bg-paper disabled:font-semibold disabled:text-body disabled:text-ink-soft disabled:shadow-none"
+          className="key key-main min-h-18 rounded-button bg-brass px-6 pt-1.5 font-extrabold text-choice text-ink disabled:bg-paper disabled:font-semibold disabled:text-body disabled:text-ink-soft disabled:shadow-none"
         >
           {text(canStart(lobby) ? 'join.start' : 'room.needPlayers')}
         </button>
@@ -240,7 +240,7 @@ export function ReadyButton({ room, isReady }: { room: Room; isReady: boolean })
     <button
       type="button"
       onClick={() => void room.ask('lobby:update', { ready: !isReady })}
-      className={`key min-h-18 rounded-button px-6 pt-1 font-extrabold text-choice text-ink ${isReady ? 'bg-paper' : 'key-main bg-sign-yellow'}`}
+      className={`key min-h-18 rounded-button px-6 pt-1 font-extrabold text-choice text-ink ${isReady ? 'bg-paper' : 'key-main bg-brass'}`}
     >
       {text(isReady ? 'join.unready' : 'join.ready')}
     </button>

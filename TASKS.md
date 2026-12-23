@@ -312,7 +312,7 @@ Zadání uživatele z 23. 12. 2026: v loterii točí kolem ten, kdo na ni přije
   - DoD: podnos už nezakrývá svět; hod čitelný ve dne i večer, na šířku i na výšku; záběr nezdrží tah o víc než vteřinu; `pnpm perf` v limitech.
 - [x] **T11.3 Co mám a co vlastním.** Štítky ukazují profesi, domy a rodinu; panel hráče na tahu má plat, domy s cenou, rodinu, dluhy, jmění a příští výplatu.
   - DoD: bez klepnutí je vidět, co vlastním; stejný přehled na mobilu; tři jazyky.
-- [ ] **T11.4 Vážnější a modernější vzhled.** Tmavá lišta, klidné plochy, jeden akcent, bez kreslených obrázků a bonbonových tlačítek; klidnější políčka a barvy krajiny. Závisí: T11.3.
+- [x] **T11.4 Vážnější a modernější vzhled.** Tmavá lišta, klidné plochy, jeden akcent, bez kreslených obrázků a bonbonových tlačítek; klidnější políčka a barvy krajiny. Závisí: T11.3.
   - DoD: `DESIGN.md` kap. 2 a 7; kontrast podle `audit.ts`; snímky všech druhů karet na televizi i mobilu.
 - [x] **T11.5 Víc možností v tahu.** Před hodem jde koupit číslo (padne-li komukoli, majitel vydělá), žeton a vylepšení domu.
   - DoD: `RULES.md`; test pravidel; `pnpm balance` bez ukazatele mimo pásmo; hráč vidí, komu hod vydělal.

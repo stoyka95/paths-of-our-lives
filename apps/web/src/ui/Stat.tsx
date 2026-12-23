@@ -30,7 +30,7 @@ export function Stat({ pillar, value, isShort, isBest }: StatProps) {
           <Icon
             name="crown"
             label={text('prize.leads')}
-            className="absolute -top-[0.42em] left-1/2 size-[0.62em] -translate-x-1/2 text-sign-yellow"
+            className="absolute -top-[0.42em] left-1/2 size-[0.62em] -translate-x-1/2 text-brass"
           />
         )}
       </span>

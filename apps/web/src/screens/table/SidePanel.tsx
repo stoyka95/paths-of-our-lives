@@ -174,7 +174,7 @@ function Handoff({ view, playerId, children }: HandoffProps) {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="key key-main min-h-18 rounded-button bg-sign-yellow px-6 pt-1 font-extrabold text-choice text-ink"
+        className="key key-main min-h-18 rounded-button bg-brass px-6 pt-1 font-extrabold text-choice text-ink"
       >
         {text('handoff.show')}
       </button>
@@ -241,7 +241,7 @@ function WaitingBoard({ view, timer }: { view: GameView; timer: ReactNode }) {
             </span>
             <Icon
               name={waiting.has(id) ? 'card' : 'check'}
-              className={`size-[1.1em] ${waiting.has(id) ? 'choosing text-sign-blue' : 'text-wealth'}`}
+              className={`size-[1.1em] ${waiting.has(id) ? 'choosing text-brass-deep' : 'text-wealth'}`}
             />
           </li>
         ))}

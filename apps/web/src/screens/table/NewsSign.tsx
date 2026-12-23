@@ -70,7 +70,7 @@ function NewsRow({ view, item }: { view: GameView; item: NewsItem }) {
         {own && <Effects effect={own.effect} loans={own.loans} className="text-detail" />}
       </span>
       {item.rolled !== undefined && (
-        <span className="rounded-plate bg-sign-yellow px-2 pt-1 font-extrabold text-body">
+        <span className="rounded-plate bg-brass px-2 pt-1 font-extrabold text-body">
           {item.rolled}
         </span>
       )}

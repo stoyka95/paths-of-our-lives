@@ -12,19 +12,23 @@ export const PLAYER_HEX: Readonly<Record<PlayerColor, string>> = {
   pink: '#e560a8',
 };
 
+/** Tytéž barvy mají znaky na kartách (`--color-tone-*`), shodu hlídá test. */
 export const TILE_HEX: Readonly<Record<NodeType, string>> = {
-  START: '#0a5aa8',
-  PAYDAY: '#1f7a4d',
-  ACTION: '#0a5aa8',
-  HOUSE: '#a2642a',
-  CAREER: '#54657a',
-  CLINIC: '#d2543f',
-  SHELTER: '#0f7d86',
-  DUEL: '#8a6414',
-  LOTTERY: '#6b46b8',
-  EXPENSE: '#1f2a37',
-  STOP: '#c81e2b',
+  START: '#265f9e',
+  PAYDAY: '#22714c',
+  ACTION: '#265f9e',
+  HOUSE: '#8f5a2b',
+  CAREER: '#4d6580',
+  CLINIC: '#b5402f',
+  SHELTER: '#17707a',
+  DUEL: '#80590c',
+  LOTTERY: '#8d3f72',
+  EXPENSE: '#46525f',
+  STOP: '#b3262f',
 };
+
+/** Okraj desky políčka; bílá na slunci přezářila znak. */
+export const TILE_RIM = '#dde2e6';
 
 /** Světla aut; podle barvy je pozná i model načtený ze souboru. */
 export const CAR_LIGHTS = { front: '#fff8e4', rear: '#d8322a' } as const;
@@ -55,19 +59,19 @@ export const PAVEMENT = {
 } as const;
 
 export const GROUND = {
-  campus: '#84a95c',
+  campus: '#7f9a62',
   center: '#cfccc4',
   finance: '#c3c6c6',
-  suburb: '#7ea655',
-  techpark: '#8bb068',
-  outskirts: '#8dab5b',
-  country: '#a7b062',
-  coast: '#a2b56c',
-  island: '#7fae5a',
-  forest: '#6c924a',
+  suburb: '#7a9859',
+  techpark: '#85a06b',
+  outskirts: '#879c61',
+  country: '#a0a567',
+  coast: '#9aa870',
+  island: '#7d9f61',
+  forest: '#65824c',
   /** Louka není jednolitá: šťavnatá místa a vyschlé pruhy. */
-  lush: '#749f4e',
-  dry: '#cdb96a',
+  lush: '#709152',
+  dry: '#c2b274',
   rock: '#b9bdb6',
   snow: '#f4f7f8',
   sand: '#f3dfae',
@@ -128,9 +132,9 @@ export const DICE_TRAY = {
 
 /** Porodnice a útulek: barvy jejich políček, aby stavba a deska patřily k sobě. */
 export const FAMILY_LOOK = {
-  coral: '#d2543f',
+  coral: '#b5402f',
   coralGlow: '#ee5b52',
-  teal: '#0f7d86',
+  teal: '#17707a',
   tealGlow: '#1d9aa3',
   white: '#f6f5f0',
   paving: '#dcd8cd',

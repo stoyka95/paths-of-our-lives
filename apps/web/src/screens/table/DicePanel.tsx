@@ -239,7 +239,7 @@ function WorkPace({ current, onChoose }: WorkPaceProps) {
             disabled={!onChoose}
             aria-pressed={mode === current}
             onClick={() => mode !== current && onChoose?.(`mode:${mode}`)}
-            className="choice min-h-14 rounded-button border-4 px-2 pt-1 font-bold text-detail text-ink leading-tight"
+            className="choice min-h-14 rounded-button px-2 pt-1 font-bold text-detail text-ink leading-tight"
           >
             {text(keyOf('mode', mode))}
           </button>

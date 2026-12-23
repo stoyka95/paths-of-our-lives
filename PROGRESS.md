@@ -6,7 +6,7 @@ Slouží k návratu do práce po `/clear`. Drž ho krátký: část **Teď** se 
 
 - **Fáze:** 11, hra jako zážitek (větev `phase-11`)
 - **Další úkol:** první nezaškrtnutý z fáze 11 v `TASKS.md`
-- **Stav `pnpm check`:** prochází, 502 testů; `pnpm balance` 14 ze 14 ukazatelů v pásmu
+- **Stav `pnpm check`:** prochází, 503 testů; `pnpm balance` 14 ze 14 ukazatelů v pásmu
 - **Co potřebuje vědět další session:**
   1. Celé partie dohrají skripty `pnpm play`, `pnpm online map 2 1 80` a `pnpm online tv 2 6 80`; stavy místnosti fotí `pnpm rooms cs`.
   2. Návod pro hráče je v `README.md`.
@@ -31,7 +31,7 @@ Slouží k návratu do práce po `/clear`. Drž ho krátký: část **Teď** se 
 
 | Č.  | Otázka                                                                     | Výchozí, nerozhodne-li uživatel | Nejpozději |
 | :-- | :------------------------------------------------------------------------- | :------------------------------ | :--------- |
-| O4  | Partie 5 až 8 hráčů vychází odhadem na 18 minut, zadání chce aspoň 20. Vadí to? | nevadí, ověří se hraním | KB6 |
+| O4  | Vyřešeno T11.10: partie 5 až 8 hráčů vychází odhadem na 22 minut (zadání chce aspoň 20) | ověří se hraním | – |
 
 ## Známé problémy
 
@@ -97,6 +97,10 @@ Ověřeno: které testy a snímky, s výsledkem.
 Odchylky: co je jinak než v zadání a proč; jinak "žádné".
 Dál: co by měl vědět další úkol.
 ```
+
+### 2026-12-23  T11.4  Vážnější a modernější vzhled
+
+Karty, lišty, okna, úvod i mobil mají tmavý lak, jeden mosazný akcent a klidné světlé plochy; stejné materiály má kolo a stůl na kostky. Zmizely kreslené obrázky na kartách (`ui/pictures/`, 850 řádků), barevná záhlaví, modrá lišta a tlačítka s hranou. Barvy témat jsou tlumenější a políčko na mapě má přesně tutéž barvu jako znak na kartě. Test `picture.test.ts` hlídal obrázky, které už nejsou; nahradil ho `tones.test.ts`, který hlídá kontrast a shodu barev s mapou. Tráva je méně křiklavá. Odhad délky partie v lobby počítá s delší trasou.
 
 ### 2026-12-23  T11.10  Delší cesta a ostrov
 

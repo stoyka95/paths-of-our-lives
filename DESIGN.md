@@ -7,7 +7,7 @@
 Z toho plynou tři pravidla:
 
 1. **Svět je slunný a veselý, hráči jsou nejvýraznější.** Krajina a domy mají živé, ale skutečné barvy. Nejsytější zůstávají vozidla, políčka a UI, aby se v obraze neztratily.
-2. **Rozhraní mluví jazykem dopravního značení.** Karty jsou cedule, křižovatka je portál nad silnicí, písmo vychází z dálničního písma. Je to čitelné z gauče a patří to k tématu.
+2. **Rozhraní je klidné jako palubní deska.** Tmavý lak, jeden mosazný akcent a světlá plocha pro volby; stejné materiály má kolo štěstí a stůl na kostky. Písmo vychází z dálničního písma, takže je čitelné z gauče. Žádné kreslené obrázky ani plastická tlačítka (uživatel 23. 12. 2026).
 3. **Odvážné je světlo, zbytek je klidný.** Krása vzniká světlem, materiály, kompozicí a živým městem, ne množstvím efektů. Každý efekt musí nést informaci nebo oživovat mapu.
 
 Laťka: kterýkoli snímek hry má obstát jako obrázek na titulní stránce. Vzorem jsou slunné hry o městech a autech (GTA V, NFS Payback): skutečné proporce, povrchy s reliéfem, odrazy oblohy. Hračkový vzhled z fází 2 až 9 uživatel 23. 12. 2026 opustil.
@@ -20,29 +20,35 @@ Laťka: kterýkoli snímek hry má obstát jako obrázek na titulní stránce. V
 
 | Token         | Hodnota   | Použití                                 |
 | :------------ | :-------- | :-------------------------------------- |
-| `ink`         | `#1F2A37` | text, tmavé ikony                       |
-| `ink-soft`    | `#54657A` | vedlejší text (kontrast 5,2 na `sky`)   |
-| `sky`         | `#E8F0F5` | pozadí obrazovek                        |
-| `paper`       | `#FFFFFF` | panely, text na modré                   |
-| `mist`        | `#EAF1F6` | podklad voleb uvnitř karty              |
-| `sign-blue`   | `#1560BD` | cedule, portál nad mapou (bílý text 6,1) |
-| `sign-yellow` | `#FFC933` | právě teď hraje, výběr (text `ink` 9,5) |
+| `ink`         | `#1B2430` | text, tmavé ikony                       |
+| `ink-soft`    | `#55616F` | vedlejší text (na `sky` aspoň 4,5)      |
+| `sky`         | `#E3E8ED` | pozadí obrazovek                        |
+| `paper`       | `#FFFFFF` | volby a panely                          |
+| `mist`        | `#F0F3F6` | podklad voleb uvnitř karty              |
+| `line`        | `#CCD4DD` | tenký okraj tlačítek a voleb            |
+| `lacquer`     | `#18212E` | záhlaví karet, lišty, vybraná záložka   |
+| `brass`       | `#E9BD5B` | jediný akcent: hlavní krok, výběr, kdo je na tahu |
+| `brass-deep`  | `#80590C` | tatáž mosaz na světlé ploše (bílý text aspoň 4,5) |
+
+Tmavá lišta (`.deck`) má tytéž názvy barev se světlými protějšky, prvky se proto nemění.
 
 ### Tóny karet
 
-Záhlaví karty má barvu podle toho, čeho se týká; stejný tón mají políčka na mapě. Bílý text má na všech kontrast aspoň 4,5.
+Barvu tématu nese jen znak karty a tenká linka pod záhlavím; stejný tón má políčko na mapě. Bílý znak má na všech kontrast aspoň 4,5. Obojí hlídá `tones.test.ts`.
 
 | Token         | Hodnota   | Použití                         |
 | :------------ | :-------- | :------------------------------ |
-| `tone-sky`    | `#1560BD` | cesta, akce, kostky             |
-| `tone-home`   | `#A35A22` | nemovitosti                     |
-| `tone-family` | `#CC3F2C` | rodina, svatba                  |
-| `tone-work`   | `#47627F` | kariéra                         |
-| `tone-money`  | `#1B7D50` | výplata                         |
-| `tone-study`  | `#6D47C0` | studium, sen                    |
-| `tone-free`   | `#0C7680` | volný čas, setkání              |
-| `tone-sunset` | `#B9500C` | důchod, pauza, výsledky         |
-| `tone-bill`   | `#43536A` | výdaje, půjčky                  |
+| `tone-sky`    | `#265F9E` | cesta, akce                     |
+| `tone-home`   | `#8F5A2B` | nemovitosti                     |
+| `tone-family` | `#B5402F` | rodina, svatba                  |
+| `tone-work`   | `#4D6580` | kariéra                         |
+| `tone-money`  | `#22714C` | výplata                         |
+| `tone-study`  | `#6449A8` | studium, sen                    |
+| `tone-free`   | `#17707A` | volný čas, setkání, mazlíčci    |
+| `tone-sunset` | `#A5551C` | důchod, pauza, výsledky         |
+| `tone-bill`   | `#46525F` | výdaje, půjčky                  |
+| `tone-luck`   | `#8D3F72` | loterie                         |
+| `tone-duel`   | `#80590C` | kostky, souboj                  |
 
 ### Pilíře
 
@@ -74,18 +80,18 @@ Barva je vždy doplněná číslem a tvarem, aby byla rozlišitelná i při poru
 
 | Typ       | Barva desky | Ikona                                |
 | :-------- | :---------- | :----------------------------------- |
-| `PAYDAY`  | `#1F7A4D`   | mince                                |
-| `ACTION`  | `#0A5AA8`   | karta                                |
-| `HOUSE`   | `#A2642A`   | dům                                  |
-| `CAREER`  | `#54657A`   | kufřík                               |
-| `CLINIC`  | `#D2543F`   | dítě                                 |
-| `SHELTER` | `#0F7D86`   | tlapka                               |
-| `DUEL`    | `#8A6414`   | kostky                               |
-| `LOTTERY` | `#6B46B8`   | kolo štěstí                          |
-| `EXPENSE` | `#1F2A37`   | účtenka                              |
-| `STOP`    | `#C81E2B`   | osmiúhelník přes celou šířku silnice |
+| `PAYDAY`  | `#22714C`   | mince                                |
+| `ACTION`  | `#265F9E`   | karta                                |
+| `HOUSE`   | `#8F5A2B`   | dům                                  |
+| `CAREER`  | `#4D6580`   | kufřík                               |
+| `CLINIC`  | `#B5402F`   | dítě                                 |
+| `SHELTER` | `#17707A`   | tlapka                               |
+| `DUEL`    | `#80590C`   | kostky                               |
+| `LOTTERY` | `#8D3F72`   | kolo štěstí                          |
+| `EXPENSE` | `#46525F`   | účtenka                              |
+| `STOP`    | `#B3262F`   | osmiúhelník přes celou šířku silnice |
 
-Bonus `A1` a `A2` ukazuje malá kniha s číslem na desce.
+Okraj desky je světle šedý (`TILE_RIM`), bílý na slunci přezářil znak. Bonus `A1` a `A2` ukazuje malá kniha s číslem na desce.
 
 Porodnice a útulek mají u svého políčka i stavbu ve stejné barvě: bílý dům se srdcem a nízký dřevěný dům s tlapkou a výběhem (`world/family.ts`). Mazlíčci v autě i ve výběhu mají stejný tvar (`vehicles/pets.ts`).
 
@@ -95,15 +101,15 @@ Platné odstíny terénu a dlažby jsou v `palette.ts` (`GROUND`, `PAVEMENT`), f
 
 | Čtvrť              | Úseky                  | Terén     | Budovy                       | Poznávací znak              |
 | :----------------- | :--------------------- | :-------- | :--------------------------- | :-------------------------- |
-| Kampus             | `JOB`, `COURSE`, `UNI` | `#84A95C` | `#F1E4DC` cihlový nádech     | knihovna s věží, hřiště     |
+| Kampus             | `JOB`, `COURSE`, `UNI` | `#7F9A62` | `#F1E4DC` cihlový nádech     | knihovna s věží, hřiště     |
 | Centrum            | `CITY1`                | `#CFCCC4` | `#F3F5F6`                    | radnice, tramvaj            |
 | Finanční čtvrť     | `CITY2`                | `#C3C6C6` | `#DCE7EE` sklo               | tři věže                    |
-| Předměstí          | `FAMILY`               | `#7EA655` | `#F6EFE3`, střechy `#D9A38F` | řadové domky, park          |
-| Technologický park | `URBAN`                | `#8BB068` | `#E6EEF0`                    | nízké haly, solární střechy |
-| Příměstí           | `MID`, `STUDY`, `WORK` | `#8DAB5B` | `#EFEFEA`                    | škola, nádraží              |
-| Venkov             | `CROSS`, `LAKE`, `WIND`, `COUNTRY` | `#A7B062` | `#F4EBDD`                    | pole, stodola, větrník      |
-| Pobřeží            | `COAST`                | `#A2B56C` | `#FFFFFF`                    | maják, molo, voda `#1FA9C4` |
-| Ostrov             | `ISLAND`               | `#7FAE5A` | `#F6F5F0` a sklo `#5F8FA6`   | obloukový most, hotel Plachta, přístav |
+| Předměstí          | `FAMILY`               | `#7A9859` | `#F6EFE3`, střechy `#D9A38F` | řadové domky, park          |
+| Technologický park | `URBAN`                | `#85A06B` | `#E6EEF0`                    | nízké haly, solární střechy |
+| Příměstí           | `MID`, `STUDY`, `WORK` | `#879C61` | `#EFEFEA`                    | škola, nádraží              |
+| Venkov             | `CROSS`, `LAKE`, `WIND`, `COUNTRY` | `#A0A567` | `#F4EBDD`                    | pole, stodola, větrník      |
+| Pobřeží            | `COAST`                | `#9AA870` | `#FFFFFF`                    | maják, molo, voda `#1FA9C4` |
+| Ostrov             | `ISLAND`               | `#7D9F61` | `#F6F5F0` a sklo `#5F8FA6`   | obloukový most, hotel Plachta, přístav |
 
 Silnice `#5B5E63`, čáry `#FFFFFF`, parkovací stání světlá dlažba `#94989B`; tmavá stání dělala ze silnice řadu křížů.
 
@@ -333,10 +339,9 @@ Pravidla:
 
 | Prvek          | Popis                                                                                         |
 | :------------- | :-------------------------------------------------------------------------------------------- |
-| `Sign`         | karta: obrázek podle znaku, barevné záhlaví (tón, ikona v kroužku) a světlé tělo s volbami, poloměr 26 |
-| `Picture`      | barevný obrázek ze světa hry (`ui/pictures/`), jeden pro každý druh rozhodnutí; barvy jen z `paints.ts`. Je to ozdoba: když volbám dochází výška, zmenší se a zmizí jako první |
-| `Gantry`       | portál se dvěma cedulemi vedle sebe pro volbu trasy; šipky míří tam, kam cesta opravdu vede   |
-| `ChoiceButton` | bílá klávesa s viditelnou hranou, při stisku se zamáčkne. Vlevo ikona, text volby, dopady ve štítcích (ikona, znaménko, číslo). Vybraná má žlutý okraj |
+| `Sign`         | karta: tmavé záhlaví se znakem v barvě tématu, pod ním světlé tělo s volbami, poloměr 16 |
+| `Gantry`       | dvě cesty vedle sebe pro volbu trasy; šipky míří tam, kam cesta opravdu vede   |
+| `ChoiceButton` | bílá plocha s tenkým okrajem. Vlevo znak, text volby, dopady ve štítcích (ikona, znaménko, číslo): zisk je plný, cena jen obrys. Vybraná má mosazný okraj |
 | `Stat`         | ikona oblasti, číslo, u vedoucího hráče korunka; změna se na 1,2 s ukáže vedle čísla se znaménkem                         |
 | `PlayerPlate`  | „registrační značka" hráče: tvar s číslem, jméno, hodnoty                                     |
 | `DayArc`       | oblouk slunce od rána do večera, na něm značky hráčů; ukazuje postup životem                  |
@@ -345,7 +350,7 @@ Pravidla:
 | `FlatDice`     | dvě kostky v barvě hráče; na kartě letí velké, po dopadu se zmenší vedle součtu               |
 | `Wheel`        | kolo 1 až 10 v tmavém laku a mosazi; loterie, povýšení, dítě a důchod. Svítí jen dílky, na kterých záleží: v loterii barvou sázejícího hráče, jinde zlatě. Zhaslá čísla ztmavnou. Točí se tlačítkem uprostřed, mezerníkem i tažením |
 
-Karta má jeden měkký stín, který ji odlepí od mapy; uvnitř karty stíny nejsou. Tlačítka mají místo stínu tmavší spodní hranu jako klávesa. Poloměry: karta 26, tlačítko 18, značka hráče 11.
+Karta má jeden měkký stín, který ji odlepí od mapy; tlačítka mají jen tenký okraj a při stisku se nepatrně zmenší. Mosazné tlačítko (`key-main`) je na obrazovce nejvýš jedno: hlavní krok. Poloměry: karta 16, tlačítko 10, štítek 7.
 
 ### Hlavní obrazovka (TV, PC)
 
@@ -404,7 +409,7 @@ Strom rolí: záhlaví s hodnotami a žetony, tělo podle aktuálního `Decision
 - **Můj život:** profese a plat, dluhy, domy, rodina, koníček, rys. Prázdné položky říkají, jak je získat, například „Zatím bez koníčku. Nabídne ti ho akční karta."
 - **Sen:** zakrytý, odkryje se podržením, ukazuje postup.
 
-Dotykové plochy mají nejméně 48 × 48 px s mezerou 8. Kostky se hodí tahem i tlačítkem. Záhlaví má barvu hráče a přechází do světlé lišty s hodnotami. Nový úkol ohlásí krátká vibrace. Obrazovka nezhasíná, pokud to prohlížeč dovolí (Wake Lock).
+Dotykové plochy mají nejméně 48 × 48 px s mezerou 8. Kostky se hodí tahem i tlačítkem. Záhlaví je tmavá lišta s pruhem v barvě hráče. Nový úkol ohlásí krátká vibrace. Obrazovka nezhasíná, pokud to prohlížeč dovolí (Wake Lock).
 
 ### Další obrazovky
 

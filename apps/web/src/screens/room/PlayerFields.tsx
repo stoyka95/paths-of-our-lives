@@ -32,7 +32,7 @@ export function PlayerFields({ color, vehicle, free, onColor, onVehicle }: Playe
                 aria-pressed={option === color}
                 aria-label={isTaken ? text('join.taken', { color: name }) : name}
                 onClick={() => onColor(option)}
-                className="choice flex h-16 items-center justify-center rounded-button border-4 disabled:opacity-30 disabled:shadow-none"
+                className="choice flex h-16 items-center justify-center rounded-button disabled:opacity-30 disabled:shadow-none"
               >
                 <PlayerBadge color={option} seat={i} className="size-11" />
               </button>
@@ -49,7 +49,7 @@ export function PlayerFields({ color, vehicle, free, onColor, onVehicle }: Playe
               type="button"
               aria-pressed={option === vehicle}
               onClick={() => onVehicle(option)}
-              className="choice flex flex-col items-center rounded-button border-4 px-1 pt-2 pb-1 font-semibold text-detail leading-tight"
+              className="choice flex flex-col items-center rounded-button px-1 pt-2 pb-1 font-semibold text-detail leading-tight"
             >
               <VehicleArt vehicle={option} color={color ?? 'blue'} className="h-9" />
               <span className="pt-1">{text(keyOf('vehicle', option))}</span>

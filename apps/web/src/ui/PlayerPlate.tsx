@@ -112,7 +112,7 @@ function Possessions({ career, level, houses, family, cash }: Owned & { cash: Re
       <span className={`${NARROW} flex-1`}>{cash}</span>
       <span className={`${WIDE} min-w-0 flex-1 items-center gap-[0.3em]`}>
         <Icon name="briefcase" label={text('life.career')} className="size-[1em]" />
-        <span className="truncate pt-[0.12em]">{career ?? text('assets.noCareer')}</span>
+        <span className="truncate pt-[0.12em]">{career ?? text('hud.noCareer')}</span>
         {level > 0 && <span className="shrink-0 pt-[0.12em] font-bold text-ink">{level}</span>}
       </span>
       <Count icon="house" label={text('life.houses')} value={houses} />
@@ -152,7 +152,7 @@ function Activity({ status }: { status: PlayerPlateProps['status'] }) {
     <Icon
       name="card"
       label={text('hud.choosing')}
-      className="choosing size-[0.8em] text-sign-blue"
+      className="choosing size-[0.8em] text-brass-deep"
     />
   );
 }
@@ -168,7 +168,7 @@ function Tokens({ count, loans }: { count: number; loans: number }) {
         </span>
       )}
       <span className="flex items-center gap-[0.2em]">
-        <Icon name="token" label={text('pillar.tokens')} className="size-[1em] text-sign-blue" />
+        <Icon name="token" label={text('pillar.tokens')} className="size-[1em] text-brass-deep" />
         <span className="pt-[0.12em]">{count}</span>
       </span>
     </span>

@@ -50,7 +50,7 @@ export default function ControllerScreen({ code }: { code: string }) {
         <p className="font-bold text-title leading-snug">{text('error.GAME_RUNNING', { code })}</p>
         <a
           href="?map"
-          className="key key-main inline-flex min-h-14 items-center rounded-button bg-sign-yellow px-6 pt-1 font-bold text-choice"
+          className="key key-main inline-flex min-h-14 items-center rounded-button bg-brass px-6 pt-1 font-bold text-choice"
         >
           {text('join.watch')}
         </a>

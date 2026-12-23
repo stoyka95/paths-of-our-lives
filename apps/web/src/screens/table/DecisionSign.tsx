@@ -3,9 +3,10 @@ import type { ReactNode } from 'react';
 import { type Choice, describeDecision } from '../../game/describe.ts';
 import { useText } from '../../i18n/index.ts';
 import { ChoiceButton } from '../../ui/ChoiceButton.tsx';
-import { Gantry, type Road } from '../../ui/Gantry.tsx';
+import { Gantry } from '../../ui/Gantry.tsx';
 import { PlayerBadge } from '../../ui/PlayerBadge.tsx';
 import { Sign } from '../../ui/Sign.tsx';
+import type { Tone } from '../../ui/tones.ts';
 import { useHotkeys } from '../../ui/useHotkeys.ts';
 
 interface DecisionSignProps {
@@ -17,14 +18,14 @@ interface DecisionSignProps {
   onChoose?: ((optionId: string) => void) | undefined;
 }
 
-/** Pohlednice, která láká na jednotlivé cesty. */
-const VIEWS: Readonly<Record<string, Pick<Road, 'tone' | 'scene'>>> = {
-  FAMILY: { tone: 'family', scene: 'home' },
-  URBAN: { tone: 'sky', scene: 'work' },
-  LAKE: { tone: 'family', scene: 'lake' },
-  WIND: { tone: 'work', scene: 'wind' },
-  study: { tone: 'study', scene: 'study' },
-  work: { tone: 'work', scene: 'work' },
+/** Barva cesty; stejnou mají políčka, na která vede. */
+const ROAD_TONES: Readonly<Record<string, Tone>> = {
+  FAMILY: 'family',
+  URBAN: 'sky',
+  LAKE: 'free',
+  WIND: 'bill',
+  study: 'study',
+  work: 'work',
 };
 
 /** Úhly šipek odpovídají tomu, kam větve na mapě z křižovatky opravdu vedou. */
@@ -101,7 +102,7 @@ export function DecisionSign({ view, decision, selectedId, timer, onChoose }: De
         <Gantry
           roads={choices.map((choice) => ({
             ...choice,
-            ...(VIEWS[choice.id] ?? { tone: 'sky', scene: 'journey' }),
+            tone: ROAD_TONES[choice.id] ?? 'sky',
             heading: HEADINGS[choice.id] ?? 90,
           }))}
           selectedId={selectedId}
@@ -127,7 +128,7 @@ export function DecisionSign({ view, decision, selectedId, timer, onChoose }: De
               disabled={choice.isLocked || !onChoose}
               aria-pressed={choice.id === selectedId}
               onClick={() => onChoose?.(choice.id)}
-              className={`choice border-4 font-extrabold text-ink text-title ${
+              className={`choice font-extrabold text-ink text-title ${
                 hasPay
                   ? 'flex flex-col items-center rounded-button pt-2 pb-1 leading-tight'
                   : 'aspect-square rounded-full pt-[0.12em]'

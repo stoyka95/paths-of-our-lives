@@ -20,9 +20,9 @@ interface TopBarProps {
 }
 
 const BAR_BUTTON =
-  'flex size-14 cursor-pointer items-center justify-center rounded-button bg-paper text-ink hover:bg-sign-yellow';
+  'flex size-14 cursor-pointer items-center justify-center rounded-button bg-mist text-ink hover:bg-sky';
 
-/** Portál nad mapou: den jako cesta životem, číslo kola a nabídka. */
+/** Tmavá lišta nad mapou: den jako cesta životem, číslo kola a nabídka. */
 export function TopBar({ view, board, onGoals, onMenu }: TopBarProps) {
   const text = useText();
   const isMuted = useSound((sound) => sound.isMuted);
@@ -33,7 +33,7 @@ export function TopBar({ view, board, onGoals, onMenu }: TopBarProps) {
     progress: progressAt(board, position),
   }));
   return (
-    <header className="flex w-full items-center gap-6 rounded-sign bg-sign-blue px-5 py-2 text-paper">
+    <header className="deck flex w-full items-center gap-6 rounded-sign px-5 py-2">
       <div className="min-w-0 flex-1">
         <DayArc players={players} />
       </div>
@@ -41,7 +41,7 @@ export function TopBar({ view, board, onGoals, onMenu }: TopBarProps) {
         type="button"
         onClick={onGoals}
         aria-label={text('goals.title')}
-        className="flex h-14 cursor-pointer items-center gap-2 rounded-button bg-paper px-3 hover:bg-sign-yellow"
+        className="flex h-14 cursor-pointer items-center gap-2 rounded-button bg-mist px-3 hover:bg-sky"
       >
         {view.goals.map(({ id, reached }) => {
           const goal = content.goals.find((candidate) => candidate.id === id);
@@ -125,7 +125,7 @@ export function Plates({ view, isPlaying, onOpen }: PlatesProps) {
   );
 }
 
-/** Dočasné žluté značení: co právě platí pro celý svět. */
+/** Dočasné oznámení: co právě platí pro celý svět. */
 export function WorldNotice({ view }: { view: GameView }) {
   const text = useText();
   const { trend, finalStretch } = view;
@@ -151,11 +151,8 @@ export function WorldNotice({ view }: { view: GameView }) {
   return (
     <aside className="flex w-[25rem] shrink-0 flex-col gap-2 portrait:w-full">
       {notices.map(({ icon, title, detail }) => (
-        <div
-          key={title}
-          className="flex items-start gap-3 rounded-button border-2 border-ink bg-sign-yellow px-3 py-2 text-ink"
-        >
-          <Icon name={icon} className="mt-1 size-7" />
+        <div key={title} className="deck flex items-start gap-3 rounded-button px-4 py-3">
+          <Icon name={icon} className="mt-1 size-7 text-brass-deep" />
           <p className="min-w-0 pt-0.5 text-detail leading-snug">
             <strong className="block">{title}</strong>
             {detail}

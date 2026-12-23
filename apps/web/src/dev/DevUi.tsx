@@ -138,7 +138,7 @@ export default function DevUi() {
 function Inaccessible() {
   return (
     <main className="bg-paper p-6">
-      <button type="button" className="size-12 bg-sign-blue" />
+      <button type="button" className="size-12 bg-tone-sky" />
       <button type="button" className="h-6 text-ink">
         Malé tlačítko
       </button>
@@ -329,7 +329,7 @@ function Parts() {
   const plate = { love: 7, rest: 5, knowledge: 9, tokens: 3, loans: 0 };
   return (
     <div className="mb-8 flex flex-col gap-6">
-      <div className="rounded-sign bg-sign-blue px-5 py-2 text-paper">
+      <div className="deck rounded-sign px-5 py-2">
         <DayArc
           players={PLAYER_COLORS.map((color, seat) => ({
             id: color,

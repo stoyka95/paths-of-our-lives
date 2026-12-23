@@ -128,7 +128,7 @@ export function Wheel(props: WheelProps) {
           }}
         >
           <circle r="100" fill="var(--color-wheel-rim)" />
-          <circle r="92" fill="none" stroke="var(--color-wheel-gold)" strokeWidth="2" />
+          <circle r="92" fill="none" stroke="var(--color-brass)" strokeWidth="2" />
           {NUMBERS.map((number) => {
             const isDead = dead.includes(number);
             const owners = bets.filter((bet) => bet.value === number);
@@ -144,7 +144,7 @@ export function Wheel(props: WheelProps) {
                   d={sector(number)}
                   fill={
                     isLucky
-                      ? 'var(--color-wheel-gold)'
+                      ? 'var(--color-brass)'
                       : `var(--color-wheel-${number % 2 === 0 ? 'even' : 'odd'})`
                   }
                   stroke="var(--color-wheel-rim)"
@@ -185,12 +185,12 @@ export function Wheel(props: WheelProps) {
         <circle
           r={HUB + 2}
           fill="var(--color-wheel-rim)"
-          stroke="var(--color-wheel-gold)"
+          stroke="var(--color-brass)"
           strokeWidth="2"
         />
         <path
           d="M-11 -103h22l-11 25Z"
-          fill="var(--color-wheel-gold)"
+          fill="var(--color-brass)"
           stroke="var(--color-wheel-rim)"
           strokeWidth="3"
           strokeLinejoin="round"
@@ -201,13 +201,13 @@ export function Wheel(props: WheelProps) {
           type="button"
           onClick={onSpin}
           onPointerDown={(event) => event.stopPropagation()}
-          className="key-main spin-button absolute inset-[33%] flex cursor-pointer items-center justify-center rounded-full bg-sign-yellow pt-[0.12em] font-extrabold text-choice text-ink"
+          className="key-main spin-button absolute inset-[33%] flex cursor-pointer items-center justify-center rounded-full bg-brass pt-[0.12em] font-extrabold text-choice text-ink"
         >
           {text('wheel.spin')}
         </button>
       )}
       {isDone && !onSpin && (
-        <div className="result-sign absolute inset-[29%] flex items-center justify-center rounded-full border-4 border-wheel-gold bg-wheel-rim">
+        <div className="result-sign absolute inset-[29%] flex items-center justify-center rounded-full border-2 border-brass bg-wheel-rim">
           <output
             className="relative pt-[0.08em] font-extrabold text-paper text-result leading-none tabular-nums"
             style={value === SECTORS ? { fontSize: 'calc(var(--text-result) * 0.8)' } : undefined}

@@ -36,7 +36,7 @@ export function LifeRows({ view, player }: { view: GameView; player: PlayerView 
     <dl className="flex flex-col divide-y-2 divide-sky">
       {describeLife(text, view, player).map(({ id, icon, label, lines, empty }) => (
         <div key={id} className="flex gap-4 py-3 first:pt-0">
-          <Icon name={icon} className="mt-0.5 size-[1.5em] text-choice text-sign-blue" />
+          <Icon name={icon} className="mt-0.5 size-[1.5em] text-choice text-brass-deep" />
           <div className="min-w-0 flex-1">
             <dt className="font-semibold text-detail text-ink-soft">{label}</dt>
             {lines.map(({ title, detail }) => (
@@ -76,12 +76,12 @@ export function SecretDream({ view, player }: { view: GameView; player: PlayerVi
       onContextMenu={(event) => event.preventDefault()}
       className="mt-4 flex min-h-32 w-full cursor-pointer touch-none select-none items-center gap-4 rounded-button bg-ink p-5 text-left text-paper"
     >
-      <Icon name={isOpen ? 'star' : 'lock'} className="size-[1.6em] text-title text-sign-yellow" />
+      <Icon name={isOpen ? 'star' : 'lock'} className="size-[1.6em] text-title text-brass" />
       {isOpen ? (
         <span className="text-detail leading-snug">
           <strong className="block text-choice">{text(keyOf('dream', id))}</strong>
           {text(keyOf('dream', id, 'how'))}
-          <span className="mt-1 block font-semibold text-sign-yellow">
+          <span className="mt-1 block font-semibold text-brass">
             {text('dream.progress', { value, target })}
           </span>
         </span>

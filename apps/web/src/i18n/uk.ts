@@ -63,6 +63,7 @@ export const uk: Dictionary = {
   'hud.done': 'Готово',
   'hud.progress': 'Дорога життя',
   'hud.student': 'Навчання: {field}',
+  'hud.studying': 'Навчання',
   'hud.retired': 'На пенсії',
   'hud.finalStretch': 'Фінішна пряма, лишилося раундів: {rounds}',
 
@@ -162,6 +163,7 @@ export const uk: Dictionary = {
 
   'assets.career': '{career}, рівень\u00a0{level}',
   'assets.noCareer': 'Поки без професії',
+  'hud.noCareer': 'Без професії',
   'assets.payday': 'Клітинок до виплати',
   'assets.noHouse': 'Поки без дому',
   'assets.noFamily': 'Поки без родини',

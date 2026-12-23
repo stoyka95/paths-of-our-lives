@@ -18,16 +18,14 @@ export function HomeScreen() {
           <TitleScene />
         </Suspense>
       )}
-      <div className="relative rounded-sign bg-sign-blue p-2 text-paper lg:max-w-3xl">
-        <div className="rounded-button border-2 border-paper p-6 lg:p-10">
-          <h1 className="font-extrabold text-balance text-5xl leading-none lg:text-7xl">
-            {text('app.name')}
-          </h1>
-          <p className="mt-6 max-w-[32ch] text-xl leading-normal lg:text-2xl">
-            {text('home.tagline')}
-          </p>
-          <HomeActions />
-        </div>
+      <div className="deck relative rounded-sign p-7 lg:max-w-2xl lg:p-11">
+        <h1 className="font-extrabold text-balance text-5xl leading-none lg:text-7xl">
+          {text('app.name')}
+        </h1>
+        <p className="mt-6 max-w-[32ch] text-ink-soft text-xl leading-normal lg:text-2xl">
+          {text('home.tagline')}
+        </p>
+        <HomeActions />
       </div>
 
       <fieldset className="relative flex flex-wrap gap-2">
@@ -39,7 +37,7 @@ export function HomeScreen() {
             lang={id}
             aria-pressed={id === language}
             onClick={() => setLanguage(id)}
-            className="min-h-12 cursor-pointer rounded-button border-4 border-paper bg-paper px-3 pt-0.5 font-semibold text-lg sm:px-5 lg:text-2xl aria-pressed:border-sign-yellow"
+            className="min-h-12 cursor-pointer rounded-button border border-line bg-paper px-3 pt-0.5 font-semibold text-lg sm:px-5 lg:text-2xl aria-pressed:border-lacquer aria-pressed:bg-lacquer aria-pressed:text-on-color"
           >
             {label}
           </button>

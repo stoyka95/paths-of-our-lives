@@ -24,7 +24,7 @@ interface ChoiceButtonProps {
   onChoose?: (() => void) | undefined;
 }
 
-/** Volba jako plastické tlačítko: obrázek, co se stane, a co to přinese nebo stojí. */
+/** Volba: znak, co se stane, a co to přinese nebo stojí. */
 export function ChoiceButton(props: ChoiceButtonProps) {
   const { title, detail, effect, icon, badge, hotkey, lockNote, onChoose } = props;
   const { isSelected = false, isLocked = false, isCompact = false, isTile = false } = props;
@@ -38,7 +38,7 @@ export function ChoiceButton(props: ChoiceButtonProps) {
       aria-pressed={isSelected}
       onClick={onChoose}
       data-locked={isLocked}
-      className={`choice relative flex w-full shrink-0 rounded-button border-4 text-left text-ink ${layout}`}
+      className={`choice relative flex w-full shrink-0 rounded-button text-left text-ink ${layout}`}
       style={{ '--tone': toneColor(toneOf(icon)) }}
     >
       {badge ??
@@ -71,7 +71,7 @@ export function ChoiceButton(props: ChoiceButtonProps) {
       )}
       {hotkey && !isLocked && (
         <kbd
-          className={`hotkey flex size-[1.55em] shrink-0 items-center justify-center rounded-plate border-2 border-mist pt-[0.14em] font-bold font-sans text-detail text-ink-soft ${
+          className={`hotkey flex size-[1.55em] shrink-0 items-center justify-center rounded-plate border border-line pt-[0.14em] font-bold font-sans text-detail text-ink-soft ${
             isTile ? 'absolute top-3 right-3' : ''
           }`}
         >
