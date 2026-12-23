@@ -348,4 +348,4 @@ Přání uživatele z 23. 12. 2026: víc oborů a profesí, povýšení od zač�
   - DoD: `pnpm balance` v pásmech, i jednotlivé obory v duelu 40 až 60 %; čísla v `RULES.md` kap. 16.
 - [x] **T12.6 Telefon při hře na televizi.** Stálá lišta s tím, kdo je na tahu, a výrazný signál, že má hrát majitel telefonu. Závisí: T11.4.
   - DoD: na telefonu je na první pohled jasné, kdo hraje a co se děje; signál obrazem, zvukem a vibrací, jde vypnout; tři jazyky; snímky z partie.
-- [ ] **KB12.** Celé partie na všech třech způsobech hraní, výkon a sloučení do `main`.
+- [x] **KB12.** Celé partie na všech třech způsobech hraní, výkon a sloučení do `main`.

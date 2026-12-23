@@ -848,4 +848,4 @@ Na začátku se veřejně vylosuje jeden cíl z každého pilíře. Kontrolují 
 | `degrees`  | Dva obory             | Znalosti  | dokončil 2 studia (i kurz a doktorát)    |
 | `careers`  | Změna je život        | Znalosti  | měl během hry 2 různé profese nebo firmy |
 
-V simulaci cíl splní 22 % (`degrees`) až 77 % (`wisdom`) hráčů, kteří o něj hrají.
+V simulaci cíl splní 22 % (`degrees`) až 84 % (`wisdom`) hráčů, kteří o něj hrají.

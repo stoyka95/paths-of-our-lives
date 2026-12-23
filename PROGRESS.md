@@ -4,9 +4,9 @@ Slouží k návratu do práce po `/clear`. Drž ho krátký: část **Teď** se 
 
 ## Teď
 
-- **Fáze:** 12, obory, kariéra a podnikání (větev `phase-12`); fáze 11 je sloučená do `main`
-- **Další úkol:** dohledat platy podle oborů, navrhnout pravidla (`RULES.md` kap. 6, 8.4, 9, 10) a sepsat úkoly fáze 12 do `TASKS.md`
-- **Stav `pnpm check`:** prochází, 508 testů; `pnpm balance` 14 ze 14 ukazatelů v pásmu
+- **Fáze:** 12 (obory, kariéra, podnikání, telefon u televize) je hotová a sloučená do `main`
+- **Další úkol:** žádný otevřený; rozhodnou poznámky uživatele ze hry
+- **Stav `pnpm check`:** prochází, 524 testů; `pnpm balance` 32 z 32 ukazatelů v pásmu
 - **Co potřebuje vědět další session:**
   1. Celé partie dohrají skripty `pnpm play`, `pnpm online map 2 1 80` a `pnpm online tv 2 6 80`; stavy místnosti fotí `pnpm rooms cs`.
   2. Návod pro hráče je v `README.md`.
@@ -90,8 +90,13 @@ Zásadní rozhodnutí z návrhu jsou v `ARCHITECTURE.md` kap. 11 a `RULES.md` ka
 | 2026-12-23 | KB11 `medium`, sedm scén | 12,1 až 15,4 ms, nejvýš 128 volání a 299 516 trojúhelníků | Intel UHD, 1920×1080 |
 | 2026-12-23 | KB11 `low` na displeji telefonu | 1,6 až 2,5 ms, nejvýš 89 volání a 246 tisíc trojúhelníků | Intel UHD, 390×844 s dvojnásobnou hustotou; skutečný telefon nezměřen |
 | 2026-12-23 | KB11 celé partie | `play 2 2` 155 kliknutí, `online map 2 6 80` 157, `online tv 2 1 80` 143 | dohrané do výsledků |
+| 2026-12-23 | KB12 celé partie | `play 2 2` 151 kliknutí, `online map 2 6 80` 141, `online tv 2 1 80` 177 | dohrané do výsledků |
 
 ## Log
+
+### 2026-12-23  KB12  Obory, kariéra a podnikání
+
+Hotovo: celá fáze 12, partie dohrané na jednom zařízení, online i na televizi s telefony. 3D scéna se neměnila, rychlost je stejná jako v KB11.
 
 ### 2026-12-23  T12.5, T12.6  Vyvážení, telefon při hře na televizi
 
