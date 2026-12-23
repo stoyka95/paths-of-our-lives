@@ -10,6 +10,9 @@
   --color-sky: #e8f0f5;
   --color-paper: #ffffff;
   --color-mist: #eaf1f6;
+  /* Text na barvě hráče nebo políčka; na tmavé liště se na rozdíl od `paper` nepřevrací. */
+  --color-on-color: #ffffff;
+  --color-on-light: #1f2a37;
   --color-sign-blue: #1560bd;
   --color-sign-yellow: #ffc933;
 
@@ -99,6 +102,22 @@
   }
 }
 
+/* Tmavá lišta nad mapou. Tytéž názvy barev tu mají světlé protějšky, prvky se nemění. */
+.deck {
+  --color-paper: #18212e;
+  --color-mist: #263345;
+  --color-sky: #2f3e53;
+  --color-ink: #f3f6f9;
+  --color-ink-soft: #aebccc;
+  --color-sign-blue: #7fb2f0;
+  --color-wealth: #63d19a;
+  --color-happiness: #ff917c;
+  --color-knowledge: #bda6ff;
+  background: rgb(24 33 46 / 94%);
+  color: var(--color-ink);
+  box-shadow: 0 0.5rem 1.4rem rgb(16 22 32 / 30%);
+}
+
 /* Stavy prvků. Jsou mimo vrstvy, aby přebily základní vzhled z tříd Tailwindu. */
 .card {
   box-shadow: 0 0.9rem 2.2rem rgb(31 42 55 / 28%);
@@ -181,9 +200,15 @@
 
 .plate {
   cursor: pointer;
+  outline: 0.2rem solid transparent;
+  transition: outline-color 0.2s;
+
+  &:hover {
+    outline-color: var(--color-ink-soft);
+  }
 
   &[data-active="true"] {
-    background: var(--color-sign-yellow);
+    outline-color: var(--color-sign-yellow);
   }
 }
 

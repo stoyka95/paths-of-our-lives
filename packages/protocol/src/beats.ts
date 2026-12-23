@@ -245,7 +245,8 @@ function lastChange(
 export const SECONDS = {
   round: 0.5,
   turn: 0.7,
-  spin: 2.9,
+  /** Hod v aréně a návrat kamery k autu. */
+  spin: 3.2,
   /** U loterie napínají poslední dílky, proto kolo dojíždí déle. */
   spinLottery: 4,
   spinParty: 1.6,

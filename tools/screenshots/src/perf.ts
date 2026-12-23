@@ -14,6 +14,7 @@ const FIXTURES = [
   'overview-8',
   'same-tile-8',
   'follow-center',
+  'arena',
   'follow-suburb',
   'junction-route',
   'finish',

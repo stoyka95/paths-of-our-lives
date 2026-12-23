@@ -156,6 +156,8 @@ export const fixtures: Readonly<Record<string, () => Fixture>> = {
   'follow-party': () => stage(['WIND:23', 'LAKE:23'], { mode: 'FOLLOW', playerId: 'p0' }, 0.75),
   'junction-second': () =>
     stage(['CROSS:03', 'CROSS:03'], { mode: 'JUNCTION', node: 'CROSS:03' }, 0.65),
+  arena: () => stage(['CITY1:06', 'CITY1:08'], { mode: 'DICE', playerId: 'p0' }, 0.4),
+  'arena-evening': () => stage(['CITY1:06', 'CITY1:08'], { mode: 'DICE', playerId: 'p0' }, 0.97),
   'follow-evening': () => stage(['COAST:08', 'COAST:10'], { mode: 'FOLLOW', playerId: 'p0' }, 0.97),
   'junction-route': () =>
     stage(['CITY2:11', 'CITY2:11'], { mode: 'JUNCTION', node: 'CITY2:11' }, 0.45),

@@ -34,6 +34,8 @@ export type Shot =
   /** Auto a políčka, mezi kterými hráč vybírá. */
   | { mode: 'RANGE'; playerId: string; nodes: readonly NodeId[] }
   | { mode: 'TILE'; node: NodeId }
+  /** Aréna s kostkami. Po čase scény `until` se kamera sama vrací k autu hráče. */
+  | { mode: 'DICE'; playerId: string; until?: number }
   /** Právě koupený nebo zrenovovaný dům. */
   | { mode: 'PLOT'; houseId: string }
   /** `isCovered`: spodní polovinu obrazu zakrývá vyúčtování. */
@@ -53,7 +55,7 @@ export interface Target {
   label: string;
 }
 
-/** Kostky v popředí. Bez hodnot jen čekají, až jimi hráč hodí. */
+/** Kostky v aréně. Bez hodnot jen čekají, až jimi hráč hodí. */
 export interface DiceView {
   /** Nový hod má nový klíč, i když padne totéž. */
   key: string;

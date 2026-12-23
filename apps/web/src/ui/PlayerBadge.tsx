@@ -15,7 +15,7 @@ export function PlayerBadge({ color, seat, className = 'size-[1.4em]' }: PlayerB
       <path
         d={shape}
         fill={fill}
-        stroke="var(--color-paper)"
+        stroke="var(--color-on-color)"
         strokeWidth="2.6"
         strokeLinejoin="round"
         paintOrder="stroke"

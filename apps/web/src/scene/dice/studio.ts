@@ -3,7 +3,7 @@ import { SPECKLE, shared } from '../kit/materials.ts';
 import { DIE_ROUND, TRAY } from './physics.ts';
 
 /**
- * Kostky a podnos mají vlastní světlo z okna vlevo nahoře. Kostka se tak neztratí ani večer
+ * Kostky a stůl mají vlastní světlo vlevo nahoře, jako pod reflektorem. Kostka se tak neztratí ani večer
  * a její stín na plsti je spočítaný přesně, bez stínové mapy.
  */
 export const studio = {
@@ -36,7 +36,7 @@ const STUDIO = /* glsl */ `
   varying vec3 vLocal;
   const vec3 LAMP = vec3(-0.46, 0.8, -0.38);
 
-  // Co se zrcadlí v laku: světlá místnost, jasné okno a tmavší podlaha.
+  // Co se zrcadlí v laku: světlá obloha, jasný reflektor a tmavší okolí.
   vec3 room(vec3 way) {
     vec3 seen = mix(vec3(0.1, 0.09, 0.08), vec3(0.5, 0.58, 0.68), smoothstep(-0.25, 0.9, way.y));
     vec3 side = normalize(cross(LAMP, vec3(0.0, 1.0, 0.0)));
@@ -173,32 +173,35 @@ const FELT = /* glsl */ `
   }
 `;
 
-const WOOD = /* glsl */ `
+const FRAME = /* glsl */ `
   ${SPECKLE}
   uniform vec3 uPaint;
+  const vec3 BRASS = vec3(0.86, 0.62, 0.27);
   void main() {
-    // Léta dřeva běží podél lišty.
-    bool isSide = abs(vLocal.x) - ${TRAY.halfWidth.toFixed(2)} > abs(vLocal.z) - ${TRAY.halfDepth.toFixed(2)};
-    vec2 along = isSide ? vLocal.zx : vLocal.xz;
-    along.y += vLocal.y;
-    float bend = speckle(along * vec2(0.7, 2.0)) * 0.8;
-    float rings = speckle(vec2(along.x * 0.9, along.y * 15.0 + bend * 6.0));
-    float pores = speckle(vec2(along.x * 7.0, along.y * 60.0));
-    vec3 paint = uPaint * (0.62 + rings * 0.62) * (0.86 + pores * 0.2);
-    vec3 facing = normalize(vFacing + vec3(0.0, 0.0, (rings - 0.5) * 0.06));
+    vec2 past = abs(vLocal.xz) - vec2(${TRAY.halfWidth.toFixed(2)}, ${TRAY.halfDepth.toFixed(2)});
+    float outward = max(past.x, past.y);
+    // Broušený kov: jemné rysky podél rámu.
+    vec2 along = past.x > past.y ? vLocal.zx : vLocal.xz;
+    float grain = speckle(vec2(along.x * 1.4, (along.y + vLocal.y) * 52.0));
+    vec3 facing = normalize(vFacing + vec3(0.0, 0.0, (grain - 0.5) * 0.08));
+    float soft = fwidth(outward) + 0.004;
+    float isBrass = smoothstep(0.15 - soft, 0.15 + soft, outward)
+      * (1.0 - smoothstep(0.21 - soft, 0.21 + soft, outward)) * step(0.7, vFacing.y);
+    vec3 paint = mix(uPaint * (0.86 + grain * 0.28), BRASS, isBrass);
     vec3 eye = normalize(uEye - vSpot);
     float lit = max(dot(facing, LAMP), 0.0) * lampAt(vSpot + facing * 0.02, -1);
     float open = openAt(vSpot, facing, -1) * (0.5 + 0.5 * smoothstep(-0.1, 0.55, vSpot.y));
-    vec3 around = mix(vec3(0.34, 0.28, 0.22), vec3(0.62, 0.7, 0.82), facing.y * 0.5 + 0.5);
-    vec3 color = paint * (around * open + vec3(1.0, 0.94, 0.84) * lit * 1.3);
+    vec3 around = mix(vec3(0.34, 0.32, 0.3), vec3(0.62, 0.7, 0.82), facing.y * 0.5 + 0.5);
+    vec3 color = paint * (around * open + vec3(1.0, 0.94, 0.84) * lit * 1.2);
     float rim = 1.0 - max(dot(eye, facing), 0.0);
-    color += room(reflect(-eye, facing)) * (0.035 + 0.4 * pow(rim, 5.0)) * open;
+    color += room(reflect(-eye, facing)) * mix(vec3(0.07), BRASS * 0.45, isBrass)
+      * (1.0 + 5.0 * pow(rim, 5.0)) * open;
     gl_FragColor = vec4(color, 1.0);
     ${FINISH}
   }
 `;
 
-const SOURCES = { die: DIE, felt: FELT, wood: WOOD } as const;
+const SOURCES = { die: DIE, felt: FELT, frame: FRAME } as const;
 
 export function studioMaterial(kind: keyof typeof SOURCES, paint: string, self = -1) {
   return new ShaderMaterial({

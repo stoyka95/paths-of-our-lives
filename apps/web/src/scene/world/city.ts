@@ -9,6 +9,7 @@ import { walks } from '../life/walks.ts';
 import { CAR_LIGHTS, PAVEMENT } from '../palette.ts';
 import { ROAD_IDS, roadPoint, sampleSegment, segmentLength } from '../road/curves.ts';
 import { distanceToRoad } from '../road/layout.ts';
+import { ARENA, drawArena, drawAudience } from './arena.ts';
 import {
   type Building,
   barn,
@@ -1170,6 +1171,9 @@ export function buildCity(): CityPlan {
   for (const { x, z, w, d, h } of Object.values(MONUMENTS)) {
     city.placements.push({ x, z, rotation: 0, w, d, h, region: regionAt(x, z) });
   }
+  city.reserve(ARENA.x, ARENA.z, ARENA.radius * 2, ARENA.radius * 2, 0, 'center');
+  city.kit('center').at(ARENA.x, ARENA.base, ARENA.z, 0, () => drawArena(city.kit('center')));
+  plan.details.at(ARENA.x, ARENA.base, ARENA.z, 0, () => drawAudience(plan.details));
   landmarks(city, random);
   openStreets(city, random, plan);
   lineRoads(city, random, plan);

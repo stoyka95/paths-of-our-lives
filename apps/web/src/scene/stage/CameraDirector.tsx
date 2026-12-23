@@ -3,6 +3,7 @@ import { useEffect, useRef } from 'react';
 import { PerspectiveCamera, Vector3 } from 'three';
 import { prefersReducedMotion } from '../../ui/motion.ts';
 import { PLOTS } from '../houses/plots.ts';
+import { ARENA } from '../world/arena.ts';
 import { heightAt } from '../world/terrain.ts';
 import { sceneClock } from './clock.ts';
 import { clearPitch, type Obstacle, openPitch } from './sight.ts';
@@ -42,6 +43,9 @@ const CROSSFADE_MS = 200;
 
 // Hrací území, které musí být v přehledu celé vidět.
 const MAP = { left: -12, right: 268, top: 24, bottom: 232 } as const;
+
+/** Pohled na hrací stůl: shora tak, aby byla vidět horní stěna kostek i boky. */
+const DICE = { pitch: 53, distance: 25, halfWidth: 4.8 } as const;
 
 const spot = new Vector3();
 
@@ -97,6 +101,9 @@ function frame(
   time: number,
 ): Framing {
   const narrow = aspect < 1 ? 1.35 : 1;
+  if (shot.mode === 'DICE' && time > (shot.until ?? Number.POSITIVE_INFINITY)) {
+    return frame({ mode: 'FOLLOW', playerId: shot.playerId }, traffic, obstacles, aspect, time);
+  }
   switch (shot.mode) {
     case 'FOLLOW': {
       const pose = traffic.poseOf(shot.playerId, time);
@@ -173,6 +180,23 @@ function frame(
         distance: 19 * narrow,
         ...lowAngle(Math.max(openPitch(obstacles, node.x, node.z, 0), ...clear), 26),
         yaw: 0,
+      };
+    }
+    case 'DICE': {
+      const half = Math.tan((FOV * Math.PI) / 360);
+      const distance = Math.max(DICE.distance, DICE.halfWidth / (half * aspect));
+      // Stůl patří mezi panel majetku a kartu, na výšku nad ni.
+      const [right, up] = aspect > 1.2 ? [-0.17, 0.02] : [0, 0.34];
+      return {
+        target: new Vector3(
+          ARENA.x - right * half * aspect * distance,
+          ARENA.top,
+          ARENA.z + (up * half * distance) / Math.sin((DICE.pitch * Math.PI) / 180),
+        ),
+        distance,
+        pitch: DICE.pitch,
+        yaw: 0,
+        tilt: 0,
       };
     }
     case 'PLOT': {

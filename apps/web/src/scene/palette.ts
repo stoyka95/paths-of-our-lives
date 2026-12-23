@@ -112,10 +112,18 @@ export const PARTY = {
 
 export const WINDOW = { top: '#9db8c9', bottom: '#5d778c', glow: '#ffd489' } as const;
 
-/** Podnos na kostky: světlá plsť, na které vynikne všech osm barev hráčů. */
+/** Hrací stůl: tlumené plátno, na kterém vynikne všech osm barev hráčů, a rám s mosaznou linkou. */
 export const DICE_TRAY = {
-  felt: '#e2d2b4',
-  wood: '#9a5a2c',
+  felt: '#5f7480',
+  frame: '#39424e',
   paper: '#ffffff',
   ink: '#1f2a37',
+} as const;
+
+/** Aréna na kostky: světlý kámen, tmavý kov a teplé světlo. */
+export const ARENA_LOOK = {
+  stone: '#d5d6d3',
+  slab: '#a9afb3',
+  frame: '#2f3843',
+  light: '#ffdca0',
 } as const;
