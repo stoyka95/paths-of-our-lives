@@ -26,6 +26,7 @@ const ROAD_TONES: Readonly<Record<string, Tone>> = {
   WIND: 'bill',
   study: 'study',
   work: 'work',
+  firm: 'money',
 };
 
 /** Úhly šipek odpovídají tomu, kam větve na mapě z křižovatky opravdu vedou. */
@@ -34,6 +35,7 @@ const HEADINGS: Readonly<Record<string, number>> = {
   URBAN: 130,
   study: 40,
   work: 130,
+  firm: 130,
   LAKE: 215,
   WIND: 145,
 };

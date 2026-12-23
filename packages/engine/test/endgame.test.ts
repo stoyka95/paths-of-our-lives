@@ -178,13 +178,13 @@ describe('12 sny', () => {
       { houses: [house('studio', 'GARDEN'), house('loft', 'GARDEN'), house('villa')] },
     ],
     ['threejobs', { careersHeld: ['a', 'b', 'c'] }, { careersHeld: ['a', 'b'] }],
-    ['bigfamily', { children: 3, degrees: ['COURSE'] }, { children: 3, degrees: ['MED'] }],
-    ['twodegrees', { degrees: ['COURSE', 'MED'] }, { degrees: ['MED'] }],
+    ['bigfamily', { children: 3, degrees: ['CRAFT'] }, { children: 3, degrees: ['MED'] }],
+    ['twodegrees', { degrees: ['CRAFT', 'MED'] }, { degrees: ['MED'] }],
     ['debtfree', { love: 4, rest: 5 }, { love: 4, rest: 5, everLoan: true }],
     [
       'top',
-      { career: { careerId: 'sales', level: 6 } },
-      { career: { careerId: 'sales', level: 5 } },
+      { career: { careerId: 'sales', level: 6, practice: 0 } },
+      { career: { careerId: 'sales', level: 5, practice: 0 } },
     ],
     ['flexlife', { flexPaydays: 16 }, { flexPaydays: 15 }],
     ['zoo', { pets: ['dog', 'cat', 'dog'] }, { pets: ['dog', 'cat'] }],
@@ -223,6 +223,12 @@ describe('12 sny', () => {
       { houses: [house('studio'), house('loft'), house('coop')] },
     ],
   ];
+
+  test('doktorát se do dvojího diplomu počítá', () => {
+    const ctx = sandbox();
+    Object.assign(seat(ctx), { degrees: ['MED'], doctorates: ['MED'] });
+    expect(dreamProgress(content, ctx.state, seat(ctx), 'twodegrees').done).toBe(true);
+  });
 
   test('každý sen má případ splnění i nesplnění', () => {
     expect(cases.map(([id]) => id).sort()).toEqual(content.dreams.map((d) => d.id).sort());

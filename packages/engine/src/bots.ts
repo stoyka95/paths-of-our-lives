@@ -1,6 +1,6 @@
 import { boardFor, distanceToEnd, nodeOf, walk } from './board.ts';
-import { careerOf, salaryOf } from './careers.ts';
-import { CASH_PER_POINT, DUEL } from './constants.ts';
+import { careerOf, payAt, salaryOf } from './careers.ts';
+import { CASH_PER_POINT, DUEL, FIRM_YEARS } from './constants.ts';
 import { careerDef } from './context.ts';
 import { createRng, nextInt } from './rng.ts';
 import type {
@@ -11,6 +11,7 @@ import type {
   DecisionOption,
   DreamId,
   Effect,
+  FirmRisk,
   GameView,
   NodeType,
   PlayerView,
@@ -132,7 +133,10 @@ function optionValue(mind: Mind, option: DecisionOption): number {
     case 'DREAM':
       return dreamValue(mind, option.id as DreamId);
     case 'START_PATH':
-      return mind.random() * 3 + (dream === 'twodegrees' && option.id !== 'JOB' ? 6 : 0);
+      return (
+        mind.random() * 3 +
+        (dream === 'twodegrees' && (option.id === 'COURSE' || option.id === 'UNI') ? 6 : 0)
+      );
     case 'FIELD':
     case 'ROUTE':
     case 'SECOND_ROUTE':
@@ -179,7 +183,8 @@ function optionValue(mind: Mind, option: DecisionOption): number {
       );
     case 'LEARNING':
       if (option.id === 'work') return base;
-      return mind.random() * 8 + (dream === 'twodegrees' && me.degrees.length < 2 ? 8 : 0);
+      if (option.id === 'firm') return mind.random() * 8;
+      return mind.random() * 8 + (dream === 'twodegrees' && studiesOf(me) < 2 ? 8 : 0);
     case 'MENTEE':
       return option.id === 'repay' ? -1 : mind.random();
     case 'TEASE_TARGET':
@@ -201,12 +206,34 @@ function careerValue(mind: Mind, option: DecisionOption): number {
     const income = salaryOf(content, me) / CASH_PER_POINT + BONUS_VALUE[current?.bonus ?? 'NONE'];
     return effectValue(option.preview) + income * paydaysLeft;
   }
+  const career = careerDef(content, option.id);
+  const usual = career.firm ? USUAL_YEAR[career.firm.risk] : 1;
   const income =
-    Number(option.params?.salary ?? 0) / CASH_PER_POINT +
-    BONUS_VALUE[careerDef(content, option.id).bonus];
+    (Number(option.params?.salary ?? 0) * usual) / CASH_PER_POINT + BONUS_VALUE[career.bonus];
   const isNewJob = !me.careersHeld.includes(option.id);
-  return income * paydaysLeft + (dream === 'threejobs' && isNewJob ? 9 : 0);
+  return (
+    effectValue(option.preview) + income * paydaysLeft + (dream === 'threejobs' && isNewJob ? 9 : 0)
+  );
 }
+
+const studiesOf = ({ degrees, doctorates }: PlayerView): number =>
+  degrees.length + doctorates.length;
+
+/** Průměrný rok firmy jako násobek běžných tržeb. */
+const usualYear = (risk: FirmRisk): number => {
+  let share = 0;
+  let above = 11;
+  for (const { from, percent } of FIRM_YEARS[risk]) {
+    share += ((above - from) * percent) / 1000;
+    above = from;
+  }
+  return share;
+};
+const USUAL_YEAR: Readonly<Record<FirmRisk, number>> = {
+  STEADY: usualYear('STEADY'),
+  NORMAL: usualYear('NORMAL'),
+  WILD: usualYear('WILD'),
+};
 
 function prepValue(mind: Mind, option: DecisionOption): number {
   const { me, dream, view } = mind;
@@ -318,14 +345,22 @@ function houseValue(mind: Mind, option: DecisionOption): number {
 }
 
 function careerTileValue(mind: Mind, option: DecisionOption, base: number): number {
-  const { me, dream, paydaysLeft } = mind;
+  const { content, me, dream, paydaysLeft } = mind;
   switch (option.id) {
-    case 'promote':
-      return 0.5 * (4.5 + (paydaysLeft * 10) / CASH_PER_POINT) + 0.5 + (dream === 'top' ? 3 : 0);
+    case 'promote': {
+      const career = careerOf(content, me);
+      const level = me.career?.level ?? 1;
+      const raise = career ? payAt(career, level + 1) - payAt(career, level) : 0;
+      const chance = Number(option.params?.chance ?? 0) / 100;
+      return (
+        chance * (4 + (paydaysLeft * raise) / CASH_PER_POINT + (dream === 'top' ? 6 : 0)) +
+        (1 - chance)
+      );
+    }
     case 'change':
       return dream === 'threejobs' && me.careersHeld.length < 3 ? 12 : 0.5;
-    case 'business':
-      return base + (paydaysLeft * 15) / CASH_PER_POINT;
+    case 'firm':
+      return dream === 'threejobs' && me.careersHeld.length < 3 ? 11 : mind.random() * 2.5;
     default:
       return base;
   }

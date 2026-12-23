@@ -21,10 +21,13 @@ interface GantryProps {
   onChoose?: ((id: string) => void) | undefined;
 }
 
-/** Dvě cesty vedle sebe; šipka míří tam, kam větev na mapě. */
+/** Dvě cesty stojí vedle sebe, víc pod sebou, aby se vešly i na telefon. Šipka míří tam, kam větev na mapě. */
 export function Gantry({ roads, selectedId, hotkeys = false, onChoose }: GantryProps) {
+  const isList = roads.length > 2;
   return (
-    <div className="grid grid-cols-2 gap-4">
+    <div
+      className={`grid min-h-0 overflow-y-auto ${isList ? '-m-1 auto-rows-max gap-3 p-1' : 'grid-cols-2 gap-4'}`}
+    >
       {roads.map((road, i) => (
         <button
           key={road.id}
@@ -33,10 +36,12 @@ export function Gantry({ roads, selectedId, hotkeys = false, onChoose }: GantryP
           aria-pressed={selectedId === road.id}
           data-locked={road.isLocked}
           onClick={() => onChoose?.(road.id)}
-          className="choice flex flex-col overflow-hidden rounded-button text-left text-ink"
+          className={`choice flex overflow-hidden rounded-button text-left text-ink ${isList ? '' : 'flex-col'}`}
           style={{ '--tone': toneColor(road.tone) }}
         >
-          <span className="tile m-4 mb-0 flex size-[2.4em] items-center justify-center rounded-plate text-title">
+          <span
+            className={`tile m-4 flex shrink-0 items-center justify-center rounded-plate ${isList ? 'mr-0 size-[2.4em] text-choice' : 'mb-0 size-[2.4em] text-title'}`}
+          >
             <svg
               viewBox="0 0 24 24"
               className="size-[1.4em]"

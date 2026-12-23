@@ -26,7 +26,7 @@ const owner: PlayerView = {
   cash: 120,
   partner: true,
   children: 2,
-  career: { careerId: content.careers[0]?.id ?? '', level: 2 },
+  career: { careerId: content.careers[0]?.id ?? '', level: 2, practice: 0 },
   houses: [
     { houseId: content.houses[0]?.id ?? '', paidPrice: 100, boughtAtRound: 0, renovation: null },
     { houseId: 'family', paidPrice: 200, boughtAtRound: 0, renovation: null },

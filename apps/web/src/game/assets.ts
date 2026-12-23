@@ -16,6 +16,7 @@ import { keyOf, type Text } from '../i18n/index.ts';
 import { money } from '../ui/format.ts';
 import type { IconName } from '../ui/icons.ts';
 import type { Owned } from '../ui/PlayerPlate.tsx';
+import { careerTitle } from './career.ts';
 import { petNames } from './life.ts';
 
 /** Jedna věc, kterou hráč má: co to je a jakou má cenu. */
@@ -60,7 +61,7 @@ export function describeAssets(
   view: GameView,
   player: PlayerView,
 ): { assets: Asset[]; worth: string } {
-  const career = careerName(text, player);
+  const career = player.career ? careerTitle(text, player.career) : careerName(text, player);
   const steps = player.retirement ? null : stepsToPayday(boardFor(content), player);
   const family = [
     ...(player.partner ? [text('life.partner')] : []),
@@ -71,11 +72,7 @@ export function describeAssets(
     {
       id: 'career',
       icon: 'briefcase',
-      title: career
-        ? player.career
-          ? text('assets.career', { career, level: player.career.level })
-          : career
-        : text('assets.noCareer'),
+      title: career ?? text('assets.noCareer'),
       ...(player.career ? { value: money(salaryOf(content, player)) } : {}),
       isEmpty: career === null,
     },

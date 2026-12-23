@@ -72,6 +72,30 @@ describe('8 (design) převod událostí na scény', () => {
     expect(beats[1]).toMatchObject({ items: [{ changes: [{ reason: 'promotion' }] }] });
   });
 
+  test('o krizi ve firmě se mluví, až auto dojede, a výplaty zůstanou u jízdy', () => {
+    const pay = (atNode: string, cash: number): GameEvent => ({
+      type: 'CHANGED',
+      playerId: 'p0',
+      effect: { cash },
+      reason: 'payday',
+      atNode,
+    });
+    const beats = toBeats(
+      [
+        { type: 'MOVED', playerId: 'p0', path: ['JOB:01', 'JOB:02', 'JOB:03'] },
+        { type: 'FIRM_YEAR', playerId: 'p0', year: 'CRISIS', level: 1 },
+        pay('JOB:02', -5),
+        { type: 'LOAN_TAKEN', playerId: 'p0', count: 1 },
+        pay('JOB:03', 60),
+        { type: 'CARD_DRAWN', playerId: 'p0', cardId: 'festival' },
+      ],
+      ONE_BY_ONE,
+    );
+    expect(kinds(beats)).toEqual(['drive', 'news', 'news']);
+    expect(beats[0]).toMatchObject({ passing: [{ loans: 1 }, { effect: { cash: 60 } }] });
+    expect(beats[1]).toMatchObject({ items: [{ event: { type: 'FIRM_YEAR' }, changes: [] }] });
+  });
+
   test('dvojčata jsou jedna zpráva a dary se sečtou do jedné události', () => {
     const child: GameEvent = { type: 'PASSENGER_ADDED', playerId: 'p0', passenger: 'CHILD' };
     const gift = (playerId: string, cash: number): GameEvent => ({

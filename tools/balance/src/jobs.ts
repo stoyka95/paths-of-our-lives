@@ -1,4 +1,4 @@
-import type { BotLevel } from '@paths/engine';
+import { type BotLevel, COURSE_FIELDS, UNIVERSITY_FIELDS } from '@paths/engine';
 import type { GameSpec } from './game.ts';
 import type { Focus, Forced, Plan } from './strategies.ts';
 
@@ -10,6 +10,8 @@ export interface Duel {
   title: string;
   /** Porovnávané volby; hraje se každá proti každé. */
   variants: readonly { id: string; label: string; force: Forced }[];
+  /** Dvojic je u mnoha variant hodně, stačí jich zahrát míň. */
+  share?: number;
 }
 
 const variant = (id: string, label: string, force: Forced) => ({ id, label, force });
@@ -18,14 +20,18 @@ export const DUELS: readonly Duel[] = [
   {
     id: 'path',
     title: 'Startovní cesta',
-    variants: ['JOB', 'COURSE', 'UNI'].map((id) => variant(id, id, { path: id })),
+    variants: ['JOB', 'COURSE', 'UNI', 'FIRM'].map((id) => variant(id, id, { path: id })),
   },
   {
     id: 'field',
     title: 'Obor na univerzitě',
-    variants: ['MED', 'TECH', 'ECON', 'ART', 'SCI'].map((id) =>
-      variant(id, id, { path: 'UNI', field: id }),
-    ),
+    variants: UNIVERSITY_FIELDS.map((id) => variant(id, id, { path: 'UNI', field: id })),
+    share: 0.5,
+  },
+  {
+    id: 'course',
+    title: 'Obor odborného kurzu',
+    variants: COURSE_FIELDS.map((id) => variant(id, id, { path: 'COURSE', field: id })),
   },
   {
     id: 'route',
@@ -39,10 +45,11 @@ export const DUELS: readonly Duel[] = [
   },
   {
     id: 'learning',
-    title: 'Pozdní studium',
+    title: 'Zastávka Vzdělávání',
     variants: [
-      variant('study', 'ano', { learning: 'study' }),
-      variant('work', 'ne', { learning: 'work' }),
+      variant('study', 'studium', { learning: 'study' }),
+      variant('work', 'práce', { learning: 'work' }),
+      variant('firm', 'firma', { learning: 'firm' }),
     ],
   },
   {
@@ -85,7 +92,7 @@ export function buildJobs(sizes: Sizes, level: BotLevel, seed: string): GameSpec
   for (const duel of DUELS) {
     duel.variants.forEach((a, ai) => {
       for (const b of duel.variants.slice(ai + 1)) {
-        for (let i = 0; i < sizes.duel; i++) {
+        for (let i = 0; i < sizes.duel * (duel.share ?? 1); i++) {
           // Místa se střídají, aby pořadí tahu nezkreslilo výsledek.
           const pair = [{ force: a.force }, { force: b.force }];
           add(`duel:${duel.id}:${a.id}:${b.id}`, 2, i, i % 2 ? pair.reverse() : pair);

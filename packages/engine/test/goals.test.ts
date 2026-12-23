@@ -33,15 +33,15 @@ describe('18 společné cíle', () => {
     ],
     [
       'toplevel',
-      { career: { careerId: 'climate', level: 5 } },
-      { career: { careerId: 'climate', level: 6 } },
+      { career: { careerId: 'climate', level: 4, practice: 0 } },
+      { career: { careerId: 'climate', level: 5, practice: 0 } },
     ],
     ['savings', { cash: 600, loans: [{ takenAtRound: 1 }] }, { cash: 500 }],
     ['fullcar', { children: 1, pets: ['dog'] }, { children: 1, pets: ['dog'], partner: true }],
     ['joy', { love: 20, rest: 17 }, { love: 20, rest: 18 }],
     ['balance', { partner: true }, { partner: true, hobbyId: 'garden' }],
     ['wisdom', { knowledge: 31 }, { knowledge: 32 }],
-    ['degrees', { degrees: ['COURSE'] }, { degrees: ['COURSE', 'SCI'] }],
+    ['degrees', { degrees: ['CRAFT'] }, { degrees: ['CRAFT', 'SCI'] }],
     ['careers', { careersHeld: ['climate'] }, { careersHeld: ['climate', 'nurse'] }],
   ];
   test.each(cases)('podmínka %s', (id, before, after) => {

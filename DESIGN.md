@@ -384,13 +384,20 @@ V párty fázi `RESOLVE` se místo jedné cedule ukáže přehled všech hráč�
 
 Na výšku, ovladatelný jedním palcem, bez 3D scény. Vždy jedna věc na obrazovce.
 
-Kdo zrovna nehraje, vidí, kdo je na tahu a kdy přijde sám, svou nejbližší zastávku a výplatu a pokrok k tajnému snu. Pokrok je jen proužek bez názvu a čísla, na telefon může někdo nahlédnout.
+Pod záhlavím je na všech záložkách **stálá lišta** (`TurnBar`):
+
+- **Hraje někdo jiný:** tmavá lišta, odznak a jméno hráče na tahu, kolik hráčů je před majitelem telefonu a pořadí dalších hráčů; vlastní odznak je v něm zvýrazněný.
+- **Jsi na tahu** nebo **Čeká se na tebe** (souboj, projekt, dražba v cizím tahu): lišta je mosazná a pulzuje, dokud hráč neodpoví.
+
+**Signál** (`TurnSignal`): na začátku vlastního tahu se celý displej na 1,5 s přebarví barvou hráče s nápisem „Jsi na tahu". K tomu zazvoní tři tóny a dvě dlouhé vibrace; bez odpovědi se zvuk po 12 s zopakuje. Klepnutí signálem projde, hrát jde hned. V cizím tahu stačí lišta, zvuk a vibrace. Zvuk i vibrace vypíná reproduktor v záhlaví.
+
+Kdo zrovna nehraje, vidí jednou větou, co se právě děje na televizi (`describeActivity`), a pod tím, co čeká jeho: nejbližší výplatu a zastávku, pozici se šancí na povýšení a pokrok k tajnému snu. Pokrok je jen proužek bez názvu a čísla, na telefon může někdo nahlédnout.
 
 ```text
 +----------------------+   +----------------------+   +----------------------+
 | (1) Ema              |   | (1) Ema              |   | (1) Ema              |
 | 240K   12   9   ooo  |   | 240K   12   9   ooo  |   | 240K   12   9   oo   |
-|                      |   |                      |   |                      |
+|== Jsi na tahu ==== >>|   |== Jsi na tahu ==== >>|   |== Jsi na tahu ==== >>|
 |                      |   | Padlo 6              |   | Letní festival       |
 |     [ kostky ]       |   |                      |   |                      |
 |                      |   | [5] Výdaje           |   | [ Koupit lístek    ] |
@@ -399,7 +406,7 @@ Kdo zrovna nehraje, vidí, kdo je na tahu a kdy přijde sám, svou nejbližší 
 |                      |   | [ Hodit znovu ]      |   | [ Prodávat tam     ] |
 | [ Hodit kostkami   ] |   | [ Jet o 6 políček  ] |   | [ +35K             ] |
 |----------------------|   |----------------------|   |----------------------|
-| Hra  Můj život  Sen  |   | Hra  Můj život  Sen  |   | Hra  Můj život  Sen  |
+| Hra  Můj život  Cíle |   | Hra  Můj život  Cíle |   | Hra  Můj život  Cíle |
 +----------------------+   +----------------------+   +----------------------+
 ```
 
@@ -407,9 +414,9 @@ Strom rolí: záhlaví s hodnotami a žetony, tělo podle aktuálního `Decision
 
 - **Hra:** aktuální rozhodnutí, nebo čekání.
 - **Můj život:** profese a plat, dluhy, domy, rodina, koníček, rys. Prázdné položky říkají, jak je získat, například „Zatím bez koníčku. Nabídne ti ho akční karta."
-- **Sen:** zakrytý, odkryje se podržením, ukazuje postup.
+- **Cíle:** sen je zakrytý, odkryje se podržením a ukazuje postup; pod ním společné cíle a ceny na konci hry.
 
-Dotykové plochy mají nejméně 48 × 48 px s mezerou 8. Kostky se hodí tahem i tlačítkem. Záhlaví je tmavá lišta s pruhem v barvě hráče. Nový úkol ohlásí krátká vibrace. Obrazovka nezhasíná, pokud to prohlížeč dovolí (Wake Lock).
+Dotykové plochy mají nejméně 48 × 48 px s mezerou 8. Kostky se hodí tahem i tlačítkem. Záhlaví je tmavá lišta s pruhem v barvě hráče. Další otázku uprostřed vlastního tahu ohlásí jen krátká vibrace. Obrazovka nezhasíná, pokud to prohlížeč dovolí (Wake Lock).
 
 ### Další obrazovky
 
@@ -464,7 +471,7 @@ Výsledek kola určuje engine předem, animace k němu jen dojede. Slavnostní o
 
 I běžný tah má drobný efekt, a každý něco říká. Deska, na kterou auto dojelo, vyšle kruh v barvě políčka a vyskočí z ní drobnosti podle druhu: mince, karty, domky, šipky, srdíčka, hvězdy, účtenky (`Landings.tsx`). Výplata se ozve i při průjezdu. Za jedoucím autem se zvedá lehký prach. Ve vzduchu poletuje vždy jen to, co patří k době: na jaře květy, v létě motýli, na konci léta krátká přeháňka, na podzim listí, za šera světlušky a reflektory aut (`air/`). Efekty vznikají na políčku vedle auta, takže auto ani ceduli nezakryjí.
 
-**Zvuk.** Hraje jen společná obrazovka, mobil mlčí. Všechny zvuky i hudba se skládají v prohlížeči (`apps/web/src/sound`), projekt proto neobsahuje žádné zvukové soubory ani cizí licence.
+**Zvuk.** Hraje společná obrazovka, mobil jen zazvoní, když je jeho majitel na řadě (`sound/chime.ts`). Všechny zvuky i hudba se skládají v prohlížeči (`apps/web/src/sound`), projekt proto neobsahuje žádné zvukové soubory ani cizí licence.
 
 | Chvíle | Zvuk |
 | :-- | :-- |

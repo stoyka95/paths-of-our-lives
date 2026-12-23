@@ -25,19 +25,26 @@ describe('2 příprava hry', () => {
     return state;
   }
 
-  test('práce, kurz a univerzita', () => {
+  test('práce, kurz, univerzita a vlastní firma', () => {
     const job = setup('JOB').players[0] as Player;
     expect([job.cash, job.tokens, job.love, job.rest, job.nextNode]).toEqual([
       50,
       4,
-      2,
-      2,
+      3,
+      3,
       'JOB:01',
     ]);
-    const course = setup('COURSE').players[0] as Player;
-    expect([course.cash, course.studying, course.nextNode]).toEqual([10, 'COURSE', 'COURSE:01']);
+    const course = setup('COURSE', 'GASTRO').players[0] as Player;
+    expect([course.cash, course.studying, course.nextNode]).toEqual([10, 'GASTRO', 'COURSE:01']);
     const uni = setup('UNI', 'MED').players[0] as Player;
-    expect([uni.cash, uni.loans.length, uni.nextNode]).toEqual([0, 5, 'UNI:01']);
+    expect([uni.cash, uni.loans.length, uni.nextNode]).toEqual([30, 8, 'UNI:01']);
+    const firm = setup('FIRM', 'eshop').players[0] as Player;
+    expect([firm.career?.careerId, firm.career?.level, firm.nextNode]).toEqual([
+      'eshop',
+      1,
+      'JOB:01',
+    ]);
+    expect([firm.cash, firm.loans.length, firm.tokens, firm.knowledge]).toEqual([40, 1, 4, 5]);
   });
 
   test('sny: 8 hráčů, stejný nejvýš dvakrát, jinak bez opakování', () => {

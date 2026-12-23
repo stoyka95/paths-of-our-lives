@@ -41,6 +41,8 @@ export interface Roll {
   dice?: [number, number];
   force?: ThrowForce;
   lottery?: LotteryTable;
+  /** Od kterého čísla pohovor o povýšení vyjde. */
+  need?: number;
 }
 
 /** Scéna, kterou hlavní obrazovka přehraje v celku. */
@@ -121,8 +123,20 @@ export function toBeats(events: readonly GameEvent[], { isSimultaneous }: BeatOp
     return created;
   };
 
+  /** Firma vydělává za jízdy; o neobvyklém roce se mluví, až auto dojede. */
+  let years: Extract<GameEvent, { type: 'FIRM_YEAR' }>[] = [];
+  const tellYears = () => {
+    for (const year of years) news(year, year.playerId);
+    years = [];
+  };
+
   for (const event of events) {
+    const isPassing = event.type === 'LOAN_TAKEN' || (event.type === 'CHANGED' && event.atNode);
+    if (!isPassing && event.type !== 'FIRM_YEAR') tellYears();
     switch (event.type) {
+      case 'FIRM_YEAR':
+        years.push(event);
+        break;
       case 'ROUND_STARTED':
         beats.push({ kind: 'round', round: event.round });
         item = null;
@@ -132,13 +146,14 @@ export function toBeats(events: readonly GameEvent[], { isSimultaneous }: BeatOp
         item = null;
         break;
       case 'SPUN': {
-        const { playerId, value, purpose, dice, force, lottery } = event;
+        const { playerId, value, purpose, dice, force, lottery, need } = event;
         const roll: Roll = {
           playerId,
           value,
           ...(dice ? { dice } : {}),
           ...(force ? { force } : {}),
           ...(lottery ? { lottery } : {}),
+          ...(need ? { need } : {}),
         };
         // Hod o útratu je součástí škádlivé karty, výsledek ukáže její zpráva.
         if (purpose === 'BILL') break;
@@ -239,6 +254,7 @@ export function toBeats(events: readonly GameEvent[], { isSimultaneous }: BeatOp
         news(event, event.playerId);
     }
   }
+  tellYears();
   return beats;
 }
 

@@ -34,8 +34,9 @@ export function buyPrice(ctx: Context, player: Player, houseId: string): number 
 
 function renovationPrice(ctx: Context, player: Player, houseId: string, kind: Renovation): number {
   const price = pct(houseDef(ctx.content, houseId).price, 20);
-  const half = kind === 'SOLAR' && careerOf(ctx.content, player)?.field === 'SCI';
-  return half ? pct(price, 50) : price;
+  const field = careerOf(ctx.content, player)?.field;
+  const isHalf = field === 'CRAFT' || (field === 'ENG' && kind === 'SOLAR');
+  return isHalf ? pct(price, 50) : price;
 }
 
 /** Tržní cena; v závěrečném vyúčtování se trend ignoruje. */

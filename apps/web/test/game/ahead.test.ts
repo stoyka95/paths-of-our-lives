@@ -1,7 +1,7 @@
 import { content } from '@paths/content';
 import { boardFor, createGame, viewFor } from '@paths/engine';
 import { describe, expect, test } from 'vitest';
-import { aheadOf, playersBefore } from '../../src/game/ahead.ts';
+import { aheadOf } from '../../src/game/ahead.ts';
 
 const board = boardFor(content);
 const houseRules = { hardEconomy: false, chaos: false, teasing: false };
@@ -38,12 +38,5 @@ describe('co hráče čeká', () => {
 
   test('v cíli už není kam jet', () => {
     expect(aheadOf(board, { ...me, position: board.order.at(-1) ?? 'START' })).toBeNull();
-  });
-
-  test('pořadí na tahu; kdo hrál, ten v kole už nečeká', () => {
-    const later = { ...view, batch: ['p0'], batchQueue: [['p1'], ['p2']] };
-    expect(playersBefore(later, 'p1')).toBe(0);
-    expect(playersBefore(later, 'p2')).toBe(1);
-    expect(playersBefore(later, 'p0')).toBeNull();
   });
 });

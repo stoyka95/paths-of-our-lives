@@ -3,6 +3,7 @@ import {
   apply,
   type BotLevel,
   CASH_PER_POINT,
+  careerDef,
   createGame,
   type DreamId,
   type GameState,
@@ -43,6 +44,11 @@ export interface PlayerRecord {
   houses: string[];
   perk: string | null;
   everLoan: boolean;
+  /** Pozice, na které hráč skončil, a nejvyšší, které dosáhl. */
+  level: number;
+  topLevel: number;
+  /** Během hry měl vlastní firmu. */
+  hadFirm: boolean;
 }
 
 export interface GameRecord {
@@ -111,6 +117,7 @@ export function playGame(spec: GameSpec): GameRecord {
   const routes = new Map<string, string>();
   const secondRoutes = new Map<string, string>();
   const houses = new Map<string, Set<string>>();
+  const topLevels = new Map<string, number>();
   let at12: Set<string> | null = null;
   let at18: Set<string> | null = null;
 
@@ -136,6 +143,8 @@ export function playGame(spec: GameSpec): GameRecord {
     });
     if (!result.ok) throw new Error(`${result.error} v partii ${spec.seed}`);
     state = result.value.state;
+    for (const { id, career } of state.players)
+      topLevels.set(id, Math.max(topLevels.get(id) ?? 0, career?.level ?? 0));
     for (const event of result.value.events) {
       if (event.type !== 'HOUSE_BOUGHT') continue;
       const owned = houses.get(event.playerId) ?? new Set<string>();
@@ -184,6 +193,9 @@ export function playGame(spec: GameSpec): GameRecord {
         houses: [...(houses.get(player.id) ?? [])],
         perk: player.perk,
         everLoan: player.everLoan,
+        level: player.career?.level ?? 0,
+        topLevel: topLevels.get(player.id) ?? 0,
+        hadFirm: player.careersHeld.some((id) => careerDef(content, id).firm !== null),
       };
     }),
   };

@@ -10,6 +10,7 @@ import {
 import { cardKey, keyOf, type Text, type TextKey } from '../i18n/index.ts';
 import { money } from '../ui/format.ts';
 import type { IconName } from '../ui/icons.ts';
+import { ownsFirm } from './career.ts';
 
 export interface Station {
   icon: IconName;
@@ -41,6 +42,7 @@ const LOOKS: Readonly<Record<MilestoneType, { icon: IconName; weight: number }>>
   HOUSE_SOLD: { icon: 'house', weight: 5 },
   HOBBY: { icon: 'leaf', weight: 5 },
   DEGREE: { icon: 'cap', weight: 5 },
+  DOCTORATE: { icon: 'cap', weight: 8 },
   PET: { icon: 'pet', weight: 5 },
   LOAN: { icon: 'loan', weight: 5 },
   CAREER: { icon: 'briefcase', weight: 4 },
@@ -113,7 +115,8 @@ export function sentence(text: Text, { type, ref }: Milestone): string {
     case 'PROMOTED':
       return text('story.PROMOTED', { level: ref ?? '' });
     case 'DEGREE':
-      return text('story.DEGREE', { field: ref ? text(keyOf('field', ref)) : '' });
+    case 'DOCTORATE':
+      return text(keyOf('story', type), { field: ref ? text(keyOf('field', ref)) : '' });
     case 'HOUSE':
     case 'HOUSE_SOLD':
       return text(keyOf('story', type), { house: ref ? text(keyOf('house', ref)) : '' });
@@ -152,9 +155,13 @@ function nicknamesOf(view: GameView, result: FinalResult): Map<PlayerId, TextKey
     { key: 'nick.pets', from: 2, value: ({ pets }) => pets.length },
     { key: 'nick.jobs', from: 3, value: ({ careersHeld }) => careersHeld.length },
     { key: 'nick.luck', from: 1, value: count('LOTTERY') },
-    { key: 'nick.student', from: 2, value: ({ degrees }) => degrees.length },
+    {
+      key: 'nick.student',
+      from: 2,
+      value: ({ degrees, doctorates }) => degrees.length + doctorates.length,
+    },
     { key: 'nick.team', from: 2, value: ({ projectsDone }) => projectsDone },
-    { key: 'nick.boss', from: 1, value: ({ hasBusiness }) => (hasBusiness ? 1 : 0) },
+    { key: 'nick.boss', from: 1, value: (player) => (ownsFirm(player) ? 1 : 0) },
     { key: 'nick.bank', from: 2, value: ({ loans }) => loans.length },
     { key: 'nick.top', from: 6, value: ({ career }) => career?.level ?? 0 },
     { key: 'nick.free', from: 1, value: ({ partner, children }) => (partner || children ? 0 : 1) },

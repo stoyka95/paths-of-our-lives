@@ -101,10 +101,13 @@ describe('odpojení hráče', () => {
     await tv.flush();
     expect(presence(tv).at(-1)).toEqual({ playerId: 'p0', status: 'ONLINE' });
     expect(back.game?.view.players[0]?.control).toBe('HUMAN');
-    // Rozdělaná volba čeká na něj a má celý limit.
+    // Rozdělaná volba čeká na něj a má celý limit; navíc smí doběhnout scéna po volbě bota.
     const { timer } = back.game ?? {};
     back.playerId = 'p0';
-    if (back.own) expect((timer?.deadline ?? 0) - (timer?.serverNow ?? 0)).toBe(timer?.total);
+    if (back.own) {
+      const left = (timer?.deadline ?? 0) - (timer?.serverNow ?? 0);
+      expect(left).toBeGreaterThanOrEqual(timer?.total ?? Number.POSITIVE_INFINITY);
+    }
   });
 
   test('druhé zařízení se stejným klíčem převezme řízení', async () => {

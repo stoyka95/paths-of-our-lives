@@ -13,6 +13,7 @@ import {
 import { cardKey, keyOf, type Text } from '../i18n/index.ts';
 import { money } from '../ui/format.ts';
 import type { IconName } from '../ui/icons.ts';
+import { rankName } from './career.ts';
 import { countTiles, tileFace } from './tiles.ts';
 
 export interface Choice {
@@ -100,8 +101,10 @@ export function describeDecision(text: Text, view: GameView, decision: Decision)
   const offered = decision.options[0]?.params?.theirs;
   if (kind === 'HOBBY_SWAP' && offered) params.theirs = text(keyOf('hobby', String(offered)));
 
+  const isFirmOffer = kind === 'CAREER_OFFER' && data.reason === 'FIRM';
+  const titleOf = () => text(keyOf('decision', isFirmOffer ? 'FIRM' : kind), params);
   return {
-    title: kind === 'CARD_CHOICE' ? params.card : text(keyOf('decision', kind), params),
+    title: kind === 'CARD_CHOICE' ? params.card : titleOf(),
     ...bodyOf(text, decision, params),
     icon: ICONS[kind],
     layout: layoutOf(kind),
@@ -161,6 +164,9 @@ function bodyOf(
   if (kind === 'LOTTERY' && decision.options[0]?.locked) {
     return { body: text('decision.LOTTERY.broke', params) };
   }
+  if (kind === 'CAREER_OFFER' && data.reason === 'FIRM') {
+    return { body: text('decision.FIRM.body') };
+  }
   return { body: text(keyOf('decision', kind, 'body'), params) };
 }
 
@@ -185,21 +191,35 @@ function faceOf(
       return {
         title: text(keyOf('path', id)),
         detail: text(keyOf('path', id, 'how'), { from: amount('from') }),
-        icon: id === 'JOB' ? 'briefcase' : id === 'UNI' ? 'cap' : 'gear',
+        icon: PATH_ICONS[id] ?? 'fork',
       };
     case 'FIELD':
+      if (params.doctorate) {
+        return {
+          title: text('field.doctorate', { field: text(keyOf('field', id)) }),
+          detail: text('field.doctorate.how'),
+          icon: 'cap',
+        };
+      }
       return {
         title: text(keyOf('field', id)),
-        detail: text(keyOf('field', id, 'how')),
+        detail: text('field.pay', { how: text(keyOf('field', id, 'how')), ...payRange(id) }),
         icon: FIELD_ICONS[id] ?? 'cap',
       };
     case 'CAREER_OFFER': {
       if (id === 'keep') return { title: text('offer.keep'), icon: 'forward' };
-      const { bonus, field } = careerDef(content, id);
-      const how = { salary: amount('salary'), level: params.level ?? 1 };
+      const { bonus, field, firm, pay } = careerDef(content, id);
+      const how = {
+        salary: amount('salary'),
+        top: money(Math.max(...pay)),
+        rank: rankName(text, id, Number(params.level ?? 1)),
+      };
+      const offer = firm
+        ? text('offer.firm', { ...how, risk: text(keyOf('risk', firm.risk)) })
+        : text('offer.how', { ...how, bonus: text(keyOf('bonus', bonus)) });
       return {
         title: text(keyOf('career', id)),
-        detail: `${text('offer.how', { ...how, bonus: text(keyOf('bonus', bonus)) })} ${text(keyOf('field', field, 'how'))}.`,
+        detail: field === 'DIRECT' ? offer : `${offer} ${text(keyOf('field', field, 'how'))}.`,
         icon: FIELD_ICONS[field] ?? 'briefcase',
       };
     }
@@ -291,9 +311,9 @@ function faceOf(
       return { title: text('bid.yes', { price: amount('price') }), icon: 'house' };
     case 'CAREER_TILE': {
       const how = {
-        promote: () => text('career.promote.how', { roll: params.roll ?? '' }),
-        change: () => text('career.change.how', { level: params.level ?? 1 }),
-        business: () => text('career.business.how'),
+        promote: () => text('career.promote.how', params),
+        change: () => text('career.change.how'),
+        firm: () => text('career.firm.how'),
       };
       const detail = how[id as keyof typeof how]?.();
       return {
@@ -371,18 +391,40 @@ function iconFor(effect: Effect | undefined): IconName {
 }
 
 const FIELD_ICONS: Readonly<Record<string, IconName>> = {
+  DIRECT: 'briefcase',
+  CRAFT: 'house',
+  GASTRO: 'balloons',
+  RESCUE: 'flag',
   MED: 'heart',
   TECH: 'gear',
+  ENG: 'sun',
   ECON: 'coin',
+  LAW: 'handshake',
   ART: 'star',
   SCI: 'leaf',
+  EDU: 'book',
 };
+
+const PATH_ICONS: Readonly<Record<string, IconName>> = {
+  JOB: 'briefcase',
+  COURSE: 'gear',
+  UNI: 'cap',
+  FIRM: 'coin',
+};
+
+/** Nejnižší a nejvyšší plat, na který se dá v oboru dostat. */
+function payRange(field: string): { low: string; high: string } {
+  const pays = content.careers.flatMap((career) =>
+    career.field === field && !career.firm ? career.pay : [],
+  );
+  return { low: money(Math.min(...pays)), high: money(Math.max(...pays)) };
+}
 
 const CAREER_ICONS: Readonly<Record<string, IconName>> = {
   promote: 'trend',
   change: 'briefcase',
   course: 'book',
-  business: 'coin',
+  firm: 'coin',
 };
 
 export function modeFace(text: Text, mode: string): Face {

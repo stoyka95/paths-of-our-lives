@@ -23,11 +23,12 @@ Tento dokument je jediný zdroj pravdy pro herní logiku. Vychází z `paths_of_
 
 | Cesta                 |               Školné | Trasa      | Co hráč získá                                                              |
 | :-------------------- | -------------------: | :--------- | :------------------------------------------------------------------------- |
-| Práce `JOB` (výchozí) |                    0 | 10 políček | ihned profese z oboru `DIRECT` (výběr ze 2) na úrovni 1, +1 žeton, +2 L, +2 O    |
-| Odborný kurz `COURSE` |                  40K | 10 políček | na konci +4 K a profese z oboru `COURSE` (výběr ze 2) na úrovni 2          |
+| Práce `JOB` (výchozí) | 0 | 10 políček | ihned profese z oboru `DIRECT` (výběr ze 2) na úrovni 1, +1 žeton, +3 L, +3 O |
+| Odborný kurz `COURSE` | podle oboru (kap. 9) | 10 políček | na konci +4 K a profese ze zvoleného oboru (výběr ze 2) na úrovni 2 |
 | Univerzita `UNI`      | podle oboru (kap. 9) | 14 políček | na konci +5 K, titul a profese ze zvoleného oboru (výběr ze 2) na úrovni 1 |
+| Podnikání `FIRM`      | založení firmy (kap. 10) | 10 políček (úsek `JOB`) | ihned vlastní firma z oboru `DIRECT` na úrovni 1, +1 žeton, +5 K |
 
-Školné, na které nestačí hotovost, se pokryje půjčkami podle kapitoly 7.
+Školné i založení první firmy, na které nestačí hotovost, se pokryjí půjčkami podle kapitoly 7.
 
 4. Pořadí hráčů je pořadí míst v lobby. V párty režimu se pořadí vyhodnocování každé kolo posune o jednoho hráče: začíná místo `(round - 1) mod n`.
 
@@ -169,7 +170,7 @@ V `PREP` může hráč před hodem udělat cokoli z tohoto, v libovolném pořad
 
 ### Výplata (každý průjezd nebo zastavení na `PAYDAY`)
 
-`plat = základ + krok * (úroveň - 1)`. Student bez profese dostává stipendium 20K a na jeho výplatu se tempo práce nevztahuje.
+`plat` je číslo z tabulky v kapitole 10 podle úrovně. Podnikatel místo něj bere tržby podle toho, jaký byl rok (kap. 10). Student bez profese dostává stipendium 20K a na jeho výplatu se tempo práce nevztahuje.
 
 Pořadí výpočtu:
 
@@ -177,17 +178,27 @@ Pořadí výpočtu:
 2. Flexibilní tempo: `plat = pct(plat, 80)`, u oboru `TECH` `pct(plat, 90)`, a odměna podle volby hráče: buď +1 O, nebo +1 žeton za každou třetí výplatu ve flexibilním tempu.
 3. Trend Inflační vlna: `plat = pct(plat, 120)`.
 4. Přičíst plat. Odečíst 5K za každé dítě.
-5. Bonus oboru (kap. 9), bonus profese (kap. 10), firma +15K, koníček (kap. 11).
+5. Bonus oboru (kap. 9), bonus profese (kap. 10), koníček (kap. 11).
+6. Praxe na současné pozici `practice += 1`.
 
 ### Povýšení
 
-Nastává při přímém zastavení na `PAYDAY`, při úspěšné žádosti na políčku `CAREER` nebo z karty. Nejvyšší úroveň je 6.
+Pohovor o povýšení se koná při přímém zastavení na `PAYDAY` a na políčku `CAREER`, když si o něj hráč řekne. Točí se kolem a šance závisí na tom, co má hráč za sebou:
 
-- Je-li úroveň menší než 6: úroveň +1, +2 K a jednorázový bonus 50K v plném nasazení, 10K ve flexibilním tempu. Perk Workoholik bonus násobí `pct(bonus, 150)`.
-- Je-li úroveň 6: pouze +20K.
-- Student bez profese místo povýšení dostane +20K.
+`šance = základ + 10 * min(4, praxe) + 10 * min(3, floor(K / 12)) + diplom`, nejméně 10 % a nejvýš 90 %. Uspěje `spin() > 10 - šance / 10`.
 
-Pořadí na políčku: nejdřív výplata podle staré úrovně, potom povýšení.
+| Na úroveň | 2 | 3 | 4 | 5 | 6 |
+| :-------- | --: | --: | --: | --: | --: |
+| Základ v % | 60 | 40 | 10 | -30 | -50 |
+
+- **Praxe** je počet výplat na současné pozici. Každý neúspěšný pohovor tedy příště zvýší šanci, protože praxe běží dál.
+- **Diplom** v oboru současné profese přidá 10, doktorát 20 (místo 10). Kdo šel rovnou do práce, diplom ve svém oboru mít nemůže.
+- Úspěch: úroveň +1, praxe od nuly, +2 K a jednorázový bonus 50K v plném nasazení, 10K ve flexibilním tempu. Perk Workoholik bonus násobí `pct(bonus, 150)`.
+- Neúspěch: +1 K.
+- Na úrovni 6 už se pohovor nekoná a hráč dostane +20K. Student bez profese také.
+- Firma roste stejně, jen se místo pohovoru rozhoduje, jestli se rozšíří.
+
+Pořadí na políčku: nejdřív výplata podle staré úrovně, potom pohovor.
 
 ### Tempo práce
 
@@ -206,7 +217,7 @@ Počet nových půjček je tedy `ceil(schodek / 50)`.
 
 - **Povinné platby** (výdaje, děti, dary, loterie, karta bez levnější volby, školné) půjčky vytvářejí bez limitu. Bankrot neexistuje.
 - **Nákup nemovitosti** na půjčku je povolen, pokud hráč po nákupu nebude mít víc než 6 půjček.
-- **Renovace, firma, odborný kurz na políčku `CAREER` a příspěvek na projekt přijatý z pozvánky** se na půjčku pořídit nedají.
+- **Renovace, firma založená během hry, odborný kurz na políčku `CAREER` a příspěvek na projekt přijatý z pozvánky** se na půjčku pořídit nedají.
 - **Splátka** jedné půjčky stojí 60K, kdykoli v `PREP`, libovolný počet. Hráč v důchodu může splácet také.
 - **Náročnější ekonomika:** splátka stojí `60 + 10 * floor((round - takenAtRound) / 5)`. Úrok přestává růst odchodem do důchodu.
 - V závěru se odečte splátka všech zbývajících půjček. Čisté jmění může být záporné.
@@ -240,16 +251,16 @@ Hráč může v jednom zastavení provést v libovolném pořadí každou z těc
 
 ### 8.4 Kariéra a rekvalifikace
 
-Hráč s profesí dostane +1 K a vybere jednu možnost:
+Hráč s profesí nebo firmou dostane +1 K a vybere jednu možnost:
 
-| Volba                        | Podmínka                                             | Efekt                                                                                                                      |
-| :--------------------------- | :--------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------- |
-| Požádat o povýšení (výchozí) | úroveň menší než 6                                   | `spin()`: 6 a víc povýšení, jinak +1 K                                                                                     |
-| Změnit profesi               | existuje jiná nabídka                                | 2 karty z oboru `DIRECT` a z vystudovaných oborů, nová úroveň `max(1, úroveň - 1)`; hráč může obě odmítnout a dostane +1 K |
-| Odborný kurz                 | 20K v hotovosti                                      | -20K, +3 K                                                                                                                 |
-| Založit firmu                | profese z oboru `COURSE`, bez firmy, 60K v hotovosti | -60K, každá další výplata +15K; firma přežije změnu profese                                                                |
+| Volba | Podmínka | Efekt |
+| :--- | :--- | :--- |
+| Požádat o povýšení (výchozí) | úroveň menší než 6 | pohovor podle kapitoly 6; hráč předem vidí svou šanci |
+| Změnit profesi | existuje jiná nabídka | 2 profese z oboru `DIRECT`, z vystudovaných oborů a z oboru současné profese. Ve svém oboru hráč úroveň neztratí, jinde začíná o jednu níž (nejméně 1). Praxe začíná od nuly. Hráč může obě odmítnout a dostane +1 K |
+| Začít podnikat | nemá firmu a má hotovost aspoň 80K | nabídne firmy z vystudovaných oborů a z oboru současné profese, doplní je do 3 firmami z oboru `DIRECT`; dražší, než na co má, jsou zamčené. Firma začíná na úrovni `max(1, úroveň - 1)`. Hráč si to může rozmyslet a dostane +1 K |
+| Odborný kurz | 20K v hotovosti | -20K, +3 K |
 
-Na úrovni 6 je výchozí Odborný kurz, bez peněz +1 K. Student bez profese dostane +3 K a nevybírá.
+Podnikatel se stejnou cestou vrací do zaměstnání: volba Změnit profesi mu firmu zavře. Na úrovni 6 je výchozí Odborný kurz, bez peněz +1 K. Student bez profese dostane +3 K a nevybírá.
 
 ### 8.5 Porodnice a útulek
 
@@ -290,13 +301,15 @@ Lízne se karta výdaje (kap. 14). `částka = pevná + pct(plat, % platu) + za 
 
 | Zastávka                       | Volby                                                                                                         |
 | :----------------------------- | :------------------------------------------------------------------------------------------------------------ |
-| Promoce po `COURSE`            | +4 K, obor `COURSE`, výběr ze 2 profesí, úroveň 2                                                             |
-| Promoce po `UNI`               | +5 K, titul, výběr ze 2 profesí oboru, úroveň 1                                                               |
-| Promoce po `STUDY`             | +6 K, titul nového oboru, výběr ze 2 profesí s úrovní `max(1, úroveň - 1)`, nebo ponechat dosavadní (výchozí) |
+| Promoce po `COURSE`            | +4 K, vyučení ve zvoleném oboru, výběr ze 2 profesí, úroveň 2 |
+| Promoce po `UNI`               | +5 K, titul, výběr ze 2 profesí oboru, úroveň 1 |
+| Promoce po `STUDY`, nový obor  | +6 K, titul nového oboru, výběr ze 2 profesí s úrovní `max(1, úroveň - 1)`, nebo ponechat dosavadní (výchozí) |
+| Promoce po `STUDY`, doktorát   | +9 K, doktorát; profese se nemění |
 | Svatba: ano                    | -40K, partner v autě, +5 L, dar od každého soupeře 10K v komorním a 4K v párty režimu                         |
 | Svatba: ne (výchozí)           | +40K, +2 K, +1 žeton                                                                                          |
 | Okruh                          | `FAMILY` (Rodinné předměstí), nebo `URBAN` (Městský okruh). Výchozí: `URBAN`                                  |
-| Vzdělávání: studovat           | školné 140K (i na půjčku), volba univerzitního oboru, který hráč ještě nemá, pokračuje na `STUDY`             |
+| Vzdělávání: studovat           | školné 180K (i na půjčku), volba univerzitního oboru, který hráč ještě nemá, nebo doktorátu ve vystudovaném oboru; pokračuje na `STUDY` |
+| Vzdělávání: podnikat           | jen zaměstnanec s hotovostí aspoň 80K; +2 K, nabídka firem jako v kapitole 8.4, pokračuje na `WORK` |
 | Vzdělávání: pracovat (výchozí) | +80K, +2 K, pokračuje na `WORK`                                                                               |
 | Druhá cesta                    | `LAKE` (Jezerní kraj), nebo `WIND` (Větrná farma). Výchozí: `WIND`                                            |
 | Oslava: velká rodinná          | -20K, +4 L a +1 L za každé dítě                                                                               |
@@ -304,7 +317,7 @@ Lízne se karta výdaje (kap. 14). `částka = pevná + pct(plat, % platu) + za 
 | Oslava: ušetřit (výchozí)      | +70K                                                                                                          |
 | Důchod                         | kapitola 13                                                                                                   |
 
-Dary soupeřů jsou povinné platby. Během úseku `STUDY` hráč dál pobírá plat své profese.
+Dary soupeřů jsou povinné platby. Během úseku `STUDY` hráč dál pobírá plat své profese nebo tržby firmy.
 
 ### 8.9 Setkání na políčku
 
@@ -329,96 +342,184 @@ Přijatá výzva přidá vyzyvateli bod stylu Dobrodružství. Žetony osudu se 
 
 ## 9. Studijní obory
 
-| Obor                         | Id       | Školné | Trvalý bonus, dokud hráč pracuje v oboru                                           |
-| :--------------------------- | :------- | -----: | :--------------------------------------------------------------------------------- |
-| Medicína a zdravotnictví     | `MED`    |   300K | +1 L a +1 K při každé výplatě, kde je `paydays` dělitelné 3                        |
-| Technologie a inženýrství    | `TECH`   |   100K | flexibilní tempo 90 % platu místo 80 %; +30K na začátku Technologického skoku      |
-| Ekonomie, právo a management | `ECON`   |    80K | prodej nemovitostí bance za 110 %                                                  |
-| Umění, design a média        | `ART`    |   190K | při výplatě `spin()`: 9 a 10 znamená +50K a +1 L; povýšení +1 O                    |
-| Věda, příroda a vzdělávání   | `SCI`    |   170K | +1 K při každé výplatě, kde `paydays` není dělitelné 3; solární panely za polovinu |
-| Odborné kurzy a řemesla      | `COURSE` |    40K | může si založit firmu (kap. 8.4)                                                   |
-| Přímá praxe                  | `DIRECT` |      0 | žádný; náskok dává plat od prvního kola                                             |
+Tři obory se učí v odborném kurzu, osm na univerzitě. Kdo jde rovnou do práce, má obor `DIRECT`.
 
-Pozdní studium stojí vždy 140K. Bonus oboru závisí na oboru **aktuální profese**, ne na počtu titulů.
+| Obor | Id | Škola | Školné | Trvalý bonus, dokud hráč pracuje v oboru |
+| :--- | :--- | :--- | --: | :--- |
+| Přímá praxe | `DIRECT` | bez školy | 0 | žádný; náskok dává plat od prvního kola |
+| Řemesla a stavba | `CRAFT` | kurz | 40K | melouchy +20K při každé sudé výplatě; vylepšení domu stojí polovinu |
+| Gastronomie a služby | `GASTRO` | kurz | 40K | spropitné +15K při každé sudé výplatě |
+| Záchrana a doprava | `RESCUE` | kurz | 40K | +1 L při každé výplatě, kde je `paydays` dělitelné 3 |
+| Medicína | `MED` | univerzita | 420K | +1 L a +1 K při každé výplatě, kde je `paydays` dělitelné 3 |
+| Informatika | `TECH` | univerzita | 220K | flexibilní tempo 90 % platu místo 80 %; +30K na začátku Technologického skoku |
+| Technika a strojírenství | `ENG` | univerzita | 260K | solární panely za polovinu; +1 K při každé výplatě, kde je `paydays` dělitelné 3 |
+| Ekonomie a management | `ECON` | univerzita | 150K | prodej nemovitostí bance za 110 % |
+| Právo | `LAW` | univerzita | 300K | +1 žeton při každé výplatě, kde je `paydays` dělitelné 3 |
+| Umění, design a média | `ART` | univerzita | 200K | při výplatě `spin()`: 9 a 10 znamená +50K a +1 L; povýšení +1 O |
+| Přírodní vědy | `SCI` | univerzita | 230K | +1 K při každé výplatě, kde `paydays` není dělitelné 3 |
+| Pedagogika a psychologie | `EDU` | univerzita | 130K | +1 O při každé sudé výplatě |
 
-## 10. Profese
+Pozdní studium stojí vždy 140K. Vybírá se z univerzitních oborů, které hráč ještě nemá. Obor, který už vystudoval, může prohloubit **doktorátem**. Bonus oboru závisí na oboru **aktuální profese nebo firmy**, ne na počtu titulů.
 
-Všechny profese mají 6 úrovní. Sloupce L1 až L6 jsou plat v K.
+## 10. Profese a firmy
+
+Každá profese má 6 pozic (úrovní). Sloupce L1 až L6 jsou plat v K. Na L1 a L2 se začíná, L3 a L4 zvládne většina, L5 a L6 jsou vysoké pozice, na které se nedostane každý (kap. 6).
+
+### Odkud jsou platy
+
+Pořadí oborů i to, jak v nich plat roste, vychází z evropských údajů. Rozdíly jsou zmenšené asi na polovinu, aby lékař nevyhrál jen tím, že je lékař; zbytek vyrovnává školné a delší cesta školou.
+
+| Skupina povolání (Eurostat 2022, průměr EU, hrubá roční mzda v tisících PPS) | do 30 let | 30 až 49 | nad 50 | V hře |
+| :--- | --: | --: | --: | :--- |
+| Služby a prodej | 26 | 28 | 30 | `DIRECT`, `GASTRO`: nízký začátek, výš se dostane až vedoucí |
+| Řemesla | 27 | 32 | 33 | `CRAFT` |
+| Technici a odborní pracovníci | 32 | 44 | 50 | `RESCUE` |
+| Specialisté s vysokou školou | 36 | 51 | 59 | `EDU`, `SCI`, `ART` a nižší pozice ostatních oborů |
+| Řídící pracovníci | 39 | 67 | 90 | L5 a L6 ve všech oborech |
+
+- Německo, mediány podle praxe (StepStone 2026): medicína 73 až 133 tisíc eur, inženýři 59 až 93, informatika 53 až 83, finance 49 až 69, média 48 až 73, sociální profese 46 až 63.
+- Učitelé (Eurydice 2024/2025): nástup do 17 tisíc eur na Slovensku a v Řecku, 55 až 62 v Lucembursku; na konci kariéry do 22, respektive 97 až 109 tisíc.
+- Firmy (Eurostat 2020): pěti let se v EU dožije 46 % nových firem; gastronomie 42 %, maloobchod 41 %, stavebnictví 46 %, doprava 49 %, informatika 50 %, reality 56 %, právo a účetnictví 62 %. Podle toho mají firmy riziko.
+
+### Zaměstnání
 
 **Přímá praxe (`DIRECT`)**
 
-| Id             | Profese                    |  L1 |  L2 |  L3 |  L4 |  L5 |  L6 | Bonus          |
-| :------------- | :------------------------- | --: | --: | --: | --: | --: | --: | :------------- |
-| `barista`      | Barista / Manažer kavárny  |  30 |  40 |  50 |  60 |  70 |  80 | `PAYDAY_REST`     |
-| `sales`        | Obchodní zástupce          |  35 |  45 |  55 |  65 |  75 |  85 | `NONE`         |
-| `courier`      | Kurýr / Logistik           |  30 |  40 |  50 |  60 |  70 |  80 | `TOKEN_3`      |
-| `reception`    | Recepční v hotelu          |  30 |  40 |  50 |  60 |  70 |  80 | `EXPENSE_HALF` |
-| `trainer`      | Osobní trenér              |  30 |  40 |  50 |  60 |  70 |  80 | `PAYDAY_REST`     |
-| `influencer`   | Influencer / Tvůrce obsahu |  25 |  35 |  45 |  55 |  65 |  75 | `VOLATILE`     |
-| `realtor`      | Realitní makléř            |  30 |  40 |  50 |  60 |  70 |  80 | `HOUSE_10`     |
-| `photographer` | Fotograf na volné noze     |  30 |  40 |  50 |  60 |  70 |  80 | `PROMO_LOVE`      |
+| Id | Profese | L1 | L2 | L3 | L4 | L5 | L6 | Bonus |
+| :--- | :--- | --: | --: | --: | --: | --: | --: | :--- |
+| `barista` | Barista | 30 | 35 | 45 | 50 | 65 | 80 | `PAYDAY_REST` |
+| `shop` | Prodavač | 30 | 35 | 45 | 55 | 65 | 80 | `EXPENSE_HALF` |
+| `sales` | Obchodní zástupce | 35 | 40 | 55 | 65 | 80 | 100 | `NONE` |
+| `courier` | Kurýr | 30 | 35 | 50 | 55 | 65 | 80 | `TOKEN_3` |
+| `trucker` | Řidič kamionu | 40 | 45 | 55 | 60 | 65 | 75 | `NONE` |
+| `reception` | Recepční v hotelu | 30 | 35 | 45 | 55 | 65 | 85 | `EXPENSE_HALF` |
+| `guide` | Průvodce | 30 | 35 | 45 | 50 | 60 | 75 | `PROMO_LOVE` |
+| `trainer` | Osobní trenér | 30 | 35 | 50 | 55 | 65 | 80 | `PAYDAY_REST` |
+| `gardener` | Zahradník | 30 | 35 | 45 | 55 | 65 | 75 | `PAYDAY_REST` |
+| `influencer` | Tvůrce obsahu | 20 | 25 | 40 | 55 | 85 | 125 | `VOLATILE` |
+| `realtor` | Realitní makléř | 30 | 40 | 55 | 65 | 80 | 100 | `HOUSE_10` |
+| `photographer` | Fotograf | 30 | 35 | 50 | 60 | 70 | 85 | `PROMO_LOVE` |
 
-**Odborné kurzy a řemesla (`COURSE`)**
+**Řemesla a stavba (`CRAFT`)**
 
-| Id            | Profese                                     |  L1 |  L2 |  L3 |  L4 |  L5 |  L6 | Bonus          |
-| :------------ | :------------------------------------------ | --: | --: | --: | --: | --: | --: | :------------- |
-| `chef`        | Šéfkuchař                                   |  40 |  50 |  60 |  70 |  80 |  90 | `PROMO_LOVE`      |
-| `electrician` | Elektrikář / Technik chytrých domů          |  40 |  50 |  60 |  70 |  80 |  90 | `NONE`         |
-| `mechanic`    | Automechanik / Specialista na elektromobily |  40 |  50 |  60 |  70 |  80 |  90 | `EXPENSE_HALF` |
-| `nurse`       | Zdravotní sestra / Záchranář                |  35 |  45 |  55 |  65 |  75 |  85 | `PAYDAY_REST`     |
-| `carpenter`   | Truhlář / Designér nábytku                  |  40 |  50 |  60 |  70 |  80 |  90 | `HOUSE_10`     |
-| `hairdresser` | Kadeřník / Majitel salonu                   |  35 |  45 |  55 |  65 |  75 |  85 | `PAYDAY_REST`     |
-| `drone`       | Pilot dronů                                 |  40 |  50 |  60 |  70 |  80 |  90 | `PAYDAY_K`     |
+| Id | Profese | L1 | L2 | L3 | L4 | L5 | L6 | Bonus |
+| :--- | :--- | --: | --: | --: | --: | --: | --: | :--- |
+| `electrician` | Elektrikář | 40 | 45 | 60 | 65 | 80 | 95 | `NONE` |
+| `plumber` | Instalatér | 40 | 45 | 55 | 65 | 80 | 95 | `EXPENSE_HALF` |
+| `mechanic` | Automechanik | 35 | 40 | 55 | 65 | 75 | 90 | `EXPENSE_HALF` |
+| `carpenter` | Truhlář | 35 | 40 | 55 | 65 | 75 | 90 | `HOUSE_10` |
+| `mason` | Zedník | 35 | 45 | 55 | 65 | 80 | 95 | `HOUSE_10` |
+| `welder` | Svářeč | 45 | 50 | 60 | 65 | 75 | 85 | `NONE` |
 
-**Medicína a zdravotnictví (`MED`)**
+**Gastronomie a služby (`GASTRO`)**
 
-| Id             | Profese       |  L1 |  L2 |  L3 |  L4 |  L5 |  L6 | Bonus          |
-| :------------- | :------------ | --: | --: | --: | --: | --: | --: | :------------- |
-| `surgeon`      | Chirurg       |  50 |  60 |  70 |  80 |  90 | 100 | `NONE`         |
-| `vet`          | Veterinář     |  45 |  55 |  65 |  75 |  85 |  95 | `PROMO_LOVE`      |
-| `psychologist` | Psycholog     |  40 |  50 |  60 |  70 |  80 |  90 | `PAYDAY_REST`     |
-| `pharmacist`   | Farmaceut     |  45 |  55 |  65 |  75 |  85 |  95 | `EXPENSE_HALF` |
-| `physio`       | Fyzioterapeut |  40 |  50 |  60 |  70 |  80 |  90 | `PAYDAY_REST`     |
+| Id | Profese | L1 | L2 | L3 | L4 | L5 | L6 | Bonus |
+| :--- | :--- | --: | --: | --: | --: | --: | --: | :--- |
+| `chef` | Kuchař | 35 | 40 | 55 | 65 | 80 | 100 | `PROMO_LOVE` |
+| `confectioner` | Cukrář | 30 | 35 | 50 | 60 | 70 | 85 | `PAYDAY_REST` |
+| `sommelier` | Sommelier | 35 | 40 | 50 | 60 | 70 | 85 | `PAYDAY_K` |
+| `hairdresser` | Kadeřník | 30 | 35 | 50 | 60 | 70 | 85 | `PAYDAY_REST` |
+| `stylist` | Vizážista | 30 | 35 | 50 | 60 | 75 | 90 | `PROMO_LOVE` |
+| `eventer` | Organizátor akcí | 35 | 40 | 55 | 65 | 80 | 100 | `TOKEN_3` |
 
-**Technologie a inženýrství (`TECH`)**
+**Záchrana a doprava (`RESCUE`)**
 
-| Id         | Profese                  |  L1 |  L2 |  L3 |  L4 |  L5 |  L6 | Bonus          |
-| :--------- | :----------------------- | --: | --: | --: | --: | --: | --: | :------------- |
-| `swarch`   | Softwarový architekt     |  55 |  65 |  75 |  85 |  95 | 105 | `NONE`         |
-| `aidev`    | Vývojář AI               |  50 |  60 |  70 |  80 |  90 | 100 | `PROMO_K`      |
-| `security` | Kyberbezpečnostní expert |  50 |  60 |  70 |  80 |  90 | 100 | `EXPENSE_HALF` |
-| `civil`    | Stavební inženýr         |  50 |  60 |  70 |  80 |  90 | 100 | `HOUSE_10`     |
-| `aero`     | Letecký konstruktér      |  45 |  55 |  65 |  75 |  85 |  95 | `PAYDAY_K`     |
+| Id | Profese | L1 | L2 | L3 | L4 | L5 | L6 | Bonus |
+| :--- | :--- | --: | --: | --: | --: | --: | --: | :--- |
+| `paramedic` | Záchranář | 40 | 45 | 60 | 65 | 75 | 85 | `PROMO_LOVE` |
+| `firefighter` | Hasič | 40 | 45 | 55 | 65 | 75 | 90 | `PAYDAY_REST` |
+| `police` | Policista | 40 | 45 | 60 | 70 | 80 | 95 | `EXPENSE_HALF` |
+| `traindriver` | Strojvedoucí | 45 | 50 | 60 | 65 | 70 | 80 | `TOKEN_3` |
+| `drone` | Pilot dronů | 40 | 45 | 60 | 70 | 80 | 95 | `PAYDAY_K` |
+| `cabin` | Palubní průvodčí | 35 | 40 | 50 | 60 | 70 | 85 | `PAYDAY_REST` |
 
-**Ekonomie, právo a management (`ECON`)**
+**Medicína (`MED`)**
 
-| Id        | Profese             |  L1 |  L2 |  L3 |  L4 |  L5 |  L6 | Bonus          |
-| :-------- | :------------------ | --: | --: | --: | --: | --: | --: | :------------- |
-| `lawyer`  | Advokát             |  50 |  65 |  80 |  95 | 110 | 125 | `NONE`         |
-| `analyst` | Finanční analytik   |  55 |  65 |  75 |  85 |  95 | 105 | `EXPENSE_HALF` |
-| `crisis`  | Krizový manažer     |  50 |  60 |  70 |  80 |  90 | 100 | `TOKEN_3`      |
-| `founder` | Zakladatel startupu |  35 |  50 |  65 |  80 |  95 | 110 | `VOLATILE`     |
-| `judge`   | Soudce              |  50 |  60 |  70 |  80 |  90 | 100 | `PROMO_K`      |
+| Id | Profese | L1 | L2 | L3 | L4 | L5 | L6 | Bonus |
+| :--- | :--- | --: | --: | --: | --: | --: | --: | :--- |
+| `surgeon` | Chirurg | 55 | 70 | 85 | 105 | 125 | 150 | `NONE` |
+| `stomatologist` | Zubař | 60 | 75 | 90 | 105 | 120 | 140 | `NONE` |
+| `doctor` | Praktický lékař | 55 | 65 | 80 | 95 | 110 | 125 | `PROMO_LOVE` |
+| `vet` | Veterinář | 45 | 55 | 65 | 80 | 95 | 110 | `PROMO_LOVE` |
+| `pharmacist` | Farmaceut | 50 | 60 | 65 | 75 | 90 | 105 | `EXPENSE_HALF` |
+| `physio` | Fyzioterapeut | 35 | 45 | 55 | 65 | 75 | 90 | `PAYDAY_REST` |
+
+**Informatika (`TECH`)**
+
+| Id | Profese | L1 | L2 | L3 | L4 | L5 | L6 | Bonus |
+| :--- | :--- | --: | --: | --: | --: | --: | --: | :--- |
+| `swarch` | Softwarový inženýr | 50 | 60 | 70 | 85 | 100 | 120 | `NONE` |
+| `aidev` | Vývojář AI | 50 | 65 | 75 | 90 | 105 | 125 | `PROMO_K` |
+| `security` | Expert na kyberbezpečnost | 50 | 60 | 70 | 80 | 95 | 115 | `EXPENSE_HALF` |
+| `data` | Datový analytik | 45 | 55 | 65 | 80 | 95 | 110 | `PAYDAY_K` |
+| `gamedev` | Vývojář her | 40 | 50 | 60 | 75 | 90 | 110 | `PAYDAY_REST` |
+| `admin` | Správce sítí | 45 | 50 | 60 | 70 | 80 | 95 | `TOKEN_3` |
+
+**Technika a strojírenství (`ENG`)**
+
+| Id | Profese | L1 | L2 | L3 | L4 | L5 | L6 | Bonus |
+| :--- | :--- | --: | --: | --: | --: | --: | --: | :--- |
+| `civil` | Stavební inženýr | 45 | 55 | 65 | 80 | 95 | 115 | `HOUSE_10` |
+| `aero` | Letecký konstruktér | 50 | 60 | 70 | 80 | 95 | 115 | `PAYDAY_K` |
+| `robotics` | Konstruktér robotů | 50 | 60 | 70 | 85 | 95 | 115 | `PROMO_K` |
+| `power` | Energetik | 50 | 60 | 70 | 80 | 95 | 110 | `EXPENSE_HALF` |
+| `cardesign` | Konstruktér aut | 50 | 60 | 70 | 80 | 95 | 115 | `NONE` |
+| `transit` | Dopravní inženýr | 45 | 55 | 65 | 75 | 90 | 105 | `TOKEN_3` |
+
+**Ekonomie a management (`ECON`)**
+
+| Id | Profese | L1 | L2 | L3 | L4 | L5 | L6 | Bonus |
+| :--- | :--- | --: | --: | --: | --: | --: | --: | :--- |
+| `analyst` | Finanční analytik | 45 | 55 | 70 | 85 | 105 | 130 | `EXPENSE_HALF` |
+| `taxadvisor` | Daňový poradce | 45 | 55 | 65 | 80 | 95 | 120 | `NONE` |
+| `banker` | Bankéř | 45 | 55 | 70 | 85 | 110 | 140 | `NONE` |
+| `marketer` | Marketér | 40 | 50 | 60 | 75 | 95 | 120 | `PROMO_LOVE` |
+| `crisis` | Krizový manažer | 50 | 60 | 75 | 90 | 110 | 135 | `TOKEN_3` |
+| `recruiter` | Personalista | 40 | 50 | 55 | 70 | 85 | 110 | `PAYDAY_REST` |
+
+**Právo (`LAW`)**
+
+| Id | Profese | L1 | L2 | L3 | L4 | L5 | L6 | Bonus |
+| :--- | :--- | --: | --: | --: | --: | --: | --: | :--- |
+| `lawyer` | Advokát | 45 | 60 | 75 | 95 | 115 | 140 | `NONE` |
+| `judge` | Soudce | 50 | 65 | 80 | 90 | 105 | 120 | `PROMO_K` |
+| `notary` | Notář | 45 | 55 | 75 | 95 | 110 | 130 | `EXPENSE_HALF` |
+| `diplomat` | Diplomat | 45 | 55 | 65 | 80 | 100 | 125 | `PROMO_LOVE` |
+| `prosecutor` | Státní zástupce | 50 | 60 | 70 | 85 | 100 | 115 | `PAYDAY_K` |
+| `eurocrat` | Úředník Evropské unie | 50 | 60 | 70 | 80 | 90 | 105 | `PAYDAY_REST` |
 
 **Umění, design a média (`ART`)**
 
-| Id           | Profese                |  L1 |  L2 |  L3 |  L4 |  L5 |  L6 | Bonus      |
-| :----------- | :--------------------- | --: | --: | --: | --: | --: | --: | :--------- |
-| `architect`  | Architekt              |  40 |  50 |  60 |  70 |  80 |  90 | `HOUSE_10` |
-| `gamedesign` | Herní designér         |  35 |  45 |  55 |  65 |  75 |  85 | `PAYDAY_REST` |
-| `director`   | Filmový režisér        |  30 |  40 |  50 |  60 |  70 |  80 | `VOLATILE` |
-| `journalist` | Investigativní novinář |  35 |  45 |  55 |  65 |  75 |  85 | `PAYDAY_K` |
-| `producer`   | Hudební producent      |  35 |  45 |  55 |  65 |  75 |  85 | `PROMO_LOVE`  |
+| Id | Profese | L1 | L2 | L3 | L4 | L5 | L6 | Bonus |
+| :--- | :--- | --: | --: | --: | --: | --: | --: | :--- |
+| `architect` | Architekt | 40 | 50 | 60 | 75 | 90 | 115 | `HOUSE_10` |
+| `designer` | Grafický designér | 35 | 45 | 55 | 65 | 75 | 90 | `PAYDAY_REST` |
+| `director` | Filmový režisér | 30 | 40 | 50 | 65 | 90 | 130 | `VOLATILE` |
+| `journalist` | Novinář | 40 | 45 | 55 | 65 | 75 | 90 | `PAYDAY_K` |
+| `producer` | Hudební producent | 35 | 45 | 55 | 65 | 85 | 110 | `PROMO_LOVE` |
+| `actor` | Herec | 25 | 35 | 45 | 60 | 85 | 130 | `VOLATILE` |
 
-**Věda, příroda a vzdělávání (`SCI`)**
+**Přírodní vědy (`SCI`)**
 
-| Id           | Profese                 |  L1 |  L2 |  L3 |  L4 |  L5 |  L6 | Bonus      |
-| :----------- | :---------------------- | --: | --: | --: | --: | --: | --: | :--------- |
-| `professor`  | Univerzitní profesor    |  35 |  45 |  55 |  65 |  75 |  85 | `PROMO_K`  |
-| `climate`    | Klimatolog              |  40 |  50 |  60 |  70 |  80 |  90 | `NONE`     |
-| `biotech`    | Biotechnolog            |  40 |  50 |  60 |  70 |  80 |  90 | `NONE`     |
-| `teacher`    | Učitel na střední škole |  35 |  45 |  55 |  65 |  75 |  85 | `PAYDAY_REST` |
-| `astronomer` | Astronom                |  35 |  45 |  55 |  65 |  75 |  85 | `PROMO_K`  |
+| Id | Profese | L1 | L2 | L3 | L4 | L5 | L6 | Bonus |
+| :--- | :--- | --: | --: | --: | --: | --: | --: | :--- |
+| `climate` | Klimatolog | 40 | 50 | 60 | 70 | 85 | 100 | `NONE` |
+| `biotech` | Biotechnolog | 45 | 55 | 65 | 75 | 90 | 110 | `NONE` |
+| `astronomer` | Astronom | 40 | 50 | 60 | 70 | 80 | 95 | `PROMO_K` |
+| `chemist` | Chemik | 45 | 55 | 65 | 75 | 85 | 105 | `EXPENSE_HALF` |
+| `archeologist` | Archeolog | 35 | 45 | 50 | 60 | 75 | 90 | `PAYDAY_REST` |
+| `marine` | Mořský biolog | 35 | 45 | 55 | 65 | 75 | 90 | `PROMO_LOVE` |
+
+**Pedagogika a psychologie (`EDU`)**
+
+| Id | Profese | L1 | L2 | L3 | L4 | L5 | L6 | Bonus |
+| :--- | :--- | --: | --: | --: | --: | --: | --: | :--- |
+| `teacher` | Učitel | 40 | 45 | 55 | 60 | 70 | 85 | `PROMO_LOVE` |
+| `professor` | Univerzitní pedagog | 40 | 50 | 60 | 70 | 85 | 105 | `PROMO_K` |
+| `psychologist` | Psycholog | 40 | 50 | 60 | 70 | 80 | 95 | `PAYDAY_REST` |
+| `speech` | Logoped | 35 | 45 | 50 | 60 | 70 | 85 | `PROMO_LOVE` |
+| `kindergarten` | Učitel v mateřské škole | 35 | 40 | 45 | 55 | 65 | 75 | `PAYDAY_REST` |
+| `librarian` | Knihovník | 35 | 40 | 50 | 55 | 65 | 80 | `PAYDAY_K` |
 
 | Bonus profese           | Efekt                                                    |
 | :---------------------- | :------------------------------------------------------- |
@@ -430,7 +531,40 @@ Všechny profese mají 6 úrovní. Sloupce L1 až L6 jsou plat v K.
 | `EXPENSE_HALF`          | poloviční výdaje na políčku `EXPENSE`                    |
 | `HOUSE_10`              | nemovitosti o 10 % levněji                               |
 
-**Dostupnost:** v komorním režimu je každá profese i dům jen jednou; obsazené se nenabízejí a při odchodu se vracejí. V párty režimu a v turbu jsou profese neomezené a dům může vlastnit víc hráčů, jeden hráč ale stejný typ jen jednou. Nabídka má vždy 2 různé karty, zbývá-li méně, nabídne se zbytek.
+**Dostupnost:** v komorním režimu je každá profese i dům jen jednou; obsazené se nenabízejí a při odchodu se vracejí. V párty režimu jsou profese neomezené a dům může vlastnit víc hráčů, jeden hráč ale stejný typ jen jednou. Nabídka má vždy 2 různé profese, zbývá-li méně, nabídne se zbytek. Stejnou firmu může mít i víc hráčů.
+
+**Názvy pozic** má každý obor vlastní, například v medicíně Stážista, Mladší odborník, Atestovaný odborník, Zástupce vedoucího, Vedoucí oddělení a Ředitel kliniky. Všechny jsou v textech pod klíčem `rank`.
+
+### Vlastní firma
+
+Firma se chová jako profese: má obor, úrovně a tržby místo platu, dědí i bonus oboru a plán u ní roste stejně jako povýšení. Podnikatel nemá zaměstnání, místo platu bere tržby podle toho, jaký byl rok.
+
+| Id | Firma | Obor | Založení | Riziko | L1 | L2 | L3 | L4 | L5 | L6 |
+| :--- | :--- | :--- | --: | :--- | --: | --: | --: | --: | --: | --: |
+| `eshop` | E-shop | `DIRECT` | 60K | `WILD` | 30 | 50 | 65 | 85 | 110 | 145 |
+| `foodtruck` | Pojízdné občerstvení | `DIRECT` | 60K | `WILD` | 35 | 50 | 65 | 80 | 105 | 140 |
+| `transport` | Dopravní firma | `DIRECT` | 80K | `NORMAL` | 40 | 55 | 70 | 85 | 105 | 135 |
+| `craftshop` | Řemeslná dílna | `CRAFT` | 80K | `NORMAL` | 50 | 60 | 75 | 90 | 115 | 140 |
+| `restaurant` | Restaurace | `GASTRO` | 90K | `WILD` | 45 | 60 | 75 | 95 | 130 | 170 |
+| `guard` | Bezpečnostní agentura | `RESCUE` | 80K | `NORMAL` | 45 | 55 | 70 | 85 | 110 | 135 |
+| `practice` | Soukromá ordinace | `MED` | 150K | `STEADY` | 65 | 80 | 100 | 120 | 145 | 170 |
+| `startup` | Technologický startup | `TECH` | 80K | `WILD` | 35 | 55 | 80 | 115 | 160 | 220 |
+| `builder` | Stavební firma | `ENG` | 120K | `NORMAL` | 55 | 70 | 85 | 105 | 130 | 160 |
+| `consulting` | Poradenská firma | `ECON` | 100K | `STEADY` | 55 | 70 | 85 | 105 | 125 | 150 |
+| `lawoffice` | Advokátní kancelář | `LAW` | 110K | `STEADY` | 60 | 75 | 95 | 115 | 135 | 160 |
+| `atelier` | Kreativní studio | `ART` | 80K | `NORMAL` | 45 | 55 | 70 | 90 | 115 | 150 |
+| `ecofarm` | Ekologická farma | `SCI` | 100K | `NORMAL` | 50 | 60 | 75 | 90 | 110 | 135 |
+| `langschool` | Jazyková škola | `EDU` | 80K | `NORMAL` | 45 | 60 | 70 | 85 | 105 | 130 |
+
+Při každé výplatě rozhodne `spin()`, jaký byl rok:
+
+| Riziko   | Krize (0 % a o úroveň níž) | Slabý rok    | Běžný rok (100 %) | Skvělý rok                  | Průměr |
+| :------- | :------------------------- | :----------- | :---------------- | :-------------------------- | -----: |
+| `STEADY` | nikdy                      | 1, 2: 60 %   | 3 až 8            | 9, 10: 140 %                |  100 % |
+| `NORMAL` | 1                          | 2, 3: 50 %   | 4 až 8            | 9, 10: 180 %                |   96 % |
+| `WILD`   | 1                          | 2 až 4: 40 % | 5 až 7            | 8, 9: 180 %; 10: 300 %      |  108 % |
+
+Na úrovni 1 už firma níž klesnout nemůže, jen ten rok nic nevydělá.
 
 ## 11. Koníčky, perky a trendy
 
@@ -475,11 +609,11 @@ První trend začne v kole 6, 7 nebo 8 (náhodně). Trvá 3 kola. Další začne
 | Id           | Sen                        | Podmínka na konci hry                                                                          | Body |
 | :----------- | :------------------------- | :--------------------------------------------------------------------------------------------- | ---: |
 | `magnate`    | Realitní srdce             | vlastní aspoň 3 zrenovované nemovitosti                                                        |   18 |
-| `threejobs`  | Tři životy v jednom        | měl během hry aspoň 3 různé profese                                                            |   18 |
+| `threejobs`  | Tři životy v jednom        | měl během hry aspoň 3 různé profese nebo firmy                                                            |   18 |
 | `bigfamily`  | Velká rodina, žádný diplom | má aspoň 3 děti a žádný vysokoškolský titul                                                    |   16 |
-| `twodegrees` | Dvojí diplom               | dokončil 2 různé obory (počítá se i odborný kurz)                                              |    8 |
+| `twodegrees` | Dvojí diplom               | dokončil 2 studia (počítá se i odborný kurz a doktorát)                                              |    8 |
 | `debtfree`   | Bez dluhů a s úsměvem      | `everLoan` je nepravda a má nejvyšší Štěstí (v párty režimu nejhůř druhé nejvyšší); shoda se uznává |   18 |
-| `top`        | Na vrcholu oboru           | na konci je na úrovni 6                                                                        |   10 |
+| `top`        | Na vrcholu oboru           | na konci je na úrovni 6                                                                        |   16 |
 | `flexlife`   | Život ve vlastním tempu    | dostal aspoň 16 výplat ve flexibilním tempu                                                    |    8 |
 | `zoo`        | Zvěřinec                   | má aspoň 3 mazlíčky                                                                            |   14 |
 | `networker`  | Společně to dáme           | dokončil aspoň 2 společné projekty                                                             |   10 |
@@ -626,37 +760,42 @@ Trendy se v závěru ignorují. Postup:
 
 ## 16. Vyvážení
 
-Čísla hlídá `pnpm balance`: 22 000 partií vyrovnaných botů, asi 100 sekund, stejné semínko dá stejný výsledek. Poslední měření na trase s ostrovem (23. 12. 2026):
+Čísla hlídá `pnpm balance`: asi 26 000 partií vyrovnaných botů, asi minuta, stejné semínko dá stejný výsledek. Poslední měření s obory, pohovory a firmami (23. 12. 2026):
 
 | Ukazatel                            | 2 hráči | 4 hráči | 8 hráčů |
 | :---------------------------------- | ------: | ------: | ------: |
-| Průměrný počet kol                  |    28,2 |    29,1 |    28,7 |
-| Průměr bodů Bohatství               |    74,2 |    73,5 |    74,7 |
-| Průměr bodů Štěstí                  |    43,9 |    47,8 |    47,9 |
-| Průměr bodů Znalostí                |    37,9 |    38,0 |    37,5 |
-| Průměrné skóre                      |   180,0 |   177,3 |   176,9 |
-| Náskok prvního před druhým          |    22,2 |    14,2 |    10,8 |
-| První dva dělí nejvýš 10 bodů (%)   |      29 |      47 |      60 |
-| Vítěz nevedl po 12. kole (%)        |      40 |      64 |      74 |
-| Hráči, kteří si někdy půjčili (%)   |      43 |      44 |      44 |
-| Výhry strategie „jen peníze" (%)    |      39 |      16 |       6 |
-| Výhry strategie „jen štěstí" (%)    |      54 |      35 |      22 |
-| Výhry strategie „jen znalosti" (%)  |      36 |      14 |       5 |
+| Průměrný počet kol                  |    28,0 |    29,0 |    28,5 |
+| Průměr bodů Bohatství               |    62,5 |    62,3 |    62,9 |
+| Průměr bodů Štěstí                  |    42,1 |    46,1 |    46,4 |
+| Průměr bodů Znalostí                |    40,6 |    40,3 |    39,9 |
+| Průměrné skóre                      |   168,7 |   166,0 |   165,4 |
+| Náskok prvního před druhým          |    25,7 |    16,9 |    12,7 |
+| První dva dělí nejvýš 10 bodů (%)   |      25 |      42 |      55 |
+| Vítěz nevedl po 12. kole (%)        |      37 |      59 |      69 |
+| Hráči, kteří si někdy půjčili (%)   |      58 |      58 |      58 |
+| Pozice, na které hráč skončí        |     4,7 |     4,7 |     4,7 |
+| Dostali se na 5. pozici (%)         |      70 |      70 |      68 |
+| Dostali se na vrchol, 6. pozici (%) |      22 |      23 |      21 |
+| Měli vlastní firmu (%)              |      44 |      44 |      44 |
+| Výhry strategie „jen peníze" (%)    |      34 |      14 |       4 |
+| Výhry strategie „jen štěstí" (%)    |      55 |      32 |      15 |
+| Výhry strategie „jen znalosti" (%)  |      34 |      13 |       5 |
 | Férový podíl výher (%)              |      50 |      25 |    12,5 |
 
 Dopady jednotlivých voleb v duelu, kde je 50 % ideál:
 
 | Volba              | Podíl výher                                        |
 | :----------------- | :------------------------------------------------- |
-| Start              | práce 49 %, kurz 47 %, univerzita 54 %             |
-| Obor na univerzitě | MED 50 %, TECH 46 %, ECON 48 %, ART 51 %, SCI 55 % |
-| Svatba             | ano 54 %, ne 46 %                                  |
-| Okruh              | předměstí 52 %, město 48 %                         |
-| Pozdní studium     | ano 51 %, ne 49 %                                  |
-| Druhá cesta        | jezero 49 %, větrná farma 51 %                     |
-| Oslava             | rodinná 53 %, kurzy 49 %, ušetřit 48 %             |
+| Start              | práce 45 %, kurz 51 %, univerzita 54 %, vlastní firma 51 % |
+| Obor kurzu         | CRAFT 40 %, GASTRO 55 %, RESCUE 55 % |
+| Obor na univerzitě | MED 48 %, TECH 47 %, ENG 55 %, ECON 44 %, LAW 56 %, ART 51 %, SCI 49 %, EDU 49 % |
+| Svatba             | ano 52 %, ne 48 %                                  |
+| Okruh              | předměstí 48 %, město 52 %                         |
+| Vzdělávání         | studium 55 %, práce 47 %, firma 48 %               |
+| Druhá cesta        | jezero 47 %, větrná farma 53 %                     |
+| Oslava             | rodinná 50 %, kurzy 52 %, ušetřit 48 %             |
 
-**Přijatelná pásma**, mimo která `pnpm balance` skončí chybou: v duelu každá startovní cesta 43 až 57 % výher, žádná strategie zaměřená na jeden pilíř nad 57 %, průměry pilířů se neliší víc než dvojnásobně, délka 22 až 33 kol. Napínavost: v duelu vítěz nevedl po 12. kole v 30 až 50 % partií, ve 4 hráčích v 50 až 75 %.
+**Přijatelná pásma**, mimo která `pnpm balance` skončí chybou: v duelu každá startovní cesta 43 až 57 % výher, každý obor a volba na zastávce Vzdělávání 40 až 60 %, žádná strategie zaměřená na jeden pilíř nad 57 %, průměry pilířů se neliší víc než dvojnásobně, délka 22 až 33 kol, na vrchol kariéry se dostane 15 až 40 % hráčů. Napínavost: v duelu vítěz nevedl po 12. kole v 30 až 50 % partií, ve 4 hráčích v 50 až 75 %.
 
 **Odhad délky** (nezměřený, předpokládá průměrný tah 25 s, v párty režimu 45 s na kolo): 2 hráči asi 24 minut, 3 hráči asi 36 minut, 4 hráči asi 49 minut, 5 až 8 hráčů asi 22 minut.
 
@@ -678,11 +817,15 @@ Dopady jednotlivých voleb v duelu, kde je 50 % ideál:
 | Souboj v aréně                          | výzva soupeři na hod kostkami o peníze   | hráči se mají víc potkávat; vyzvaný reaguje silou hodu, takže nejde jen o náhodu |
 | Štěstí tvoří Láska a Odpočinek, ceny na konci jsou v penězích | Bohatství a Vzdělání 150K, Láska a Odpočinek 100K | přání uživatele 23. 12. 2026; se čtyřmi stejnými cenami vyhrávala strategie „jen štěstí“ 60 % duelů, protože brala dvě |
 | Láska za rodinu se připíše hned         | dřív +1 za každého až v závěru           | čísla ve hře a ve výsledcích se nesmějí lišit |
+| Povýšení je pohovor se šancí, ne jistota | rozhoduje praxe, znalosti a diplom | přání uživatele 23. 12. 2026: od začátečníka po vysokou pozici, ale ne každému se to podaří; dřív se na úroveň 6 dostalo 99 % hráčů |
+| Platy podle evropských údajů            | pořadí oborů a růst zachované, rozdíly zmenšené | přání uživatele 23. 12. 2026; skutečný poměr 4 : 1 by z medicíny udělal jedinou rozumnou volbu |
+| Podnikání místo zaměstnání              | firma je profese s vlastním rizikem      | přání uživatele 23. 12. 2026: někdy lepší než zaměstnání, někdy ne; dřívější firma dávala +15K bez rizika |
+| Doktorát                                | druhé studium ve stejném oboru           | kdo je se svou profesí spokojený, má také důvod studovat |
 | Porodnice a útulek místo políčka Rodina | dvě políčka s vlastními stavbami na mapě | přání uživatele 23. 12. 2026: má být vidět, kde se rodí děti a berou mazlíčci |
 | Kdo rodinu nerozšíří, může pomoct       | 15K nebo žeton místo ničeho              | obě volby mají být rozumné; dítě ani mazlíčka hráč nedostane proti své vůli |
 | Křižovatka zahrnuje i spojení cest      | víc příležitostí pro Dobrodruha          | samotných zastávek je málo               |
 | Jediná, delší partie na větší mapě      | bez Turba a bez volby délky              | rozhodnutí uživatele 23. 12. 2026        |
-| Školné MED 300K, ART 190K, SCI 170K, TECH 100K, ECON 80K, pozdní studium 140K; třetí výplata v `JOB` | dorovnání pro trasu s ostrovem | bez něj vyhrávala medicína 61 % a univerzita jako celek 61 % duelů, přímá práce 44 % |
+| Školné 130K až 420K podle oboru, pozdní studium 180K; třetí výplata v `JOB` | dorovnání podle simulace | bez něj vyhrávala univerzita 71 % duelů a podnikání od začátku 31 % |
 | Ostrov za mostem, trasa 167 až 174 políček | dřív 135 až 142 | přání uživatele 23. 12. 2026: hod dvěma kostkami přeskočil příliš velký kus mapy |
 | Ostrov má jen čtyři výplaty, Jezerní kraj jednu | výplaty jsou řidší než jinde | každá další výplata zvedala Bohatství o 3 body a ostatní pilíře zaostávaly |
 | Svatba 40K, ušetřená oslava 70K | dřív 20K a 50K | obě volby mají mít v duelu 43 až 57 % výher |
@@ -696,13 +839,13 @@ Na začátku se veřejně vylosuje jeden cíl z každého pilíře. Kontrolují 
 | Id         | Cíl                   | Pilíř     | Podmínka                                 |
 | :--------- | :-------------------- | :-------- | :--------------------------------------- |
 | `homes`    | Dva domovy            | Bohatství | vlastní 2 nemovitosti                    |
-| `toplevel` | Špička oboru          | Bohatství | je na úrovni 6                           |
+| `toplevel` | Vysoká pozice         | Bohatství | je na úrovni 5                           |
 | `savings`  | Plná kasička          | Bohatství | má hotovost 500K a žádnou půjčku         |
 | `fullcar`  | Veselé auto           | Štěstí    | veze 3 spolucestující (i partnera)       |
 | `joy`      | Dobrá nálada          | Štěstí    | má 38 Štěstí (Láska a Odpočinek dohromady) |
 | `balance`  | Život není jen práce  | Štěstí    | má partnera a koníček                    |
 | `wisdom`   | Chytrá hlava          | Znalosti  | má 32 Znalostí                           |
-| `degrees`  | Dva obory             | Znalosti  | dokončil 2 obory (i odborný kurz)        |
-| `careers`  | Změna je život        | Znalosti  | měl během hry 2 různé profese            |
+| `degrees`  | Dva obory             | Znalosti  | dokončil 2 studia (i kurz a doktorát)    |
+| `careers`  | Změna je život        | Znalosti  | měl během hry 2 různé profese nebo firmy |
 
-V simulaci cíl splní 23 % (`careers`) až 99 % (`toplevel`) hráčů, kteří o něj hrají.
+V simulaci cíl splní 22 % (`degrees`) až 84 % (`wisdom`) hráčů, kteří o něj hrají.

@@ -3,48 +3,43 @@ import {
   boardFor,
   dreamProgress,
   type GameView,
-  isSimultaneous,
   type PlayerView,
+  promotionOdds,
 } from '@paths/engine';
 import type { ReactNode } from 'react';
-import { aheadOf, playersBefore } from '../../game/ahead.ts';
+import { useGame } from '../../client/gameStore.ts';
+import { describeActivity } from '../../game/activity.ts';
+import { aheadOf } from '../../game/ahead.ts';
+import { careerTitle } from '../../game/career.ts';
+import { turnOrder } from '../../game/turns.ts';
 import { useText } from '../../i18n/index.ts';
 import { Icon } from '../../ui/Icon.tsx';
 import type { IconName } from '../../ui/icons.ts';
 import { PlayerBadge } from '../../ui/PlayerBadge.tsx';
 import { Sign } from '../../ui/Sign.tsx';
-import { GoalList, PrizeList } from '../table/Goals.tsx';
 
-/** Mobil toho, kdo zrovna nehraje: kdo je na tahu a co čeká jeho samotného. */
+/** Mobil toho, kdo zrovna nehraje: co se právě děje a co čeká jeho samotného. */
 export function Watch({ view, player }: { view: GameView; player: PlayerView }) {
   const text = useText();
-  const active = isSimultaneous(view)
-    ? undefined
-    : view.players.find((candidate) => candidate.id === view.batch[0]);
-  const isOwnTurn = active?.id === player.id;
-  const before = playersBefore(view, player.id);
-  const turn = () => {
-    if (isOwnTurn || before === null) return text('hud.watch');
-    return before === 0 ? text('watch.next') : text('watch.before', { count: before });
-  };
+  const { beat, choice, isPlaying } = useGame();
+  const [active] = turnOrder(view);
+  const { title, detail, icon } = describeActivity(text, view, isPlaying ? beat : null, choice);
   const ahead = aheadOf(boardFor(content), player);
+  const odds = promotionOdds(content, player);
   return (
     <Sign
-      title={active ? text('hud.onTurn', { name: active.name }) : text('hud.waiting')}
-      body={turn()}
-      icon="map"
+      className="mb-auto"
+      title={title}
+      body={detail}
+      icon={icon}
       badge={
         active && <PlayerBadge color={active.color} seat={active.seat} className="size-[1.6em]" />
       }
     >
+      <h2 className="font-bold text-body">{text('watch.own')}</h2>
       <ul className="flex flex-col gap-2 empty:hidden">
         {ahead ? (
           <>
-            <Row
-              icon={ahead.stop.icon}
-              title={text('watch.stop', { stop: text(ahead.stop.name) })}
-              detail={text('watch.tiles', { count: ahead.tiles })}
-            />
             {ahead.payday !== null && (
               <Row
                 icon="coin"
@@ -52,18 +47,26 @@ export function Watch({ view, player }: { view: GameView; player: PlayerView }) 
                 detail={text('watch.tiles', { count: ahead.payday })}
               />
             )}
+            <Row
+              icon={ahead.stop.icon}
+              title={text('watch.stop', { stop: text(ahead.stop.name) })}
+              detail={text('watch.tiles', { count: ahead.tiles })}
+            />
           </>
         ) : (
           player.retirement && <Row icon="sunset" title={text('hud.retired')} />
+        )}
+        {player.career && (
+          <Row
+            icon="briefcase"
+            title={careerTitle(text, player.career)}
+            detail={odds ? text('life.odds', { chance: odds.chance }) : undefined}
+          />
         )}
         {player.dream?.chosen && (
           <DreamRow {...dreamProgress(content, view, player, player.dream.chosen)} />
         )}
       </ul>
-      <h2 className="font-semibold text-body">{text('goals.title')}</h2>
-      <GoalList view={view} player={player} />
-      <h2 className="font-semibold text-body">{text('prizes.title')}</h2>
-      <PrizeList view={view} />
     </Sign>
   );
 }
@@ -71,7 +74,7 @@ export function Watch({ view, player }: { view: GameView; player: PlayerView }) 
 interface RowProps {
   icon: IconName;
   title: string;
-  detail?: string;
+  detail?: string | undefined;
   children?: ReactNode;
 }
 

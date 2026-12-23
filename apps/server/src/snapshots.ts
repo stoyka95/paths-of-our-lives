@@ -53,7 +53,7 @@ function isSnapshot(value: unknown, code: string): value is RoomSnapshot {
       typeof game.seed === 'string' &&
       typeof game.seq === 'number' &&
       isObject(game.state) &&
-      game.state.schemaVersion === 4 &&
+      game.state.schemaVersion === 5 &&
       Array.isArray(game.state.players) &&
       Array.isArray(game.state.pending));
   return (

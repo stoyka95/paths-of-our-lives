@@ -6,11 +6,13 @@ import {
   loansTotal,
   marketPrice,
   type PlayerView,
+  promotionOdds,
   salaryOf,
 } from '@paths/engine';
 import { keyOf, type Text } from '../i18n/index.ts';
 import { money } from '../ui/format.ts';
 import type { IconName } from '../ui/icons.ts';
+import { rankName } from './career.ts';
 
 export interface LifeRow {
   id: string;
@@ -34,19 +36,26 @@ export function describeLife(text: Text, view: GameView, player: PlayerView): Li
   const { career, studying } = player;
   const careerLines: LifeRow['lines'] = [];
   if (career) {
-    const { bonus, field } = careerDef(content, career.careerId);
+    const { bonus, field, firm } = careerDef(content, career.careerId);
+    const odds = promotionOdds(content, player);
     careerLines.push({
       title: text(keyOf('career', career.careerId)),
-      detail: `${text('life.level', {
-        level: career.level,
-        salary: money(salaryOf(content, player)),
-      })}. ${text(keyOf('bonus', bonus))}. ${text(keyOf('field', field, 'how'))}.`,
+      detail: [
+        `${text('life.level', {
+          rank: rankName(text, career.careerId, career.level),
+          level: career.level,
+          pay: text(firm ? 'life.revenue' : 'life.pay'),
+          salary: money(salaryOf(content, player)),
+        })}.`,
+        ...(odds ? [`${text('life.odds', { chance: odds.chance })}.`] : []),
+        `${text(firm ? keyOf('risk', firm.risk) : keyOf('bonus', bonus))}.`,
+        ...(field === 'DIRECT' ? [] : [`${text(keyOf('field', field, 'how'))}.`]),
+      ].join(' '),
     });
   }
   if (studying) {
     careerLines.push({ title: text('hud.student', { field: text(keyOf('field', studying)) }) });
   }
-  if (player.hasBusiness) careerLines.push({ title: text('life.business') });
   if (player.number !== null) {
     careerLines.push({ title: text('assets.number', { number: player.number }) });
   }
@@ -62,7 +71,12 @@ export function describeLife(text: Text, view: GameView, player: PlayerView): Li
     {
       id: 'degrees',
       icon: 'cap',
-      lines: player.degrees.map((field) => ({ title: text(keyOf('field', field)) })),
+      lines: [
+        ...player.degrees.map((field) => ({ title: text(keyOf('field', field)) })),
+        ...player.doctorates.map((field) => ({
+          title: text('field.doctorate', { field: text(keyOf('field', field)) }),
+        })),
+      ],
     },
     {
       id: 'houses',

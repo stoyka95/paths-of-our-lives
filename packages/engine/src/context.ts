@@ -81,9 +81,15 @@ export function evaluationOrder(state: GameState): Player[] {
 }
 
 /** Kolo štěstí 1 až 10 pro zvláštní chvíle; pohyb má `rollDice`. */
-export function spin(ctx: Context, player: Player, purpose: WheelPurpose): number {
+export function spin(ctx: Context, player: Player, purpose: WheelPurpose, need?: number): number {
   const value = silentSpin(ctx, player);
-  ctx.events.push({ type: 'SPUN', playerId: player.id, value, purpose });
+  ctx.events.push({
+    type: 'SPUN',
+    playerId: player.id,
+    value,
+    purpose,
+    ...(need ? { need } : {}),
+  });
   return value;
 }
 

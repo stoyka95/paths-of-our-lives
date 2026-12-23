@@ -449,16 +449,15 @@ export function decide(ctx: Context, player: Player, decision: Decision, optionI
 function decideCareerOffer(
   ctx: Context,
   player: Player,
-  { data }: Decision,
+  { data, options }: Decision,
   optionId: string,
 ): void {
-  const reason = data.reason;
-  if (optionId === 'keep') {
-    if (reason === 'CHANGE') change(ctx, player, { knowledge: 1 }, 'career');
-    return;
-  }
-  setCareer(ctx, player, optionId, data.level ?? 1);
-  if (reason === 'CHANGE') onCareerChanged(ctx, player, reason);
+  const { reason } = data;
+  const chosen = options.find(({ id }) => id === optionId);
+  if (optionId === 'keep') return change(ctx, player, chosen?.preview ?? {}, 'career');
+  const isFirst = player.career === null;
+  setCareer(ctx, player, optionId, Number(chosen?.params?.level ?? 1));
+  if (!isFirst) onCareerChanged(ctx, player, reason);
 }
 
 function decideCard(ctx: Context, player: Player, decision: Decision, optionId: string): void {

@@ -4,9 +4,9 @@ Slouží k návratu do práce po `/clear`. Drž ho krátký: část **Teď** se 
 
 ## Teď
 
-- **Fáze:** 11 je hotová a sloučená do `main`
+- **Fáze:** 12 (obory, kariéra, podnikání, telefon u televize) je hotová a sloučená do `main`
 - **Další úkol:** žádný otevřený; rozhodnou poznámky uživatele ze hry
-- **Stav `pnpm check`:** prochází, 508 testů; `pnpm balance` 14 ze 14 ukazatelů v pásmu
+- **Stav `pnpm check`:** prochází, 524 testů; `pnpm balance` 32 z 32 ukazatelů v pásmu
 - **Co potřebuje vědět další session:**
   1. Celé partie dohrají skripty `pnpm play`, `pnpm online map 2 1 80` a `pnpm online tv 2 6 80`; stavy místnosti fotí `pnpm rooms cs`.
   2. Návod pro hráče je v `README.md`.
@@ -26,6 +26,7 @@ Slouží k návratu do práce po `/clear`. Drž ho krátký: část **Teď** se 
 - 2026-12-23: 3D svět hezčí, modernější a bližší skutečnosti (GTA V, NFS Payback), realističtější hod kostkami, hezčí a veselejší barvy. Nic se nestahuje, vše vzniká kódem, a hra musí běžet na každém počítači i na mobilech (fáze 10).
 - 2026-12-23: V loterii točí kolem ten, kdo na ni přijel, dokud někdo nevyhraje; zážitek jako The Game of Life 2 s více možnostmi; přehled, co mám a vlastním; vážnější a modernější vzhled; kostky mají stálé místo na mapě (fáze 11).
 - 2026-12-23: Vidět, kde se rodí děti a berou mazlíčci; body za vzdělání, lásku a odpočinek s penězi pro nejlepšího na konci; delší cesta na větší mapě; vymyslet, čím hru udělat zajímavější; síla hodu kostkami (T11.7 až T11.11).
+- 2026-12-23: Více studijních oborů a profesí; povýšení od začátečníka až po vysokou pozici, kam se nedostane každý; podnikání v různých oborech, někdy lepší než zaměstnání, někdy horší; platy podobné skutečným, z evropských zdrojů, ne jen českých, a zjednodušené pro hru. Televize s mobily přehlednější: lišta s tím, kdo je na tahu, a signál, že má hrát majitel telefonu (fáze 12).
 
 ## Otevřené otázky pro uživatele
 
@@ -89,8 +90,23 @@ Zásadní rozhodnutí z návrhu jsou v `ARCHITECTURE.md` kap. 11 a `RULES.md` ka
 | 2026-12-23 | KB11 `medium`, sedm scén | 12,1 až 15,4 ms, nejvýš 128 volání a 299 516 trojúhelníků | Intel UHD, 1920×1080 |
 | 2026-12-23 | KB11 `low` na displeji telefonu | 1,6 až 2,5 ms, nejvýš 89 volání a 246 tisíc trojúhelníků | Intel UHD, 390×844 s dvojnásobnou hustotou; skutečný telefon nezměřen |
 | 2026-12-23 | KB11 celé partie | `play 2 2` 155 kliknutí, `online map 2 6 80` 157, `online tv 2 1 80` 143 | dohrané do výsledků |
+| 2026-12-23 | KB12 celé partie | `play 2 2` 151 kliknutí, `online map 2 6 80` 141, `online tv 2 1 80` 177 | dohrané do výsledků |
 
 ## Log
+
+### 2026-12-23  KB12  Obory, kariéra a podnikání
+
+Hotovo: celá fáze 12, partie dohrané na jednom zařízení, online i na televizi s telefony. 3D scéna se neměnila, rychlost je stejná jako v KB11.
+
+### 2026-12-23  T12.5, T12.6  Vyvážení, telefon při hře na televizi
+
+Školné, platy a tržby doladěné simulací, 32 z 32 ukazatelů v pásmu; kontroluje se nově i každý obor a podíl hráčů, kteří se dostanou na vrchol. Telefon má stálou lištu s tím, kdo hraje a kdo přijde po něm, a signál přes celý displej se zvoněním a vibrací, když je na řadě jeho majitel. Čekající hráč vidí jednou větou, co se děje; cíle a ceny se přestěhovaly na záložku Cíle.
+Ověřeno: partie televize se dvěma telefony dohraná do konce, snímky telefonů ve všech stavech; ovladač zůstal bez Three.js (hlídá test). Vibraci a zvuk na skutečném telefonu ověří uživatel; iPhone webovým stránkám vibrovat nedovolí.
+
+### 2026-12-23  T12.1 až T12.4  Obory, pohovory, vlastní firmy
+
+11 oborů (3 kurzy, 8 univerzitních), 78 profesí s vlastní platovou křivkou, 14 firem se třemi druhy rizika, doktorát. Povýšení je pohovor se šancí z praxe, znalostí a diplomu; vrcholu dosáhne v simulaci asi pětina hráčů, dřív skoro všichni. Platy vycházejí z Eurostatu, StepStone a Eurydice, zdroje jsou v `RULES.md` kap. 10. Rozehrané partie z dřívějška se neotevřou (`schemaVersion` 5).
+Ověřeno: 521 testů, tabulky v pravidlech hlídá test proti obsahu; všechny karty prohlédnuté česky; `pnpm balance` 32 z 32 ukazatelů v pásmu.
 
 ### Šablona záznamu
 
