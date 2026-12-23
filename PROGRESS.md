@@ -26,7 +26,7 @@ Slouží k návratu do práce po `/clear`. Drž ho krátký: část **Teď** se 
 - 2026-12-23: 3D svět hezčí, modernější a bližší skutečnosti (GTA V, NFS Payback), realističtější hod kostkami, hezčí a veselejší barvy. Nic se nestahuje, vše vzniká kódem, a hra musí běžet na každém počítači i na mobilech (fáze 10).
 - 2026-12-23: V loterii točí kolem ten, kdo na ni přijel, dokud někdo nevyhraje; zážitek jako The Game of Life 2 s více možnostmi; přehled, co mám a vlastním; vážnější a modernější vzhled; kostky mají stálé místo na mapě (fáze 11).
 - 2026-12-23: Vidět, kde se rodí děti a berou mazlíčci; body za vzdělání, lásku a odpočinek s penězi pro nejlepšího na konci; delší cesta na větší mapě; vymyslet, čím hru udělat zajímavější; síla hodu kostkami (T11.7 až T11.11).
-- 2026-12-23: Více studijních oborů a profesí; povýšení od začátečníka až po vysokou pozici, kam se nedostane každý; podnikání v různých oborech, někdy lepší než zaměstnání, někdy horší; platy podobné skutečným, zjednodušené pro hru. Televize s mobily přehlednější: lišta s tím, kdo je na tahu, a signál, že má hrát majitel telefonu (fáze 12).
+- 2026-12-23: Více studijních oborů a profesí; povýšení od začátečníka až po vysokou pozici, kam se nedostane každý; podnikání v různých oborech, někdy lepší než zaměstnání, někdy horší; platy podobné skutečným, z evropských zdrojů, ne jen českých, a zjednodušené pro hru. Televize s mobily přehlednější: lišta s tím, kdo je na tahu, a signál, že má hrát majitel telefonu (fáze 12).
 
 ## Otevřené otázky pro uživatele
 
