@@ -231,7 +231,7 @@ function lastChange(
 export const SECONDS = {
   round: 0.5,
   turn: 0.7,
-  spin: 2.3,
+  spin: 2.9,
   spinParty: 1.6,
   adjust: 0.6,
   quiet: 0.35,

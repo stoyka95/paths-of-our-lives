@@ -2,50 +2,63 @@ import { useFrame } from '@react-three/fiber';
 import { useEffect, useMemo, useRef } from 'react';
 import {
   CanvasTexture,
-  Color,
+  ExtrudeGeometry,
   type Group,
+  Matrix4,
   MeshBasicMaterial,
-  MeshPhongMaterial,
+  Path,
   PerspectiveCamera,
   PlaneGeometry,
   Quaternion,
+  Shape,
   Vector3,
 } from 'three';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { prefersReducedMotion } from '../../ui/motion.ts';
 import { PLAYER_LOOKS } from '../../ui/players.ts';
-import { PLAYER_HEX } from '../palette.ts';
+import { DICE_TRAY, PLAYER_HEX } from '../palette.ts';
 import { sceneClock } from '../stage/clock.ts';
 import { useStage } from '../stage/store.ts';
-import { bodyGeometry, pipGeometry } from './dieGeometry.ts';
-import { type DiePose, poseAt } from './throw.ts';
+import { TRAY } from './physics.ts';
+import { DIE_SHAPE, studio, studioMaterial } from './studio.ts';
+import { type DiePose, poseAt, waitingPose } from './throw.ts';
+import { THROW_SECONDS } from './timing.ts';
 
-/** Podlaha se sklání k divákovi, aby byla vidět horní stěna i boky. */
-const FLOOR_TILT = 0.92;
+/** Podnos se sklání k divákovi, aby byla vidět horní stěna kostek i boky. */
+const FLOOR_TILT = 0.95;
 /** Hrana kostky vůči výšce obrazu. */
-const DIE_SIZE = 0.15;
+const DIE_SIZE = 0.096;
 /** Vlevo od karet; na výšku nad nimi. */
-const PLACE = { wide: { x: -0.32, y: -0.22 }, tall: { x: 0, y: 0.22 } } as const;
-const LEAVE_SECONDS = 0.22;
+const PLACE = { wide: { x: -0.56, y: -0.22 }, tall: { x: 0, y: 0.24 } } as const;
+const LEAVE_SECONDS = 0.28;
+/** Odkud se podnos vysune, v délkách kostky. */
+const HIDDEN_BELOW = 7;
 
-const INK = '#1f2a37';
-const PAPER = '#ffffff';
-
-/** Dvě kostky v barvě hráče, které se rozkutálejí v popředí nad mapou. */
+/** Dřevěný podnos s plstí a dvě kostky v barvě hráče. */
 export function Dice() {
   const dice = useStage((stage) => stage.dice);
   const anchor = useRef<Group>(null);
   const table = useRef<Group>(null);
-  const dies = useRef<(Group | null)[]>([]);
-  const shades = useRef<(Group | null)[]>([]);
   const startedAt = useRef(0);
-  const size = useRef(0);
+  const shown = useRef(0);
 
-  const body = useMemo(bodyGeometry, []);
-  const pips = useMemo(pipGeometry, []);
-  const plane = useMemo(() => new PlaneGeometry(2.1, 2.1).rotateX(-Math.PI / 2), []);
-  const paint = useMemo(() => new MeshPhongMaterial({ shininess: 70, specular: '#8a8f96' }), []);
-  const dots = useMemo(() => new MeshBasicMaterial(), []);
-  const shade = useMemo(shadeMaterial, []);
+  const parts = useMemo(
+    () => ({
+      die: new RoundedBoxGeometry(...DIE_SHAPE),
+      felt: new PlaneGeometry(TRAY.halfWidth * 2 + 0.1, TRAY.halfDepth * 2 + 0.1).rotateX(
+        -Math.PI / 2,
+      ),
+      rim: rimGeometry(),
+      under: new PlaneGeometry(TRAY.halfWidth * 2 + 2.6, TRAY.halfDepth * 2 + 2.6).rotateX(
+        -Math.PI / 2,
+      ),
+      dies: [studioMaterial('die', '#fff', 0), studioMaterial('die', '#fff', 1)] as const,
+      cloth: studioMaterial('felt', DICE_TRAY.felt),
+      wood: studioMaterial('wood', DICE_TRAY.wood),
+      shade: shadeMaterial(),
+    }),
+    [],
+  );
   const pose = useMemo<DiePose>(
     () => ({ position: new Vector3(), rotation: new Quaternion() }),
     [],
@@ -54,11 +67,12 @@ export function Dice() {
   const color = dice?.color;
   useEffect(() => {
     if (!color) return;
-    paint.color.set(PLAYER_HEX[color]);
-    // Kostka se nesmí ztratit ani večer, proto trochu svítí vlastní barvou.
-    paint.emissive.copy(paint.color).multiply(new Color(0.24, 0.24, 0.24));
-    dots.color.set(PLAYER_LOOKS[color].text.includes('paper') ? PAPER : INK);
-  }, [color, paint, dots]);
+    const hasLightDots = PLAYER_LOOKS[color].text.includes('paper');
+    for (const { uniforms } of parts.dies) {
+      uniforms.uPaint?.value.set(PLAYER_HEX[color]);
+      uniforms.uDots?.value.set(hasLightDots ? DICE_TRAY.paper : DICE_TRAY.ink);
+    }
+  }, [color, parts]);
 
   const key = dice?.key;
   useEffect(() => {
@@ -71,86 +85,102 @@ export function Dice() {
     if (!root || !floor || !(camera instanceof PerspectiveCamera)) return;
     const wanted = dice ? 1 : 0;
     const step = sceneClock.frozen === null ? sceneClock.delta / LEAVE_SECONDS : 1;
-    size.current += Math.max(-step, Math.min(step, wanted - size.current));
-    root.visible = size.current > 0.01;
+    shown.current += Math.max(-step, Math.min(step, wanted - shown.current));
+    root.visible = shown.current > 0.01;
     if (!root.visible) return;
 
     const depth = Math.max(9, camera.near * 2);
     const half = depth * Math.tan((camera.fov * Math.PI) / 360);
     const place = camera.aspect > 1 ? PLACE.wide : PLACE.tall;
+    const unit = half * 2 * DIE_SIZE;
+    const hidden = (1 - shown.current) ** 2;
     root.position.copy(camera.position);
     root.quaternion.copy(camera.quaternion);
-    floor.position.set(place.x * half * camera.aspect, place.y * half, -depth);
+    floor.position.set(
+      place.x * half * camera.aspect,
+      place.y * half - hidden * HIDDEN_BELOW * unit,
+      -depth,
+    );
     floor.rotation.x = FLOOR_TILT;
-    floor.scale.setScalar(half * 2 * DIE_SIZE * size.current);
+    floor.scale.setScalar(unit);
+    root.updateMatrixWorld(true);
+    floor.worldToLocal(studio.uEye.value.copy(camera.position));
 
-    const age = sceneClock.time - startedAt.current;
+    if (!dice) return;
+    // Při omezeném pohybu se ukáže rovnou konec hodu.
+    const age =
+      dice.age ?? (prefersReducedMotion() ? THROW_SECONDS : sceneClock.time - startedAt.current);
     for (const index of [0, 1] as const) {
-      const die = dies.current[index];
-      const shadow = shades.current[index];
-      if (!die || !shadow || !dice) continue;
-      if (dice.values) {
-        const t =
-          dice.seconds === 0 || prefersReducedMotion() ? 1 : Math.min(1, age / dice.seconds);
-        poseAt(index, dice.values[index], t, pose);
-      } else {
-        poseAt(index, index === 0 ? 5 : 3, 1, pose);
-        if (!prefersReducedMotion()) {
-          const phase = sceneClock.time * 2.4 + index * 1.3;
-          pose.position.y += 0.18 + Math.sin(phase) * 0.12;
-          pose.rotation.premultiply(turn.setFromAxisAngle(UP, Math.sin(phase * 0.5) * 0.35));
-        }
-      }
-      die.position.copy(pose.position);
-      die.quaternion.copy(pose.rotation);
-      const height = pose.position.y - 0.5;
-      shadow.position.set(pose.position.x + height * 0.25, 0.01, pose.position.z);
-      shadow.scale.setScalar(1 + height * 0.35);
+      if (dice.values) poseAt(dice.seed, index, dice.values[index], age, pose);
+      else waitingPose(index, pose);
+      const { uPose } = parts.dies[index].uniforms;
+      uPose?.value.compose(pose.position, pose.rotation, ONE);
+      studio.uSpots.value[index]?.copy(pose.position);
+      studio.uTurns.value[index]?.setFromMatrix4(
+        turn.makeRotationFromQuaternion(pose.rotation.invert()),
+      );
     }
   });
 
   return (
     <group ref={anchor} visible={false}>
       <group ref={table}>
-        {[0, 1].map((index) => (
-          <group key={index}>
-            <group
-              ref={(group) => {
-                shades.current[index] = group;
-              }}
-            >
-              <mesh geometry={plane} material={shade} renderOrder={20} />
-            </group>
-            <group
-              ref={(group) => {
-                dies.current[index] = group;
-              }}
-            >
-              <mesh geometry={body} material={paint} />
-              <mesh geometry={pips} material={dots} />
-            </group>
-          </group>
+        <mesh geometry={parts.under} material={parts.shade} position-y={-0.5} renderOrder={19} />
+        <mesh geometry={parts.felt} material={parts.cloth} />
+        <mesh geometry={parts.rim} material={parts.wood} />
+        {parts.dies.map((material) => (
+          // Polohu nese shader, obal na původním místě by kostku z obrazu vyřadil.
+          <mesh key={material.id} geometry={parts.die} material={material} frustumCulled={false} />
         ))}
       </group>
     </group>
   );
 }
 
-const UP = new Vector3(0, 1, 0);
-const turn = new Quaternion();
+const ONE = new Vector3(1, 1, 1);
+const turn = new Matrix4();
 
-/** Měkký kulatý stín pod kostkou. */
+const RIM_WIDTH = 0.3;
+const RIM_BEVEL = 0.07;
+
+function roundedRect<T extends Path>(path: T, halfWidth: number, halfDepth: number, r: number): T {
+  path.moveTo(-halfWidth + r, -halfDepth);
+  path.lineTo(halfWidth - r, -halfDepth);
+  path.absarc(halfWidth - r, -halfDepth + r, r, -Math.PI / 2, 0, false);
+  path.absarc(halfWidth - r, halfDepth - r, r, 0, Math.PI / 2, false);
+  path.absarc(-halfWidth + r, halfDepth - r, r, Math.PI / 2, Math.PI, false);
+  path.absarc(-halfWidth + r, -halfDepth + r, r, Math.PI, Math.PI * 1.5, false);
+  return path;
+}
+
+/** Lišta kolem dna: zaoblené rohy a sražené hrany, které chytí světlo. */
+function rimGeometry(): ExtrudeGeometry {
+  const { halfWidth, halfDepth, rim } = TRAY;
+  const wide = RIM_WIDTH + RIM_BEVEL;
+  const outer = roundedRect(new Shape(), halfWidth + wide, halfDepth + wide, 0.5);
+  outer.holes.push(roundedRect(new Path(), halfWidth + RIM_BEVEL, halfDepth + RIM_BEVEL, 0.2));
+  const geometry = new ExtrudeGeometry(outer, {
+    depth: rim,
+    bevelSize: RIM_BEVEL,
+    bevelThickness: RIM_BEVEL,
+    bevelSegments: 4,
+    curveSegments: 8,
+  });
+  return geometry.rotateX(-Math.PI / 2).translate(0, -0.12, 0) as ExtrudeGeometry;
+}
+
+/** Měkký stín pod podnosem, aby nesplýval s krajinou. */
 function shadeMaterial(): MeshBasicMaterial {
   const canvas = document.createElement('canvas');
-  canvas.width = 64;
-  canvas.height = 64;
+  canvas.width = 128;
+  canvas.height = 128;
   const context = canvas.getContext('2d');
-  if (!context) throw new Error('Chybí 2D kontext pro stín kostky.');
-  const blur = context.createRadialGradient(32, 32, 8, 32, 32, 32);
-  blur.addColorStop(0, 'rgba(20, 28, 40, 0.55)');
-  blur.addColorStop(1, 'rgba(20, 28, 40, 0)');
-  context.fillStyle = blur;
-  context.fillRect(0, 0, 64, 64);
+  if (!context) throw new Error('Chybí 2D kontext pro stín podnosu.');
+  context.filter = 'blur(9px)';
+  context.fillStyle = 'rgba(20, 28, 40, 0.6)';
+  context.beginPath();
+  context.roundRect(22, 22, 84, 84, 16);
+  context.fill();
   return new MeshBasicMaterial({
     map: new CanvasTexture(canvas),
     transparent: true,

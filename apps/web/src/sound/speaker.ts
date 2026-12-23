@@ -62,9 +62,9 @@ class Speaker {
     void (isQuiet ? this.desk.context.suspend() : this.desk.context.resume());
   };
 
-  play(cue: CueName, seconds = 0): void {
+  play(cue: CueName, seconds = 0, seed = 0): void {
     const desk = this.ready();
-    if (desk) CUES[cue](desk.effects, desk.context.currentTime + 0.02, seconds);
+    if (desk) CUES[cue](desk.effects, desk.context.currentTime + 0.02, seconds, seed);
   }
 
   /** Hudba čtvrti se vymění na konci taktu; `null` ji nechá doznít. */

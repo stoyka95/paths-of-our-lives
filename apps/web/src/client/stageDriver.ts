@@ -6,7 +6,7 @@ import {
   type NodeId,
   type PlayerView,
 } from '@paths/engine';
-import { type Beat, type Change, SECONDS } from '@paths/protocol';
+import type { Beat, Change } from '@paths/protocol';
 import { sceneClock } from '../scene/stage/clock.ts';
 import { FIRST_ROUND } from '../scene/stage/growth.ts';
 import {
@@ -21,13 +21,12 @@ import type { Traffic } from '../scene/stage/traffic.ts';
 import { signed } from '../ui/format.ts';
 import { partiesOf } from './celebrate.ts';
 import type { StageDriver } from './EventPlayer.ts';
+import { useGame } from './gameStore.ts';
 import { growthOf } from './growth.ts';
 import { landingsOf } from './landings.ts';
 import { progressAt, shownDecision, type Viewer } from './shown.ts';
 
 const POPUP_MS = 1800;
-/** Kolik z hodu zbude na přečtení výsledku. */
-const DICE_REST = 0.9;
 
 const passengersOf = (player: PlayerView): Passenger[] => [
   ...(player.partner ? (['PARTNER'] as const) : []),
@@ -58,7 +57,6 @@ const housesOf = (view: GameView): HouseView[] =>
 /** Převádí stav hry na to, co má scéna ukazovat: auta, záběr, denní dobu a značky. */
 export function createStageDriver(board: Board, traffic: Traffic, viewer: Viewer): StageDriver {
   let popupId = 0;
-  let throwId = 0;
   let partyId = 0;
   let growth = FIRST_ROUND;
 
@@ -69,14 +67,18 @@ export function createStageDriver(board: Board, traffic: Traffic, viewer: Viewer
   ): DiceView | null => {
     const colorOf = (id: string) => view.players.find((player) => player.id === id)?.color ?? 'red';
     if (!beat && decision?.kind === 'PREP') {
-      return { key: 'wait', color: colorOf(decision.playerId), values: null, seconds: 0 };
+      return { key: 'wait', color: colorOf(decision.playerId), values: null, seed: 0 };
     }
     if (beat?.kind !== 'spin' || beat.spins.length !== 1) return null;
     const [roll] = beat.spins;
     if (!roll?.dice) return null;
-    throwId += 1;
-    const seconds = SECONDS.spin - DICE_REST;
-    return { key: `throw:${throwId}`, color: colorOf(roll.playerId), values: roll.dice, seconds };
+    const { beatId } = useGame.getState();
+    return {
+      key: `throw:${beatId}`,
+      color: colorOf(roll.playerId),
+      values: roll.dice,
+      seed: beatId,
+    };
   };
 
   const placeCars = (view: GameView) => {

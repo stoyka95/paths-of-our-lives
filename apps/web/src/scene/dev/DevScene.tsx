@@ -102,13 +102,13 @@ function celebrationFrom(kind: string | null): Celebrations | null {
   return { key: 1, parties: [{ playerId: 'p0', kind }] };
 }
 
-/** `dice=teal` čeká na hod, `dice=teal-5-4` ukáže výsledek. */
+/** `dice=teal` čeká na hod, `dice=teal-5-4` ukáže výsledek a `dice=teal-5-4-0.7` let. */
 function diceFrom(value: string | null): DiceView | null {
-  const [name, first, second] = (value ?? '').split('-');
+  const [name, first, second, age] = (value ?? '').split('-');
   const color = PLAYER_COLORS.find((candidate) => candidate === name);
   if (!color) return null;
   const values = first && second ? ([Number(first), Number(second)] as const) : null;
-  return { key: 'dev', color, values, seconds: 0 };
+  return { key: 'dev', color, values, seed: 3, age: age ? Number(age) : 9 };
 }
 
 /** Schválně prázdné plátno: skript na snímky ho musí poznat jako chybu. */

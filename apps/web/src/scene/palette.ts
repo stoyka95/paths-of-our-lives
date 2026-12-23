@@ -111,3 +111,11 @@ export const PARTY = {
 } as const;
 
 export const WINDOW = { top: '#9db8c9', bottom: '#5d778c', glow: '#ffd489' } as const;
+
+/** Podnos na kostky: světlá plsť, na které vynikne všech osm barev hráčů. */
+export const DICE_TRAY = {
+  felt: '#e2d2b4',
+  wood: '#9a5a2c',
+  paper: '#ffffff',
+  ink: '#1f2a37',
+} as const;

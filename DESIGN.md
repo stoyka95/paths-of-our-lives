@@ -2,17 +2,17 @@
 
 ## 1. Hlavní myšlenka
 
-**Život jako jeden den na cestě.** Mapa vypadá jako čistý architektonický model regionu. Kdo vyjíždí z kampusu, jede ranním světlem; centrum má dopoledne, předměstí poledne, venkov pozdní odpoledne a na pobřeží do důchodu dojíždí při západu slunce. Čas dne je zároveň ukazatel postupu životem.
+**Život jako jeden den na cestě.** Mapa vypadá jako skutečný slunný region viděný z dronu. Kdo vyjíždí z kampusu, jede ranním světlem; centrum má dopoledne, předměstí poledne, venkov pozdní odpoledne a na pobřeží do důchodu dojíždí při západu slunce. Čas dne je zároveň ukazatel postupu životem.
 
 Z toho plynou tři pravidla:
 
-1. **Město je tiché, hráči jsou barevní.** Budovy a krajina mají světlé, málo syté barvy. Syté barvy patří jen vozidlům, políčkům a UI.
+1. **Svět je slunný a veselý, hráči jsou nejvýraznější.** Krajina a domy mají živé, ale skutečné barvy. Nejsytější zůstávají vozidla, políčka a UI, aby se v obraze neztratily.
 2. **Rozhraní mluví jazykem dopravního značení.** Karty jsou cedule, křižovatka je portál nad silnicí, písmo vychází z dálničního písma. Je to čitelné z gauče a patří to k tématu.
 3. **Odvážné je světlo, zbytek je klidný.** Krása vzniká světlem, materiály, kompozicí a živým městem, ne množstvím efektů. Každý efekt musí nést informaci nebo oživovat mapu.
 
-Laťka: kterýkoli snímek hry má obstát jako obrázek na titulní stránce. „Low-poly" neznamená hrubé: tvary jsou jednoduché, ale mají zkosené hrany, promyšlené proporce a sladěné barvy.
+Laťka: kterýkoli snímek hry má obstát jako obrázek na titulní stránce. Vzorem jsou slunné hry o městech a autech (GTA V, NFS Payback): skutečné proporce, povrchy s reliéfem, odrazy oblohy. Hračkový vzhled z fází 2 až 9 uživatel 23. 12. 2026 opustil.
 
-Čemu se vyhnout: neony, skleněné panely, tmavý režim jako výchozí vzhled, fotorealistické textury, drobné dekorace bez významu, emoji místo ikon.
+Čemu se vyhnout: neony, skleněné panely, tmavý režim jako výchozí vzhled, stažené textury a modely (všechno vzniká kódem), drobné dekorace bez významu, emoji místo ikon.
 
 ## 2. Barvy
 
@@ -435,6 +435,9 @@ Rozhraní je česky, anglicky a ukrajinsky, jazyk se volí na úvodu a na mobilu
 | Vysunutí cedule                         |                             0,25 s |
 | Změna čísla                             |                              0,6 s |
 | Povýšení, nový člen rodiny, splněný sen | 1,5 s, jediné „slavnostní" animace |
+| Hod kostkami                            | 2 s let, 0,9 s na přečtení výsledku |
+
+**Kostky** padají do dřevěného podnosu se světlou plstí vlevo dole, aby nezakryly auto na tahu. Let je simulace tuhých těles (`dice/physics.ts`): zaoblené rohy, tření, odrazy od dna, stěn a druhé kostky. Hra střídá 64 spočítaných hodů, všechny prochází test. Výsledek určuje engine: kostka se předem natočí tak, aby dopadla správnou stěnou nahoru. Zvuk zní přesně při nárazech ze simulace. Kostky mají vlastní světlo a spočítaný stín (`dice/studio.ts`), takže jsou čitelné i večer.
 
 Výsledek kola určuje engine předem, animace k němu jen dojede. Slavnostní okamžik oslaví i mapa: konfety nad autem (povýšení, diplom, výhoda, důchod), srdíčka (nový člen rodiny) a ohňostroj nad pobřežím v závěru. Karta má zlatou medaili. Při omezeném pohybu zůstane jen medaile.
 

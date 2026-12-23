@@ -1,10 +1,9 @@
+import { recordingOf } from '../scene/dice/throw.ts';
 import { bell, brass, hit, type Output, tone } from './synth.ts';
 
-/** Zvuk od okamžiku `at`; `seconds` mají jen děje, které trvají podle animace. */
-type Recipe = (output: Output, at: number, seconds: number) => void;
+/** Zvuk od okamžiku `at`; `seconds` mají jen děje podle animace, `seed` jen hod kostkami. */
+type Recipe = (output: Output, at: number, seconds: number, seed: number) => void;
 
-/** Kdy se kostky dotknou stolu, jako podíl hodu (scene/dice/throw.ts). */
-const DICE_HITS = [0.315, 0.389, 0.556, 0.63, 0.73, 0.806, 0.83, 0.907] as const;
 const WHEEL_TICKS = 26;
 
 function knock(output: Output, at: number, pitch: number, gain: number): void {
@@ -25,9 +24,10 @@ export const CUES = {
     bell(output, { at, pitch: 64, length: 1.3, gain: 0.16 });
     bell(output, { at: at + 0.02, pitch: 71, length: 1.1, gain: 0.08 });
   },
-  dice: (output, at, seconds) => {
-    for (const [i, share] of DICE_HITS.entries()) {
-      knock(output, at + share * seconds, 62 + (i % 3) * 3, 0.42 * (1 - share * 0.72));
+  /** Každý skutečný náraz ze simulace: prudší je hlasitější a hlubší. */
+  dice: (output, at, _seconds, seed) => {
+    for (const [i, { at: when, force }] of recordingOf(seed).hits.entries()) {
+      knock(output, at + when, 66 + (i % 3) * 3 - force * 6, 0.1 + 0.36 * force);
     }
   },
   wheel: (output, at, seconds) => {

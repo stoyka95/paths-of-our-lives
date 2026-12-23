@@ -284,3 +284,18 @@ Nálezy třetí revize v `REVIEW.md`.
 
 - [x] **T9.1 Loterie bez opakování.** Sázka se jen odečte u hráče, ceduli a záběr dostane až losování. Závisí: KB8.
   - DoD: film v normální rychlosti; kamera během sázek stojí.
+
+## Fáze 10: Blíž realitě
+
+Zadání uživatele z 23. 12. 2026: svět hezčí, modernější a bližší skutečnosti (vzor GTA V, NFS Payback), realističtější hod kostkami, hezčí a veselejší barvy. Nic se nestahuje, všechno vzniká kódem. Musí běžet na každém počítači i na mobilech, proto má každý úkol i levnou podobu pro `medium` a `low`.
+
+- [x] **T10.1 Skutečný hod kostkami.** Kostky padají do podnosu podle fyziky tuhých těles: odrazy, tření, náraz do sebe i do okraje. Závisí: T9.1.
+  - DoD: výsledek určuje dál engine; test, že každá dvojice hodnot skončí správnou stěnou nahoru, kostky leží naplocho a neprotínají se; film hodu.
+- [ ] **T10.2 Povrchy s reliéfem.** Asfalt, cihla, omítka, dlažba, tašky, tráva a další se při startu upečou na grafické kartě do textur s reliéfem. Závisí: T10.1.
+  - DoD: snímky čtvrtí zblízka; `pnpm perf medium` není horší než před úkolem.
+- [ ] **T10.3 Veselejší barvy a světlo.** Azurová obloha, teplé slunce, čisté stíny, neutrální asfalt, živé fasády. Závisí: T10.2.
+  - DoD: porovnání před a po ve všech denních dobách; políčka a auta zůstanou nejvýraznější.
+- [ ] **T10.4 Stromy a tráva.** Koruny z listí místo koulí, stébla u silnice. Závisí: T10.2.
+- [ ] **T10.5 Domy.** Okna s hloubkou a pokojem za sklem, jemnější členění fasád. Závisí: T10.2.
+- [ ] **T10.6 Auta.** Skutečné proporce, lak s odrazem, světla, disky a skla. Závisí: T10.3.
+- [ ] **KB10.** Mapa `medium` do 150 volání, 300 tisíc trojúhelníků a 14 ms na integrované grafice; `low` na rozměru telefonu; celé partie.

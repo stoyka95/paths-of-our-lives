@@ -59,7 +59,10 @@ export interface DiceView {
   key: string;
   color: PlayerColor;
   values: readonly [number, number] | null;
-  seconds: number;
+  /** Který ze spočítaných letů se přehraje. */
+  seed: number;
+  /** Pevný okamžik hodu pro snímky, v sekundách. */
+  age?: number;
 }
 
 export type CelebrationKind = 'confetti' | 'hearts';

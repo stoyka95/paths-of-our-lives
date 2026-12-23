@@ -1,4 +1,7 @@
-import { Quaternion, Vector3 } from 'three';
+import { MathUtils, Quaternion, Vector3 } from 'three';
+import { seeded } from '../kit/random.ts';
+import { type Body, STEPS_PER_SECOND, step, TRAY } from './physics.ts';
+import { FLIGHT_SECONDS, PICK_UP_SECONDS } from './timing.ts';
 
 /** Směr stěny s daným počtem ok; protilehlé stěny dávají součet 7 jako u skutečné kostky. */
 export const FACES: Readonly<Record<number, Vector3>> = {
@@ -11,56 +14,160 @@ export const FACES: Readonly<Record<number, Vector3>> = {
 };
 
 const UP = new Vector3(0, 1, 0);
-/** Osa kutálení leží napříč směrem letu, takže se kostka valí, a ne klouže. */
-const ROLL_AXIS = new Vector3(0.35, 0.15, -1).normalize();
 
 export interface DiePose {
   position: Vector3;
   rotation: Quaternion;
 }
 
-/** Místo, kde kostka dojede: vlevo a vpravo vedle sebe, každá trochu jinak natočená. */
-const RESTS = [
-  { x: -0.78, z: 0.12, yaw: 0.34 },
-  { x: 0.8, z: -0.16, yaw: -0.42 },
+/** Kolik různých hodů hra střídá. Všechny prochází test. */
+export const THROW_COUNT = 64;
+
+/** Snímky pohybu za sekundu; mezi nimi se prolíná. */
+const FRAME_RATE = 60;
+const SHORTEST = 1.1;
+const TRIES = 400;
+/** Hlubší průnik by byl vidět. */
+const DEEPEST = 0.07;
+/** Slabší nárazy a nárazy těsně po sobě splynou. */
+const LOUD = 1.3;
+const HIT_GAP = 0.045;
+
+interface Recording {
+  seconds: number;
+  /** Nárazy: čas od začátku hodu a síla 0 až 1. */
+  hits: readonly { at: number; force: number }[];
+  frames: readonly [DiePose[], DiePose[]];
+  /** Natočení, které má kostka mít, aby stěna `n` skončila nahoře. */
+  settled: readonly [Vector3, Vector3];
+}
+
+const poseOf = ({ position, rotation }: DiePose): DiePose => ({
+  position: position.clone(),
+  rotation: rotation.clone(),
+});
+
+/** Kostky vylétnou z ruky vpředu vlevo, každá trochu jinak a s vlastní rotací. */
+function launch(random: () => number): [Body, Body] {
+  const between = (low: number, high: number) => MathUtils.lerp(low, high, random());
+  const die = (side: number): Body => ({
+    position: new Vector3(
+      -1.5 + side * 0.72 + between(-0.12, 0.12),
+      between(2.2, 2.7) + side * 0.25,
+      TRAY.halfDepth + between(0.5, 0.8),
+    ),
+    rotation: new Quaternion(
+      between(-1, 1),
+      between(-1, 1),
+      between(-1, 1),
+      between(-1, 1),
+    ).normalize(),
+    speed: new Vector3(between(3.4, 6.2), between(-1.5, 1.2), between(-7.4, -4.8)),
+    // Osa rotace leží napříč letem, kostka se proto valí dopředu.
+    spin: new Vector3(between(-19, -9), between(-7, 7), between(-15, -6)),
+  });
+  return [die(-1), die(1)];
+}
+
+/** Která strana tělesa míří po dopadu vzhůru; `null`, když kostka stojí opřená. */
+function upward(rotation: Quaternion): Vector3 | null {
+  const local = UP.clone().applyQuaternion(rotation.clone().invert());
+  return Object.values(FACES).find((face) => face.dot(local) > 0.9995) ?? null;
+}
+
+const isStill = ({ speed, spin }: Body): boolean => speed.length() < 0.12 && spin.length() < 0.16;
+
+function record(random: () => number): Recording | null {
+  const bodies = launch(random);
+  const frames: [DiePose[], DiePose[]] = [[poseOf(bodies[0])], [poseOf(bodies[1])]];
+  const every = STEPS_PER_SECOND / FRAME_RATE;
+  const hits: { at: number; force: number }[] = [];
+  let calm = 0;
+  for (let i = 1; i <= FLIGHT_SECONDS * STEPS_PER_SECOND; i++) {
+    const { speed, depth } = step(bodies);
+    if (depth > DEEPEST) return null;
+    const now = PICK_UP_SECONDS + i / STEPS_PER_SECOND;
+    if (speed > LOUD && now - (hits.at(-1)?.at ?? 0) > HIT_GAP) {
+      hits.push({ at: now, force: Math.min(1, speed / 11) });
+    }
+    if (i % every !== 0) continue;
+    frames[0].push(poseOf(bodies[0]));
+    frames[1].push(poseOf(bodies[1]));
+    calm = bodies.every(isStill) ? calm + 1 : 0;
+    if (calm < 4) continue;
+    const [a, b] = bodies;
+    const [upA, upB] = [upward(a.rotation), upward(b.rotation)];
+    const seconds = i / STEPS_PER_SECOND;
+    // Výsledek musí jít přečíst: kostky leží naplocho a vedle sebe, a hod měl nějaký děj.
+    const isReadable = Math.abs(a.position.x - b.position.x) > 1.15;
+    if (!upA || !upB || !isReadable || seconds < SHORTEST) return null;
+    return { seconds, hits, frames, settled: [upA, upB] };
+  }
+  return null;
+}
+
+const recordings = new Map<number, Recording>();
+
+/** Spočítá hod dopředu. Nepovedené pokusy (opřená kostka, dlouhé dotáčení) zahodí. */
+export function recordingOf(seed: number): Recording {
+  const variant = ((seed % THROW_COUNT) + THROW_COUNT) % THROW_COUNT;
+  const known = recordings.get(variant);
+  if (known) return known;
+  const random = seeded(variant * 7919 + 17);
+  for (let i = 0; i < TRIES; i++) {
+    const made = record(random);
+    if (!made) continue;
+    recordings.set(variant, made);
+    return made;
+  }
+  throw new Error(`Hod ${variant} se nepodařilo spočítat.`);
+}
+
+/** Kostky, které v podnosu čekají na hráče. */
+const WAITING = [
+  { x: -0.95, z: 0.2, yaw: 0.38 },
+  { x: 0.75, z: -0.15, yaw: -0.5 },
 ] as const;
 
-/** Hod začíná vlevo za okrajem obrazu. */
-const START = { x: -9, z: 3.2 };
-const BOUNCES = [0, 0.34, 0.6, 0.79, 0.9] as const;
-const HEIGHTS = [2.6, 1.5, 0.7, 0.22] as const;
-
-/**
- * Poloha kostky v čase `t` (0 až 1). Výsledek určil engine, let je jen přehrání:
- * kostka se odvíjí pozpátku od stěny, na které má zastavit.
- */
-export function poseAt(index: 0 | 1, value: number, t: number, into: DiePose): DiePose {
-  const rest = RESTS[index];
-  const own = Math.min(1, Math.max(0, t * 1.08 - index * 0.08));
-  const slide = 1 - (1 - own) ** 2.2;
-  into.position.set(
-    START.x + (rest.x - START.x) * slide,
-    0.5 + heightAt(own),
-    START.z * (index === 0 ? 1 : 0.4) + (rest.z - START.z * (index === 0 ? 1 : 0.4)) * slide,
-  );
-  const spin = (1 - slide) * Math.PI * (index === 0 ? 5.2 : 6.1);
-  into.rotation
-    .setFromUnitVectors(FACES[value] ?? UP, UP)
-    .premultiply(new Quaternion().setFromAxisAngle(UP, rest.yaw))
-    .premultiply(new Quaternion().setFromAxisAngle(ROLL_AXIS, spin));
+export function waitingPose(index: 0 | 1, into: DiePose): DiePose {
+  const { x, z, yaw } = WAITING[index];
+  into.position.set(x, 0.5, z);
+  into.rotation.setFromAxisAngle(UP, yaw);
+  if (index === 1) into.rotation.multiply(turned.setFromUnitVectors(FACES[4] ?? UP, UP));
   return into;
 }
 
-function heightAt(t: number): number {
-  for (let i = 0; i < HEIGHTS.length; i++) {
-    const from = BOUNCES[i] ?? 0;
-    const to = BOUNCES[i + 1] ?? 1;
-    if (t < to) {
-      const u = (t - from) / (to - from);
-      return (HEIGHTS[i] ?? 0) * 4 * u * (1 - u);
-    }
+const turned = new Quaternion();
+const lifted: DiePose = { position: new Vector3(), rotation: new Quaternion() };
+
+/**
+ * Poloha kostky `age` sekund od začátku hodu. Let je skutečná simulace a výsledek určil engine:
+ * krychle vypadá ze všech stran stejně, stačí ji tedy předem natočit tak,
+ * aby nahoře skončila správná stěna.
+ */
+export function poseAt(
+  seed: number,
+  index: 0 | 1,
+  value: number,
+  age: number,
+  into: DiePose,
+): DiePose {
+  const { frames, settled } = recordingOf(seed);
+  const track = frames[index];
+  const flight = Math.min(track.length - 1, Math.max(0, age - PICK_UP_SECONDS) * FRAME_RATE);
+  const at = Math.min(track.length - 2, Math.floor(flight));
+  const from = track[at] as DiePose;
+  const to = track[at + 1] as DiePose;
+  into.position.lerpVectors(from.position, to.position, flight - at);
+  into.rotation.slerpQuaternions(from.rotation, to.rotation, flight - at);
+  into.rotation.multiply(turned.setFromUnitVectors(FACES[value] ?? UP, settled[index]));
+  if (age < PICK_UP_SECONDS) {
+    const k = MathUtils.smoothstep(age / PICK_UP_SECONDS, 0, 1);
+    waitingPose(index, lifted);
+    into.position.lerp(lifted.position, 1 - k);
+    into.rotation.slerp(lifted.rotation, 1 - k);
   }
-  return 0;
+  return into;
 }
 
 /** Která stěna je nahoře; pro kontrolu, že kostka ukazuje to, co padlo. */

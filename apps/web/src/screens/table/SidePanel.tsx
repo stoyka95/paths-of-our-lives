@@ -1,10 +1,11 @@
 import type { GameView } from '@paths/engine';
 import { isSimultaneous } from '@paths/engine';
-import { type Roll, secondsOf } from '@paths/protocol';
+import { type Roll, SECONDS, secondsOf } from '@paths/protocol';
 import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { useGame } from '../../client/gameStore.ts';
 import { ownDecision, shownDecision, type Viewer } from '../../client/shown.ts';
 import { keyOf, useText } from '../../i18n/index.ts';
+import { THROW_SECONDS } from '../../scene/dice/timing.ts';
 import { DieFace } from '../../ui/DieFace.tsx';
 import { Icon } from '../../ui/Icon.tsx';
 import { PlayerBadge } from '../../ui/PlayerBadge.tsx';
@@ -25,7 +26,7 @@ interface SidePanelProps {
 
 /** Zastavení kola a chvíle, kdy je vidět výsledek. */
 const WHEEL_REST = 0.5;
-const DICE_REST = 0.9;
+const DICE_REST = SECONDS.spin - THROW_SECONDS;
 
 /** Pravá strana hlavní obrazovky: ukazuje vždy jen to, co se právě děje. */
 export function SidePanel(props: SidePanelProps) {

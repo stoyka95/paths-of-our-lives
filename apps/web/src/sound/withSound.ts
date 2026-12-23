@@ -1,18 +1,17 @@
 import type { Board, GameView } from '@paths/engine';
 import { SECONDS } from '@paths/protocol';
 import type { StageDriver } from '../client/EventPlayer.ts';
+import { useGame } from '../client/gameStore.ts';
 import { shownDecision, type Viewer } from '../client/shown.ts';
 import { REGION_OF, type Region } from '../scene/world/terrain.ts';
 import type { CueName } from './cues.ts';
 import { cueOf, cueOfChange } from './score.ts';
 
 export interface SoundOutput {
-  play(cue: CueName, seconds?: number): void;
+  play(cue: CueName, seconds?: number, seed?: number): void;
   setRegion(region: Region | null): void;
 }
 
-/** Kostky dopadnou dřív, než scéna skončí; zbytek je na přečtení výsledku. */
-const DICE_SECONDS = SECONDS.spin - 0.9;
 const WHEEL_SECONDS = SECONDS.spin - 0.5;
 
 /** Čtvrť, ve které se právě hraje: podle hráče na tahu, jinak podle toho vpředu. */
@@ -39,7 +38,8 @@ export function withSound(
       output.setRegion(regionOf(board, view));
       if (beat) {
         const cue = cueOf(beat);
-        if (cue) output.play(cue, cue === 'wheel' ? WHEEL_SECONDS : DICE_SECONDS);
+        // Stejné číslo scény dostane i 3D hod, zvuk proto sedí na dopady.
+        if (cue) output.play(cue, WHEEL_SECONDS, useGame.getState().beatId);
         return;
       }
       const decision = choice ? null : shownDecision(view, viewer);

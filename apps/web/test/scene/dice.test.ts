@@ -1,34 +1,95 @@
 import { Quaternion, Vector3 } from 'three';
-import { expect, test } from 'vitest';
-import { FACES, poseAt, topFace } from '../../src/scene/dice/throw.ts';
+import { describe, expect, test } from 'vitest';
+import { TRAY } from '../../src/scene/dice/physics.ts';
+import {
+  type DiePose,
+  FACES,
+  poseAt,
+  recordingOf,
+  THROW_COUNT,
+  topFace,
+} from '../../src/scene/dice/throw.ts';
+import { THROW_SECONDS } from '../../src/scene/dice/timing.ts';
 
-const pose = () => ({ position: new Vector3(), rotation: new Quaternion() });
+const pose = (): DiePose => ({ position: new Vector3(), rotation: new Quaternion() });
+const throws = Array.from({ length: THROW_COUNT }, (_, seed) => seed);
 
-test('kostka vždy zastaví s číslem, které určil engine, nahoře', () => {
-  for (const index of [0, 1] as const) {
+/** Nejhlubší průnik rohů a středů hran jedné kostky do druhé. */
+function overlap(a: DiePose, b: DiePose): number {
+  const back = b.rotation.clone().invert();
+  let deepest = 0;
+  for (const x of [-1, 0, 1]) {
+    for (const y of [-1, 0, 1]) {
+      for (const z of [-1, 0, 1]) {
+        const inner = new Vector3(x, y, z).multiplyScalar(0.35);
+        // Povrch zaoblené kostky leží 0,15 od jádra ve směru od středu.
+        const out = new Vector3(x, y, z).normalize().multiplyScalar(0.15);
+        const local = inner.add(out).applyQuaternion(a.rotation).add(a.position);
+        local.sub(b.position).applyQuaternion(back);
+        const depth = 0.5 - Math.max(Math.abs(local.x), Math.abs(local.y), Math.abs(local.z));
+        deepest = Math.max(deepest, depth);
+      }
+    }
+  }
+  return deepest;
+}
+
+describe('hod kostkami', () => {
+  test('každý hod skončí naplocho a s číslem, které určil engine', () => {
+    for (const seed of throws) {
+      for (const index of [0, 1] as const) {
+        for (let value = 1; value <= 6; value++) {
+          const { position, rotation } = poseAt(seed, index, value, THROW_SECONDS, pose());
+          expect(topFace(rotation)).toBe(value);
+          const top = FACES[value]?.clone().applyQuaternion(rotation);
+          expect(top?.y).toBeGreaterThan(0.999);
+          expect(position.y).toBeCloseTo(0.5, 1);
+        }
+      }
+    }
+  });
+
+  test('kostky se nepropadnou dnem ani do sebe a zůstanou v podnosu', () => {
+    for (const seed of throws) {
+      const { frames } = recordingOf(seed);
+      const [first, second] = frames;
+      for (const [i, a] of first.entries()) {
+        const b = second[i] as DiePose;
+        expect(Math.min(a.position.y, b.position.y), `hod ${seed}`).toBeGreaterThan(0.44);
+        expect(Math.max(overlap(a, b), overlap(b, a)), `hod ${seed}`).toBeLessThan(0.09);
+      }
+      for (const track of frames) {
+        const { x, z } = (track.at(-1) as DiePose).position;
+        expect(Math.abs(x)).toBeLessThan(TRAY.halfWidth);
+        expect(Math.abs(z)).toBeLessThan(TRAY.halfDepth);
+      }
+    }
+  });
+
+  test('hody se liší a výsledek jde vždy přečíst', () => {
+    const ends = throws.map((seed) => {
+      const [a, b] = [
+        poseAt(seed, 0, 1, THROW_SECONDS, pose()),
+        poseAt(seed, 1, 1, THROW_SECONDS, pose()),
+      ];
+      expect(a.position.distanceTo(b.position)).toBeGreaterThan(1.1);
+      return a.position.x.toFixed(2);
+    });
+    expect(new Set(ends).size).toBeGreaterThan(THROW_COUNT * 0.6);
+  });
+
+  test('zvuk má pro každý hod aspoň dva dopady a všechny před koncem', () => {
+    for (const seed of throws) {
+      const { hits } = recordingOf(seed);
+      expect(hits.length).toBeGreaterThanOrEqual(2);
+      expect(hits.at(-1)?.at).toBeLessThan(THROW_SECONDS);
+    }
+  });
+
+  test('protilehlé stěny dávají dohromady 7', () => {
     for (let value = 1; value <= 6; value++) {
-      const { position, rotation } = poseAt(index, value, 1, pose());
-      expect(topFace(rotation)).toBe(value);
-      expect(position.y).toBeCloseTo(0.5);
-      const top = FACES[value]?.clone().applyQuaternion(rotation);
-      expect(top?.y).toBeCloseTo(1);
+      const opposite = FACES[7 - value];
+      expect(opposite && FACES[value]?.clone().add(opposite).length()).toBeCloseTo(0);
     }
-  }
-});
-
-test('protilehlé stěny dávají dohromady 7', () => {
-  for (let value = 1; value <= 6; value++) {
-    const opposite = FACES[7 - value];
-    expect(opposite && FACES[value]?.clone().add(opposite).length()).toBeCloseTo(0);
-  }
-});
-
-test('kostky se po celou dobu letu nepropadnou a skončí vedle sebe', () => {
-  for (let t = 0; t <= 1; t += 0.02) {
-    for (const index of [0, 1] as const) {
-      expect(poseAt(index, 4, t, pose()).position.y).toBeGreaterThanOrEqual(0.499);
-    }
-  }
-  const [a, b] = [poseAt(0, 1, 1, pose()), poseAt(1, 1, 1, pose())];
-  expect(a.position.distanceTo(b.position)).toBeGreaterThan(1.45);
+  });
 });
