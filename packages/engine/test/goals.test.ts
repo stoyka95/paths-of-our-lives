@@ -38,7 +38,7 @@ describe('18 společné cíle', () => {
     ],
     ['savings', { cash: 600, loans: [{ takenAtRound: 1 }] }, { cash: 500 }],
     ['fullcar', { children: 1, pets: ['dog'] }, { children: 1, pets: ['dog'], partner: true }],
-    ['joy', { happiness: 29 }, { happiness: 30 }],
+    ['joy', { love: 20, rest: 12 }, { love: 20, rest: 13 }],
     ['balance', { partner: true }, { partner: true, hobbyId: 'garden' }],
     ['wisdom', { knowledge: 27 }, { knowledge: 28 }],
     ['degrees', { degrees: ['COURSE'] }, { degrees: ['COURSE', 'SCI'] }],
@@ -55,11 +55,11 @@ describe('18 společné cíle', () => {
   test('první kolo dává 6 všem, další 3, a body se neztrácejí', () => {
     const ctx = sandbox(4);
     ctx.state.goals = [{ id: 'joy', reached: [] }];
-    seat(ctx, 0).happiness = 30;
-    seat(ctx, 1).happiness = 35;
+    seat(ctx, 0).love = 33;
+    seat(ctx, 1).rest = 35;
     checkGoals(ctx);
-    seat(ctx, 0).happiness = 0;
-    seat(ctx, 2).happiness = 40;
+    seat(ctx, 0).love = 0;
+    seat(ctx, 2).love = 40;
     checkGoals(ctx);
     checkGoals(ctx);
     expect(ctx.state.goals[0]?.reached).toEqual([

@@ -8,6 +8,7 @@ import {
   type GameState,
   netWorth,
   type PlayerColor,
+  PRIZE_CASH,
   viewFor,
 } from '@paths/engine';
 import { choose, type Plan } from './strategies.ts';
@@ -26,9 +27,10 @@ export interface PlayerRecord {
   /** Podíl na vítězství: 1, při sdíleném vítězství zlomek. */
   win: number;
   wealth: number;
-  happiness: number;
+  love: number;
+  rest: number;
   knowledge: number;
-  awards: number;
+  prizes: number;
   dreamPoints: number;
   goalPoints: number;
   dream: DreamId;
@@ -66,13 +68,14 @@ const COLORS: readonly PlayerColor[] = [
 ];
 const MAX_ACTIONS = 20_000;
 
-/** Průběžné skóre bez tajných snů: pilíře, rodina a ocenění jako v závěru. */
+/** Průběžné skóre bez tajných snů: pilíře a ceny jako v závěru. */
 function leaders(state: GameState): Set<string> {
-  const points = state.config.mode === 'PARTY' ? [8, 5, 3] : [8];
+  const points = PRIZE_CASH[state.config.mode].map((cash) => cash / CASH_PER_POINT);
   const rows = state.players.map((player) => ({
     id: player.id,
     worth: netWorth(content, state, player),
-    happiness: player.happiness + (player.partner ? 1 : 0) + player.children + player.pets.length,
+    love: player.love,
+    rest: player.rest,
     knowledge: player.knowledge,
     goals: state.goals
       .flatMap((goal) => goal.reached)
@@ -80,8 +83,9 @@ function leaders(state: GameState): Set<string> {
     total: 0,
   }));
   for (const row of rows)
-    row.total = Math.floor(row.worth / CASH_PER_POINT) + row.happiness + row.knowledge + row.goals;
-  for (const key of ['worth', 'happiness', 'knowledge'] as const) {
+    row.total =
+      Math.floor(row.worth / CASH_PER_POINT) + row.love + row.rest + row.knowledge + row.goals;
+  for (const key of ['worth', 'love', 'rest', 'knowledge'] as const) {
     const values = [...new Set(rows.map((row) => row[key]))].sort((a, b) => b - a);
     for (const row of rows) row.total += points[values.indexOf(row[key])] ?? 0;
   }
@@ -162,9 +166,10 @@ export function playGame(spec: GameSpec): GameRecord {
         seat: player.seat,
         win: final.winners.includes(player.id) ? 1 / final.winners.length : 0,
         wealth: result.wealthPoints,
-        happiness: result.happiness,
+        love: result.love,
+        rest: result.rest,
         knowledge: result.knowledge,
-        awards: result.awards.reduce((sum, award) => sum + award.points, 0),
+        prizes: result.prizePoints,
         dreamPoints: result.dreamPoints,
         goalPoints: result.goalPoints,
         dream: result.dreamId,

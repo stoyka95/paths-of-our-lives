@@ -200,9 +200,9 @@ function throwerOf(view: GameView, beat: Beat): string | null {
 }
 
 function labelOf({ effect }: Change): { text: string; isGain: boolean } {
-  const { cash = 0, happiness = 0 } = effect;
+  const { cash = 0, love = 0, rest = 0 } = effect;
   if (cash !== 0) return { text: signed(cash, 'K'), isGain: cash > 0 };
-  return { text: signed(happiness), isGain: happiness > 0 };
+  return { text: signed(love + rest), isGain: love + rest > 0 };
 }
 
 function targetsOf(decision: Decision | null) {

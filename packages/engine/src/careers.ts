@@ -101,13 +101,13 @@ export function promote(ctx: Context, player: Player): void {
   milestone(ctx, player, 'PROMOTED', String(player.career.level));
 
   const flat = player.workMode === 'FULL' ? PROMOTION_BONUS.FULL : PROMOTION_BONUS.FLEX;
-  const happiness = (career.bonus === 'PROMO_H' ? 2 : 0) + (career.field === 'ART' ? 1 : 0);
   change(
     ctx,
     player,
     {
       cash: player.perk === 'WORK' ? pct(flat, 150) : flat,
-      happiness,
+      love: career.bonus === 'PROMO_LOVE' ? 2 : 0,
+      rest: career.field === 'ART' ? 1 : 0,
       knowledge: 2 + (career.bonus === 'PROMO_K' ? 2 : 0),
     },
     'promotion',

@@ -2,11 +2,11 @@ import type { FinalResult, GameView, PlayerResult, PlayerView } from '@paths/eng
 import { type ReactNode, useEffect, useState } from 'react';
 import { type Standing, standings } from '../../game/standing.ts';
 import { keyOf, type Text, type TextKey, useText } from '../../i18n/index.ts';
-import { money } from '../../ui/format.ts';
+import { money, signed } from '../../ui/format.ts';
 import { Icon } from '../../ui/Icon.tsx';
 import { prefersReducedMotion } from '../../ui/motion.ts';
 import { PlayerBadge } from '../../ui/PlayerBadge.tsx';
-import { PILLAR_LOOK } from '../../ui/pillars.ts';
+import { PRIZE_LOOK } from '../../ui/pillars.ts';
 import { Sign } from '../../ui/Sign.tsx';
 import { Stories } from './Stories.tsx';
 
@@ -20,19 +20,20 @@ interface ResultsProps {
 }
 
 /** Sloupce v pořadí, v jakém se odkrývají. */
-export const COLUMNS = ['wealth', 'happiness', 'knowledge', 'awards', 'dream', 'total'] as const;
+export const COLUMNS = ['wealth', 'love', 'rest', 'knowledge', 'prizes', 'dream', 'total'] as const;
 type Column = (typeof COLUMNS)[number];
 
 export const COLUMN_NAMES = {
   wealth: 'pillar.wealth',
-  happiness: 'pillar.happiness',
+  love: 'pillar.love',
+  rest: 'pillar.rest',
   knowledge: 'pillar.knowledge',
-  awards: 'result.awards',
+  prizes: 'result.prizes',
   dream: 'result.dream',
   total: 'result.total',
 } as const satisfies Record<Column, TextKey>;
 
-const STEP_MS = 1500;
+const STEP_MS = 1300;
 /** Za jak dlouho je odkryté i pořadí. */
 export const REVEAL_MS = STEP_MS * COLUMNS.length;
 
@@ -41,12 +42,14 @@ export function pointsIn(column: Column, result: PlayerResult): number {
   switch (column) {
     case 'wealth':
       return result.wealthPoints;
-    case 'happiness':
-      return result.happiness;
+    case 'love':
+      return result.love;
+    case 'rest':
+      return result.rest;
     case 'knowledge':
       return result.knowledge;
-    case 'awards':
-      return result.awards.reduce((sum, award) => sum + award.points, result.goalPoints);
+    case 'prizes':
+      return result.prizePoints + result.goalPoints;
     case 'dream':
       return result.dreamPoints;
     case 'total':
@@ -195,13 +198,22 @@ function Row({ player, own, revealed, isCrowded, children }: RowProps) {
   if (!own) return null;
   const details: Partial<Record<Column, ReactNode>> = {
     wealth: money(own.netWorth),
-    awards: (
-      <span className="flex justify-end gap-1">
-        {own.awards.map(({ pillar }) => (
+    prizes: (
+      <span className="flex items-center justify-end gap-1">
+        {own.prizes.length > 0 && (
+          <span className="mr-1">
+            {signed(
+              own.prizes.reduce((sum, { cash }) => sum + cash, 0),
+              'K',
+            )}
+          </span>
+        )}
+        {own.prizes.map(({ prize }) => (
           <Icon
-            key={pillar}
-            name={PILLAR_LOOK[pillar].icon}
-            className={`size-[1em] ${PILLAR_LOOK[pillar].tone}`}
+            key={prize}
+            name={PRIZE_LOOK[prize].icon}
+            label={text(PRIZE_LOOK[prize].name)}
+            className={`size-[1em] ${PRIZE_LOOK[prize].tone}`}
           />
         ))}
         {own.goalPoints > 0 && (

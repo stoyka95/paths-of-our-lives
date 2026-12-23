@@ -132,7 +132,8 @@ function Header({ player }: { player: PlayerView }) {
       </div>
       <div className="flex justify-around rounded-button bg-paper px-3 py-2 text-choice text-ink">
         <Stat pillar="cash" value={player.cash} isShort />
-        <Stat pillar="happiness" value={player.happiness} isShort />
+        <Stat pillar="love" value={player.love} isShort />
+        <Stat pillar="rest" value={player.rest} isShort />
         <Stat pillar="knowledge" value={player.knowledge} isShort />
       </div>
     </header>

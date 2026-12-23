@@ -248,7 +248,7 @@ function payLottery(ctx: Context, lottery: Of<'LOTTERY'>, value: number): boolea
   });
   for (const player of winners) {
     milestone(ctx, player, 'LOTTERY', String(amount));
-    change(ctx, player, { cash: amount, happiness: 1 }, 'lottery');
+    change(ctx, player, { cash: amount, rest: 1 }, 'lottery');
   }
   // Bez sázek už není o co hrát a smyčka loterii uzavře.
   lottery.picks = {};
@@ -278,7 +278,7 @@ function tease(ctx: Context, prank: Of<'TEASE'>): void {
     return;
   }
   change(ctx, target, card.effect === 'COFFEE' ? { cash: -TEASE_DAMAGE } : { tokens: -1 }, 'tease');
-  change(ctx, owner, { happiness: 1 }, 'tease');
+  change(ctx, owner, { rest: 1 }, 'tease');
 }
 
 // ---- Setkání ----
@@ -333,7 +333,7 @@ function meet(ctx: Context, meeting: Of<'MEETING'>): Interaction | null {
   const outcome = value <= 5 ? 'COFFEE' : value === 10 && canSwap ? 'INSPIRATION' : 'REFERRAL';
   ctx.events.push({ type: 'MET', playerIds: meeting.playerIds, nodeId: meeting.nodeId, outcome });
   if (outcome !== 'INSPIRATION') {
-    const effect = outcome === 'COFFEE' ? { happiness: 1 } : { cash: REFERRAL_CASH };
+    const effect = outcome === 'COFFEE' ? { love: 1 } : { cash: REFERRAL_CASH };
     for (const player of players) change(ctx, player, effect, 'meeting');
     return null;
   }

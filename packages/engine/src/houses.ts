@@ -89,7 +89,7 @@ export function askHouse(ctx: Context, player: Player, data: DecisionData): void
       options.push({
         id: `buy:${houseId}`,
         params: { houseId, price },
-        preview: { cash: -price, happiness: house.happiness, knowledge: house.knowledge },
+        preview: { cash: -price, rest: house.rest, knowledge: house.knowledge },
         ...(canAfford(player, price) ? {} : { locked: true as const }),
       });
     }
@@ -126,7 +126,7 @@ export function askHouse(ctx: Context, player: Player, data: DecisionData): void
 }
 
 function renovationEffect(kind: Renovation) {
-  if (kind === 'GARDEN') return { happiness: 4 };
+  if (kind === 'GARDEN') return { rest: 4 };
   return kind === 'LIBRARY' ? { knowledge: 4 } : {};
 }
 
@@ -141,12 +141,7 @@ export function acquireHouse(
   player.houses.push({ houseId, paidPrice: price, boughtAtRound: ctx.state.round, renovation });
   ctx.events.push({ type: 'HOUSE_BOUGHT', playerId: player.id, houseId, price });
   milestone(ctx, player, 'HOUSE', houseId);
-  change(
-    ctx,
-    player,
-    { cash: -price, happiness: house.happiness, knowledge: house.knowledge },
-    'house',
-  );
+  change(ctx, player, { cash: -price, rest: house.rest, knowledge: house.knowledge }, 'house');
   success(ctx, player);
 }
 

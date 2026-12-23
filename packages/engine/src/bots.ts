@@ -33,9 +33,9 @@ const TILE_VALUE: Readonly<Record<NodeType, number>> = {
 };
 const BONUS_VALUE: Readonly<Record<CareerBonus, number>> = {
   NONE: 0,
-  PAYDAY_H: 0.5,
+  PAYDAY_REST: 0.5,
   PAYDAY_K: 0.5,
-  PROMO_H: 0.4,
+  PROMO_LOVE: 0.4,
   PROMO_K: 0.4,
   TOKEN_3: 0.2,
   VOLATILE: 0.8,
@@ -78,7 +78,8 @@ function effectValue(effect: Effect | undefined): number {
   if (!effect) return 0;
   return (
     (effect.cash ?? 0) / CASH_PER_POINT +
-    (effect.happiness ?? 0) +
+    (effect.love ?? 0) +
+    (effect.rest ?? 0) +
     (effect.knowledge ?? 0) +
     (effect.tokens ?? 0) * TOKEN_VALUE
   );
@@ -205,7 +206,7 @@ function prepValue(mind: Mind, option: DecisionOption): number {
     return wants && spare > 60 ? 4 : -9;
   }
   const wantsFlex = dream === 'flexlife' && me.flexPaydays < 16;
-  if (wantsFlex) return option.id === 'mode:FLEX_HAPPINESS' && me.workMode === 'FULL' ? 5 : -9;
+  if (wantsFlex) return option.id === 'mode:FLEX_REST' && me.workMode === 'FULL' ? 5 : -9;
   return option.id === 'mode:FULL' ? 5 : -9;
 }
 
@@ -266,7 +267,7 @@ function houseValue(mind: Mind, option: DecisionOption): number {
   }
   const growth = Math.min(0.25, paydaysLeft * 0.03);
   const newLoans = Math.max(0, Math.ceil((price - me.cash) / 50));
-  const points = (option.preview?.happiness ?? 0) + (option.preview?.knowledge ?? 0);
+  const points = (option.preview?.rest ?? 0) + (option.preview?.knowledge ?? 0);
   return (
     points +
     (price * growth) / CASH_PER_POINT -

@@ -112,8 +112,8 @@ describe('8.2 akce', () => {
     advance(ctx);
     answer(ctx, guest, 'yes');
     closeBatch(ctx);
-    expect([owner.cash, owner.happiness]).toEqual([50 - 20 + 90, 2]);
-    expect([guest.cash, guest.happiness]).toEqual([50 - 20 + 60, 1]);
+    expect([owner.cash, owner.love]).toEqual([50 - 20 + 90, 2]);
+    expect([guest.cash, guest.love]).toEqual([50 - 20 + 60, 1]);
   });
 
   test('hosta bez 20K nejde pozvat', () => {
@@ -149,7 +149,7 @@ describe('8.3 nemovitosti', () => {
     // 220K = 5 půjček, 300K = 6 půjček, 360K = 8 půjček
     expect(optionIds(ctx, player)).toEqual(['buy:family', 'buy:penthouse', 'done']);
     answer(ctx, player, 'buy:penthouse');
-    expect([player.loans.length, player.happiness, player.knowledge]).toEqual([6, 4, 1]);
+    expect([player.loans.length, player.rest, player.knowledge]).toEqual([6, 4, 1]);
   });
 
   test('slevy, renovace a jeden nákup za zastavení', () => {
@@ -163,7 +163,7 @@ describe('8.3 nemovitosti', () => {
     expect(player.houses[0]?.paidPrice).toBe(180); // 160 * 0,9 = 144, * 1,25 = 180
     expect(optionIds(ctx, player).some((id) => id.startsWith('buy'))).toBe(false);
     answer(ctx, player, 'renovate:loft:GARDEN');
-    expect([player.cash, player.happiness]).toEqual([1000 - 180 - 32, 2 + 4]);
+    expect([player.cash, player.rest]).toEqual([1000 - 180 - 32, 2 + 4]);
     expect(ctx.state.pending).toHaveLength(0);
   });
 
@@ -210,7 +210,7 @@ describe('8.3 nemovitosti', () => {
       seat(c, 1).cash = 150;
     });
     expect(seat(ctx, 1).houses[0]).toMatchObject({ houseId: 'studio', renovation: 'LIBRARY' });
-    expect([seat(ctx, 1).cash, seat(ctx, 1).happiness]).toEqual([70, 1]);
+    expect([seat(ctx, 1).cash, seat(ctx, 1).rest]).toEqual([70, 1]);
     expect(seat(ctx, 0).cash).toBe(130);
     expect(seat(ctx, 3).houses).toHaveLength(0);
   });
@@ -305,7 +305,7 @@ describe('8.5 rodina', () => {
     rigSpin(ctx, player, 10);
     answer(ctx, player, 'child');
     closeBatch(ctx);
-    expect([player.children, player.happiness, player.cash]).toEqual([2, 6, 60]);
+    expect([player.children, player.love, player.cash]).toEqual([2, 8, 60]);
     expect(seat(ctx, 1).cash).toBe(45);
   });
 
@@ -319,20 +319,20 @@ describe('8.5 rodina', () => {
     expect([player.cash, seat(ctx, 4).cash]).toEqual([58, 48]);
   });
 
-  test('s jedním volným místem dvojčata nejsou, plné auto dá +2 H', () => {
+  test('s jedním volným místem dvojčata nejsou, plné auto dá +2 lásky', () => {
     const ctx = sandbox();
     const player = seat(ctx);
     player.pets = ['dog', 'cat', 'dog', 'cat', 'turtle'];
     land(ctx, player, TILE.clinic);
     rigSpin(ctx, player, 10);
     answer(ctx, player, 'child');
-    expect([player.children, player.happiness]).toEqual([1, 3]);
+    expect([player.children, player.love]).toEqual([1, 4]);
     land(ctx, player, TILE.clinic);
     expect(ctx.state.pending).toHaveLength(0);
-    expect(player.happiness).toBe(5);
+    expect(player.love).toBe(6);
     land(ctx, player, TILE.shelter);
     expect(ctx.state.pending).toHaveLength(0);
-    expect(player.happiness).toBe(7);
+    expect(player.love).toBe(8);
   });
 
   test('útulek nabídne dva různé mazlíčky a každý přinese to, co má v povaze', () => {
@@ -349,7 +349,7 @@ describe('8.5 rodina', () => {
       answer(ctx, player, first);
       expect(player.pets).toEqual([first]);
       expect(player.cash - 50).toBe(effect?.cash);
-      expect(player.happiness).toBe(effect?.happiness);
+      expect(player.love).toBe(effect?.love);
       expect([player.knowledge, player.tokens - 3]).toEqual([
         effect?.knowledge ?? 0,
         effect?.tokens ?? 0,
@@ -460,7 +460,7 @@ describe('8.8 zastávky', () => {
     land(ctx, player, TILE.wedding);
     answer(ctx, player, 'yes');
     closeBatch(ctx);
-    expect([player.partner, player.cash, player.happiness]).toEqual([true, 50, 4]);
+    expect([player.partner, player.cash, player.love]).toEqual([true, 50, 5]);
     const single = seat(ctx, 1);
     ctx.state.phase = 'RESOLVE';
     land(ctx, single, TILE.wedding);
@@ -497,7 +497,7 @@ describe('8.8 zastávky', () => {
       player.children = 2;
       land(ctx, player, node);
       answer(ctx, player, optionId);
-      return [player.cash, player.happiness, player.knowledge];
+      return [player.cash, player.love, player.knowledge];
     };
     expect(celebrate('LAKE:24', 'family')).toEqual([30, 6, 0]);
     expect(celebrate('WIND:24', 'studies')).toEqual([30, 0, 5]);
@@ -544,7 +544,7 @@ describe('8.9 setkání', () => {
     advance(ctx);
     const met = ctx.events.filter((event) => event.type === 'MET');
     expect(met).toHaveLength(1);
-    const gains = ctx.state.players.map((player) => player.cash - 50 + player.happiness * 100);
+    const gains = ctx.state.players.map((player) => player.cash - 50 + player.love * 100);
     expect(new Set(gains).size).toBe(1);
     expect([10, 100]).toContain(gains[0]);
   });

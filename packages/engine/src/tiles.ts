@@ -12,7 +12,7 @@ import {
   BABYSITTING,
   BUSINESS_PRICE,
   CELEBRATION,
-  CHILD_HAPPINESS,
+  CHILD_LOVE,
   COURSE_PRICE,
   KEEP_HOBBY,
   KEEP_WORKING,
@@ -24,6 +24,7 @@ import {
   SHELTER_OFFER,
   VOLUNTEERING,
   WEDDING_GIFT,
+  WEDDING_LOVE,
   WEDDING_PRICE,
 } from './constants.ts';
 import {
@@ -223,14 +224,14 @@ export const passengers = ({ children, pets }: Pick<Player, 'children' | 'pets'>
 /** V plném autě už nikdo místo nemá, hráč si cestu aspoň užije. */
 function isFull(ctx: Context, player: Player): boolean {
   if (passengers(player) < MAX_PASSENGERS) return false;
-  change(ctx, player, { happiness: 2 }, 'fullCar');
+  change(ctx, player, { love: 2 }, 'fullCar');
   return true;
 }
 
 function clinicTile(ctx: Context, player: Player): void {
   if (isFull(ctx, player)) return;
   const options = [
-    { id: 'child', preview: { happiness: CHILD_HAPPINESS } },
+    { id: 'child', preview: { love: CHILD_LOVE } },
     { id: 'help', preview: BABYSITTING },
   ];
   ask(ctx, player, 'CLINIC', options, 'help');
@@ -246,7 +247,7 @@ export function decideClinic(ctx: Context, player: Player, optionId: string): vo
     ctx.events.push({ type: 'PASSENGER_ADDED', playerId: player.id, passenger: 'CHILD' });
   }
   milestone(ctx, player, count === 2 ? 'TWINS' : 'CHILD', null);
-  change(ctx, player, { happiness: CHILD_HAPPINESS * count }, 'family');
+  change(ctx, player, { love: CHILD_LOVE * count }, 'family');
   ctx.state.gifts.push({
     toId: player.id,
     amount: BABY_GIFT[ctx.state.config.mode],
@@ -327,7 +328,7 @@ function stopTile(ctx: Context, player: Player): void {
           {
             id: 'yes',
             params: { gift: WEDDING_GIFT[ctx.state.config.mode] * (ctx.state.players.length - 1) },
-            preview: { cash: -WEDDING_PRICE, happiness: 4 },
+            preview: { cash: -WEDDING_PRICE, love: WEDDING_LOVE },
           },
           { id: 'no', preview: { cash: 40, knowledge: 2, tokens: 1 } },
         ],
@@ -350,7 +351,7 @@ function stopTile(ctx: Context, player: Player): void {
       const { PRICE, POINTS, SAVED } = CELEBRATION;
       const points = POINTS + player.children;
       const options: DecisionOption[] = [
-        { id: 'family', preview: { cash: -PRICE, happiness: points + 1 } },
+        { id: 'family', preview: { cash: -PRICE, love: points + 1 } },
         { id: 'studies', preview: { cash: -PRICE, knowledge: points } },
         { id: 'save', preview: { cash: SAVED } },
       ];
@@ -387,7 +388,7 @@ export function decideWedding(ctx: Context, player: Player, optionId: string): v
   player.partner = true;
   ctx.events.push({ type: 'PASSENGER_ADDED', playerId: player.id, passenger: 'PARTNER' });
   milestone(ctx, player, 'WEDDING', null);
-  change(ctx, player, { cash: -WEDDING_PRICE, happiness: 4 }, 'wedding');
+  change(ctx, player, { cash: -WEDDING_PRICE, love: WEDDING_LOVE }, 'wedding');
   ctx.state.gifts.push({
     toId: player.id,
     amount: WEDDING_GIFT[ctx.state.config.mode],

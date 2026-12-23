@@ -65,6 +65,8 @@ export const scenarios: Readonly<Record<string, Scenario>> = {
     scene: false,
     waitFor: 'dl',
   },
+  goals: { path: '/dev/ui?part=goals', sizes: ['table', 'phone'], scene: false },
+  'goals-uk': { path: '/dev/ui?part=goals&seats=8&lang=uk', sizes: ['table'], scene: false },
   'watch-cs': { path: '/dev/ui?part=watch&lang=cs', sizes: ['phone'], scene: false },
   'watch-en': { path: '/dev/ui?part=watch&round=14&lang=en', sizes: ['phone'], scene: false },
   'watch-uk': { path: '/dev/ui?part=watch&round=14&lang=uk', sizes: ['phone'], scene: false },

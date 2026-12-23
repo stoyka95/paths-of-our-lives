@@ -15,6 +15,8 @@ import { OwnResult } from '../screens/room/OwnResult.tsx';
 import { Watch } from '../screens/room/Watch.tsx';
 import { DecisionSign } from '../screens/table/DecisionSign.tsx';
 import { DicePanel } from '../screens/table/DicePanel.tsx';
+import { GoalsDialog } from '../screens/table/Goals.tsx';
+import { Plates } from '../screens/table/Hud.tsx';
 import { LotteryPanel } from '../screens/table/LotteryPanel.tsx';
 import { Results } from '../screens/table/Results.tsx';
 import { ChoiceButton } from '../ui/ChoiceButton.tsx';
@@ -100,6 +102,7 @@ export default function DevUi() {
   if (only === 'longest') return <Longest />;
   if (only === 'watch') return <Waiting />;
   if (only === 'lottery') return <Lottery />;
+  if (only === 'goals') return <GoalsAndPlates />;
   if (only === 'broken') return <Inaccessible />;
   return (
     <main data-screen="table" className="min-h-dvh bg-[#a9c79a] p-6">
@@ -234,6 +237,21 @@ function Lottery() {
   );
 }
 
+/** Společné cíle a ceny s tím, kdo právě vede: ?part=goals&seats=8&lang=uk. */
+function GoalsAndPlates() {
+  const params = new URLSearchParams(window.location.search);
+  const language = pickLanguage(params.get('lang'), []);
+  const seats = Number(params.get('seats') ?? 4);
+  const view = useMemo(() => play(seats, false, { viewer: 'p1', round: 12 }), [seats]);
+  useEffect(() => useLanguage.setState({ language }), [language]);
+  return (
+    <main data-screen="table" className="min-h-dvh bg-[#a9c79a] p-6">
+      <Plates view={view} isPlaying onOpen={noop} />
+      <GoalsDialog view={view} onClose={noop} />
+    </main>
+  );
+}
+
 /** Mobil hráče, který čeká na ostatní: ?part=watch&round=6&lang=en. */
 function Waiting() {
   const params = new URLSearchParams(window.location.search);
@@ -301,7 +319,7 @@ function Parts() {
   const [spin, setSpin] = useState<{ key: string; value: number; seconds: number } | null>(null);
   const [cash, setCash] = useState(240);
   const [deadline] = useState(() => Date.now() + 20_000);
-  const plate = { happiness: 12, knowledge: 9, tokens: 3, loans: 0 };
+  const plate = { love: 7, rest: 5, knowledge: 9, tokens: 3, loans: 0 };
   return (
     <div className="mb-8 flex flex-col gap-6">
       <div className="rounded-sign bg-sign-blue px-5 py-2 text-paper">
@@ -358,7 +376,7 @@ function Parts() {
         >
           <ChoiceButton
             title="Vybraná volba"
-            effect={{ cash: -20, happiness: 3 }}
+            effect={{ cash: -20, rest: 3 }}
             isSelected
             onChoose={noop}
           />

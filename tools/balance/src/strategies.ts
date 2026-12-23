@@ -4,6 +4,7 @@ import {
   chooseForBot,
   type Decision,
   type DecisionOption,
+  type Effect,
   type GameView,
 } from '@paths/engine';
 
@@ -75,12 +76,16 @@ function forcedChoice(decision: Decision, force: Forced | undefined): string | u
   }
 }
 
+function pillarPoints(effect: Effect | undefined, focus: Focus): number {
+  if (focus === 'KNOWLEDGE') return effect?.knowledge ?? 0;
+  return (effect?.love ?? 0) + (effect?.rest ?? 0);
+}
+
 /** Zisk ve sledovaném pilíři; u bodových pilířů peníze jen rozhodují shodu. */
 function gain(option: DecisionOption, focus: Focus): number {
   const cash = option.preview?.cash ?? 0;
   if (focus === 'WEALTH') return cash;
-  const points = focus === 'HAPPINESS' ? option.preview?.happiness : option.preview?.knowledge;
-  return (points ?? 0) + cash / 10_000;
+  return pillarPoints(option.preview, focus) + cash / 10_000;
 }
 
 function best(options: readonly DecisionOption[], value: (option: DecisionOption) => number) {
@@ -115,7 +120,7 @@ function focused(
       const worth =
         focus === 'WEALTH'
           ? (card.reward.cash ?? 0) - card.cost > 10
-          : ((focus === 'HAPPINESS' ? card.reward.happiness : card.reward.knowledge) ?? 0) > 0;
+          : pillarPoints(card.reward, focus) > 0;
       if (!worth) return has(open, 'alone');
       return open.find((option) => option.id !== 'alone')?.id ?? has(open, 'alone');
     }
@@ -144,7 +149,7 @@ function focused(
       return wanted?.id ?? has(open, 'keep');
     }
     case 'PREP': {
-      const mode = focus === 'HAPPINESS' ? 'FLEX_HAPPINESS' : 'FULL';
+      const mode = focus === 'HAPPINESS' ? 'FLEX_REST' : 'FULL';
       return me.workMode !== mode && me.career ? has(open, `mode:${mode}`) : has(open, 'spin');
     }
     case 'HOUSE': {
@@ -158,11 +163,9 @@ function focused(
           option.id.startsWith('buy:') && Number(option.params?.price ?? 0) <= me.cash + 50,
       );
       const points = (option: DecisionOption) =>
-        (focus === 'WEALTH'
+        focus === 'WEALTH'
           ? Number(option.params?.price ?? 0)
-          : focus === 'HAPPINESS'
-            ? (option.preview?.happiness ?? 0)
-            : (option.preview?.knowledge ?? 0)) ?? 0;
+          : pillarPoints(option.preview, focus);
       const home = best(
         homes.filter((option) => points(option) > 0),
         points,

@@ -1,4 +1,4 @@
-import { houseDef } from './context.ts';
+import { happinessOf, houseDef } from './context.ts';
 import type { Content, DreamId, GameState, Player, PlayerView } from './types.ts';
 
 export interface DreamProgress {
@@ -35,9 +35,7 @@ export function dreamProgress(
       return reach(player.degrees.length, 2);
     case 'debtfree': {
       const better = new Set(
-        state.players
-          .map((candidate) => candidate.happiness)
-          .filter((happiness) => happiness > player.happiness),
+        state.players.map(happinessOf).filter((happiness) => happiness > happinessOf(player)),
       );
       const isHappy = better.size <= (isParty ? 1 : 0);
       return reach(bool(!player.everLoan) + bool(isHappy), 2);

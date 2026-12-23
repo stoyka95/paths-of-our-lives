@@ -108,16 +108,20 @@ export function report(records: readonly GameRecord[]): Check[] {
         avg((p) => p.wealth),
       ),
       metric(
-        'Body Štěstí',
-        avg((p) => p.happiness),
+        'Body Lásky',
+        avg((p) => p.love),
+      ),
+      metric(
+        'Body Odpočinku',
+        avg((p) => p.rest),
       ),
       metric(
         'Body Znalostí',
         avg((p) => p.knowledge),
       ),
       metric(
-        'Ocenění',
-        avg((p) => p.awards),
+        'Ceny',
+        avg((p) => p.prizes),
       ),
       metric(
         'Body za sen',
@@ -245,7 +249,7 @@ export function report(records: readonly GameRecord[]): Check[] {
     const all = players(games);
     const pillars = [
       mean(all.map((p) => p.wealth)),
-      mean(all.map((p) => p.happiness)),
+      mean(all.map((p) => p.love + p.rest)),
       mean(all.map((p) => p.knowledge)),
     ];
     const ratio = Math.max(...pillars) / Math.min(...pillars);

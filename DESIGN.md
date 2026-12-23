@@ -46,12 +46,13 @@ Záhlaví karty má barvu podle toho, čeho se týká; stejný tón mají polí�
 
 ### Pilíře
 
-Každý pilíř má barvu, ikonu a slovo, nikdy jen barvu.
+Každá oblast má barvu, ikonu a slovo, nikdy jen barvu. Pilíř Štěstí tvoří Láska a Odpočinek; kde se mluví o celém pilíři (cíle, stavba na mapě), má srdce.
 
 | Pilíř     | Token       | Hodnota   | Kontrast na bílé | Ikona |
 | :-------- | :---------- | :-------- | ---------------: | :---- |
 | Bohatství | `wealth`    | `#1F7A4D` |              5,3 | mince |
-| Štěstí    | `happiness` | `#C2412D` |              5,1 | srdce |
+| Láska     | `love`      | `#C2412D` |              5,1 | srdce |
+| Odpočinek | `rest`      | `#0C7680` |              5,4 | slunečník |
 | Znalosti  | `knowledge` | `#6B46B8` |              6,6 | kniha |
 
 ### Hráči
@@ -188,7 +189,7 @@ Hra má jednu délku a jednu mapu (rozhodnutí uživatele 23. 12. 2026). Za krá
 - **Větrná farma** `WIND` (východní oblouk): velké větrné turbíny, solární pole, výzkumná stanice s kopulí. Stožár smí před silnicí stát jen mezi políčky, aby nezakryl auto (hlídá test).
 - **Oslava**: louka se stanem, slunečníky a girlandou s praporky mezi oběma cestami.
 - Železnice vede východně od farmy a břeh ustupuje na jihovýchod.
-- **Společné cíle** jsou tři piktogramy v barvě pilíře vedle čísla kola; klepnutí ukáže podmínku a kdo ji splnil. Splněný cíl má u piktogramu fajfku. Na telefonu jsou na obrazovce čekání i s vlastním pokrokem.
+- **Společné cíle** jsou tři piktogramy v barvě pilíře vedle čísla kola; klepnutí ukáže podmínku a kdo ji splnil. Splněný cíl má u piktogramu fajfku. Pod cíli jsou **ceny na konci hry**: v čem, za kolik a kdo teď vede; na štítku má vedoucí hráč nad ikonou zlatou korunku (`game/prizes.ts`). Na telefonu jsou na obrazovce čekání i s vlastním pokrokem.
 
 ### Silnice jako křivky
 
@@ -331,7 +332,7 @@ Pravidla:
 | `Picture`      | barevný obrázek ze světa hry (`ui/pictures/`), jeden pro každý druh rozhodnutí; barvy jen z `paints.ts`. Je to ozdoba: když volbám dochází výška, zmenší se a zmizí jako první |
 | `Gantry`       | portál se dvěma cedulemi vedle sebe pro volbu trasy; šipky míří tam, kam cesta opravdu vede   |
 | `ChoiceButton` | bílá klávesa s viditelnou hranou, při stisku se zamáčkne. Vlevo ikona, text volby, dopady ve štítcích (ikona, znaménko, číslo). Vybraná má žlutý okraj |
-| `Stat`         | ikona pilíře, číslo; změna se na 1,2 s ukáže vedle čísla se znaménkem                         |
+| `Stat`         | ikona oblasti, číslo, u vedoucího hráče korunka; změna se na 1,2 s ukáže vedle čísla se znaménkem                         |
 | `PlayerPlate`  | „registrační značka" hráče: tvar s číslem, jméno, hodnoty                                     |
 | `DayArc`       | oblouk slunce od rána do večera, na něm značky hráčů; ukazuje postup životem                  |
 | `Timer`        | ubývající linka na okraji cedule; posledních 5 s i číslo                                      |
@@ -383,7 +384,7 @@ Kdo zrovna nehraje, vidí, kdo je na tahu a kdy přijde sám, svou nejbližší 
 |                      |   | Padlo 6              |   | Letní festival       |
 |     [ kostky ]       |   |                      |   |                      |
 |                      |   | [5] Výdaje           |   | [ Koupit lístek    ] |
-| Tempo: plné nasazení |   | [6] Akce             |   | [ -20K  +3 štěstí  ] |
+| Tempo: plné nasazení |   | [6] Akce             |   | [ -20K  +3 odpoč.  ] |
 | [ Upravit ]          |   | [7] Výplatní den     |   |                      |
 |                      |   | [ Hodit znovu ]      |   | [ Prodávat tam     ] |
 | [ Hodit kostkami   ] |   | [ Jet o 6 políček  ] |   | [ +35K             ] |
@@ -408,7 +409,7 @@ Dotykové plochy mají nejméně 48 × 48 px s mezerou 8. Kostky se hodí tahem 
 | Lobby na TV     | QR kód, čitelný kód a adresa, seznam hráčů, nastavení hry, „Začít hru"                           |
 | Lobby na mobilu | jméno, barva (obsazené jsou nedostupné), vozidlo, „Jsem připraven/a"                             |
 | Příprava        | výběr snu, startovní cesty, oboru, profese; každý krok jedna cedule                              |
-| Výsledky        | postupné odkrývání: majetek, rodina, sny, ocenění, pořadí, potom časová osa života každého hráče |
+| Výsledky        | postupné odkrývání: majetek, láska, odpočinek, znalosti, ceny a cíle, sny, pořadí, potom časová osa života každého hráče |
 
 ### Stavy, které musí mít každá obrazovka
 

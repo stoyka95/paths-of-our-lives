@@ -21,7 +21,7 @@ interface DicePanelProps {
   onChoose?: ((optionId: string) => void) | undefined;
 }
 
-const MODES: readonly WorkMode[] = ['FULL', 'FLEX_HAPPINESS', 'FLEX_TOKEN'];
+const MODES: readonly WorkMode[] = ['FULL', 'FLEX_REST', 'FLEX_TOKEN'];
 
 /** Tah začíná tady: jak rychle pracovat, jestli splácet, a hod kostkami. */
 export function DicePanel(props: DicePanelProps) {

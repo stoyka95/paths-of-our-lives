@@ -23,7 +23,8 @@
   --color-wheel-gold: #e9bd5b;
 
   --color-wealth: #1f7a4d;
-  --color-happiness: #c2412d;
+  --color-love: #c2412d;
+  --color-rest: #0c7680;
   --color-knowledge: #6b46b8;
 
   /* Barvy karet podle políček na mapě; bílý text na nich má kontrast aspoň 4,5. */
@@ -111,7 +112,8 @@
   --color-ink-soft: #aebccc;
   --color-sign-blue: #7fb2f0;
   --color-wealth: #63d19a;
-  --color-happiness: #ff917c;
+  --color-love: #ff917c;
+  --color-rest: #63d3d8;
   --color-knowledge: #bda6ff;
   background: rgb(24 33 46 / 94%);
   color: var(--color-ink);

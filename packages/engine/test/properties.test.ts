@@ -11,7 +11,8 @@ test('hotovost nikdy záporná, H a K neklesají, profese v komorní hře uniká
       playOut(start, seed, (state) => {
         state.players.forEach((player, i) => {
           expect(player.cash).toBeGreaterThanOrEqual(0);
-          expect(player.happiness).toBeGreaterThanOrEqual(previous[i]?.happiness ?? 0);
+          expect(player.love).toBeGreaterThanOrEqual(previous[i]?.love ?? 0);
+          expect(player.rest).toBeGreaterThanOrEqual(previous[i]?.rest ?? 0);
           expect(player.knowledge).toBeGreaterThanOrEqual(previous[i]?.knowledge ?? 0);
           expect(player.tokens).toBeLessThanOrEqual(6);
           expect(player.children + player.pets.length).toBeLessThanOrEqual(6);

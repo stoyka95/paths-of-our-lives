@@ -2,6 +2,7 @@ import { content } from '@paths/content';
 import { type Board, type GameView, isSimultaneous } from '@paths/engine';
 import { progressAt } from '../../client/shown.ts';
 import { ownedBy } from '../../game/assets.ts';
+import { prizesAhead } from '../../game/prizes.ts';
 import { partnerOf } from '../../game/standing.ts';
 import { keyOf, useText } from '../../i18n/index.ts';
 import { useSound } from '../../sound/store.ts';
@@ -92,6 +93,7 @@ interface PlatesProps {
 export function Plates({ view, isPlaying, onOpen }: PlatesProps) {
   const text = useText();
   const isShort = view.players.length >= SHORT_FROM;
+  const leads = prizesAhead(view);
   const waiting = new Set(view.pending.map((decision) => decision.playerId));
   const showsStatus = isSimultaneous(view) && !isPlaying && waiting.size > 0;
   return (
@@ -103,7 +105,9 @@ export function Plates({ view, isPlaying, onOpen }: PlatesProps) {
           color={player.color}
           seat={player.seat}
           cash={player.cash}
-          happiness={player.happiness}
+          love={player.love}
+          rest={player.rest}
+          leads={leads.get(player.id)}
           knowledge={player.knowledge}
           tokens={player.tokens}
           loans={player.loans.length}

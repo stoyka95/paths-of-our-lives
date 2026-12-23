@@ -28,7 +28,7 @@ describe('13 důchod', () => {
     Object.assign(player, { partner: true, children: 2, pets: ['dog'] });
     arrive(villa, player);
     answer(villa, player, 'VILLA');
-    expect([player.cash, player.happiness]).toEqual([50, 7]);
+    expect([player.cash, player.love, player.rest]).toEqual([50, 4, 3]);
   });
 
   test('v párty režimu sdílejí pořadí hráči ze stejného kola', () => {
@@ -99,13 +99,14 @@ describe('15 vyúčtování', () => {
     });
   }
 
-  test('příklad z pravidel: W 33, H 44, K 30', () => {
+  test('příklad z pravidel: W 33, L 26, O 18, K 30', () => {
     const ctx = sandbox();
     const player = seat(ctx);
     ctx.state.round = 12;
     Object.assign(player, {
       cash: 640,
-      happiness: 41,
+      love: 26,
+      rest: 18,
       knowledge: 30,
       partner: true,
       children: 2,
@@ -117,35 +118,36 @@ describe('15 vyúčtování', () => {
     expect(result).toMatchObject({
       netWorth: 836,
       wealthPoints: 33,
-      happiness: 44,
+      love: 26,
+      rest: 18,
       knowledge: 30,
     });
-    expect(result?.total).toBe(107 + 3 * 8);
+    expect(result?.total).toBe(107 + 4 * 6);
   });
 
-  test('hvězdy při shodě dostanou všichni, záporné jmění dává záporné body', () => {
+  test('ceny při shodě dostanou všichni, záporné jmění dává záporné body', () => {
     const ctx = sandbox();
     choose(ctx, ['zoo', 'zoo']);
     seat(ctx, 0).loans = [{ takenAtRound: 1 }, { takenAtRound: 1 }];
     seat(ctx, 0).cash = 0;
     const { players, winners } = scoreGame(content, ctx.state);
     expect(players.p0?.wealthPoints).toBe(-5);
-    expect(players.p0?.awards.map((award) => award.pillar)).toEqual(['HAPPINESS', 'KNOWLEDGE']);
-    expect(players.p1?.awards).toHaveLength(3);
+    expect(players.p0?.prizes.map(({ prize }) => prize)).toEqual(['LOVE', 'REST', 'EDUCATION']);
+    expect(players.p1?.prizes).toHaveLength(4);
     expect(winners).toEqual(['p1']);
   });
 
-  test('medaile v párty režimu bez mezer: po dvou zlatých stříbro', () => {
+  test('ceny v párty režimu bez mezer: po dvou prvních je druhá', () => {
     const ctx = sandbox(5);
     choose(ctx, ['zoo', 'zoo', 'zoo', 'zoo', 'zoo']);
     [9, 9, 7, 5, 3].forEach((value, i) => {
       seat(ctx, i).knowledge = value;
     });
     const { players } = scoreGame(content, ctx.state);
-    const medals = ctx.state.players.map(
-      (p) => players[p.id]?.awards.find((award) => award.pillar === 'KNOWLEDGE')?.points ?? 0,
+    const won = ctx.state.players.map(
+      (p) => players[p.id]?.prizes.find(({ prize }) => prize === 'EDUCATION')?.cash ?? 0,
     );
-    expect(medals).toEqual([8, 8, 5, 3, 0]);
+    expect(won).toEqual([150, 150, 100, 50, 0]);
   });
 
   test('úplná shoda znamená sdílené vítězství, týmy sčítají protější místa', () => {
@@ -178,7 +180,7 @@ describe('12 sny', () => {
     ['threejobs', { careersHeld: ['a', 'b', 'c'] }, { careersHeld: ['a', 'b'] }],
     ['bigfamily', { children: 3, degrees: ['COURSE'] }, { children: 3, degrees: ['MED'] }],
     ['twodegrees', { degrees: ['COURSE', 'MED'] }, { degrees: ['MED'] }],
-    ['debtfree', { happiness: 9 }, { happiness: 9, everLoan: true }],
+    ['debtfree', { love: 4, rest: 5 }, { love: 4, rest: 5, everLoan: true }],
     [
       'top',
       { career: { careerId: 'sales', level: 6 } },
@@ -233,17 +235,17 @@ describe('12 sny', () => {
     ] as const) {
       const ctx = sandbox();
       Object.assign(seat(ctx), patch);
-      seat(ctx, 1).happiness = 5;
+      seat(ctx, 1).love = 5;
       expect(dreamProgress(content, ctx.state, seat(ctx), id).done).toBe(expected);
     }
   });
 
   test('Bez dluhů: v párty režimu stačí druhé nejvyšší Štěstí', () => {
     const ctx = sandbox(5);
-    seat(ctx, 1).happiness = 8;
-    seat(ctx, 0).happiness = 5;
+    seat(ctx, 1).love = 8;
+    seat(ctx, 0).rest = 5;
     expect(dreamProgress(content, ctx.state, seat(ctx), 'debtfree').done).toBe(true);
-    seat(ctx, 2).happiness = 6;
+    seat(ctx, 2).rest = 6;
     expect(dreamProgress(content, ctx.state, seat(ctx), 'debtfree').done).toBe(false);
   });
 });

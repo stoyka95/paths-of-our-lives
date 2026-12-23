@@ -13,7 +13,7 @@ import { Icon } from '../../ui/Icon.tsx';
 import type { IconName } from '../../ui/icons.ts';
 import { PlayerBadge } from '../../ui/PlayerBadge.tsx';
 import { Sign } from '../../ui/Sign.tsx';
-import { GoalList } from '../table/Goals.tsx';
+import { GoalList, PrizeList } from '../table/Goals.tsx';
 
 /** Mobil toho, kdo zrovna nehraje: kdo je na tahu a co čeká jeho samotného. */
 export function Watch({ view, player }: { view: GameView; player: PlayerView }) {
@@ -62,6 +62,8 @@ export function Watch({ view, player }: { view: GameView; player: PlayerView }) 
       </ul>
       <h2 className="font-semibold text-body">{text('goals.title')}</h2>
       <GoalList view={view} player={player} />
+      <h2 className="font-semibold text-body">{text('prizes.title')}</h2>
+      <PrizeList view={view} />
     </Sign>
   );
 }

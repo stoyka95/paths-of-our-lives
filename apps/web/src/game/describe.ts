@@ -305,9 +305,10 @@ function faceOf(
 /** Volba na kartě dostane obrázek podle toho, co hráči přinese nejvíc. */
 function iconFor(effect: Effect | undefined): IconName {
   if (!effect) return 'card';
-  const { cash = 0, happiness = 0, knowledge = 0, tokens = 0 } = effect;
-  if (knowledge > 0 && knowledge >= happiness) return 'book';
-  if (happiness > 0) return 'heart';
+  const { cash = 0, love = 0, rest = 0, knowledge = 0, tokens = 0 } = effect;
+  if (knowledge > 0 && knowledge >= love + rest) return 'book';
+  if (love > 0 && love >= rest) return 'heart';
+  if (rest > 0) return 'parasol';
   if (tokens > 0) return 'token';
   return cash > 0 ? 'coin' : 'card';
 }

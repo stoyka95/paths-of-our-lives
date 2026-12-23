@@ -87,7 +87,8 @@ function createPlayer(seat: SeatInput, index: number, dreams: DreamId[]): Player
     control: seat.control,
     botLevel: seat.botLevel ?? 'NORMAL',
     cash: START_CASH,
-    happiness: 0,
+    love: 0,
+    rest: 0,
     knowledge: 0,
     tokens: START_TOKENS,
     loans: [],
@@ -132,7 +133,7 @@ export function decideDream(ctx: Context, player: Player, optionId: string): voi
     player,
     'START_PATH',
     [
-      { id: 'JOB', preview: { tokens: 1, happiness: 4 } },
+      { id: 'JOB', preview: { tokens: 1, love: 2, rest: 2 } },
       { id: 'COURSE', preview: { cash: -tuition.COURSE } },
       { id: 'UNI', params: { from: cheapest } },
     ],
@@ -151,7 +152,7 @@ export function decideStartPath(ctx: Context, player: Player, optionId: string):
   }
   if (optionId === 'COURSE') return startStudy(ctx, player, 'COURSE');
   player.nextNode = nodeId('JOB', 0);
-  change(ctx, player, { tokens: 1, happiness: 4 }, 'startJob');
+  change(ctx, player, { tokens: 1, love: 2, rest: 2 }, 'startJob');
 }
 
 export function decideField(

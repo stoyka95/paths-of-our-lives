@@ -4,25 +4,26 @@ Tento dokument je jediný zdroj pravdy pro herní logiku. Vychází z `paths_of_
 
 ## 1. Konvence
 
-- Peníze jsou celá čísla v tisících (`50` znamená 50K). Štěstí (H), Znalosti (K) a žetony jsou celá čísla.
+- Peníze jsou celá čísla v tisících (`50` znamená 50K). Láska (L), Odpočinek (O), Znalosti (K) a žetony jsou celá čísla.
+- **Štěstí** je pilíř složený z Lásky a Odpočinku: `H = L + O`. Lásku přinášejí lidé a zvířata, odpočinek domov, koníčky a volno.
 - Procenta se počítají jedinou funkcí: `pct(x, p) = floor((x * p + 50) / 100)`. Více úprav se aplikuje postupně v uvedeném pořadí a po každé se zaokrouhlí.
 - `spin()` je kolo štěstí: celé číslo 1 až 10 s rovnoměrným rozdělením. Točí se jen ve zvláštních chvílích (povýšení, dítě, loterie, důchod, náhodné bonusy).
 - `dice()` je součet dvou šestistěnných kostek, tedy 2 až 12, nejčastěji 7. Určuje pohyb po mapě; jak jistý hod je, volí hráč silou (kap. 5).
 - **Kolo** (`round`) je úsek, ve kterém každý hráč odehraje právě jeden tah.
 - **Komorní režim** platí pro 2 až 4 hráče, **párty režim** pro 5 až 8. `n` je počet hráčů, boti se počítají.
-- „Zisk K" vždy prochází funkcí `gainK`, která ho při trendu Technologický skok zdvojnásobí. H se nikdy nenásobí.
-- H a K nemohou klesnout. Hotovost po dokončení každé platby není nikdy záporná (kapitola 7).
+- „Zisk K" vždy prochází funkcí `gainK`, která ho při trendu Technologický skok zdvojnásobí. L a O se nikdy nenásobí.
+- L, O a K nemohou klesnout. Hotovost po dokončení každé platby není nikdy záporná (kapitola 7).
 - Hráč, který nerozhodne včas, dostane **výchozí volbu**. V tabulkách je označena „(výchozí)".
 
 ## 2. Příprava hry
 
-1. Každý hráč má 50K, 3 žetony plánování, 0 H, 0 K, žádnou půjčku.
+1. Každý hráč má 50K, 3 žetony plánování, 0 L, 0 O, 0 K, žádnou půjčku.
 2. Každý dostane 2 karty snů a tajně si nechá jednu. Výchozí: první z nich. Karty se rozdávají bez opakování mezi hráči, dokud stačí balíček (14 karet); při 8 hráčích se po rozdání 7 párů balíček zamíchá znovu a stejný sen smí mít nejvýš 2 hráči.
 3. Každý zvolí startovní cestu:
 
 | Cesta                 |               Školné | Trasa      | Co hráč získá                                                              |
 | :-------------------- | -------------------: | :--------- | :------------------------------------------------------------------------- |
-| Práce `JOB` (výchozí) |                    0 | 10 políček | ihned profese z oboru `DIRECT` (výběr ze 2) na úrovni 1, +1 žeton, +4 H    |
+| Práce `JOB` (výchozí) |                    0 | 10 políček | ihned profese z oboru `DIRECT` (výběr ze 2) na úrovni 1, +1 žeton, +2 L, +2 O    |
 | Odborný kurz `COURSE` |                  40K | 10 políček | na konci +4 K a profese z oboru `COURSE` (výběr ze 2) na úrovni 2          |
 | Univerzita `UNI`      | podle oboru (kap. 9) | 14 políček | na konci +5 K, titul a profese ze zvoleného oboru (výběr ze 2) na úrovni 1 |
 
@@ -154,7 +155,7 @@ Limity platí jen na serveru, na jednom zařízení se hraje bez nich. Opakovan�
 Pořadí výpočtu:
 
 1. `paydays += 1`.
-2. Flexibilní tempo: `plat = pct(plat, 80)`, u oboru `TECH` `pct(plat, 90)`, a odměna podle volby hráče: buď +1 H, nebo +1 žeton za každou třetí výplatu ve flexibilním tempu.
+2. Flexibilní tempo: `plat = pct(plat, 80)`, u oboru `TECH` `pct(plat, 90)`, a odměna podle volby hráče: buď +1 O, nebo +1 žeton za každou třetí výplatu ve flexibilním tempu.
 3. Trend Inflační vlna: `plat = pct(plat, 120)`.
 4. Přičíst plat. Odečíst 5K za každé dítě.
 5. Bonus oboru (kap. 9), bonus profese (kap. 10), firma +15K, koníček (kap. 11).
@@ -212,11 +213,11 @@ Připočte se bonus K políčka. Lízne se vrchní karta z balíčku akcí (kap.
 
 Hráč může v jednom zastavení provést v libovolném pořadí každou z těchto akcí: jeden nákup, jeden prodej, a renovaci každého vlastněného domu, který renovaný není. Dům koupený v tomto zastavení v něm nejde hned prodat. Výchozí: nic.
 
-- **Nákup:** nabídnou se 2 karty domů. Cena = cena z tabulky, bonus `HOUSE_10` `pct(cena, 90)`, trend Realitní boom `pct(cena, 125)`. Hráč ihned získá H a K uvedené u domu. Uloží se `paidPrice` a `boughtAtRound`.
+- **Nákup:** nabídnou se 2 karty domů. Cena = cena z tabulky, bonus `HOUSE_10` `pct(cena, 90)`, trend Realitní boom `pct(cena, 125)`. Hráč ihned získá O a K uvedené u domu. Uloží se `paidPrice` a `boughtAtRound`.
 - **Renovace:** stojí `pct(cena z tabulky, 20)`, každý dům jednou. Solární panely: +`pct(cena z tabulky, 40)` k prodejní ceně (obor `SCI` platí za panely `pct(cena renovace, 50)`). Zahrada nebo bazén: +4 H. Pracovna nebo knihovna: +4 K.
 - **Tržní cena:** `pct(paidPrice, 100 + min(25, 2 * (round - boughtAtRound)))`, plus hodnota panelů, a při Realitním boomu nakonec `pct(cena, 125)`.
 - **Prodej:** dům se 5 sekund nabízí ostatním za tržní cenu. Zájemce musí mít celou částku v hotovosti. Přihlásí-li se jich víc, kupuje ten s nejnižším čistým jměním, při shodě dřívější v pořadí vyhodnocování. Rychlost klikání nerozhoduje. Bez zájemce kupuje banka; obor `ECON` dostane od banky `pct(cena, 110)`.
-- Kupující od hráče dostane H a K domu jako při běžném nákupu, `paidPrice` je zaplacená cena, renovace zůstává. Prodávající o body H a K nepřijde.
+- Kupující od hráče dostane O a K domu jako při běžném nákupu, `paidPrice` je zaplacená cena, renovace zůstává. Prodávající o body O a K nepřijde.
 
 ### 8.4 Kariéra a rekvalifikace
 
@@ -233,21 +234,21 @@ Na úrovni 6 je výchozí Odborný kurz, bez peněz +1 K. Student bez profese do
 
 ### 8.5 Porodnice a útulek
 
-Cestujících kromě partnera může být nejvýš 6. Je-li auto plné, hráč dostane na obou políčkách +2 H.
+Cestujících kromě partnera může být nejvýš 6. Je-li auto plné, hráč dostane na obou políčkách +2 L.
 
 **Porodnice** (`CLINIC`):
 
-- **Dítě:** `spin()`: 10 znamená dvojčata (je-li místo pro dvě). Za každé dítě +3 H a stálý náklad 5K při výplatě. Za událost (ne za každé dítě) dá každý soupeř 5K v komorním a 2K v párty režimu.
+- **Dítě:** `spin()`: 10 znamená dvojčata (je-li místo pro dvě). Za každé dítě +4 L a stálý náklad 5K při výplatě. Za událost (ne za každé dítě) dá každý soupeř 5K v komorním a 2K v párty režimu.
 - **Pohlídat děti kamarádům** (výchozí): +15K.
 
 **Útulek** (`SHELTER`) nabídne dva náhodné, ale různé mazlíčky:
 
 | Id       | Mazlíček | Povaha                 | Efekt               |
 | :------- | :------- | :--------------------- | :------------------ |
-| `dog`    | Pes      | věrný, chce hodně péče | -20K, +3 H          |
-| `cat`    | Kočka    | samostatná             | -10K, +2 H          |
-| `parrot` | Papoušek | zvědavý                | -10K, +1 H, +1 K    |
-| `turtle` | Želva    | klidná                 | -5K, +1 H, +1 žeton |
+| `dog`    | Pes      | věrný, chce hodně péče | -20K, +4 L          |
+| `cat`    | Kočka    | samostatná             | -10K, +3 L          |
+| `parrot` | Papoušek | zvědavý                | -10K, +2 L, +1 K    |
+| `turtle` | Želva    | klidná                 | -5K, +2 L, +1 žeton |
 
 - **Pomoct v útulku** (výchozí): +1 žeton.
 
@@ -258,7 +259,7 @@ Hraje celý stůl včetně hráčů v důchodu. Kdo chce, vsadí 10K na číslo 
 - Bank = 10K za každého sázejícího + 40K v komorním, + 80K v párty režimu.
 - Kolem točí hráč, který na políčku zastavil, i když sám nevsadil. Zastavilo-li jich víc, točí první z nich.
 - Padne-li číslo, na které nikdo nevsadil, zhasne, bank vzroste o 10K a točí se znovu. Zhaslé číslo už padnout nemůže, takže loterie vždycky skončí výhrou.
-- Kdo vsadil na číslo, které padlo, bere celý bank a +1 H. Je-li výherců víc, bank si rozdělí, zaokrouhleno dolů.
+- Kdo vsadil na číslo, které padlo, bere celý bank a +1 O. Je-li výherců víc, bank si rozdělí, zaokrouhleno dolů.
 - V párty režimu proběhne nejvýš jedna loterie za kolo; druhé číslo mají všichni, kdo toho kola na políčku loterie zastavili. V komorním režimu proběhne při každém zastavení.
 - Nevsadí-li nikdo, loterie odpadá.
 
@@ -273,13 +274,13 @@ Lízne se karta výdaje (kap. 14). `částka = pevná + pct(plat, % platu) + za 
 | Promoce po `COURSE`            | +4 K, obor `COURSE`, výběr ze 2 profesí, úroveň 2                                                             |
 | Promoce po `UNI`               | +5 K, titul, výběr ze 2 profesí oboru, úroveň 1                                                               |
 | Promoce po `STUDY`             | +6 K, titul nového oboru, výběr ze 2 profesí s úrovní `max(1, úroveň - 1)`, nebo ponechat dosavadní (výchozí) |
-| Svatba: ano                    | -20K, partner v autě, +4 H, dar od každého soupeře 10K v komorním a 4K v párty režimu                         |
+| Svatba: ano                    | -20K, partner v autě, +5 L, dar od každého soupeře 10K v komorním a 4K v párty režimu                         |
 | Svatba: ne (výchozí)           | +40K, +2 K, +1 žeton                                                                                          |
 | Okruh                          | `FAMILY` (Rodinné předměstí), nebo `URBAN` (Městský okruh). Výchozí: `URBAN`                                  |
 | Vzdělávání: studovat           | školné 100K (i na půjčku), volba univerzitního oboru, který hráč ještě nemá, pokračuje na `STUDY`             |
 | Vzdělávání: pracovat (výchozí) | +80K, +2 K, pokračuje na `WORK`                                                                               |
 | Druhá cesta                    | `LAKE` (Jezerní kraj), nebo `WIND` (Větrná farma). Výchozí: `WIND`                                            |
-| Oslava: velká rodinná          | -20K, +4 H a +1 H za každé dítě                                                                               |
+| Oslava: velká rodinná          | -20K, +4 L a +1 L za každé dítě                                                                               |
 | Oslava: společné kurzy         | -20K, +3 K a +1 K za každé dítě                                                                               |
 | Oslava: ušetřit (výchozí)      | +50K                                                                                                          |
 | Důchod                         | kapitola 13                                                                                                   |
@@ -292,7 +293,7 @@ Po vyhodnocení celé dávky: stojí-li na stejném políčku dva a více aktivn
 
 | `spin()` | Efekt                                                                                                                        |
 | -------: | :--------------------------------------------------------------------------------------------------------------------------- |
-|   1 až 5 | Kafe u cesty: každý +1 H                                                                                                     |
+|   1 až 5 | Kafe u cesty: každý +1 L                                                                                                     |
 |   6 až 9 | Pracovní doporučení: každý +10K                                                                                              |
 |       10 | Výměna inspirace: jsou-li dva a oba mají koníček, mohou si ho po vzájemném souhlasu vyměnit; jinak platí Pracovní doporučení |
 
@@ -300,10 +301,10 @@ Po vyhodnocení celé dávky: stojí-li na stejném políčku dva a více aktivn
 
 | Obor                         | Id       | Školné | Trvalý bonus, dokud hráč pracuje v oboru                                           |
 | :--------------------------- | :------- | -----: | :--------------------------------------------------------------------------------- |
-| Medicína a zdravotnictví     | `MED`    |   220K | +1 H a +1 K při každé výplatě, kde je `paydays` dělitelné 3                        |
+| Medicína a zdravotnictví     | `MED`    |   220K | +1 L a +1 K při každé výplatě, kde je `paydays` dělitelné 3                        |
 | Technologie a inženýrství    | `TECH`   |    90K | flexibilní tempo 90 % platu místo 80 %; +30K na začátku Technologického skoku      |
 | Ekonomie, právo a management | `ECON`   |   100K | prodej nemovitostí bance za 110 %                                                  |
-| Umění, design a média        | `ART`    |   140K | při výplatě `spin()`: 9 a 10 znamená +50K a +1 H; povýšení +1 H                    |
+| Umění, design a média        | `ART`    |   140K | při výplatě `spin()`: 9 a 10 znamená +50K a +1 L; povýšení +1 O                    |
 | Věda, příroda a vzdělávání   | `SCI`    |   140K | +1 K při každé výplatě, kde `paydays` není dělitelné 3; solární panely za polovinu |
 | Odborné kurzy a řemesla      | `COURSE` |    40K | může si založit firmu (kap. 8.4)                                                   |
 | Přímá praxe                  | `DIRECT` |      0 | žádný; náskok dává plat od prvního kola                                             |
@@ -318,25 +319,25 @@ Všechny profese mají 6 úrovní. Sloupce L1 až L6 jsou plat v K.
 
 | Id             | Profese                    |  L1 |  L2 |  L3 |  L4 |  L5 |  L6 | Bonus          |
 | :------------- | :------------------------- | --: | --: | --: | --: | --: | --: | :------------- |
-| `barista`      | Barista / Manažer kavárny  |  30 |  40 |  50 |  60 |  70 |  80 | `PAYDAY_H`     |
+| `barista`      | Barista / Manažer kavárny  |  30 |  40 |  50 |  60 |  70 |  80 | `PAYDAY_REST`     |
 | `sales`        | Obchodní zástupce          |  35 |  45 |  55 |  65 |  75 |  85 | `NONE`         |
 | `courier`      | Kurýr / Logistik           |  30 |  40 |  50 |  60 |  70 |  80 | `TOKEN_3`      |
 | `reception`    | Recepční v hotelu          |  30 |  40 |  50 |  60 |  70 |  80 | `EXPENSE_HALF` |
-| `trainer`      | Osobní trenér              |  30 |  40 |  50 |  60 |  70 |  80 | `PAYDAY_H`     |
+| `trainer`      | Osobní trenér              |  30 |  40 |  50 |  60 |  70 |  80 | `PAYDAY_REST`     |
 | `influencer`   | Influencer / Tvůrce obsahu |  25 |  35 |  45 |  55 |  65 |  75 | `VOLATILE`     |
 | `realtor`      | Realitní makléř            |  30 |  40 |  50 |  60 |  70 |  80 | `HOUSE_10`     |
-| `photographer` | Fotograf na volné noze     |  30 |  40 |  50 |  60 |  70 |  80 | `PROMO_H`      |
+| `photographer` | Fotograf na volné noze     |  30 |  40 |  50 |  60 |  70 |  80 | `PROMO_LOVE`      |
 
 **Odborné kurzy a řemesla (`COURSE`)**
 
 | Id            | Profese                                     |  L1 |  L2 |  L3 |  L4 |  L5 |  L6 | Bonus          |
 | :------------ | :------------------------------------------ | --: | --: | --: | --: | --: | --: | :------------- |
-| `chef`        | Šéfkuchař                                   |  40 |  50 |  60 |  70 |  80 |  90 | `PROMO_H`      |
+| `chef`        | Šéfkuchař                                   |  40 |  50 |  60 |  70 |  80 |  90 | `PROMO_LOVE`      |
 | `electrician` | Elektrikář / Technik chytrých domů          |  40 |  50 |  60 |  70 |  80 |  90 | `NONE`         |
 | `mechanic`    | Automechanik / Specialista na elektromobily |  40 |  50 |  60 |  70 |  80 |  90 | `EXPENSE_HALF` |
-| `nurse`       | Zdravotní sestra / Záchranář                |  35 |  45 |  55 |  65 |  75 |  85 | `PAYDAY_H`     |
+| `nurse`       | Zdravotní sestra / Záchranář                |  35 |  45 |  55 |  65 |  75 |  85 | `PAYDAY_REST`     |
 | `carpenter`   | Truhlář / Designér nábytku                  |  40 |  50 |  60 |  70 |  80 |  90 | `HOUSE_10`     |
-| `hairdresser` | Kadeřník / Majitel salonu                   |  35 |  45 |  55 |  65 |  75 |  85 | `PAYDAY_H`     |
+| `hairdresser` | Kadeřník / Majitel salonu                   |  35 |  45 |  55 |  65 |  75 |  85 | `PAYDAY_REST`     |
 | `drone`       | Pilot dronů                                 |  40 |  50 |  60 |  70 |  80 |  90 | `PAYDAY_K`     |
 
 **Medicína a zdravotnictví (`MED`)**
@@ -344,10 +345,10 @@ Všechny profese mají 6 úrovní. Sloupce L1 až L6 jsou plat v K.
 | Id             | Profese       |  L1 |  L2 |  L3 |  L4 |  L5 |  L6 | Bonus          |
 | :------------- | :------------ | --: | --: | --: | --: | --: | --: | :------------- |
 | `surgeon`      | Chirurg       |  50 |  60 |  70 |  80 |  90 | 100 | `NONE`         |
-| `vet`          | Veterinář     |  45 |  55 |  65 |  75 |  85 |  95 | `PROMO_H`      |
-| `psychologist` | Psycholog     |  40 |  50 |  60 |  70 |  80 |  90 | `PAYDAY_H`     |
+| `vet`          | Veterinář     |  45 |  55 |  65 |  75 |  85 |  95 | `PROMO_LOVE`      |
+| `psychologist` | Psycholog     |  40 |  50 |  60 |  70 |  80 |  90 | `PAYDAY_REST`     |
 | `pharmacist`   | Farmaceut     |  45 |  55 |  65 |  75 |  85 |  95 | `EXPENSE_HALF` |
-| `physio`       | Fyzioterapeut |  40 |  50 |  60 |  70 |  80 |  90 | `PAYDAY_H`     |
+| `physio`       | Fyzioterapeut |  40 |  50 |  60 |  70 |  80 |  90 | `PAYDAY_REST`     |
 
 **Technologie a inženýrství (`TECH`)**
 
@@ -374,10 +375,10 @@ Všechny profese mají 6 úrovní. Sloupce L1 až L6 jsou plat v K.
 | Id           | Profese                |  L1 |  L2 |  L3 |  L4 |  L5 |  L6 | Bonus      |
 | :----------- | :--------------------- | --: | --: | --: | --: | --: | --: | :--------- |
 | `architect`  | Architekt              |  40 |  50 |  60 |  70 |  80 |  90 | `HOUSE_10` |
-| `gamedesign` | Herní designér         |  35 |  45 |  55 |  65 |  75 |  85 | `PAYDAY_H` |
+| `gamedesign` | Herní designér         |  35 |  45 |  55 |  65 |  75 |  85 | `PAYDAY_REST` |
 | `director`   | Filmový režisér        |  30 |  40 |  50 |  60 |  70 |  80 | `VOLATILE` |
 | `journalist` | Investigativní novinář |  35 |  45 |  55 |  65 |  75 |  85 | `PAYDAY_K` |
-| `producer`   | Hudební producent      |  35 |  45 |  55 |  65 |  75 |  85 | `PROMO_H`  |
+| `producer`   | Hudební producent      |  35 |  45 |  55 |  65 |  75 |  85 | `PROMO_LOVE`  |
 
 **Věda, příroda a vzdělávání (`SCI`)**
 
@@ -386,14 +387,14 @@ Všechny profese mají 6 úrovní. Sloupce L1 až L6 jsou plat v K.
 | `professor`  | Univerzitní profesor    |  35 |  45 |  55 |  65 |  75 |  85 | `PROMO_K`  |
 | `climate`    | Klimatolog              |  40 |  50 |  60 |  70 |  80 |  90 | `NONE`     |
 | `biotech`    | Biotechnolog            |  40 |  50 |  60 |  70 |  80 |  90 | `NONE`     |
-| `teacher`    | Učitel na střední škole |  35 |  45 |  55 |  65 |  75 |  85 | `PAYDAY_H` |
+| `teacher`    | Učitel na střední škole |  35 |  45 |  55 |  65 |  75 |  85 | `PAYDAY_REST` |
 | `astronomer` | Astronom                |  35 |  45 |  55 |  65 |  75 |  85 | `PROMO_K`  |
 
 | Bonus profese           | Efekt                                                    |
 | :---------------------- | :------------------------------------------------------- |
 | `NONE`                  | bez bonusu, vyvažuje ho vyšší plat                       |
-| `PAYDAY_H` / `PAYDAY_K` | +1 H / +1 K při každé sudé výplatě (`paydays` je sudé)   |
-| `PROMO_H` / `PROMO_K`   | +2 H / +2 K při každém povýšení                          |
+| `PAYDAY_REST` / `PAYDAY_K` | +1 O / +1 K při každé sudé výplatě (`paydays` je sudé)   |
+| `PROMO_LOVE` / `PROMO_K`   | +2 L / +2 K při každém povýšení                          |
 | `TOKEN_3`               | +1 žeton při každé výplatě, kde je `paydays` dělitelné 3 |
 | `VOLATILE`              | při výplatě `spin()`: 9 a 10 znamená +80K                |
 | `EXPENSE_HALF`          | poloviční výdaje na políčku `EXPENSE`                    |
@@ -408,9 +409,9 @@ Všechny profese mají 6 úrovní. Sloupce L1 až L6 jsou plat v K.
 | Id           | Koníček              | Bonus | Kdy                |
 | :----------- | :------------------- | :---- | :----------------- |
 | `podcast`    | Tvorba podcastu      | +10K  | každá výplata      |
-| `garden`     | Městské zahradničení | +1 H  | každá sudá výplata |
+| `garden`     | Městské zahradničení | +1 O  | každá sudá výplata |
 | `indie`      | Indie vývoj          | +1 K  | každá sudá výplata |
-| `ceramics`   | Výroba keramiky      | +1 H  | každá sudá výplata |
+| `ceramics`   | Výroba keramiky      | +1 O  | každá sudá výplata |
 | `tutoring`   | Doučování            | +1 K  | každá sudá výplata |
 | `investblog` | Investiční blog      | +10K  | každá výplata      |
 
@@ -422,7 +423,7 @@ Každé označené rozhodnutí přidá 1 bod stylu. Jakmile má některý styl 3
 | :---------- | :------------------------------------------------ | :---------- | :------------------------------------------------------------------ |
 | `SAVER`     | volby na kartách                                  | Minimalista | výdaje na políčku `EXPENSE` -25 %                                   |
 | `WORK`      | volby na kartách, žádost o povýšení               | Workoholik  | bonus při povýšení +50 %                                            |
-| `ADVENTURE` | volby na kartách, změna profese, pozdní studium   | Dobrodruh   | +1 H na každé křižovatce (průjezd i zastavení)                      |
+| `ADVENTURE` | volby na kartách, změna profese, pozdní studium   | Dobrodruh   | +1 O na každé křižovatce (průjezd i zastavení)                      |
 | `SOCIAL`    | volby na kartách, dokončený vlastní projekt, dítě nebo mazlíček | Srdcař      | hráčova odměna z projektu `pct(odměna, 150)`, u každé složky zvlášť |
 
 ### Globální trendy
@@ -447,7 +448,7 @@ První trend začne v kole 6, 7 nebo 8 (náhodně). Trvá 3 kola. Další začne
 | `threejobs`  | Tři životy v jednom        | měl během hry aspoň 3 různé profese                                                            |   18 |
 | `bigfamily`  | Velká rodina, žádný diplom | má aspoň 3 děti a žádný vysokoškolský titul                                                    |   10 |
 | `twodegrees` | Dvojí diplom               | dokončil 2 různé obory (počítá se i odborný kurz)                                              |    8 |
-| `debtfree`   | Bez dluhů a s úsměvem      | `everLoan` je nepravda a má nejvyšší H (v párty režimu nejhůř druhé nejvyšší); shoda se uznává |   18 |
+| `debtfree`   | Bez dluhů a s úsměvem      | `everLoan` je nepravda a má nejvyšší Štěstí (v párty režimu nejhůř druhé nejvyšší); shoda se uznává |   18 |
 | `top`        | Na vrcholu oboru           | na konci je na úrovni 6                                                                        |   10 |
 | `flexlife`   | Život ve vlastním tempu    | dostal aspoň 16 výplat ve flexibilním tempu                                                    |    8 |
 | `zoo`        | Zvěřinec                   | má aspoň 4 mazlíčky                                                                            |   14 |
@@ -467,7 +468,7 @@ Sen se vyhodnocuje až v závěru. Hráč průběžně vidí postup vlastního s
 Hráč zvolí styl:
 
 - **Aktivní cestování** (výchozí): +60K a navíc podle pořadí příjezdu 60K, 40K, 20K, od čtvrtého 0.
-- **Venkovské sídlo:** +3 H a +1 H za každého cestujícího (partner, dítě, mazlíček).
+- **Venkovské sídlo:** +3 O a +1 L za každého cestujícího (partner, dítě, mazlíček).
 
 V párty režimu sdílejí hráči, kteří dojeli ve stejném kole, lepší pořadí.
 
@@ -476,8 +477,8 @@ V párty režimu sdílejí hráči, kteří dojeli ve stejném kole, lepší po�
 V každém dalším kole hráč v důchodu:
 
 1. Vybere aktivního hráče, kterému dělá mentora. Ten dostane z banky 5K. Výchozí: poslední na trati.
-2. Zatočí: 1 až 4 +20K; 5 až 7 +1 H; 8 a 9 +1 K; 10 +20K a +1 H.
-3. Má-li svěřenec do dalšího tahu mentora aspoň jeden **úspěch**, mentor získá +1 H (nejvýš 1 za kolo). Úspěch je povýšení, promoce, koupě domu, nový člen rodiny nebo dokončený projekt.
+2. Zatočí: 1 až 4 +20K; 5 až 7 +1 O; 8 a 9 +1 K; 10 +20K a +1 O.
+3. Má-li svěřenec do dalšího tahu mentora aspoň jeden **úspěch**, mentor získá +1 L (nejvýš 1 za kolo). Úspěch je povýšení, promoce, koupě domu, nový člen rodiny nebo dokončený projekt.
 
 ### Konec v komorním režimu
 
@@ -495,39 +496,39 @@ Balíček tvoří všechny karty Voleb, Projektů a 5 karet Koníček. Sloupec V
 
 | Id            | Situace                    | Volba A                   | Efekt A (styl)                     | Volba B                           | Efekt B (styl)                  | Volný čas |
 | :------------ | :------------------------- | :------------------------ | :--------------------------------- | :-------------------------------- | :------------------------------ | :-------- |
-| `overtime`    | Projekt před termínem      | Vzít přesčasy             | +45K (`WORK`)                      | Jít domů včas                     | +2 H (`ADVENTURE`)              | ne        |
+| `overtime`    | Projekt před termínem      | Vzít přesčasy             | +45K (`WORK`)                      | Jít domů včas                     | +2 O (`ADVENTURE`)              | ne        |
 | `language`    | Jazykový kurz              | Zapsat se                 | -20K, +3 K (`WORK`)                | Učit se zdarma z aplikace         | +2 K (`SAVER`)                  | ne        |
-| `festival`    | Letní festival             | Koupit lístek             | -20K, +3 H (`ADVENTURE`)           | Prodávat tam občerstvení          | +35K (`WORK`)                   | A         |
-| `friendmove`  | Kamarád se stěhuje         | Pomoct s krabicemi        | +2 H (`SOCIAL`)                    | Půjčit mu dodávku za úplatu       | +35K (`SAVER`)                  | ne        |
-| `conference`  | Oborová konference         | Letět osobně              | -25K, +1 H, +3 K (`WORK`)          | Pustit si záznam                  | +2 K (`SAVER`)                  | ne        |
-| `marathon`    | Půlmaraton                 | Trénovat a běžet          | +2 H (`ADVENTURE`)                 | Dělat dobrovolníka na trati       | +1 H, +1 K (`SOCIAL`)           | ne        |
-| `oldcar`      | Auto zlobí                 | Opravit ho podle videí    | -5K, +2 K (`SAVER`)                | Dát ho do servisu a jet na výlet  | -25K, +3 H (`ADVENTURE`)        | B         |
-| `inheritance` | Krabice z půdy             | Prodat sběratelům         | +40K (`SAVER`)                     | Věnovat muzeu                     | +1 H, +1 K (`SOCIAL`)           | ne        |
-| `backpack`    | Měsíc s batohem            | Vyrazit                   | -35K, +4 H (`ADVENTURE`)           | Poslat fotky z balkonu a šetřit   | +35K (`SAVER`)                  | A         |
-| `mentoring`   | Stážista v týmu            | Věnovat se mu             | +1 H, +1 K (`SOCIAL`)              | Předat mu rutinu a vydělat        | +40K (`WORK`)                   | ne        |
-| `library`     | Zavírá místní knihovna     | Zorganizovat sbírku       | -15K, +2 H, +1 K (`SOCIAL`)        | Odkoupit odborné knihy            | -15K, +3 K (`WORK`)             | ne        |
+| `festival`    | Letní festival             | Koupit lístek             | -20K, +3 O (`ADVENTURE`)           | Prodávat tam občerstvení          | +35K (`WORK`)                   | A         |
+| `friendmove`  | Kamarád se stěhuje         | Pomoct s krabicemi        | +2 L (`SOCIAL`)                    | Půjčit mu dodávku za úplatu       | +35K (`SAVER`)                  | ne        |
+| `conference`  | Oborová konference         | Letět osobně              | -25K, +1 L, +3 K (`WORK`)          | Pustit si záznam                  | +2 K (`SAVER`)                  | ne        |
+| `marathon`    | Půlmaraton                 | Trénovat a běžet          | +2 O (`ADVENTURE`)                 | Dělat dobrovolníka na trati       | +1 L, +1 K (`SOCIAL`)           | ne        |
+| `oldcar`      | Auto zlobí                 | Opravit ho podle videí    | -5K, +2 K (`SAVER`)                | Dát ho do servisu a jet na výlet  | -25K, +3 O (`ADVENTURE`)        | B         |
+| `inheritance` | Krabice z půdy             | Prodat sběratelům         | +40K (`SAVER`)                     | Věnovat muzeu                     | +1 L, +1 K (`SOCIAL`)           | ne        |
+| `backpack`    | Měsíc s batohem            | Vyrazit                   | -35K, +4 O (`ADVENTURE`)           | Poslat fotky z balkonu a šetřit   | +35K (`SAVER`)                  | A         |
+| `mentoring`   | Stážista v týmu            | Věnovat se mu             | +1 L, +1 K (`SOCIAL`)              | Předat mu rutinu a vydělat        | +40K (`WORK`)                   | ne        |
+| `library`     | Zavírá místní knihovna     | Zorganizovat sbírku       | -15K, +2 L, +1 K (`SOCIAL`)        | Odkoupit odborné knihy            | -15K, +3 K (`WORK`)             | ne        |
 | `investtip`   | Tip na investici           | Nejdřív si nastudovat trh | +2 K (`WORK`)                      | Uložit peníze na spoření          | +35K (`SAVER`)                  | ne        |
-| `neighbour`   | Hádka se sousedy           | Pozvat je na gril         | -10K, +3 H (`SOCIAL`)              | Zavřít okna a číst si             | +2 K (`SAVER`)                  | A         |
-| `hackathon`   | Víkendový hackathon        | Programovat 48 hodin      | +2 K (`WORK`)                      | Jít místo toho na hory            | -15K, +3 H (`ADVENTURE`)        | B         |
-| `charity`     | Dobročinný běh             | Darovat startovné         | -15K, +3 H (`SOCIAL`)              | Zajistit sponzory                 | +35K (`WORK`)                   | ne        |
-| `freelance`   | Zakázka bokem              | Přijmout                  | +45K (`WORK`)                      | Doporučit kolegu                  | +10K, +1 H, +1 žeton (`SOCIAL`) | ne        |
-| `cooking`     | Kurz vaření                | Vařit s přáteli           | -10K, +2 H, +1 K (`SOCIAL`)        | Vařit do krabiček                 | +35K (`SAVER`)                  | A         |
-| `concert`     | Koncert na poslední chvíli | Jet přes půl země         | -20K, +3 H (`ADVENTURE`)           | Prodat lístek dál                 | +35K (`SAVER`)                  | A         |
-| `burnout`     | Únava z práce              | Vzít si týden volna       | -10K, +2 H, +1 žeton (`ADVENTURE`) | Zatnout zuby                      | +45K (`WORK`)                   | A         |
-| `museum`      | Noc muzeí                  | Projít všechny expozice   | +1 H, +1 K (`ADVENTURE`)           | Dělat průvodce                    | +15K, +1 K (`WORK`)             | ne        |
-| `flea`        | Bleší trh                  | Vyklidit sklep            | +35K (`SAVER`)                     | Uspořádat ho pro celou ulici      | +2 H (`SOCIAL`)                 | ne        |
+| `neighbour`   | Hádka se sousedy           | Pozvat je na gril         | -10K, +3 L (`SOCIAL`)              | Zavřít okna a číst si             | +2 K (`SAVER`)                  | A         |
+| `hackathon`   | Víkendový hackathon        | Programovat 48 hodin      | +2 K (`WORK`)                      | Jít místo toho na hory            | -15K, +3 O (`ADVENTURE`)        | B         |
+| `charity`     | Dobročinný běh             | Darovat startovné         | -15K, +3 L (`SOCIAL`)              | Zajistit sponzory                 | +35K (`WORK`)                   | ne        |
+| `freelance`   | Zakázka bokem              | Přijmout                  | +45K (`WORK`)                      | Doporučit kolegu                  | +10K, +1 L, +1 žeton (`SOCIAL`) | ne        |
+| `cooking`     | Kurz vaření                | Vařit s přáteli           | -10K, +2 L, +1 K (`SOCIAL`)        | Vařit do krabiček                 | +35K (`SAVER`)                  | A         |
+| `concert`     | Koncert na poslední chvíli | Jet přes půl země         | -20K, +3 O (`ADVENTURE`)           | Prodat lístek dál                 | +35K (`SAVER`)                  | A         |
+| `burnout`     | Únava z práce              | Vzít si týden volna       | -10K, +2 O, +1 žeton (`ADVENTURE`) | Zatnout zuby                      | +45K (`WORK`)                   | A         |
+| `museum`      | Noc muzeí                  | Projít všechny expozice   | +1 O, +1 K (`ADVENTURE`)           | Dělat průvodce                    | +15K, +1 K (`WORK`)             | ne        |
+| `flea`        | Bleší trh                  | Vyklidit sklep            | +35K (`SAVER`)                     | Uspořádat ho pro celou ulici      | +2 L (`SOCIAL`)                 | ne        |
 | `thesis`      | Odborný článek             | Publikovat                | +2 K (`WORK`)                      | Napsat ho srozumitelně pro noviny | +20K, +1 K (`SOCIAL`)           | ne        |
-| `camper`      | Půjčená obytná dodávka     | Objet pobřeží             | -25K, +3 H, +1 žeton (`ADVENTURE`) | Pronajmout ji dál                 | +35K (`SAVER`)                  | A         |
-| `volunteer`   | Útulek hledá pomoc         | Venčit psy každý víkend   | +2 H (`SOCIAL`)                    | Navrhnout jim web                 | +1 H, +1 K (`WORK`)             | ne        |
+| `camper`      | Půjčená obytná dodávka     | Objet pobřeží             | -25K, +3 O, +1 žeton (`ADVENTURE`) | Pronajmout ji dál                 | +35K (`SAVER`)                  | A         |
+| `volunteer`   | Útulek hledá pomoc         | Venčit psy každý víkend   | +2 L (`SOCIAL`)                    | Navrhnout jim web                 | +1 L, +1 K (`WORK`)             | ne        |
 
 ### Projekty
 
 | Id           | Projekt           | Vklad každého | Odměna každého |
 | :----------- | :---------------- | ------------: | :------------- |
-| `cafe`       | Otevření kavárny  |           20K | +60K, +1 H     |
-| `band`       | Společná kapela   |           20K | +4 H           |
-| `roadtrip`   | Roadtrip          |           20K | +3 H, +1 K     |
-| `commgarden` | Komunitní zahrada |           20K | +2 H, +2 K     |
+| `cafe`       | Otevření kavárny  |           20K | +60K, +1 L     |
+| `band`       | Společná kapela   |           20K | +2 L, +2 O     |
+| `roadtrip`   | Roadtrip          |           20K | +1 L, +2 O, +1 K |
+| `commgarden` | Komunitní zahrada |           20K | +1 L, +1 O, +2 K |
 | `workshop`   | Sdílená dílna     |           20K | +20K, +3 K     |
 
 ### Výdaje
@@ -547,7 +548,7 @@ Karty se losují s vracením.
 
 ### Nemovitosti
 
-| Id           | Nemovitost                     | Čtvrť          | Cena |   H |   K | Renovace | Panely přidají |
+| Id           | Nemovitost                     | Čtvrť          | Cena |   O |   K | Renovace | Panely přidají |
 | :----------- | :----------------------------- | :------------- | ---: | --: | --: | -------: | -------------: |
 | `studio`     | Startovací garsonka            | centrum        |  80K |   1 |   0 |      16K |            32K |
 | `container`  | Kontejnerový minidům           | venkov         |  90K |   1 |   1 |      18K |            36K |
@@ -564,12 +565,12 @@ Karty se losují s vracením.
 
 ### Škádlivé akce (domácí pravidlo, výchozí vypnuto)
 
-Přidají do balíčku tyto karty. Škoda je vždy nejvýš 10K nebo 1 žeton a nikdy nebere H ani K.
+Přidají do balíčku tyto karty. Škoda je vždy nejvýš 10K nebo 1 žeton a nikdy nebere L, O ani K.
 
 | Id               | Karta                 | Efekt                                                     |
 | :--------------- | :-------------------- | :-------------------------------------------------------- |
-| `tease_coffee`   | Rozlité kafe          | vybraný soupeř zaplatí 10K za čistírnu, ty máš +1 H       |
-| `tease_shortcut` | Špatně poslaná poloha | vybraný soupeř ztratí 1 žeton (má-li ho), ty máš +1 H     |
+| `tease_coffee`   | Rozlité kafe          | vybraný soupeř zaplatí 10K za čistírnu, ty máš +1 O       |
+| `tease_shortcut` | Špatně poslaná poloha | vybraný soupeř ztratí 1 žeton (má-li ho), ty máš +1 O     |
 | `tease_bill`     | Kdo platí večeři      | ty i vybraný soupeř točíte, nižší číslo platí druhému 10K |
 
 ## 15. Závěrečné vyúčtování
@@ -577,21 +578,21 @@ Přidají do balíčku tyto karty. Škoda je vždy nejvýš 10K nebo 1 žeton a 
 Trendy se v závěru ignorují. Postup:
 
 1. **Majetek:** všechny domy se prodají bance za tržní cenu (obor `ECON` 110 %). `čisté jmění = hotovost + domy - splátky půjček`.
-2. **Rodina:** +1 H za partnera, za každé dítě a za každého mazlíčka.
-3. **Sny:** vyhodnotí se podmínky z kapitoly 12.
-4. **Body pilířů:** `W = floor(čisté jmění / 25)` (i záporné), `H = Štěstí`, `K = Znalosti`. 1 bod Štěstí nebo Znalostí má tedy hodnotu 25K.
-5. **Společné cíle:** body získané během hry podle kapitoly 18.
-6. **Ocenění** v každém pilíři, podle čistého jmění, H a K:
-   - 2 až 4 hráči: Hvězda +8 bodů nejlepšímu.
-   - 5 až 8 hráčů: Zlato +8, Stříbro +5, Bronz +3. Hodnoty se řadí bez mezer (po dvou zlatých následuje stříbro).
-   - Při shodě dostanou ocenění všichni se stejnou hodnotou.
-7. `skóre = W + H + K + ocenění + společné cíle + odměna za splněný sen`.
+2. **Sny:** vyhodnotí se podmínky z kapitoly 12.
+3. **Body pilířů:** `W = floor(čisté jmění / 25)` (i záporné), `H = L + O`, `K = Znalosti`. 1 bod Lásky, Odpočinku nebo Znalostí má tedy hodnotu 25K.
+4. **Společné cíle:** body získané během hry podle kapitoly 18.
+5. **Ceny** v penězích pro nejlepší ve čtyřech oblastech: Bohatství (čisté jmění), Láska, Odpočinek a Vzdělání (Znalosti).
+   - 2 až 4 hráči: 150K nejlepšímu, tedy 6 bodů.
+   - 5 až 8 hráčů: 150K, 100K a 50K prvním třem. Hodnoty se řadí bez mezer (po dvou prvních následuje druhý).
+   - Při shodě dostanou cenu všichni se stejnou hodnotou. Ceny se do čistého jmění nepočítají, body za ně mají vlastní sloupec.
+   - Kdo právě vede, je vidět po celou hru.
+6. `skóre = W + H + K + ceny / 25 + společné cíle + odměna za splněný sen`.
 
-**Rozhodnutí shody:** vyšší počet bodů za ocenění, pak splněný sen, pak vyšší H. Trvá-li shoda, vítězství se sdílí.
+**Rozhodnutí shody:** vyšší součet cen, pak splněný sen, pak vyšší H. Trvá-li shoda, vítězství se sdílí.
 
-**Týmový mód** (4, 6 nebo 8 hráčů): dvojice sedí na místech `i` a `i + n/2`. Hraje se beze změny, ocenění se udělují jednotlivcům a vyhrává dvojice s vyšším součtem skóre.
+**Týmový mód** (4, 6 nebo 8 hráčů): dvojice sedí na místech `i` a `i + n/2`. Hraje se beze změny, ceny se udělují jednotlivcům a vyhrává dvojice s vyšším součtem skóre.
 
-**Příklad.** Hotovost 640K, dům koupený za 160K před 10 koly se solárními panely, 1 půjčka, H 41, K 30, partner a 2 děti. Dům: `pct(160, 120) + pct(160, 40) = 192 + 64 = 256`. Čisté jmění `640 + 256 - 60 = 836`, tedy W = 33. H = 41 + 3 = 44. K = 30. Základ je 107 bodů, k němu se přičtou ocenění a sen.
+**Příklad.** Hotovost 640K, dům koupený za 160K před 10 koly se solárními panely, 1 půjčka, L 26, O 18, K 30. Dům: `pct(160, 120) + pct(160, 40) = 192 + 64 = 256`. Čisté jmění `640 + 256 - 60 = 836`, tedy W = 33. H = 26 + 18 = 44. K = 30. Základ je 107 bodů, k němu se přičtou ceny a sen.
 
 ## 16. Vyvážení
 
@@ -643,11 +644,13 @@ Dopady jednotlivých voleb v duelu, kde je 50 % ideál:
 | Růst cen domů                           | 2 % za kolo, nejvýš 25 %                 | bez růstu by se brzký nákup nevyplatil   |
 | Kurz začíná na úrovni 2                 | náskok oproti univerzitě                 | bez toho vyhrávala univerzita 76 % duelů |
 | Děti stojí 5K při výplatě               | trvalý kompromis peníze a Štěstí         | jinak by rodina neměla nevýhodu          |
+| Štěstí tvoří Láska a Odpočinek, ceny na konci jsou v penězích | čtyři ceny po 150K místo tří ocenění po 8 bodech | přání uživatele 23. 12. 2026; součet cen zůstal 24 bodů, takže se poměr sil nezměnil |
+| Láska za rodinu se připíše hned         | dřív +1 za každého až v závěru           | čísla ve hře a ve výsledcích se nesmějí lišit |
 | Porodnice a útulek místo políčka Rodina | dvě políčka s vlastními stavbami na mapě | přání uživatele 23. 12. 2026: má být vidět, kde se rodí děti a berou mazlíčci |
 | Kdo rodinu nerozšíří, může pomoct       | 15K nebo žeton místo ničeho              | obě volby mají být rozumné; dítě ani mazlíčka hráč nedostane proti své vůli |
 | Křižovatka zahrnuje i spojení cest      | víc příležitostí pro Dobrodruha          | samotných zastávek je málo               |
 | Jediná, delší partie na větší mapě      | bez Turba a bez volby délky              | rozhodnutí uživatele 23. 12. 2026        |
-| Školné MED 220K, TECH 90K, ECON 100K; `JOB` +4 H | dorovnání pro delší hru         | v delší hře by jinak medicína vyhrávala 57 % duelů a přímá práce 44 % |
+| Školné MED 220K, TECH 90K, ECON 100K; `JOB` +2 L a +2 O | dorovnání pro delší hru         | v delší hře by jinak medicína vyhrávala 57 % duelů a přímá práce 44 % |
 | Práce místo studia +80K                 | původně +40K                             | v delší hře se titul vyplácí déle        |
 | „Nejvyšší Štěstí" u snu Bez dluhů       | v párty režimu stačí 2. místo            | s 8 hráči by byl sen téměř nesplnitelný  |
 
@@ -661,7 +664,7 @@ Na začátku se veřejně vylosuje jeden cíl z každého pilíře. Kontrolují 
 | `toplevel` | Špička oboru          | Bohatství | je na úrovni 6                           |
 | `savings`  | Plná kasička          | Bohatství | má hotovost 500K a žádnou půjčku         |
 | `fullcar`  | Veselé auto           | Štěstí    | veze 3 spolucestující (i partnera)       |
-| `joy`      | Dobrá nálada          | Štěstí    | má 30 Štěstí                             |
+| `joy`      | Dobrá nálada          | Štěstí    | má 33 Štěstí (Láska a Odpočinek dohromady) |
 | `balance`  | Život není jen práce  | Štěstí    | má partnera a koníček                    |
 | `wisdom`   | Chytrá hlava          | Znalosti  | má 28 Znalostí                           |
 | `degrees`  | Dva obory             | Znalosti  | dokončil 2 obory (i odborný kurz)        |

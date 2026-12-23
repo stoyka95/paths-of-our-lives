@@ -1,4 +1,5 @@
-import type { PlayerColor } from '@paths/engine';
+import type { PlayerColor, Prize } from '@paths/engine';
+import type { ReactNode } from 'react';
 import { useText } from '../i18n/index.ts';
 import { Icon } from './Icon.tsx';
 import type { IconName } from './icons.ts';
@@ -19,16 +20,19 @@ interface PlayerPlateProps {
   color: PlayerColor;
   seat: number;
   cash: number;
-  happiness: number;
+  love: number;
+  rest: number;
   knowledge: number;
   tokens: number;
   loans: number;
   /** Co hráč vlastní a s kým jede; chybí jen před začátkem hry. */
   owned?: Owned | undefined;
+  /** Ve kterých oblastech má hráč teď nejvíc, tedy na jaké ceny míří. */
+  leads?: ReadonlySet<Prize> | undefined;
   isActive?: boolean;
   isBot?: boolean;
   isRetired?: boolean;
-  /** Od pěti hráčů: jen jméno a tři čísla. */
+  /** Od pěti hráčů: jen jméno a čísla. */
   isShort?: boolean;
   /** Co hráč právě dělá, když hrají všichni najednou. */
   status?: 'CHOOSING' | 'DONE' | undefined;
@@ -37,11 +41,18 @@ interface PlayerPlateProps {
   onOpen?: (() => void) | undefined;
 }
 
+/** Na výšku je štítek tak úzký, že se čtyři čísla vedle sebe nevejdou a peníze jdou o řádek jinam. */
+const WIDE = 'hidden @min-[11em]:flex';
+const NARROW = 'flex @min-[11em]:hidden';
+
 /** Registrační značka hráče: pruh v jeho barvě, jméno a hodnoty. */
 export function PlayerPlate(props: PlayerPlateProps) {
-  const { name, color, seat, isActive, isBot, isRetired, isShort, status, onOpen } = props;
+  const { name, color, seat, isActive, isBot, isRetired, isShort, status, leads, onOpen } = props;
   const text = useText();
   const { color: band, text: onBand } = PLAYER_LOOKS[color];
+  const cash = (
+    <Stat pillar="cash" value={props.cash} isShort={isShort} isBest={leads?.has('WEALTH')} />
+  );
   const role: IconName | null = isRetired ? 'sunset' : isBot ? 'robot' : null;
   return (
     <button
@@ -59,7 +70,7 @@ export function PlayerPlate(props: PlayerPlateProps) {
         {role && !isShort && <Icon name={role} className="size-[0.8em]" />}
       </span>
       <span
-        className={`flex min-w-0 flex-1 flex-col px-[0.55em] ${isShort ? 'py-[0.1em]' : 'py-[0.25em]'}`}
+        className={`@container flex min-w-0 flex-1 flex-col px-[0.55em] ${isShort ? 'py-[0.1em]' : 'py-[0.25em]'}`}
       >
         <span className="flex items-center justify-between gap-[0.5em]">
           <span className="flex min-w-0 items-center gap-[0.3em]">
@@ -68,30 +79,38 @@ export function PlayerPlate(props: PlayerPlateProps) {
           </span>
           <Activity status={status} />
           {isShort && props.owned && (
-            <span className="flex shrink-0 gap-[0.5em] text-detail text-ink-soft tabular-nums">
+            <span className={`${WIDE} shrink-0 gap-[0.5em] text-detail text-ink-soft tabular-nums`}>
               <Count icon="house" label={text('life.houses')} value={props.owned.houses} />
               <Count icon="family" label={text('life.family')} value={props.owned.family} />
             </span>
           )}
+          {isShort && <span className={`${NARROW} shrink-0`}>{cash}</span>}
           {!isShort && <Tokens count={props.tokens} loans={props.loans} />}
         </span>
         <span className="flex items-center justify-between gap-[0.4em] leading-tight">
-          <Stat pillar="cash" value={props.cash} isShort={isShort} />
-          <Stat pillar="happiness" value={props.happiness} isShort={isShort} />
-          <Stat pillar="knowledge" value={props.knowledge} isShort={isShort} />
+          <span className={WIDE}>{cash}</span>
+          <Stat pillar="love" value={props.love} isShort={isShort} isBest={leads?.has('LOVE')} />
+          <Stat pillar="rest" value={props.rest} isShort={isShort} isBest={leads?.has('REST')} />
+          <Stat
+            pillar="knowledge"
+            value={props.knowledge}
+            isShort={isShort}
+            isBest={leads?.has('EDUCATION')}
+          />
         </span>
-        {props.owned && !isShort && <Possessions {...props.owned} />}
+        {props.owned && !isShort && <Possessions {...props.owned} cash={cash} />}
       </span>
     </button>
   );
 }
 
-/** Třetí řádek štítku: profese a za ní, kolik má hráč domů a spolucestujících. */
-function Possessions({ career, level, houses, family }: Owned) {
+/** Třetí řádek štítku: profese, na úzkém peníze, a za ní, kolik má hráč domů a spolucestujících. */
+function Possessions({ career, level, houses, family, cash }: Owned & { cash: ReactNode }) {
   const text = useText();
   return (
-    <span className="mt-[0.25em] flex items-center gap-[0.6em] border-sky border-t pt-[0.2em] text-detail text-ink-soft tabular-nums">
-      <span className="flex min-w-0 flex-1 items-center gap-[0.3em]">
+    <span className="mt-[0.25em] flex items-center gap-[0.45em] border-sky border-t pt-[0.2em] text-detail text-ink-soft tabular-nums">
+      <span className={`${NARROW} flex-1`}>{cash}</span>
+      <span className={`${WIDE} min-w-0 flex-1 items-center gap-[0.3em]`}>
         <Icon name="briefcase" label={text('life.career')} className="size-[1em]" />
         <span className="truncate pt-[0.12em]">{career ?? text('assets.noCareer')}</span>
         {level > 0 && <span className="shrink-0 pt-[0.12em] font-bold text-ink">{level}</span>}

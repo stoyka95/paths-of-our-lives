@@ -41,7 +41,7 @@ test('14 domy a výdaje odpovídají tabulkám', () => {
     const cells = row(house.id, 8);
     expect(cells.slice(3, 6).map(amount), house.id).toEqual([
       house.price,
-      house.happiness,
+      house.rest,
       house.knowledge,
     ]);
   }

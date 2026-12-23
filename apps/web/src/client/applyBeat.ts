@@ -17,7 +17,8 @@ export function applyChange(view: GameView, { playerId, effect, loans }: Change)
   return withPlayer(view, playerId, (player) => ({
     ...player,
     cash: player.cash + (effect.cash ?? 0) + LOAN_SIZE * Math.max(0, loans),
-    happiness: player.happiness + (effect.happiness ?? 0),
+    love: player.love + (effect.love ?? 0),
+    rest: player.rest + (effect.rest ?? 0),
     knowledge: player.knowledge + (effect.knowledge ?? 0),
     tokens: player.tokens + (effect.tokens ?? 0),
     loans:

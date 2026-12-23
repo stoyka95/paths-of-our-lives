@@ -99,7 +99,7 @@ function mergeChanges(changes: readonly Change[]): Change[] {
       continue;
     }
     const effect = { ...known.effect };
-    for (const key of ['cash', 'happiness', 'knowledge', 'tokens'] as const) {
+    for (const key of ['cash', 'love', 'rest', 'knowledge', 'tokens'] as const) {
       const sum = (effect[key] ?? 0) + (change.effect[key] ?? 0);
       if (sum !== 0) effect[key] = sum;
       else delete effect[key];

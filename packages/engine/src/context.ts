@@ -128,19 +128,22 @@ export function change(
   atNode?: NodeId,
 ): void {
   const cash = effect.cash ?? 0;
-  const happiness = effect.happiness ?? 0;
+  const love = effect.love ?? 0;
+  const rest = effect.rest ?? 0;
   const techLeap = ctx.state.trend?.id === 'TECH_LEAP';
   const knowledge = (effect.knowledge ?? 0) * (techLeap ? 2 : 1);
   const tokens = Math.max(-player.tokens, Math.min(effect.tokens ?? 0, MAX_TOKENS - player.tokens));
 
   player.cash += cash;
-  player.happiness += happiness;
+  player.love += love;
+  player.rest += rest;
   player.knowledge += knowledge;
   player.tokens += tokens;
 
   const applied: Effect = {};
   if (cash !== 0) applied.cash = cash;
-  if (happiness !== 0) applied.happiness = happiness;
+  if (love !== 0) applied.love = love;
+  if (rest !== 0) applied.rest = rest;
   if (knowledge !== 0) applied.knowledge = knowledge;
   if (tokens !== 0) applied.tokens = tokens;
   if (Object.keys(applied).length > 0) {
@@ -165,6 +168,8 @@ export function change(
     ctx.events.push({ type: 'LOAN_TAKEN', playerId: player.id, count });
   }
 }
+
+export const happinessOf = ({ love, rest }: Pick<Player, 'love' | 'rest'>): number => love + rest;
 
 type LoanTerms = Pick<GameState, 'config' | 'round'>;
 type Borrower = Pick<Player, 'loans' | 'retirement'>;
@@ -200,13 +205,13 @@ export function milestone(
   ctx.state.milestones.push({ round: ctx.state.round, playerId: player.id, type, ref });
 }
 
-/** Úspěch svěřence: každý jeho mentor dostane jednou za kolo +1 H (RULES.md kap. 13). */
+/** Úspěch svěřence: každý jeho mentor dostane jednou za kolo +1 lásky (RULES.md kap. 13). */
 export function success(ctx: Context, player: Player): void {
   for (const mentor of ctx.state.players) {
     const retirement = mentor.retirement;
     if (retirement?.menteeId === player.id && !retirement.menteeRewarded) {
       retirement.menteeRewarded = true;
-      change(ctx, mentor, { happiness: 1 }, 'mentor');
+      change(ctx, mentor, { love: 1 }, 'mentor');
     }
   }
 }

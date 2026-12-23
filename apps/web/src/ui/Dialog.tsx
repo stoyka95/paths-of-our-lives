@@ -33,7 +33,7 @@ export function Dialog({ title, badge, onClose, children }: DialogProps) {
             type="button"
             onClick={() => dialog.current?.close()}
             aria-label={text('life.close')}
-            className="flex size-12 shrink-0 cursor-pointer items-center justify-center rounded-button bg-paper text-ink hover:bg-sign-yellow"
+            className="flex size-touch shrink-0 cursor-pointer items-center justify-center rounded-button bg-paper text-ink hover:bg-sign-yellow"
           >
             <Icon name="close" className="size-6" />
           </button>

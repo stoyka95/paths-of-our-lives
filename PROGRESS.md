@@ -6,7 +6,7 @@ Slouží k návratu do práce po `/clear`. Drž ho krátký: část **Teď** se 
 
 - **Fáze:** 11, hra jako zážitek (větev `phase-11`)
 - **Další úkol:** první nezaškrtnutý z fáze 11 v `TASKS.md`
-- **Stav `pnpm check`:** prochází, 488 testů; `pnpm balance` bez ukazatele mimo pásmo
+- **Stav `pnpm check`:** prochází, 489 testů; `pnpm balance` bez ukazatele mimo pásmo
 - **Co potřebuje vědět další session:**
   1. Celé partie dohrají skripty `pnpm play`, `pnpm online map 2 1 80` a `pnpm online tv 2 6 80`; stavy místnosti fotí `pnpm rooms cs`.
   2. Návod pro hráče je v `README.md`.
@@ -97,6 +97,10 @@ Ověřeno: které testy a snímky, s výsledkem.
 Odchylky: co je jinak než v zadání a proč; jinak "žádné".
 Dál: co by měl vědět další úkol.
 ```
+
+### 2026-12-23  T11.9  Láska, odpočinek, vzdělání
+
+Štěstí se rozpadlo na Lásku (lidé a zvířata) a Odpočinek (domov, koníčky, volno). Nejlepší v majetku, lásce, odpočinku a vzdělání dostane na konci 150K, v párty režimu 150K, 100K a 50K prvním třem. Kdo právě vede, má na štítku korunku; přehled cen je pod společnými cíli. `pnpm balance`: 0 ze 14 mimo pásmo, průměr lásky 25 a odpočinku 21 bodů. K doladění po dalších změnách pravidel: MED 59 % a pozdní studium 59 % v duelu.
 
 ### 2026-12-23  T11.8  Porodnice a útulek
 

@@ -181,7 +181,7 @@ function finish(ctx: Context): void {
 
 // ---- Příprava tahu a hod ----
 
-const WORK_MODES: readonly WorkMode[] = ['FULL', 'FLEX_HAPPINESS', 'FLEX_TOKEN'];
+const WORK_MODES: readonly WorkMode[] = ['FULL', 'FLEX_REST', 'FLEX_TOKEN'];
 
 function askPrep(ctx: Context, player: Player): void {
   const options: DecisionOption[] = Object.entries(THROW_OPTIONS).map(([id, force]) => ({
@@ -276,7 +276,7 @@ function move(ctx: Context, player: Player): void {
     const node = nodeOf(board, id);
     if (node.type === 'PAYDAY') payday(ctx, player, id);
     if (node.isJunction && player.perk === 'ADVENTURE') {
-      change(ctx, player, { happiness: 1 }, 'adventure', id);
+      change(ctx, player, { rest: 1 }, 'adventure', id);
     }
   }
 }

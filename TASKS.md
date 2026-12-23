@@ -322,7 +322,7 @@ Zadání uživatele z 23. 12. 2026: v loterii točí kolem ten, kdo na ni přije
   - DoD: `RULES.md` kap. 5; test rozdělení a průměru; ovládání myší, prstem i klávesou; prosté klepnutí je normální hod; na telefonu i televizi; boti sílu volí podle cíle.
 - [x] **T11.8 Porodnice a útulek.** Děti a mazlíčci mají vlastní políčka a stavby na mapě. V útulku se vybírá ze dvou mazlíčků s různou povahou. Závisí: T11.2.
   - DoD: `RULES.md` 8.5; obě stavby poznat z pohledu za autem; přírůstek do rodiny je vidět na mapě; tři jazyky.
-- [ ] **T11.9 Láska, odpočinek, vzdělání.** Štěstí se skládá z Lásky a Odpočinku. Na konci dostane nejlepší v každé oblasti peněžní cenu. Závisí: T11.8.
+- [x] **T11.9 Láska, odpočinek, vzdělání.** Štěstí se skládá z Lásky a Odpočinku. Na konci dostane nejlepší v každé oblasti peněžní cenu. Závisí: T11.8.
   - DoD: každý zisk říká, do které oblasti patří; ceny vidět v průběhu hry i ve výsledcích; `pnpm balance` v pásmech.
 - [ ] **T11.10 Delší cesta a větší mapa.** Nová krajina a víc políček, aby hod dvěma kostkami nepřeskočil půl čtvrti. Závisí: T11.8.
   - DoD: `RULES.md` kap. 3; výkon v limitech kap. 9; nová část má vlastní dominantu; délka partie změřená `pnpm balance`.

@@ -53,7 +53,7 @@ export interface Board {
 export type PetId = 'dog' | 'cat' | 'parrot' | 'turtle';
 export type FieldId = 'DIRECT' | 'COURSE' | 'MED' | 'TECH' | 'ECON' | 'ART' | 'SCI';
 export type StyleTag = 'SAVER' | 'WORK' | 'ADVENTURE' | 'SOCIAL';
-export type WorkMode = 'FULL' | 'FLEX_HAPPINESS' | 'FLEX_TOKEN';
+export type WorkMode = 'FULL' | 'FLEX_REST' | 'FLEX_TOKEN';
 export type Renovation = 'SOLAR' | 'GARDEN' | 'LIBRARY';
 export type VehicleKind = 'ev' | 'wagon' | 'van' | 'coupe' | 'scooter';
 export type PlayerColor =
@@ -63,9 +63,9 @@ export type BotLevel = 'EASY' | 'NORMAL' | 'HARD';
 export type Control = 'HUMAN' | 'BOT';
 export type CareerBonus =
   | 'NONE'
-  | 'PAYDAY_H'
+  | 'PAYDAY_REST'
   | 'PAYDAY_K'
-  | 'PROMO_H'
+  | 'PROMO_LOVE'
   | 'PROMO_K'
   | 'TOKEN_3'
   | 'VOLATILE'
@@ -91,7 +91,8 @@ export type DreamId =
 
 export interface Effect {
   cash?: Thousands;
-  happiness?: number;
+  love?: number;
+  rest?: number;
   knowledge?: number;
   tokens?: number;
 }
@@ -129,7 +130,7 @@ export interface HouseDef {
   id: string;
   district: District;
   price: Thousands;
-  happiness: number;
+  rest: number;
   knowledge: number;
 }
 
@@ -229,7 +230,9 @@ export interface Player {
   botLevel: BotLevel;
 
   cash: Thousands;
-  happiness: number;
+  /** Láska a Odpočinek dohromady tvoří Štěstí. */
+  love: number;
+  rest: number;
   knowledge: number;
   tokens: number;
   loans: Loan[];
@@ -562,12 +565,18 @@ export type GameEvent =
 
 export type Pillar = 'WEALTH' | 'HAPPINESS' | 'KNOWLEDGE';
 
+/** V čem se na konci rozdávají peněžní ceny. */
+export type Prize = 'WEALTH' | 'LOVE' | 'REST' | 'EDUCATION';
+
 export interface PlayerResult {
   netWorth: Thousands;
   wealthPoints: number;
-  happiness: number;
+  love: number;
+  rest: number;
   knowledge: number;
-  awards: { pillar: Pillar; points: number }[];
+  prizes: { prize: Prize; cash: Thousands }[];
+  /** Ceny přepočtené na body. */
+  prizePoints: number;
   dreamId: DreamId;
   dreamDone: boolean;
   dreamPoints: number;

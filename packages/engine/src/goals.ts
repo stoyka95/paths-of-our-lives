@@ -1,5 +1,5 @@
 import { GOAL_POINTS } from './constants.ts';
-import { type Context, evaluationOrder, milestone } from './context.ts';
+import { type Context, evaluationOrder, happinessOf, milestone } from './context.ts';
 import { type DreamProgress, reach } from './dreams.ts';
 import { shuffle } from './rng.ts';
 import type { Content, GameState, GoalDef, Pillar, Player, PlayerView } from './types.ts';
@@ -28,7 +28,7 @@ export function goalProgress({ id, target }: GoalDef, player: Player | PlayerVie
     case 'fullcar':
       return reach((player.partner ? 1 : 0) + player.children + player.pets.length, target);
     case 'joy':
-      return reach(player.happiness, target);
+      return reach(happinessOf(player), target);
     case 'balance':
       return reach((player.partner ? 1 : 0) + (player.hobbyId ? 1 : 0), target);
     case 'wisdom':

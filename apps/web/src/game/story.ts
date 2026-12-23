@@ -1,10 +1,11 @@
-import type {
-  FinalResult,
-  GameView,
-  Milestone,
-  MilestoneType,
-  PlayerId,
-  PlayerView,
+import {
+  type FinalResult,
+  type GameView,
+  happinessOf,
+  type Milestone,
+  type MilestoneType,
+  type PlayerId,
+  type PlayerView,
 } from '@paths/engine';
 import { cardKey, keyOf, type Text, type TextKey } from '../i18n/index.ts';
 import { money } from '../ui/format.ts';
@@ -158,7 +159,7 @@ function nicknamesOf(view: GameView, result: FinalResult): Map<PlayerId, TextKey
     { key: 'nick.top', from: 6, value: ({ career }) => career?.level ?? 0 },
     { key: 'nick.free', from: 1, value: ({ partner, children }) => (partner || children ? 0 : 1) },
     { key: 'nick.rich', from: 1, value: (player) => own(player)?.netWorth ?? 0 },
-    { key: 'nick.happy', from: 1, value: (player) => own(player)?.happiness ?? 0 },
+    { key: 'nick.happy', from: 1, value: happinessOf },
     { key: 'nick.wise', from: 1, value: (player) => own(player)?.knowledge ?? 0 },
   ];
   const names = new Map<PlayerId, TextKey>();

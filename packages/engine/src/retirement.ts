@@ -1,5 +1,5 @@
 import { distanceToEnd } from './board.ts';
-import { ARRIVAL_REWARD, MENTEE_GIFT, RESORT_CASH, VILLA_HAPPINESS } from './constants.ts';
+import { ARRIVAL_REWARD, MENTEE_GIFT, RESORT_CASH, VILLA_REST } from './constants.ts';
 import {
   ask,
   type Context,
@@ -9,7 +9,7 @@ import {
   repaymentPrice,
   spin,
 } from './context.ts';
-import type { DecisionOption, GameState, Player } from './types.ts';
+import type { DecisionOption, Effect, GameState, Player } from './types.ts';
 
 function arrivalRank(state: GameState): number {
   const earlier = state.players.filter(
@@ -41,7 +41,7 @@ export function retire(ctx: Context, player: Player, rank: number | null): void 
     'RETIREMENT_STYLE',
     [
       { id: 'RESORT', preview: { cash: RESORT_CASH + rankReward(rank) } },
-      { id: 'VILLA', preview: { happiness: villaHappiness(player) } },
+      { id: 'VILLA', preview: villaEffect(player) },
     ],
     'RESORT',
   );
@@ -51,8 +51,11 @@ function rankReward(rank: number | null): number {
   return rank === null ? 0 : (ARRIVAL_REWARD[rank - 1] ?? 0);
 }
 
-function villaHappiness(player: Player): number {
-  return VILLA_HAPPINESS + (player.partner ? 1 : 0) + player.children + player.pets.length;
+function villaEffect(player: Player): Effect {
+  return {
+    love: (player.partner ? 1 : 0) + player.children + player.pets.length,
+    rest: VILLA_REST,
+  };
 }
 
 export function decideRetirementStyle(ctx: Context, player: Player, optionId: string): void {
@@ -61,7 +64,7 @@ export function decideRetirementStyle(ctx: Context, player: Player, optionId: st
   player.retirement.style = style;
   const effect =
     style === 'VILLA'
-      ? { happiness: villaHappiness(player) }
+      ? villaEffect(player)
       : { cash: RESORT_CASH + rankReward(player.retirement.rank) };
   change(ctx, player, effect, 'retirement');
 }
@@ -99,9 +102,9 @@ export function decideMentee(ctx: Context, player: Player, optionId: string): vo
 function retirementSpin(ctx: Context, player: Player): void {
   const value = spin(ctx, player, 'RETIREMENT');
   if (value <= 4) change(ctx, player, { cash: 20 }, 'retirementSpin');
-  else if (value <= 7) change(ctx, player, { happiness: 1 }, 'retirementSpin');
+  else if (value <= 7) change(ctx, player, { rest: 1 }, 'retirementSpin');
   else if (value <= 9) change(ctx, player, { knowledge: 1 }, 'retirementSpin');
-  else change(ctx, player, { cash: 20, happiness: 1 }, 'retirementSpin');
+  else change(ctx, player, { cash: 20, rest: 1 }, 'retirementSpin');
 }
 
 // ---- Splátky ----
