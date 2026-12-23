@@ -63,7 +63,7 @@ export function World({ board, seats, city }: WorldProps) {
       <mesh geometry={terrain} material={groundMaterial} receiveShadow />
       <mesh geometry={pavement} material={groundMaterial} receiveShadow />
       <mesh geometry={contact} material={contactMaterial} />
-      <mesh geometry={water} material={waterMaterial} receiveShadow />
+      <mesh geometry={water} material={waterMaterial} renderOrder={-1} />
       <mesh geometry={road} material={roadMaterial} receiveShadow />
       {buildings.map(({ name, geometry }) => (
         <mesh

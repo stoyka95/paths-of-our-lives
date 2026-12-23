@@ -4,8 +4,8 @@ Slouží k návratu do práce po `/clear`. Drž ho krátký: část **Teď** se 
 
 ## Teď
 
-- **Fáze:** 6, velká verze (větev `phase-6`); fáze 0 až 5 jsou v `main` jako verze 1.0
-- **Další úkol:** KB6: závěrečná kontrola, první načtení do 3 s, cílová scéna do 14 ms, sloučení do `main`
+- **Fáze:** 7, ukrajinština (větev `phase-7`); fáze 0 až 6 jsou v `main`
+- **Další úkol:** T7.1 třetí jazyk v základu, po fázi 7 bohatá grafika (fáze 8)
 - **Stav `pnpm check`:** prochází, 457 testů; `pnpm balance` bez ukazatele mimo pásmo
 - **Co potřebuje vědět další session:**
   1. Celé partie dohrají skripty `pnpm play`, `pnpm online map 2 1 80` a `pnpm online tv 2 6 80`; stavy místnosti fotí `pnpm rooms cs`.
@@ -71,6 +71,8 @@ Zásadní rozhodnutí z návrhu jsou v `ARCHITECTURE.md` kap. 11 a `RULES.md` ka
 | 2026-12-22 | T5.4 ostatní scény, `medium` | 7,3 až 12,4 ms, nejvýš 113 volání a 284 tisíc trojúhelníků | Intel UHD |
 | 2026-12-22 | T5.4 `low` / `high` na Intel UHD | 7 až 9 ms / 33 ms | `high` se na ní sama nezvolí |
 | 2026-12-22 | T5.4 `high`, výkonná karta | 4,8 ms | RTX 5060 Laptop, `pnpm perf high silna` |
+| 2026-12-23 | KB6 scény v kvalitě `medium` | 9 až 14,6 ms, nejvýš 121 volání a 281 tisíc trojúhelníků | Intel UHD, 1920×1080; `same-tile-8` a `finish` 0,6 ms nad limitem |
+| 2026-12-23 | KB6 první zobrazení mapy, `medium` / `high` | 4,2 až 5,1 s / 5,5 až 7,7 s | nový profil prohlížeče, `vite build`; limit 3 s nesplněn, úkol KB8 |
 
 ## Log
 
@@ -83,6 +85,12 @@ Ověřeno: které testy a snímky, s výsledkem.
 Odchylky: co je jinak než v zadání a proč; jinak "žádné".
 Dál: co by měl vědět další úkol.
 ```
+
+### 2026-12-23  KB6  Velká verze
+Hotovo: delší hra na větší mapě je v `main`. Hladina má vlastní shader s mělčinou, proudy a pěnou.
+Ověřeno: `pnpm check`, partie všech velikostí na jednom zařízení i přes server, `pnpm rooms` v obou jazycích, `pnpm perf`.
+Zjištěno: úprava `MeshStandardMaterial` u vody se na Windows překládala 3 s. Shadery se teď zadávají k překladu dřív, než se skládá mapa (`Warmup.tsx`).
+Zbývá: první načtení je nad limitem 3 s, brzdí ho skládání města (1,7 s) a první snímek. Mapu změní fáze 8, proto se limit dorovná v KB8.
 
 ### 2026-12-23  T6.1, T6.5  Jedna dlouhá hra na větší mapě
 Hotovo: uživatel zvolil jedinou, dlouhou délku. Po druhém rozcestí se jede Jezerním krajem nebo Větrnou farmou, cesty se sejdou na Velké oslavě; tři společné cíle dávají body do závěru. Turbo zmizelo z pravidel, enginu, lobby i testů. Uložené hry mají `schemaVersion` 2, starší se nenabídnou.

@@ -4,7 +4,7 @@ import {
   Color,
   InstancedBufferAttribute,
   type InstancedMesh,
-  MeshStandardMaterial,
+  MeshLambertMaterial,
   Object3D,
   PlaneGeometry,
 } from 'three';
@@ -36,7 +36,7 @@ const stopPlate = disc(RADIUS, RADIUS, HEIGHT, 8, Math.PI / 8);
 const stopRim = disc(RADIUS + 0.2, RADIUS + 0.13, HEIGHT * 0.7, 8, Math.PI / 8);
 
 /** Materiál, který desku zvětšuje podle vzdálenosti kamery. */
-function plateLike(material: MeshStandardMaterial): MeshStandardMaterial {
+function plateLike(material: MeshLambertMaterial): MeshLambertMaterial {
   material.onBeforeCompile = (shader) => {
     shader.uniforms.uPlate = shared.uPlate;
     shader.vertexShader = shader.vertexShader
@@ -46,9 +46,9 @@ function plateLike(material: MeshStandardMaterial): MeshStandardMaterial {
   return material;
 }
 
-const plateMaterial = plateLike(new MeshStandardMaterial({ roughness: 0.6 }));
-const rimMaterial = plateLike(new MeshStandardMaterial({ color: '#ffffff', roughness: 0.7 }));
-const stopMaterial = plateLike(new MeshStandardMaterial({ color: TILE_HEX.STOP, roughness: 0.6 }));
+const plateMaterial = plateLike(new MeshLambertMaterial());
+const rimMaterial = plateLike(new MeshLambertMaterial({ color: '#ffffff' }));
+const stopMaterial = plateLike(new MeshLambertMaterial({ color: TILE_HEX.STOP }));
 const helper = new Object3D();
 const color = new Color();
 
@@ -87,11 +87,10 @@ export function Tiles({ board }: { board: Board }) {
     return geometry;
   }, [symbols]);
   const iconMaterial = useMemo(() => {
-    const material = new MeshStandardMaterial({
+    const material = new MeshLambertMaterial({
       map: iconAtlas(),
       transparent: true,
       depthWrite: false,
-      roughness: 0.6,
     });
     material.onBeforeCompile = (shader) => {
       shader.uniforms.uPlate = shared.uPlate;

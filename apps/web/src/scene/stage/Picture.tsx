@@ -23,16 +23,27 @@ import {
 
 /** Do té doby se zvolí kvalita, připojí efekty a na místo se postaví auta. */
 const FRAMES_FIRST = 3;
+/** Mapa se připojí najednou, stačí nechat rozběhnout auta. */
+const FRAMES_NEXT = 1;
+
+interface PictureProps {
+  hasEffects: boolean;
+  /** Mapa už stojí; do té doby jsou ve scéně jen vzorky materiálů. */
+  hasTown: boolean;
+  /** Překlad běží na pozadí, může se začít skládat mapa. */
+  onWarm: () => void;
+}
 
 /**
  * Převod barev a v nejvyšší kvalitě i zastínění koutů a doladění obrazu.
  * Než se shadery přeloží, nekreslí se nic: první snímek by na ně čekal a celá stránka by se
  * i s nabídkou na několik sekund zasekla.
  */
-export function Picture({ hasEffects }: { hasEffects: boolean }) {
+export function Picture({ hasEffects, hasTown, onWarm }: PictureProps) {
   const { gl, scene, camera } = useThree();
   const composer = useRef<Composer>(null);
   const frames = useRef(0);
+  const isWarming = useRef(!hasTown);
   const [isReady, setReady] = useState(false);
 
   useLayoutEffect(() => {
@@ -42,9 +53,16 @@ export function Picture({ hasEffects }: { hasEffects: boolean }) {
   useFrame(
     () => {
       if (isReady) return;
+      if (isWarming.current && hasTown) {
+        isWarming.current = false;
+        frames.current = 0;
+      }
       frames.current += 1;
-      if (frames.current === FRAMES_FIRST) prepare(gl, scene, camera, composer.current);
-      else if (frames.current > FRAMES_FIRST && isCompiled(gl)) setReady(true);
+      if (frames.current === (isWarming.current ? FRAMES_FIRST : FRAMES_NEXT)) {
+        prepare(gl, scene, camera, composer.current);
+        if (isWarming.current) onWarm();
+      } else if (isWarming.current) return;
+      else if (frames.current > FRAMES_NEXT && isCompiled(gl)) setReady(true);
     },
     // Kladné pořadí přebírá kreslení od knihovny, takže se zatím nekreslí.
     isReady ? 0 : 1,

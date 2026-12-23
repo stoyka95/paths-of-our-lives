@@ -2,11 +2,12 @@ import {
   BufferAttribute,
   BufferGeometry,
   Color,
-  MeshStandardMaterial,
-  type WebGLProgramParametersWithUniforms,
+  ShaderMaterial,
+  UniformsLib,
+  UniformsUtils,
 } from 'three';
-import { shared } from '../kit/materials.ts';
-import { hazeInSky, SKY_GLSL, skyUniforms } from '../kit/skyShader.ts';
+import { CLOUDS, SPECKLE, shared } from '../kit/materials.ts';
+import { SKY_GLSL, skyUniforms } from '../kit/skyShader.ts';
 import { WATER } from '../palette.ts';
 import { pondEdge, shore, WATER_LEVEL } from './terrain.ts';
 
@@ -80,78 +81,99 @@ export function waterGeometry(): BufferGeometry {
   return geometry;
 }
 
-function patchWater(shader: WebGLProgramParametersWithUniforms): void {
-  Object.assign(shader.uniforms, shared, skyUniforms, {
+/**
+ * Hladina má vlastní krátký shader. Úprava materiálu z knihovny se na Windows překládala
+ * tři sekundy a zdržovala první zobrazení mapy.
+ */
+export const waterMaterial = new ShaderMaterial({
+  uniforms: {
+    ...UniformsUtils.clone(UniformsLib.fog),
+    ...skyUniforms,
+    uTime: shared.uTime,
+    uNight: shared.uNight,
+    uCloud: shared.uCloud,
+    uShallow: { value: new Color(WATER.shallow) },
+    uMiddle: { value: new Color(WATER.middle) },
     uDeep: { value: new Color(WATER.deep) },
     uFoam: { value: new Color(WATER.foam) },
-  });
-  shader.vertexShader = shader.vertexShader
-    .replace(
-      '#include <common>',
-      `#include <common>
-      attribute float aDepth;
-      varying float vDepth;
-      varying vec2 vSpot;`,
-    )
-    .replace(
-      '#include <begin_vertex>',
-      `#include <begin_vertex>
+  },
+  fog: true,
+  transparent: true,
+  vertexShader: /* glsl */ `
+    attribute float aDepth;
+    varying float vDepth;
+    varying vec3 vSpot;
+    void main() {
       vDepth = aDepth;
-      vSpot = position.xz;`,
-    );
-  shader.fragmentShader = hazeInSky(shader.fragmentShader)
-    .replace(
-      '#include <common>',
-      `#include <common>
-      varying float vDepth;
-      varying vec2 vSpot;
-      uniform float uTime;
-      uniform vec3 uDeep;
-      uniform vec3 uFoam;
-      ${SKY_GLSL}
-      // Vlnka drobnější než pár pixelů by v dálce dělala pruhy, proto zmizí dřív.
-      vec2 ripple(vec2 p, float t, float pixel) {
-        vec2 g = vec2(0.0);
-        g += vec2(0.8, 0.6) * cos(dot(p, vec2(0.8, 0.6)) * 0.55 + t * 0.9);
-        g += vec2(-0.5, 0.87) * cos(dot(p, vec2(-0.5, 0.87)) * 0.93 + t * 1.3) * 0.7;
-        g += vec2(0.95, -0.3) * cos(dot(p, vec2(0.95, -0.3)) * 1.7 + t * 1.9) * 0.45 * smoothstep(0.9, 0.3, pixel);
-        g += vec2(0.2, 0.98) * cos(dot(p, vec2(0.2, 0.98)) * 3.1 + t * 2.6) * 0.3 * smoothstep(0.5, 0.15, pixel);
-        return g;
-      }`,
-    )
-    .replace(
-      '#include <color_fragment>',
-      `#include <color_fragment>
-      float depthMix = smoothstep(0.0, 34.0, vDepth);
-      diffuseColor.rgb = mix(diffuseColor.rgb, uDeep, depthMix);
-      float drift = sin(vSpot.x * 0.21 + uTime * 0.3) + sin(vSpot.y * 0.17 - uTime * 0.2);
-      float wash = vDepth - 1.6 + drift * 0.5;
-      float edge = 1.0 - smoothstep(0.0, 0.9, abs(wash - 0.2));
-      float second = 1.0 - smoothstep(0.0, 0.35, abs(wash - 2.6 - 0.7 * sin(uTime * 0.6)));
-      diffuseColor.rgb = mix(diffuseColor.rgb, uFoam, clamp(edge * 0.85 + second * 0.4, 0.0, 0.9));`,
-    )
-    .replace(
-      '#include <normal_fragment_maps>',
-      `#include <normal_fragment_maps>
-      float calm = smoothstep(150.0, 25.0, length(vViewPosition));
-      vec2 tiltedness = ripple(vSpot, uTime, max(fwidth(vSpot.x), fwidth(vSpot.y))) * 0.055 * calm;
-      normal = normalize((viewMatrix * vec4(-tiltedness.x, 1.0, -tiltedness.y, 0.0)).xyz);`,
-    )
-    .replace(
-      '#include <emissivemap_fragment>',
-      `#include <emissivemap_fragment>
-      vec3 eye = inverseTransformDirection(normalize(vViewPosition), viewMatrix);
-      vec3 top = inverseTransformDirection(normal, viewMatrix);
-      float grazing = pow(1.0 - max(dot(eye, top), 0.0), 3.0);
-      float mirror = 0.06 + 0.62 * grazing;
-      diffuseColor.rgb *= 1.0 - mirror * 0.7;
-      totalEmissiveRadiance += skyAt(reflect(-eye, top)) * mirror * 0.8;`,
-    );
-}
+      vSpot = (modelMatrix * vec4(position, 1.0)).xyz;
+      gl_Position = projectionMatrix * viewMatrix * vec4(vSpot, 1.0);
+    }`,
+  fragmentShader: /* glsl */ `
+    varying float vDepth;
+    varying vec3 vSpot;
+    uniform float uTime;
+    uniform float uNight;
+    uniform float uCloud;
+    uniform vec3 uShallow;
+    uniform vec3 uMiddle;
+    uniform vec3 uDeep;
+    uniform vec3 uFoam;
+    uniform float fogNear;
+    uniform float fogFar;
+    ${SKY_GLSL}
+    ${CLOUDS}
+    ${SPECKLE}
+    void main() {
+      vec2 p = vSpot.xz;
+      vec3 toEye = cameraPosition - vSpot;
+      float far = length(toEye);
+      toEye /= far;
+      float pixel = max(fwidth(p.x), fwidth(p.y));
 
-export const waterMaterial = new MeshStandardMaterial({
-  color: WATER.shallow,
-  roughness: 0.24,
-  metalness: 0,
+      // Dlouhé vlny jsou vidět i z výšky, drobné zmizí dřív, než by zrnily.
+      vec2 bend = vec2(speckle(p * 0.05 + uTime * 0.03), speckle(p * 0.05 + 40.0 - uTime * 0.025));
+      vec2 q = p + bend * 9.0;
+      vec2 slope = vec2(0.8, 0.6) * cos(dot(q, vec2(0.8, 0.6)) * 0.55 + uTime * 0.9);
+      slope += vec2(-0.5, 0.87) * cos(dot(q, vec2(-0.5, 0.87)) * 0.93 + uTime * 1.3) * 0.7;
+      slope += vec2(0.95, -0.3) * cos(dot(q, vec2(0.95, -0.3)) * 1.7 + uTime * 1.9) * 0.45
+        * smoothstep(0.9, 0.3, pixel);
+      float fine = smoothstep(0.35, 0.05, pixel);
+      if (fine > 0.0) {
+        slope += (vec2(speckle(q * 2.3 + uTime * 0.8), speckle(q * 2.3 + 17.0 - uTime * 0.7)) - 0.5)
+          * 1.6 * fine;
+      }
+      vec3 top = normalize(vec3(-slope.x * 0.06, 1.0, -slope.y * 0.06));
+
+      // Barva podle hloubky, rozbitá proudy, aby moře nebylo jednolitá plocha.
+      float depth = vDepth + (bend.x - 0.5) * 9.0 * smoothstep(1.0, 12.0, vDepth);
+      vec3 tone = mix(uShallow, uMiddle, smoothstep(0.4, 9.0, depth));
+      tone = mix(tone, uDeep, smoothstep(7.0, 40.0, depth));
+      tone *= 0.94 + 0.12 * speckle(p * 0.021 + vec2(uTime * 0.02, 0.0));
+      tone *= 1.0 - uCloud * cloudCover(p);
+      vec3 light = uSunColor * (0.25 + 0.85 * uSunWay.y) + mix(uHaze, uZenith, 0.35) * 0.32;
+      vec3 color = tone * light;
+
+      // Odraz oblohy sílí k obzoru, slunce se láme do třpytu.
+      float grazing = pow(1.0 - max(dot(toEye, top), 0.0), 4.0);
+      vec3 mirrored = reflect(-toEye, top);
+      mirrored.y = abs(mirrored.y);
+      color = mix(color, skyAt(mirrored), 0.05 + 0.6 * grazing);
+      float glint = pow(max(dot(mirrored, uSunWay), 0.0), 220.0);
+      float sparkle = smoothstep(0.62, 0.8, speckle(q * 3.1 + uTime * 0.9));
+      color += uSunColor * (glint * 0.9 + sparkle * fine * 0.16 * (1.0 - uNight));
+
+      // Dvě vlny běží k břehu a tříští se o okraj.
+      float ragged = speckle(p * 0.9 + uTime * 0.12) * 1.1 + speckle(p * 0.23) * 1.3;
+      float shoreline = 1.0 - smoothstep(0.15, 0.95, vDepth - 0.2 - ragged * 0.55);
+      float run = fract(vDepth * 0.16 + uTime * 0.07 + ragged * 0.07);
+      float crest = smoothstep(0.86, 0.97, run) * (1.0 - smoothstep(0.97, 1.0, run))
+        * (1.0 - smoothstep(5.0, 11.0, vDepth)) * smoothstep(0.35, 0.6, speckle(p * 0.5 + 9.0));
+      float foam = clamp(shoreline * 0.85 + crest * 0.75, 0.0, 0.92);
+      color = mix(color, uFoam * light * 0.86, foam);
+
+      color = mix(color, skyAt(-toEye), smoothstep(fogNear, fogFar, far));
+      gl_FragColor = vec4(color, clamp(0.42 + depth * 0.16 + foam, 0.0, 1.0));
+      #include <tonemapping_fragment>
+      #include <colorspace_fragment>
+    }`,
 });
-waterMaterial.onBeforeCompile = patchWater;

@@ -241,7 +241,7 @@ Přání uživatele z 22. 12. 2026: po dokončení verze 1.0 špičková grafika
   - DoD: nové kapitoly v `RULES.md` a `DESIGN.md`, vyvážení ověřené simulací, uživatel návrh schválil 23. 12. 2026 s tím, že hra má jedinou délku, dlouhou, na větší mapě.
 - [x] **T6.5 [A] Delší hra.** Pravidla z T6.1 v enginu, obsah a boti. Závisí: T6.1.
   - DoD: `pnpm balance` v pásmech; hotové partie všech velikostí v prohlížeči.
-- [ ] **KB6.** Velká verze.
+- [x] **KB6.** Velká verze.
 
 ## Fáze 7: Ukrajinština
 

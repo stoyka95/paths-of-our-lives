@@ -22,12 +22,28 @@ export const shared = {
   uGlow: { value: new Color(WINDOW.glow) },
 };
 
-const CLOUDS = /* glsl */ `
+/** Stíny mraků nad krajinou i mořem. */
+export const CLOUDS = /* glsl */ `
   float cloudCover(vec2 p) {
     vec2 q = p * 0.021 + vec2(uTime * 0.022, uTime * 0.009);
     float a = sin(q.x + sin(q.y * 1.7)) * sin(q.y * 1.3 + sin(q.x * 0.9) * 1.4);
     float b = sin(q.x * 2.3 + 1.7) * sin(q.y * 2.6 + 0.4) * 0.35;
     return smoothstep(0.12, 0.6, a + b);
+  }
+`;
+
+/** Hladký šum 0 až 1. */
+export const SPECKLE = /* glsl */ `
+  float speckle(vec2 p) {
+    vec2 i = floor(p);
+    vec2 f = fract(p);
+    f = f * f * (3.0 - 2.0 * f);
+    vec4 h = fract(sin(vec4(
+      dot(i, vec2(127.1, 311.7)),
+      dot(i + vec2(1.0, 0.0), vec2(127.1, 311.7)),
+      dot(i + vec2(0.0, 1.0), vec2(127.1, 311.7)),
+      dot(i + vec2(1.0, 1.0), vec2(127.1, 311.7)))) * 43758.5453);
+    return mix(mix(h.x, h.y, f.x), mix(h.z, h.w, f.x), f.y);
   }
 `;
 
@@ -157,17 +173,7 @@ function patchWorld(shader: WebGLProgramParametersWithUniforms, surface: Surface
       uniform vec2 uSeason;
       ${SKY_GLSL}
       ${CLOUDS}
-      float speckle(vec2 p) {
-        vec2 i = floor(p);
-        vec2 f = fract(p);
-        f = f * f * (3.0 - 2.0 * f);
-        vec4 h = fract(sin(vec4(
-          dot(i, vec2(127.1, 311.7)),
-          dot(i + vec2(1.0, 0.0), vec2(127.1, 311.7)),
-          dot(i + vec2(0.0, 1.0), vec2(127.1, 311.7)),
-          dot(i + vec2(1.0, 1.0), vec2(127.1, 311.7)))) * 43758.5453);
-        return mix(mix(h.x, h.y, f.x), mix(h.z, h.w, f.x), f.y);
-      }`,
+      ${SPECKLE}`,
     )
     .replace(
       '#include <color_fragment>',

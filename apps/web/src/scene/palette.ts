@@ -72,7 +72,12 @@ export const FOLIAGE = {
   blossom: '#f6bfd0',
 } as const;
 
-export const WATER = { shallow: '#93dcd8', deep: '#2f8fb5', foam: '#ffffff' } as const;
+export const WATER = {
+  shallow: '#9fe6da',
+  middle: '#3db4c4',
+  deep: '#1c74a6',
+  foam: '#ffffff',
+} as const;
 
 /** Slavnostní okamžiky. */
 export const PARTY = {
