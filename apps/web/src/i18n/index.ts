@@ -1,8 +1,6 @@
 import { useCallback } from 'react';
 import { create } from 'zustand';
 import { cs } from './cs.ts';
-import { en } from './en.ts';
-import { uk } from './uk.ts';
 
 export type TextKey = keyof typeof cs;
 export type Dictionary = Readonly<Record<TextKey, string>>;
@@ -12,6 +10,12 @@ export const LANGUAGES = [
   { id: 'cs', label: 'Čeština' },
   { id: 'en', label: 'English' },
   { id: 'uk', label: 'Українська' },
+  { id: 'de', label: 'Deutsch' },
+  { id: 'fr', label: 'Français' },
+  { id: 'sk', label: 'Slovenčina' },
+  { id: 'pl', label: 'Polski' },
+  { id: 'it', label: 'Italiano' },
+  { id: 'es', label: 'Español' },
 ] as const;
 export type Language = (typeof LANGUAGES)[number]['id'];
 
@@ -19,17 +23,39 @@ export type TextParams = Readonly<Record<string, string | number>>;
 export type Text = (key: TextKey, params?: TextParams) => string;
 
 const STORAGE_KEY = 'paths.language';
-const dictionaries: Readonly<Record<Language, Dictionary>> = { cs, en, uk };
+/** Čeština je vzor a záloha, proto je vždy po ruce. */
+const dictionaries: Partial<Record<Language, Dictionary>> = { cs };
+/** Ostatní jazyky se stahují až na požádání: všechny naráz by se do telefonu nevešly. */
+const LOADERS: Readonly<Record<Exclude<Language, 'cs'>, () => Promise<Dictionary>>> = {
+  en: () => import('./en.ts').then(({ en }) => en),
+  uk: () => import('./uk.ts').then(({ uk }) => uk),
+  de: () => import('./de.ts').then(({ de }) => de),
+  fr: () => import('./fr.ts').then(({ fr }) => fr),
+  sk: () => import('./sk.ts').then(({ sk }) => sk),
+  pl: () => import('./pl.ts').then(({ pl }) => pl),
+  it: () => import('./it.ts').then(({ it }) => it),
+  es: () => import('./es.ts').then(({ es }) => es),
+};
 
-/** Jednopísmenná předložka, číslo ani procento nesmí zůstat na konci řádku samy. */
+export async function loadLanguage(language: Language): Promise<void> {
+  if (language === 'cs' || dictionaries[language]) return;
+  dictionaries[language] = await LOADERS[language]();
+}
+
+/**
+ * Jednopísmenná předložka, číslo ani procento nesmí zůstat na konci řádku samy a francouzská
+ * interpunkce s mezerou na jeho začátku.
+ */
 const glue = (text: string): string =>
   text
-    .replace(/(^|[\s(])([kvszouiaKVSZOUIAівузойаяєжбІВУЗОЙАЯЄ]) (?=\S)/g, '$1$2\u00a0')
-    .replace(/(\d\.?|\}) (?=%)|(\d\.?) (?=\p{Ll})/gu, '$1$2\u00a0');
+    .replace(/(^|[\s(])([kvszouiaweyàèKVSZOUIAWEYÀÈівузойаяєжбІВУЗОЙАЯЄ]) (?=\S)/g, '$1$2\u00a0')
+    .replace(/(\d\.?|\}) (?=%)|(\d\.?) (?=\p{Ll})/gu, '$1$2\u00a0')
+    .replace(/ (?=[:;!?»])|(?<=«) /g, '\u00a0');
 
 export function translate(language: Language, key: TextKey, params: TextParams = {}): string {
-  return glue(dictionaries[language][key]).replace(/\{(\w+)\}/g, (placeholder, name: string) =>
-    String(params[name] ?? placeholder),
+  return glue((dictionaries[language] ?? cs)[key]).replace(
+    /\{(\w+)\}/g,
+    (placeholder, name: string) => String(params[name] ?? placeholder),
   );
 }
 
@@ -58,19 +84,36 @@ export function pickLanguage(stored: string | null, preferred: readonly string[]
 
 interface LanguageStore {
   language: Language;
+  /** Zvolí jazyk a zapamatuje si ho. */
   setLanguage: (language: Language) => void;
 }
 
-export const useLanguage = create<LanguageStore>((set) => ({
-  language:
-    typeof window === 'undefined'
-      ? 'cs'
-      : pickLanguage(localStorage.getItem(STORAGE_KEY), navigator.languages),
+export const useLanguage = create<LanguageStore>(() => ({
+  language: 'cs',
   setLanguage: (language) => {
     localStorage.setItem(STORAGE_KEY, language);
-    set({ language });
+    void showLanguage(language);
   },
 }));
+
+let wanted: Language = 'cs';
+
+/** Přepne, až je slovník stažený. Bez spojení zůstane jazyk, který už hra má. */
+export async function showLanguage(language: Language): Promise<void> {
+  wanted = language;
+  try {
+    await loadLanguage(language);
+  } catch (error) {
+    console.warn(`Jazyk ${language} se nestáhl.`, error);
+    return;
+  }
+  // Mezitím si hráč mohl vybrat něco jiného.
+  if (wanted === language) useLanguage.setState({ language });
+}
+
+/** Jazyk, ve kterém má hra začít: uložený, nebo podle prohlížeče. */
+export const startLanguage = (): Language =>
+  pickLanguage(localStorage.getItem(STORAGE_KEY), navigator.languages);
 
 export function useText(): Text {
   const language = useLanguage((store) => store.language);

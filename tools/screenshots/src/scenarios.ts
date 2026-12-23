@@ -159,6 +159,25 @@ export const scenarios: Readonly<Record<string, Scenario>> = {
     scene: false,
     isFull: true,
   },
+  ...Object.fromEntries(
+    ['de', 'fr', 'sk', 'pl', 'it', 'es'].flatMap((lang) => {
+      const screen = (part: string, sizes: readonly Size[], isFull = false): Scenario => ({
+        path: `/dev/ui?part=${part}&lang=${lang}`,
+        sizes,
+        scene: false,
+        isFull,
+      });
+      return [
+        [`ui-decisions-${lang}`, screen('decisions', ['table'], true)],
+        [`longest-${lang}`, screen('longest', ['table'])],
+        [`longest-phone-${lang}`, screen('longest&phone', ['phone'])],
+        [`look-${lang}`, screen('look&phone', ['phone'])],
+        [`watch-${lang}`, screen('watch&round=14', ['phone'])],
+        [`results-${lang}`, screen('results&seats=4', ['table'])],
+        [`stories-${lang}`, screen('results&seats=4&stories', ['table'])],
+      ];
+    }),
+  ),
   lobby: { path: '/local', sizes: ['table'], scene: true },
   'lobby-rules': { path: '/local', sizes: ['table', 'phone'], scene: true, click: 'summary' },
   'overview-8': scene('overview-8'),

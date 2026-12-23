@@ -51,11 +51,11 @@ Jdou-li krása a výkon proti sobě, najdi levnější způsob, jak dosáhnout t
 - Stav hry se mění jen přes `apply()`. Stav je čistý JSON a vstup se nemutuje.
 - 3D scéna a UI nikdy nerozhodují o pravidlech, jen přehrávají události a nabízejí `Decision`.
 - Tajné údaje (sny, náhoda, balíček) opouštějí server jen přes `viewFor()`.
-- Čísla a obsah patří do `packages/content`, texty do `i18n/cs.ts`, `en.ts` a `uk.ts`, barvy a velikosti do tokenů. Žádné magické hodnoty v komponentách.
+- Čísla a obsah patří do `packages/content`, texty do `apps/web/src/i18n` (devět jazyků, vzorem je `cs.ts`), barvy a velikosti do tokenů. Žádné magické hodnoty v komponentách.
 - Modely se vkládají jen přes `<Model id>` a `manifest.ts`.
 - Poloha ve scéně se mění přes ref v `useFrame`, ne přes React stav.
 - TypeScript bez `any`, bez `@ts-ignore` a bez přetypování naslepo.
-- Názvy v kódu anglicky, texty pro hráče česky, anglicky a ukrajinsky, vždy všechny ve stejném úkolu. Komentář vysvětluje proč, ne co.
+- Názvy v kódu anglicky, texty pro hráče ve všech devíti jazycích (cs, en, uk, de, fr, sk, pl, it, es), vždy všechny ve stejném úkolu. Komentář vysvětluje proč, ne co.
 
 ## Sub-agenti
 

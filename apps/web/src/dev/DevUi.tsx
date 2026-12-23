@@ -12,7 +12,7 @@ import { MAX_PLAYERS, PLAYER_COLORS, VEHICLES } from '@paths/protocol';
 import { type ReactNode, useEffect, useMemo, useState } from 'react';
 import { isThrow } from '../client/shown.ts';
 import { describeDecision } from '../game/describe.ts';
-import { type Language, pickLanguage, translate, useLanguage } from '../i18n/index.ts';
+import { type Language, pickLanguage, showLanguage, translate } from '../i18n/index.ts';
 import { type Look, LookPicker } from '../screens/lobby/LookPicker.tsx';
 import { OwnResult } from '../screens/room/OwnResult.tsx';
 import { Watch } from '../screens/room/Watch.tsx';
@@ -100,9 +100,11 @@ export default function DevUi() {
   const params = new URLSearchParams(window.location.search);
   const only = params.get('part');
   const lang = params.get('lang');
+  const [isReady, setReady] = useState(false);
   useEffect(() => {
-    if (lang) useLanguage.setState({ language: pickLanguage(lang, []) });
+    void showLanguage(pickLanguage(lang, [])).then(() => setReady(true));
   }, [lang]);
+  if (!isReady) return null;
   if (only === 'results') return <Finished />;
   if (only === 'longest') return <Longest />;
   if (only === 'watch') return <Waiting />;
@@ -191,7 +193,6 @@ function Longest() {
     () => findLongest(language, kinds.split(',').filter(Boolean)),
     [language, kinds],
   );
-  useEffect(() => useLanguage.setState({ language }), [language]);
   if (!sample) return null;
   const isPhone = params.has('phone');
   // Zbytek výšky patří na televizi liště a štítkům hráčů, na mobilu hlavičce a záložkám.
@@ -214,8 +215,6 @@ function Finished() {
     () => play(Number(params.get('seats') ?? 4), params.has('teams')),
     [params.get, params.has],
   );
-  const language = pickLanguage(params.get('lang'), []);
-  useEffect(() => useLanguage.setState({ language }), [language]);
   if (!view.result) return null;
   const phone = params.get('phone');
   const player = view.players.find(({ id }) => id === phone);
@@ -239,9 +238,7 @@ function Finished() {
 /** Loterie před prvním točením, po prázdném čísle a s výsledkem: ?part=lottery&lang=uk. */
 function Lottery() {
   const params = new URLSearchParams(window.location.search);
-  const language = pickLanguage(params.get('lang'), []);
   const view = useMemo(() => play(4, false, { viewer: 'p1', round: 3 }), []);
-  useEffect(() => useLanguage.setState({ language }), [language]);
   const bets = { p1: [3, 8], p2: [8], p3: [5], p4: [10] };
   const spin = { key: 'dev', value: 8, seconds: 0 };
   const isPhone = params.has('phone');
@@ -281,10 +278,8 @@ function Lottery() {
 /** Společné cíle a ceny s tím, kdo právě vede: ?part=goals&seats=8&lang=uk. */
 function GoalsAndPlates() {
   const params = new URLSearchParams(window.location.search);
-  const language = pickLanguage(params.get('lang'), []);
   const seats = Number(params.get('seats') ?? 4);
   const view = useMemo(() => play(seats, false, { viewer: 'p1', round: 12 }), [seats]);
-  useEffect(() => useLanguage.setState({ language }), [language]);
   return (
     <main data-screen="table" className="min-h-dvh page p-6">
       <Plates view={view} isPlaying onOpen={noop} />
@@ -296,10 +291,8 @@ function GoalsAndPlates() {
 /** Mobil hráče, který čeká na ostatní: ?part=watch&round=6&lang=en. */
 function Waiting() {
   const params = new URLSearchParams(window.location.search);
-  const language = pickLanguage(params.get('lang'), []);
   const round = Number(params.get('round') ?? 6);
   const view = useMemo(() => play(4, false, { viewer: 'p1', round }), [round]);
-  useEffect(() => useLanguage.setState({ language }), [language]);
   const player = view.players.find(({ id }) => id === 'p1');
   if (!player) return null;
   return (

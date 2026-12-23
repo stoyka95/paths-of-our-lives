@@ -1,8 +1,9 @@
-import { LANGUAGES, type TextKey, useLanguage, useText } from '../../i18n/index.ts';
+import { type TextKey, useText } from '../../i18n/index.ts';
 import type { Quality } from '../../scene/stage/quality.ts';
 import { useStage } from '../../scene/stage/store.ts';
 import { useSound } from '../../sound/store.ts';
 import { Dialog } from '../../ui/Dialog.tsx';
+import { LanguageSelect } from '../../ui/LanguageSelect.tsx';
 import { Segmented } from '../../ui/Segmented.tsx';
 import { Volume } from '../../ui/Volume.tsx';
 
@@ -19,7 +20,6 @@ const BUTTON = 'key min-h-14 px-6 font-semibold text-body text-ink';
 export function MenuDialog(props: MenuDialogProps) {
   const { onClose, onLeave, leaveHow = 'menu.leave.how', onPause } = props;
   const text = useText();
-  const { language, setLanguage } = useLanguage();
   const { isMuted, effects, music } = useSound();
   const quality = useStage((stage) => (stage.isQualityAuto ? 'auto' : stage.quality));
   const setQuality = (next: Quality | 'auto') =>
@@ -31,12 +31,7 @@ export function MenuDialog(props: MenuDialogProps) {
   return (
     <Dialog title={text('menu.title')} onClose={onClose}>
       <div className="flex flex-col gap-6">
-        <Segmented
-          label={text('home.language')}
-          options={LANGUAGES}
-          value={language}
-          onChange={setLanguage}
-        />
+        <LanguageSelect className="text-body" />
         <Segmented
           label={text('menu.quality')}
           value={quality}

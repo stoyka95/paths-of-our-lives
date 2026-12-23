@@ -1,9 +1,11 @@
 import { content } from '@paths/content';
 import { apply, chooseForBot, createGame, type GameView, viewFor } from '@paths/engine';
 import { PLAYER_COLORS } from '@paths/protocol';
-import { expect, test } from 'vitest';
+import { beforeAll, expect, test } from 'vitest';
 import { tellStories } from '../../src/game/story.ts';
-import { type Text, translate } from '../../src/i18n/index.ts';
+import { loadLanguage, type Text, translate } from '../../src/i18n/index.ts';
+
+beforeAll(() => loadLanguage('en'));
 
 const TEXTS: readonly Text[] = [
   (key, params) => translate('cs', key, params),

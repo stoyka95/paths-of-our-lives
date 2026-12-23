@@ -11,10 +11,12 @@ import {
   viewFor,
 } from '@paths/engine';
 import { toBeats } from '@paths/protocol';
-import { expect, test } from 'vitest';
+import { beforeAll, expect, test } from 'vitest';
 import { describeDecision } from '../../src/game/describe.ts';
 import { describeNews } from '../../src/game/news.ts';
-import { cardKey, keyOf, type Text, translate } from '../../src/i18n/index.ts';
+import { cardKey, keyOf, loadLanguage, type Text, translate } from '../../src/i18n/index.ts';
+
+beforeAll(() => loadLanguage('en'));
 
 const COLORS: readonly PlayerColor[] = ['red', 'blue', 'yellow', 'green', 'purple', 'orange'];
 const TEXTS: readonly Text[] = [

@@ -1,5 +1,6 @@
 import { lazy, Suspense, useState } from 'react';
-import { LANGUAGES, useLanguage, useText } from '../i18n/index.ts';
+import { useText } from '../i18n/index.ts';
+import { LanguageSelect } from '../ui/LanguageSelect.tsx';
 import { HomeActions } from './HomeActions.tsx';
 
 // Mapa se stahuje jen na velké obrazovce; mobil se tu většinou jen připojuje ke hře.
@@ -8,7 +9,6 @@ const isWide = () => window.matchMedia('(min-width: 1024px) and (min-height: 600
 
 export function HomeScreen() {
   const text = useText();
-  const { language, setLanguage } = useLanguage();
   const [hasScene] = useState(isWide);
 
   return (
@@ -28,23 +28,9 @@ export function HomeScreen() {
         <HomeActions />
       </div>
 
-      <fieldset className="glass relative w-fit rounded-full p-1.5">
-        <legend className="sr-only">{text('home.language')}</legend>
-        <div className="segments flex">
-          {LANGUAGES.map(({ id, label }) => (
-            <button
-              key={id}
-              type="button"
-              lang={id}
-              aria-pressed={id === language}
-              onClick={() => setLanguage(id)}
-              className="min-h-12 px-4 font-semibold text-lg sm:px-5 lg:text-xl"
-            >
-              {label}
-            </button>
-          ))}
-        </div>
-      </fieldset>
+      <div className="glass relative w-fit rounded-[1.4rem] p-1.5 text-lg lg:text-xl">
+        <LanguageSelect />
+      </div>
     </main>
   );
 }
