@@ -6,6 +6,14 @@ import { PlayerBadge } from './PlayerBadge.tsx';
 import { PLAYER_LOOKS } from './players.ts';
 import { Stat } from './Stat.tsx';
 
+export interface Owned {
+  /** Název profese, nebo co hráč studuje. */
+  career: string | null;
+  level: number;
+  houses: number;
+  family: number;
+}
+
 interface PlayerPlateProps {
   name: string;
   color: PlayerColor;
@@ -15,6 +23,8 @@ interface PlayerPlateProps {
   knowledge: number;
   tokens: number;
   loans: number;
+  /** Co hráč vlastní a s kým jede; chybí jen před začátkem hry. */
+  owned?: Owned | undefined;
   isActive?: boolean;
   isBot?: boolean;
   isRetired?: boolean;
@@ -39,10 +49,10 @@ export function PlayerPlate(props: PlayerPlateProps) {
       onClick={onOpen}
       aria-label={text('hud.life', { name })}
       data-active={isActive}
-      className="plate flex min-w-0 items-stretch rounded-plate border-2 border-ink bg-paper text-left text-ink text-value"
+      className="plate deck flex min-w-0 items-stretch rounded-plate text-left text-value"
     >
       <span
-        className="flex w-[2em] shrink-0 flex-col items-center justify-center gap-[0.15em] rounded-l-[8px]"
+        className="flex w-[2em] shrink-0 flex-col items-center justify-center gap-[0.15em] rounded-l-plate"
         style={{ background: band, color: onBand }}
       >
         <PlayerBadge color={color} seat={seat} className="size-[1.45em]" />
@@ -57,6 +67,12 @@ export function PlayerPlate(props: PlayerPlateProps) {
             {props.partner && <Partner {...props.partner} />}
           </span>
           <Activity status={status} />
+          {isShort && props.owned && (
+            <span className="flex shrink-0 gap-[0.5em] text-detail text-ink-soft tabular-nums">
+              <Count icon="house" label={text('life.houses')} value={props.owned.houses} />
+              <Count icon="family" label={text('life.family')} value={props.owned.family} />
+            </span>
+          )}
           {!isShort && <Tokens count={props.tokens} loans={props.loans} />}
         </span>
         <span className="flex items-center justify-between gap-[0.4em] leading-tight">
@@ -64,8 +80,34 @@ export function PlayerPlate(props: PlayerPlateProps) {
           <Stat pillar="happiness" value={props.happiness} isShort={isShort} />
           <Stat pillar="knowledge" value={props.knowledge} isShort={isShort} />
         </span>
+        {props.owned && !isShort && <Possessions {...props.owned} />}
       </span>
     </button>
+  );
+}
+
+/** Třetí řádek štítku: profese a za ní, kolik má hráč domů a spolucestujících. */
+function Possessions({ career, level, houses, family }: Owned) {
+  const text = useText();
+  return (
+    <span className="mt-[0.25em] flex items-center gap-[0.6em] border-sky border-t pt-[0.2em] text-detail text-ink-soft tabular-nums">
+      <span className="flex min-w-0 flex-1 items-center gap-[0.3em]">
+        <Icon name="briefcase" label={text('life.career')} className="size-[1em]" />
+        <span className="truncate pt-[0.12em]">{career ?? text('assets.noCareer')}</span>
+        {level > 0 && <span className="shrink-0 pt-[0.12em] font-bold text-ink">{level}</span>}
+      </span>
+      <Count icon="house" label={text('life.houses')} value={houses} />
+      <Count icon="family" label={text('life.family')} value={family} />
+    </span>
+  );
+}
+
+function Count({ icon, label, value }: { icon: IconName; label: string; value: number }) {
+  return (
+    <span className={`flex shrink-0 items-center gap-[0.25em] ${value > 0 ? 'text-ink' : ''}`}>
+      <Icon name={icon} label={label} className="size-[1em]" />
+      <span className="pt-[0.12em] font-bold">{value}</span>
+    </span>
   );
 }
 

@@ -4,6 +4,7 @@ import {
   type Effect,
   type GameView,
   loansTotal,
+  marketPrice,
   type PlayerView,
   salaryOf,
 } from '@paths/engine';
@@ -55,10 +56,14 @@ export function describeLife(text: Text, view: GameView, player: PlayerView): Li
     {
       id: 'houses',
       icon: 'house',
-      lines: player.houses.map(({ houseId, renovation }) => ({
-        title: text(keyOf('house', houseId)),
-        ...(renovation ? { detail: text(keyOf('renovation', renovation)) } : {}),
-      })),
+      lines: player.houses.map((house) => {
+        const worth = text('life.worth', { amount: money(marketPrice(content, view, house)) });
+        const { houseId, renovation } = house;
+        return {
+          title: text(keyOf('house', houseId)),
+          detail: renovation ? `${worth}, ${text(keyOf('renovation', renovation))}` : worth,
+        };
+      }),
     },
     { id: 'family', icon: 'family', lines: family },
     {

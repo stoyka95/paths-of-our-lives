@@ -303,7 +303,8 @@ Perspektivní, zorný úhel 35°. Stavy řídí jediný `CameraDirector` podle f
 | `GROUP`    | simultánní pohyb                              | rámuje všechna jedoucí auta; je-li potřebný záběr větší než 140 jednotek, přejde do `OVERVIEW` |
 | `JUNCTION` | rozhodnutí na zastávce s volbou trasy         | sklon 42°, obě větve v záběru, na nich ukazatele                                              |
 | `TILE`     | vyhodnocení políčka                           | přiblížení na 19, sklon od 26°, políčko v levé třetině, vpravo je cedule                                     |
-| `WHEEL`    | hod                                           | scéna zůstává, kolo štěstí se vysune zdola                                                     |
+| `DICE`     | než hráč na tahu hodí a než kostky dopadnou   | přelet do arény uprostřed mapy, stůl mezi panelem majetku a kartou; po výsledku zpět k autu    |
+| `WHEEL`    | loterie a rozstřel                            | scéna zůstává, kolo štěstí se vysune s kartou                                                  |
 | `FINISH`   | vyhlášení                                     | pobřeží při západu slunce, pomalý oblouk                                                       |
 
 Pravidla:
@@ -358,8 +359,9 @@ Strom rolí shora dolů:
 1. Horní pruh: `DayArc`, číslo kola.
 2. Scéna.
 3. Cedule vpravo, jen když se něco děje. Při hře s mobily volby pouze ukazuje, při lokální hře jsou to tlačítka.
-4. Spodní řada `PlayerPlate` (2 až 8). Hráč na tahu má žlutý podklad. Od 5 hráčů se zkrátí na tvar, jméno a tři čísla, ve dvou řadách po čtyřech.
-5. Vpravo dole aktivní trend s počtem zbývajících kol.
+4. Spodní řada `PlayerPlate` (2 až 8). Štítek je tmavý, hráč na tahu má zlatý obrys. Třetí řádek říká profesi s úrovní, počet domů a spolucestujících. Od 5 hráčů se zkrátí na tvar, jméno, domy s rodinou a tři čísla, ve dvou řadách po čtyřech.
+5. Vlevo nahoře `AssetPanel`: co má hráč na tahu (na vlastním zařízení jeho majitel). Práce a plat, kolik políček chybí do výplaty, každý dům s cenou, rodina, dluhy a celkové jmění. Klepnutí otevře celý život; na mobilu je týž panel nahoře na kartě Život.
+6. Vpravo dole aktivní trend s počtem zbývajících kol.
 
 V párty fázi `RESOLVE` se místo jedné cedule ukáže přehled všech hráčů: kdo ještě vybírá a kdo je hotový. Obsah tajných voleb se nezobrazuje.
 
@@ -439,9 +441,9 @@ Rozhraní je česky, anglicky a ukrajinsky, jazyk se volí na úvodu a na mobilu
 | Vysunutí cedule                         |                             0,25 s |
 | Změna čísla                             |                              0,6 s |
 | Povýšení, nový člen rodiny, splněný sen | 1,5 s, jediné „slavnostní" animace |
-| Hod kostkami                            | 2 s let, 0,9 s na přečtení výsledku |
+| Hod kostkami                            | 2 s let, 1,2 s na výsledek a návrat záběru |
 
-**Kostky** padají do dřevěného podnosu se světlou plstí vlevo dole, aby nezakryly auto na tahu. Let je simulace tuhých těles (`dice/physics.ts`): zaoblené rohy, tření, odrazy od dna, stěn a druhé kostky. Hra střídá 64 spočítaných hodů, všechny prochází test. Výsledek určuje engine: kostka se předem natočí tak, aby dopadla správnou stěnou nahoru. Zvuk zní přesně při nárazech ze simulace. Kostky mají vlastní světlo a spočítaný stín (`dice/studio.ts`), takže jsou čitelné i večer.
+**Kostky** mají stálé místo uprostřed mapy: arénu s hledištěm, vlajkami v barvách hráčů a tmavým stolem s mosaznou linkou (`world/arena.ts`). Poslední hod na stole zůstane ležet. Záběr tam přeletí už na začátku tahu, takže hod nezdrží. Let je simulace tuhých těles (`dice/physics.ts`): zaoblené rohy, tření, odrazy od dna, stěn a druhé kostky. Hra střídá 64 spočítaných hodů, všechny prochází test. Výsledek určuje engine: kostka se předem natočí tak, aby dopadla správnou stěnou nahoru. Zvuk zní přesně při nárazech ze simulace. Kostky mají vlastní světlo a spočítaný stín (`dice/studio.ts`), takže jsou čitelné i večer.
 
 Výsledek kola určuje engine předem, animace k němu jen dojede. Slavnostní okamžik oslaví i mapa: konfety nad autem (povýšení, diplom, výhoda, důchod), srdíčka (nový člen rodiny) a ohňostroj nad pobřežím v závěru. Karta má zlatou medaili. Při omezeném pohybu zůstane jen medaile.
 

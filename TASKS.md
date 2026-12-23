@@ -308,9 +308,9 @@ Zadání uživatele z 23. 12. 2026: v loterii točí kolem ten, kdo na ni přije
 
 - [x] **T11.1 Loterie s kolem.** Po sázkách točí majitel políčka. Číslo bez sázky zhasne, bank vzroste a točí se znovu, dokud někdo nevyhraje.
   - DoD: `RULES.md` 8.6; testy, že loterie vždy skončí a bank se celý vyplatí; na kole je vidět, kdo na co vsadil; hra na jednom zařízení, na televizi i na mobilu.
-- [ ] **T11.2 Aréna na kostky.** Stálá stavba na mapě, kam se při hodu přesune záběr. Závisí: T11.1.
+- [x] **T11.2 Aréna na kostky.** Stálá stavba na mapě, kam se při hodu přesune záběr. Závisí: T11.1.
   - DoD: podnos už nezakrývá svět; hod čitelný ve dne i večer, na šířku i na výšku; záběr nezdrží tah o víc než vteřinu; `pnpm perf` v limitech.
-- [ ] **T11.3 Co mám a co vlastním.** Štítky ukazují profesi, domy a rodinu; panel hráče na tahu má plat, domy s cenou, rodinu, dluhy, jmění a příští výplatu.
+- [x] **T11.3 Co mám a co vlastním.** Štítky ukazují profesi, domy a rodinu; panel hráče na tahu má plat, domy s cenou, rodinu, dluhy, jmění a příští výplatu.
   - DoD: bez klepnutí je vidět, co vlastním; stejný přehled na mobilu; tři jazyky.
 - [ ] **T11.4 Vážnější a modernější vzhled.** Tmavá lišta, klidné plochy, jeden akcent, bez kreslených obrázků a bonbonových tlačítek; klidnější políčka a barvy krajiny. Závisí: T11.3.
   - DoD: `DESIGN.md` kap. 2 a 7; kontrast podle `audit.ts`; snímky všech druhů karet na televizi i mobilu.

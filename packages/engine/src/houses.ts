@@ -41,7 +41,7 @@ function renovationPrice(ctx: Context, player: Player, houseId: string, kind: Re
 /** Tržní cena; v závěrečném vyúčtování se trend ignoruje. */
 export function marketPrice(
   content: Content,
-  state: GameState,
+  state: Pick<GameState, 'round' | 'trend'>,
   house: OwnedHouse,
   ignoreTrend = false,
 ): number {
@@ -56,7 +56,11 @@ export function bankPrice(content: Content, player: Pick<Player, 'career'>, pric
   return careerOf(content, player)?.field === 'ECON' ? pct(price, 110) : price;
 }
 
-export function netWorth(content: Content, state: GameState, player: Player): number {
+export function netWorth(
+  content: Content,
+  state: Pick<GameState, 'config' | 'round' | 'trend'>,
+  player: Pick<Player, 'cash' | 'houses' | 'loans' | 'retirement'>,
+): number {
   const houses = player.houses.reduce((sum, house) => sum + marketPrice(content, state, house), 0);
   return player.cash + houses - loansTotal(state, player);
 }

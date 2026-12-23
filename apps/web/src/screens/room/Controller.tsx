@@ -13,6 +13,7 @@ import { PlayerBadge } from '../../ui/PlayerBadge.tsx';
 import { PLAYER_LOOKS } from '../../ui/players.ts';
 import { Stat } from '../../ui/Stat.tsx';
 import { Loading } from '../Loading.tsx';
+import { AssetPanel } from '../table/AssetPanel.tsx';
 import { LifeRows, SecretDream } from '../table/LifeDialog.tsx';
 import { SidePanel } from '../table/SidePanel.tsx';
 import { buzz, useWakeLock } from './device.ts';
@@ -77,8 +78,13 @@ export function Controller({ room, lobby, playerId }: ControllerProps) {
             />
           ))}
         {tab === 'life' && (
-          <div className="min-h-0 overflow-y-auto rounded-sign bg-paper p-5">
-            <LifeRows view={view} player={me} />
+          <div className="flex min-h-0 flex-col gap-3 overflow-y-auto">
+            <div className="shrink-0">
+              <AssetPanel view={view} player={me} />
+            </div>
+            <div className="shrink-0 rounded-sign bg-paper p-5">
+              <LifeRows view={view} player={me} />
+            </div>
           </div>
         )}
         {tab === 'dream' &&
