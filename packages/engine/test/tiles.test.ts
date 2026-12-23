@@ -422,7 +422,32 @@ describe('8.8 zastávky', () => {
     expect(player.nextNode).toBe('FAMILY:01');
     land(ctx, player, TILE.learning);
     answer(ctx, player, 'work');
-    expect([player.nextNode, player.cash, player.knowledge]).toEqual(['WORK:01', 90, 2]);
+    expect([player.nextNode, player.cash, player.knowledge]).toEqual(['WORK:01', 130, 2]);
+  });
+
+  test('druhá cesta vede k jezeru, nebo k větrníkům', () => {
+    const ctx = sandbox();
+    const player = seat(ctx);
+    for (const road of ['LAKE', 'WIND']) {
+      land(ctx, player, 'CROSS:03');
+      expect(pendingOf(ctx, player).defaultOptionId).toBe('WIND');
+      answer(ctx, player, road);
+      expect(player.nextNode).toBe(`${road}:01`);
+    }
+  });
+
+  test('oslava: s rodinou, na kurzu, nebo ušetřit', () => {
+    const celebrate = (node: string, optionId: string) => {
+      const ctx = sandbox();
+      const player = seat(ctx);
+      player.children = 2;
+      land(ctx, player, node);
+      answer(ctx, player, optionId);
+      return [player.cash, player.happiness, player.knowledge];
+    };
+    expect(celebrate('LAKE:24', 'family')).toEqual([30, 6, 0]);
+    expect(celebrate('WIND:24', 'studies')).toEqual([30, 0, 5]);
+    expect(celebrate('LAKE:24', 'save')).toEqual([100, 0, 0]);
   });
 
   test('pozdní studium: školné, nový obor, titul a nabídka se zachováním profese', () => {

@@ -4,7 +4,7 @@ import { describe, expect, test } from 'vitest';
 import { growthOf } from '../../src/client/growth.ts';
 import { FIRST_ROUND, FULLY_GROWN } from '../../src/scene/stage/growth.ts';
 
-const board = boardFor(content, false);
+const board = boardFor(content);
 const seat = (name: string, color: 'red' | 'blue') => ({
   name,
   color,
@@ -12,7 +12,7 @@ const seat = (name: string, color: 'red' | 'blue') => ({
   control: 'HUMAN' as const,
   botLevel: 'NORMAL' as const,
 });
-const houseRules = { turbo: false, hardEconomy: false, chaos: false, teasing: false };
+const houseRules = { hardEconomy: false, chaos: false, teasing: false };
 const { state } = createGame(
   content,
   { teams: false, houseRules },
@@ -31,13 +31,13 @@ describe('růst města', () => {
       ...player,
       position: 'COAST:13',
       cash: 1600,
-      happiness: 30,
-      knowledge: 30,
+      happiness: 38,
+      knowledge: 36,
       degrees: ['TECH' as const, 'TECH' as const],
       careersHeld: ['a', 'b'],
       partner: true,
       children: 2,
-      projectsDone: 1,
+      projectsDone: 2,
     }));
     expect(growthOf(board, rich, FIRST_ROUND)).toEqual(FULLY_GROWN);
   });
@@ -47,7 +47,7 @@ describe('růst města', () => {
   });
 
   test('roste to, čemu se hráči věnují', () => {
-    const wise = start.map((player) => ({ ...player, knowledge: 17 }));
+    const wise = start.map((player) => ({ ...player, knowledge: 24 }));
     const { pillars } = growthOf(board, wise, FIRST_ROUND);
     expect(pillars).toEqual({ wealth: 0, happiness: 0, knowledge: 3 });
   });

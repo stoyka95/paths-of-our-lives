@@ -23,6 +23,7 @@ export { careerOf, salaryOf } from './careers.ts';
 export * from './constants.ts';
 export { careerDef, houseDef, isSimultaneous, loansTotal } from './context.ts';
 export { type DreamProgress, dreamProgress } from './dreams.ts';
+export { goalProgress } from './goals.ts';
 export { marketPrice, netWorth } from './houses.ts';
 export { lotteryDistance } from './interactions.ts';
 export { pct } from './money.ts';
@@ -82,7 +83,7 @@ export function previewMoves(
   playerId: PlayerId,
   value: number,
 ): MovePreview {
-  const board = boardFor(content, view.config.houseRules.turbo);
+  const board = boardFor(content);
   const player = view.players.find((candidate) => candidate.id === playerId);
   if (!player) throw new Error(`Neznámý hráč ${playerId}`);
   const target = (steps: number) => destination(board, view, player, steps);

@@ -24,6 +24,7 @@ const SYMBOLS: readonly TileSymbol[] = [
   'flag',
   'bonus1',
   'bonus2',
+  'balloons',
 ];
 
 const STOP_SYMBOL = {
@@ -31,6 +32,8 @@ const STOP_SYMBOL = {
   WEDDING: 'rings',
   ROUTE: 'fork',
   LEARNING: 'book',
+  SECOND_ROUTE: 'fork',
+  CELEBRATION: 'balloons',
   RETIREMENT: 'sunset',
 } as const;
 

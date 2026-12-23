@@ -32,7 +32,7 @@ function* play(players: number, seed: string) {
     vehicle: 'ev' as const,
     control: 'BOT' as const,
   }));
-  const houseRules = { turbo: false, hardEconomy: false, chaos: true, teasing: true };
+  const houseRules = { hardEconomy: false, chaos: true, teasing: true };
   let { state, events } = createGame(content, { teams: false, houseRules }, seats, seed);
   yield { state, events };
   for (let decision = state.pending[0]; decision; decision = state.pending[0]) {

@@ -242,8 +242,11 @@ const SEGMENT_RANK: Readonly<Record<string, number>> = {
   MID: 5,
   STUDY: 6,
   WORK: 6,
-  COUNTRY: 7,
-  COAST: 8,
+  CROSS: 7,
+  LAKE: 8,
+  WIND: 8,
+  COUNTRY: 9,
+  COAST: 10,
 };
 
 function rankOf(layout: Layout, id: NodeId): number {

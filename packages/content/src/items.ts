@@ -1,4 +1,17 @@
-import type { DreamDef, ExpenseDef, HobbyDef, HouseDef } from '@paths/engine';
+import type { DreamDef, ExpenseDef, GoalDef, HobbyDef, HouseDef } from '@paths/engine';
+
+/** RULES.md kap. 18. */
+export const goals: readonly GoalDef[] = [
+  { id: 'homes', pillar: 'WEALTH', target: 2 },
+  { id: 'toplevel', pillar: 'WEALTH', target: 6 },
+  { id: 'savings', pillar: 'WEALTH', target: 500 },
+  { id: 'fullcar', pillar: 'HAPPINESS', target: 3 },
+  { id: 'joy', pillar: 'HAPPINESS', target: 30 },
+  { id: 'balance', pillar: 'HAPPINESS', target: 2 },
+  { id: 'wisdom', pillar: 'KNOWLEDGE', target: 28 },
+  { id: 'degrees', pillar: 'KNOWLEDGE', target: 2 },
+  { id: 'careers', pillar: 'KNOWLEDGE', target: 2 },
+];
 
 /** RULES.md kap. 14. */
 export const expenses: readonly ExpenseDef[] = [

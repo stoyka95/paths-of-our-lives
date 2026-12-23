@@ -20,6 +20,7 @@ import {
   playerById,
   rollDice,
 } from './context.ts';
+import { checkGoals } from './goals.ts';
 import { decideHouse } from './houses.ts';
 import {
   decideLottery,
@@ -47,9 +48,11 @@ import {
 } from './setup.ts';
 import {
   decideCareerTile,
+  decideCelebration,
   decideFamily,
   decideLearning,
   decideRoute,
+  decideSecondRoute,
   decideWedding,
   enterTile,
 } from './tiles.ts';
@@ -147,6 +150,7 @@ function nextBatch(ctx: Context): void {
 
 function endRound(ctx: Context): void {
   const { state } = ctx;
+  checkGoals(ctx);
   const active = state.players.filter((player) => player.retirement === null);
   if (active.length === 0) return finish(ctx);
   if (isSimultaneous(state)) {
@@ -376,6 +380,10 @@ export function decide(ctx: Context, player: Player, decision: Decision, optionI
       return decideRoute(player, optionId);
     case 'LEARNING':
       return decideLearning(ctx, player, optionId);
+    case 'SECOND_ROUTE':
+      return decideSecondRoute(player, optionId);
+    case 'CELEBRATION':
+      return decideCelebration(ctx, player, decision, optionId);
     case 'RETIREMENT_STYLE':
       return decideRetirementStyle(ctx, player, optionId);
     case 'MENTEE':

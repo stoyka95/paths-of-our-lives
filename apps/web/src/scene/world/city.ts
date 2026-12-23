@@ -26,6 +26,7 @@ import {
   tower,
   townHall,
 } from './buildings.ts';
+import { cabin, camp, jetty, party, researchStation, solarField, TURBINES } from './countryside.ts';
 import { GARDEN, terrace } from './facades.ts';
 import { MONUMENTS } from './monuments.ts';
 import { gapsBetweenTiles, PAVEMENT_END, type Street } from './streets.ts';
@@ -754,15 +755,17 @@ function landmarks(city: CityBuilder, random: Random): void {
   // Maják stojí na výběžku, kam se běžné stavby nesmějí.
   city.add(lighthouse, -13, 160, 0, 'coast');
   for (const [x, z] of [
-    [118, 146],
-    [156, 139],
-    [187, 158],
+    [124, 150],
+    [168, 143],
+    [186, 158],
+    [206, 236],
   ] as const) {
     place(city, barn(random), x, z, 0.2, 'country');
   }
-  place(city, greenhouse(), 140, 147, -0.1, 'country');
-  for (let i = 0; i < 260; i++) {
-    const [x, z] = [between(random, 78, 226), between(random, 122, 188)];
+  place(city, greenhouse(), 176, 150, -0.1, 'country');
+  lakeAndWind(city, random);
+  for (let i = 0; i < 420; i++) {
+    const [x, z] = [between(random, 78, 268), between(random, 122, 246)];
     const country = regionWeights(x, z).get('country') ?? 0;
     if (country < 0.5) continue;
     field(
@@ -775,6 +778,26 @@ function landmarks(city: CityBuilder, random: Random): void {
       between(random, -0.3, 0.3),
     );
   }
+}
+
+/** Jezerní kraj a Větrná farma: každá cesta druhé poloviny života má vlastní tvář. */
+function lakeAndWind(city: CityBuilder, random: Random): void {
+  for (const [x, z] of TURBINES) city.reserve(x, z, 3, 3, 0, 'country');
+  jetty(city.kit('country'), 157, 162.5, 6.5);
+  placeNear(city, party, 196, 213, 'country');
+  placeNear(city, camp, 187, 200, 'country');
+  for (const [x, z] of [
+    [130, 160],
+    [160, 146],
+    [129, 178],
+    [146, 203],
+    [176, 168],
+  ] as const) {
+    placeNear(city, cabin(random), x, z, 'country');
+  }
+  placeNear(city, researchStation, 238, 173, 'country');
+  placeNear(city, solarField, 226, 206, 'country');
+  placeNear(city, solarField, 246, 199, 'country');
 }
 
 const SUNSHADES = ['#d9826f', '#6fa3a8', '#d8b262', '#7f98b8'] as const;
@@ -850,7 +873,7 @@ function plant(city: CityBuilder, random: Random, plan: CityPlan): void {
       );
     });
   for (let gx = -60; gx < 330; gx += spacing) {
-    for (let gz = -62; gz < 232; gz += spacing) {
+    for (let gz = -62; gz < 290; gz += spacing) {
       const x = gx + between(random, -1.2, 1.2);
       const z = gz + between(random, -1.2, 1.2);
       const coast = shore(x, z);
@@ -865,7 +888,7 @@ function plant(city: CityBuilder, random: Random, plan: CityPlan): void {
       const height = heightAt(x, z);
       density *= 1 - smoothstep(17, 27, height);
       // Mimo hrací území stačí řidší les, stejně ho halí mlha.
-      const away = Math.max(0, -10 - z, x - 285, z - 200, -30 - x);
+      const away = Math.max(0, -10 - z, x - 285, z - 250, -30 - x);
       density *= 1 - smoothstep(10, 60, away) * 0.75;
       if (random() > density) continue;
       const roadside = road < 7.5;

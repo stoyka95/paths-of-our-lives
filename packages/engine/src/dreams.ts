@@ -12,7 +12,7 @@ type Situation = Pick<GameState, 'config'> & { players: readonly Subject[] };
 
 const bool = (value: boolean): number => (value ? 1 : 0);
 
-function reach(value: number, target: number, extra = true): DreamProgress {
+export function reach(value: number, target: number, extra = true): DreamProgress {
   return { value: Math.min(value, target), target, done: value >= target && extra };
 }
 
@@ -45,13 +45,13 @@ export function dreamProgress(
     case 'top':
       return reach(player.career?.level ?? 0, 6);
     case 'flexlife':
-      return reach(player.flexPaydays, 12);
+      return reach(player.flexPaydays, 16);
     case 'zoo':
       return reach(player.pets, 4);
     case 'networker':
       return reach(player.projectsDone, 2);
     case 'million':
-      return reach(Math.max(0, player.cash), 400, player.loans.length === 0);
+      return reach(Math.max(0, player.cash), 700, player.loans.length === 0);
     case 'polymath':
       return reach(player.knowledge, 40);
     case 'fullhouse':

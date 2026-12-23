@@ -71,6 +71,17 @@ test('14 volby: součet všech čísel v obou efektech sedí', () => {
   }
 });
 
+test('18 společné cíle odpovídají tabulce', () => {
+  const pillars = { WEALTH: 'Bohatství', HAPPINESS: 'Štěstí', KNOWLEDGE: 'Znalosti' };
+  expect(content.goals).toHaveLength(9);
+  for (const goal of content.goals) {
+    const cells = row(goal.id, 4);
+    expect(cells[2]).toBe(pillars[goal.pillar]);
+    // „má partnera a koníček“ je bez čísla, znamená obojí.
+    expect(amount(cells[3]?.match(/\d+/)?.[0] ?? '2'), goal.id).toBe(goal.target);
+  }
+});
+
 test('12 sny a jedinečná id', () => {
   expect(content.dreams).toHaveLength(14);
   for (const dream of content.dreams) expect(Number(row(dream.id, 4)[3])).toBe(dream.points);

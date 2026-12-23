@@ -27,9 +27,9 @@ export const PLOTS: Readonly<Record<string, Plot>> = {
   rowhouse: { x: 183, z: 32.5, w: 8, d: 6.6, rotation: 0.55 },
   family: { x: 212.5, z: 19.5, w: 8.4, d: 7, rotation: 0.09 },
   smart: { x: 178, z: 110.5, w: 8, d: 6.6, rotation: 0.3 },
-  farm: { x: 178.5, z: 136.5, w: 9, d: 7.4, rotation: 0.25 },
-  cottage: { x: 112.5, z: 142.5, w: 8, d: 6.8, rotation: -0.4 },
-  container: { x: 149.5, z: 151.5, w: 8, d: 6.6, rotation: 0.55 },
+  farm: { x: 244, z: 214.1, w: 9, d: 7.4, rotation: 0 },
+  cottage: { x: 166.2, z: 218.5, w: 8, d: 6.8, rotation: -0.25 },
+  container: { x: 143.3, z: 146.9, w: 8, d: 6.6, rotation: 0.25 },
   // Vila stojí na pláži mezi silnicí a mořem, terasou k vodě.
   villa: { x: 43.5, z: 169.4, w: 9.6, d: 6.2, rotation: 0, isBeach: true },
 };

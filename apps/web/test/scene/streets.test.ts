@@ -18,30 +18,27 @@ test('vedlejší ulice nekříží jinou silnici a vyústí mimo stání', () =>
   }
 });
 
-test.each([false, true])(
-  'ústí ulic a přechody nechají místo všem stáním, zrychleně %s',
-  (turbo) => {
-    const layout = layoutOf(boardFor(content, turbo));
-    const stalls = Object.keys(layout).flatMap((id) =>
-      Array.from({ length: 8 }, (_, seat) => stallPose(layout, id, seat)),
+test('ústí ulic a přechody nechají místo všem stáním', () => {
+  const layout = layoutOf(boardFor(content));
+  const stalls = Object.keys(layout).flatMap((id) =>
+    Array.from({ length: 8 }, (_, seat) => stallPose(layout, id, seat)),
+  );
+  // Jen mezery, kde opravdu něco je; ostatní smějí být užší.
+  const used = gapsBetweenTiles().filter(
+    (gap) =>
+      streets.some(({ x, z }) => x === gap.x && z === gap.z) ||
+      crossings().some(({ x, z }) => x === gap.x && z === gap.z),
+  );
+  expect(used.length).toBeGreaterThan(25);
+  for (const gap of used) {
+    const nearest = Math.min(
+      ...stalls.map((stall) => {
+        const [dx, dz] = [stall.x - gap.x, stall.z - gap.z];
+        // Vzdálenost podél silnice; stání stojí vedle ní.
+        return Math.abs(dx * gap.dx + dz * gap.dz) + Math.max(0, Math.hypot(dx, dz) - 4.5);
+      }),
     );
-    // Jen mezery, kde opravdu něco je; ostatní smějí být užší.
-    const used = gapsBetweenTiles().filter(
-      (gap) =>
-        streets.some(({ x, z }) => x === gap.x && z === gap.z) ||
-        crossings().some(({ x, z }) => x === gap.x && z === gap.z),
-    );
-    expect(used.length).toBeGreaterThan(25);
-    for (const gap of used) {
-      const nearest = Math.min(
-        ...stalls.map((stall) => {
-          const [dx, dz] = [stall.x - gap.x, stall.z - gap.z];
-          // Vzdálenost podél silnice; stání stojí vedle ní.
-          return Math.abs(dx * gap.dx + dz * gap.dz) + Math.max(0, Math.hypot(dx, dz) - 4.5);
-        }),
-      );
-      // Půl stání a půl ústí; to musí být širší než auto obyvatel (0,66).
-      expect(nearest, `${gap.road} ${gap.index}`).toBeGreaterThan(0.5 + 0.5);
-    }
-  },
-);
+    // Půl stání a půl ústí; to musí být širší než auto obyvatel (0,66).
+    expect(nearest, `${gap.road} ${gap.index}`).toBeGreaterThan(0.5 + 0.5);
+  }
+});

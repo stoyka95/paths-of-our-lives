@@ -184,10 +184,10 @@ describe('12 sny', () => {
       { career: { careerId: 'sales', level: 6 } },
       { career: { careerId: 'sales', level: 5 } },
     ],
-    ['flexlife', { flexPaydays: 12 }, { flexPaydays: 11 }],
+    ['flexlife', { flexPaydays: 16 }, { flexPaydays: 15 }],
     ['zoo', { pets: 4 }, { pets: 3 }],
     ['networker', { projectsDone: 2 }, { projectsDone: 1 }],
-    ['million', { cash: 400 }, { cash: 900, loans: [{ takenAtRound: 1 }] }],
+    ['million', { cash: 700 }, { cash: 900, loans: [{ takenAtRound: 1 }] }],
     ['polymath', { knowledge: 40 }, { knowledge: 39 }],
     [
       'fullhouse',

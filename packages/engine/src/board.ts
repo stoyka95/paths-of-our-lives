@@ -1,13 +1,4 @@
-import type {
-  Board,
-  BoardNode,
-  Content,
-  NodeId,
-  NodeType,
-  SegmentDef,
-  SegmentId,
-  StopKind,
-} from './types.ts';
+import type { Board, BoardNode, Content, NodeId, NodeType, SegmentId, StopKind } from './types.ts';
 
 const TILE_TYPES: Readonly<Record<string, NodeType>> = {
   P: 'PAYDAY',
@@ -25,6 +16,8 @@ const STOPS: Readonly<Record<string, StopKind>> = {
   Sw: 'WEDDING',
   Sr: 'ROUTE',
   Sl: 'LEARNING',
+  Sv: 'SECOND_ROUTE',
+  So: 'CELEBRATION',
   Sx: 'RETIREMENT',
 };
 const START_SEGMENTS: readonly SegmentId[] = ['JOB', 'COURSE', 'UNI'];
@@ -34,11 +27,7 @@ export function nodeId(segment: SegmentId, index: number): NodeId {
   return `${segment}:${String(index + 1).padStart(2, '0')}`;
 }
 
-function tilesOf(segment: SegmentDef, turbo: boolean): string[] {
-  return ((turbo && segment.turboTiles) || segment.tiles).split(' ');
-}
-
-export function buildBoard(content: Content, turbo: boolean): Board {
+export function buildBoard(content: Content): Board {
   const incoming = new Map<SegmentId, number>();
   for (const segment of content.segments) {
     for (const next of segment.next) incoming.set(next, (incoming.get(next) ?? 0) + 1);
@@ -56,7 +45,7 @@ export function buildBoard(content: Content, turbo: boolean): Board {
     },
   };
   for (const segment of content.segments) {
-    const tiles = tilesOf(segment, turbo);
+    const tiles = segment.tiles.split(' ');
     tiles.forEach((code, index) => {
       const stop = STOPS[code] ?? null;
       const type = stop ? 'STOP' : TILE_TYPES[code];
@@ -79,14 +68,12 @@ export function buildBoard(content: Content, turbo: boolean): Board {
   return { nodes, order: Object.keys(nodes), start: START };
 }
 
-const cache = new WeakMap<Content, { normal?: Board; turbo?: Board }>();
+const cache = new WeakMap<Content, Board>();
 
-export function boardFor(content: Content, turbo: boolean): Board {
-  const entry = cache.get(content) ?? {};
-  cache.set(content, entry);
-  const key = turbo ? 'turbo' : 'normal';
-  entry[key] ??= buildBoard(content, turbo);
-  return entry[key];
+export function boardFor(content: Content): Board {
+  const board = cache.get(content) ?? buildBoard(content);
+  cache.set(content, board);
+  return board;
 }
 
 export function nodeOf(board: Board, id: NodeId): BoardNode {

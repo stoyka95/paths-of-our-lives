@@ -34,7 +34,7 @@ export interface Context {
 }
 
 export function createContext(content: Content, state: GameState): Context {
-  return { content, board: boardFor(content, state.config.houseRules.turbo), state, events: [] };
+  return { content, board: boardFor(content), state, events: [] };
 }
 
 // ---- Vyhledávání ----
@@ -60,9 +60,9 @@ export function nodeAt(ctx: Context, player: Player): BoardNode {
   return nodeOf(ctx.board, player.position);
 }
 
-/** V párty režimu a v turbu hrají všichni najednou a profese i domy jsou neomezené. */
+/** V párty režimu hrají všichni najednou a profese i domy jsou neomezené. */
 export function isSimultaneous(state: Pick<GameState, 'config'>): boolean {
-  return state.config.mode === 'PARTY' || state.config.houseRules.turbo;
+  return state.config.mode === 'PARTY';
 }
 
 export const seatStream = (player: Player): RngStream => `seat:${player.seat}`;

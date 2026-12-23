@@ -14,7 +14,7 @@ import { COLUMNS, pointsIn } from '../../src/screens/table/Results.tsx';
 const COLORS = ['red', 'blue', 'yellow', 'green'] as const;
 
 function start(teams: boolean) {
-  const houseRules = { turbo: false, hardEconomy: false, chaos: false, teasing: false };
+  const houseRules = { hardEconomy: false, chaos: false, teasing: false };
   const seats = COLORS.map((color, i) => ({
     name: `Hráč ${i}`,
     color,
@@ -41,6 +41,7 @@ function resultOf(view: GameView, seats: number[], winners: number[], totals: nu
         dreamId: 'zoo' as const,
         dreamDone: false,
         dreamPoints: 0,
+        goalPoints: 0,
         total,
       },
     ]),

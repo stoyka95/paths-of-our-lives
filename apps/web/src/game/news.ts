@@ -120,6 +120,13 @@ export function describeNews(text: Text, view: GameView, { event, count }: NewsI
       );
     case 'MET':
       return say(text(keyOf('news', event.outcome)), 'handshake', named(event.playerIds));
+    case 'GOAL_REACHED':
+      return say(
+        text('news.GOAL_REACHED', { goal: text(keyOf('goal', event.goalId)) }),
+        'flag',
+        text('news.GOAL_REACHED.how', { points: event.points }),
+        true,
+      );
     case 'RETIRED':
       return say(
         event.rank === null

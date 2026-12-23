@@ -244,6 +244,7 @@ const BIG: readonly GameEvent['type'][] = [
   'TREND_STARTED',
   'FINAL_STRETCH_STARTED',
   'PERK_UNLOCKED',
+  'GOAL_REACHED',
 ];
 
 const TILE_LENGTH = 7.5;

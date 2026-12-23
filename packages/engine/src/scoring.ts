@@ -38,6 +38,10 @@ export function scoreGame(content: Content, state: GameState): FinalResult {
     const { done } = dreamProgress(content, situation, player, dreamId);
     const dreamPoints = done ? (content.dreams.find((d) => d.id === dreamId)?.points ?? 0) : 0;
     const wealthPoints = Math.floor(netWorth / CASH_PER_POINT);
+    const goalPoints = state.goals
+      .flatMap((goal) => goal.reached)
+      .filter(({ playerId }) => playerId === player.id)
+      .reduce((sum, { points }) => sum + points, 0);
     results[player.id] = {
       netWorth,
       wealthPoints,
@@ -47,7 +51,8 @@ export function scoreGame(content: Content, state: GameState): FinalResult {
       dreamId,
       dreamDone: done,
       dreamPoints,
-      total: wealthPoints + player.happiness + player.knowledge + dreamPoints,
+      goalPoints,
+      total: wealthPoints + player.happiness + player.knowledge + dreamPoints + goalPoints,
     };
   }
   const all = Object.values(results);

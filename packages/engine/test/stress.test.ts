@@ -8,14 +8,13 @@ const rule = (patch: Partial<HouseRules>): Partial<GameOptions> => ({
 const variants: [string, number, Partial<GameOptions>][] = [
   ['komorní', 3, {}],
   ['párty', 6, {}],
-  ['turbo', 4, rule({ turbo: true })],
   ['chaos', 2, rule({ chaos: true })],
   ['náročnější ekonomika', 4, rule({ hardEconomy: true })],
   ['škádlivé karty', 5, rule({ teasing: true })],
   [
     'týmy a všechna pravidla',
     8,
-    { teams: true, houseRules: { turbo: true, hardEconomy: true, chaos: true, teasing: true } },
+    { teams: true, houseRules: { hardEconomy: true, chaos: true, teasing: true } },
   ],
 ];
 

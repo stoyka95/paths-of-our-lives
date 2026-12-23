@@ -94,7 +94,7 @@ Bonus `A1` a `A2` ukazuje malá kniha s číslem na desce.
 | Předměstí          | `FAMILY`               | `#C6DEC2` | `#F6EFE3`, střechy `#D9A38F` | řadové domky, park          |
 | Technologický park | `URBAN`                | `#CFDDDD` | `#E6EEF0`                    | nízké haly, solární střechy |
 | Příměstí           | `MID`, `STUDY`, `WORK` | `#CBDDC4` | `#EFEFEA`                    | škola, nádraží              |
-| Venkov             | `COUNTRY`              | `#D6DDB0` | `#F4EBDD`                    | pole, stodola, větrník      |
+| Venkov             | `CROSS`, `LAKE`, `WIND`, `COUNTRY` | `#D6DDB0` | `#F4EBDD`                    | pole, stodola, větrník      |
 | Pobřeží            | `COAST`                | `#E9DFC4` | `#FFFFFF`                    | maják, molo, voda `#9CCBD6` |
 
 Silnice `#46525F`, čáry `#FFFFFF`, parkovací stání světlá dlažba `#8F9BA4`; tmavá stání dělala ze silnice řadu křížů.
@@ -143,7 +143,7 @@ Přehled mapy má vždy světlo 13:00. V párty režimu se bere průměr `t` akt
 
 ### Souřadnice a měřítko
 
-`x` na východ, `z` na jih, `y` nahoru. Mapa zabírá přibližně 280 × 180 jednotek. Auto je dlouhé 1,3 a široké 0,75. Přízemní domek má výšku asi 2, věž nejvýš 18.
+`x` na východ, `z` na jih, `y` nahoru. Mapa zabírá přibližně 280 × 210 jednotek. Auto je dlouhé 1,3 a široké 0,75. Přízemní domek má výšku asi 2, věž nejvýš 18.
 
 ```text
  z=30                                              FAMILY (předměstí)
@@ -155,25 +155,26 @@ Přehled mapy má vždy světlo 13:00. V párty režimu se bere průměr `t` akt
 START-COURSE-+----. (centrum)                        '---------'    \
   \___JOB___/      '--'                                             MID
                                                           WORK ___ /
- moře                     COUNTRY (venkov)              .-----' LEARNING
- důchod ~~~ COAST ~~~~----------------------------------'---STUDY--'
- z=170
+ moře                                                   .-----' LEARNING
+ důchod ~~~ COAST ~~~~--.          .-----.            .-'---STUDY--'
+ z=170                   \        ( jezero \----------< SECOND_ROUTE
+                          \        '----.   LAKE       \----.
+                       COUNTRY           \                   WIND (větrná farma)
+ z=230                      '-------------+--- CELEBRATION --'
  x=0                                                                x=260
 ```
 
 Trasa končí na jihozápadě, na dohled od startu. Z terasy důchodového domu je vidět kampus, kde cesta začala.
 
-#### Dlouhá hra (návrh T6.1, čeká na schválení)
+#### Druhá půlka života
 
-Mapa se rozšíří na jihovýchod, pod dnešní silnici, kde je volná krajina a větrníky. Je to stále jedna mapa: v krátké a běžné hře je tam jezero, kopce a větrná farma bez silnice, takže se svět neprázdní.
+Hra má jednu délku a jednu mapu (rozhodnutí uživatele 23. 12. 2026). Za krátkým `CROSS` se cesta podruhé rozdělí a obě větve se sejdou na louce, kde začíná `COUNTRY`.
 
-- **Jezerní kraj** (západní oblouk): větší jezero s molem a plachetnicemi, dřevěné chaty, kemp, půjčovna loděk.
-- **Větrná farma** (východní oblouk): řada velkých větrníků, solární pole, výzkumná stanice, moderní dílny.
-- **Oslava**: louka se stany, girlandami a světýlky, kde se obě cesty potkají.
-- `COUNTRY` dostane v dlouhé hře vlastní začátek, protože jeho dnešní první bod je konec `WORK` a `STUDY`. Železnice se posune dál od silnice. Body křivek spočítá T6.5 a hlídá je stejný test rozvržení.
-- Celkový pohled má dnes 115 volání a 254 tisíc trojúhelníků; nová oblast se musí vejít do zbytku limitu.
-- **Společné cíle** jsou tři malé odznaky v barvě pilíře u čísla kola; klepnutí ukáže podmínku a kdo ji splnil. Na telefonu jsou na obrazovce čekání.
-- V lobby je místo přepínače Turbo volba Krátká, Běžná, Dlouhá s odhadem minut.
+- **Jezerní kraj** `LAKE` (západní oblouk): jezero s molem a loďkami, dřevěné chaty, tábořiště.
+- **Větrná farma** `WIND` (východní oblouk): velké větrné turbíny, solární pole, výzkumná stanice s kopulí. Stožár smí před silnicí stát jen mezi políčky, aby nezakryl auto (hlídá test).
+- **Oslava**: louka se stanem, slunečníky a girlandou s praporky mezi oběma cestami.
+- Železnice vede východně od farmy a břeh ustupuje na jihovýchod.
+- **Společné cíle** jsou tři piktogramy v barvě pilíře vedle čísla kola; klepnutí ukáže podmínku a kdo ji splnil. Splněný cíl má u piktogramu fajfku. Na telefonu jsou na obrazovce čekání i s vlastním pokrokem.
 
 ### Silnice jako křivky
 
@@ -191,12 +192,15 @@ Každý úsek je `CatmullRomCurve3` typu `centripetal` s těmito body `[x, z]`:
 | `MID`     |       9 | [226,84] [246,92] [256,110] [250,130]                                |
 | `STUDY`   |       8 | [250,130] [257,146] [244,158] [228,161] [212,152]                    |
 | `WORK`    |       5 | [250,130] [232,136] [212,152]                                        |
-| `COUNTRY` |      16 | [212,152] [190,144] [168,150] [148,162] [126,160] [106,150] [86,158] |
+| `CROSS` | 3 | [212,152] [205,161] [205,174] |
+| `LAKE` | 24 | [205,174] [199,184] [187,188.5] [176,179] [166,160] [150,154] [137,166] [138,184] [152,195] [172,198] [185,208] [186,224] |
+| `WIND` | 24 | [205,174] [212,184] [226,190] [244,184] [259,192] [262,208] [252,222] [236,225] [220,219] [204,226] [186,224] |
+| `COUNTRY` | 21 | [186,224] [168,229] [150,220] [136,208] [123,196] [119,180] [116,164] [102,152] [86,158] |
 | `COAST`   |      13 | [86,158] [66,166] [44,160] [22,166] [4,158]                          |
 
-Tyto body jsou spočítané: rozteč políček vychází 6,1 až 9 jednotek, nejmenší poloměr zatáčky 7 a úseky, které na sebe nenavazují, mají mezi osami víc než 13 jednotek. Test rozvržení hlídá rozteč 6 až 9, poloměr nejméně 6 a odstup nejméně 12.
+Tyto body jsou spočítané: rozteč políček vychází 6,2 až 9 jednotek, nejmenší poloměr zatáčky 6 a úseky, které na sebe nenavazují, mají mezi osami víc než 13 jednotek. Test rozvržení hlídá rozteč 6 až 9, poloměr nejméně 6 a odstup nejméně 12.
 
-Středy políček leží na křivce ve stejné vzdálenosti podle délky oblouku. Poslední políčko úseku je na jeho konci. Uzel `START` leží v [14,120]. V turbu se vynechaná políčka nezobrazí a auto úsekem projede; `COUNTRY` má 5 políček rovnoměrně.
+Středy políček leží na křivce ve stejné vzdálenosti podle délky oblouku. Poslední políčko úseku je na jeho konci. Uzel `START` leží v [14,120].
 
 ### Průřez silnice a místa pro 8 aut
 

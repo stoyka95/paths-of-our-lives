@@ -27,11 +27,11 @@ describe('2 příprava hry', () => {
 
   test('práce, kurz a univerzita', () => {
     const job = setup('JOB').players[0] as Player;
-    expect([job.cash, job.tokens, job.happiness, job.nextNode]).toEqual([50, 4, 2, 'JOB:01']);
+    expect([job.cash, job.tokens, job.happiness, job.nextNode]).toEqual([50, 4, 4, 'JOB:01']);
     const course = setup('COURSE').players[0] as Player;
     expect([course.cash, course.studying, course.nextNode]).toEqual([10, 'COURSE', 'COURSE:01']);
     const uni = setup('UNI', 'MED').players[0] as Player;
-    expect([uni.cash, uni.loans.length, uni.nextNode]).toEqual([0, 3, 'UNI:01']);
+    expect([uni.cash, uni.loans.length, uni.nextNode]).toEqual([30, 4, 'UNI:01']);
   });
 
   test('sny: 8 hráčů, stejný nejvýš dvakrát, jinak bez opakování', () => {

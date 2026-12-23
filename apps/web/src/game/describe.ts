@@ -63,6 +63,8 @@ const ICONS: Readonly<Record<DecisionKind, IconName>> = {
   WEDDING: 'rings',
   ROUTE: 'fork',
   LEARNING: 'book',
+  SECOND_ROUTE: 'fork',
+  CELEBRATION: 'balloons',
   RETIREMENT_STYLE: 'sunset',
   MENTEE: 'partner',
   TEASE_TARGET: 'card',
@@ -93,7 +95,7 @@ export function describeDecision(text: Text, view: GameView, decision: Decision)
     layout: layoutOf(kind),
     choices: decision.options.map((option) => {
       const { id, preview, locked } = option;
-      const face = faceOf(text, view, decision, option, nameOf);
+      const face = faceOf(text, decision, option, nameOf);
       return {
         id,
         isLocked: locked === true,
@@ -105,7 +107,7 @@ export function describeDecision(text: Text, view: GameView, decision: Decision)
 }
 
 function layoutOf(kind: DecisionKind): Layout {
-  if (kind === 'ROUTE' || kind === 'LEARNING') return 'ROADS';
+  if (kind === 'ROUTE' || kind === 'LEARNING' || kind === 'SECOND_ROUTE') return 'ROADS';
   if (kind === 'LOTTERY') return 'NUMBERS';
   return kind === 'PREP' ? 'WHEEL' : 'LIST';
 }
@@ -123,7 +125,6 @@ function bodyOf(
 
 function faceOf(
   text: Text,
-  view: GameView,
   { kind, data }: Decision,
   { id, params = {}, locked, preview }: DecisionOption,
   nameOf: (id: string | number | undefined) => string,
@@ -182,7 +183,7 @@ function faceOf(
         };
       }
       const node = String(params.node) as NodeId;
-      const face = tileFace(boardFor(content, view.config.houseRules.turbo), node);
+      const face = tileFace(boardFor(content), node);
       return {
         title: text('adjust.go', { value: params.value ?? '' }),
         detail: text(face.name),
@@ -262,15 +263,18 @@ function faceOf(
         ...(id === 'yes' ? { detail: text('wedding.yes.how', { gift: amount('gift') }) } : {}),
       };
     case 'ROUTE':
+    case 'SECOND_ROUTE':
       return {
-        title: text(id === 'FAMILY' ? 'route.FAMILY' : 'route.URBAN'),
-        detail: tilesOn(text, view, id),
+        title: text(keyOf('route', id)),
+        detail: tilesOn(text, id),
       };
     case 'LEARNING':
       return {
         title: text(keyOf('learning', id)),
         detail: text(keyOf('learning', id, 'how')),
       };
+    case 'CELEBRATION':
+      return { title: text(keyOf('celebration', id)), icon: iconFor(preview) };
     case 'RETIREMENT_STYLE':
       return {
         title: text(keyOf('retirement', id)),
@@ -355,8 +359,8 @@ function houseFace(
 /** Čím se větve liší; ostatní políčka jsou na obou podobná. */
 const ROUTE_TILES = ['FAMILY', 'CAREER', 'HOUSE'] as const;
 
-function tilesOn(text: Text, view: GameView, segment: string): string {
-  const counts = countTiles(boardFor(content, view.config.houseRules.turbo), segment);
+function tilesOn(text: Text, segment: string): string {
+  const counts = countTiles(boardFor(content), segment);
   return ROUTE_TILES.map((type) => ({ type, count: counts.get(type) ?? 0 }))
     .filter(({ count }) => count > 0)
     .sort((a, b) => b.count - a.count)

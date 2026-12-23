@@ -14,7 +14,7 @@ const SPOTS = ['COUNTRY:03', 'COUNTRY:07', 'COUNTRY:12', 'COAST:03', 'COAST:07']
 
 /** Živá mapa za úvodní cedulí; postupně se rozední do plného dne. */
 export default function TitleScene() {
-  const board = useMemo(() => boardFor(content, false), []);
+  const board = useMemo(() => boardFor(content), []);
   const traffic = useMemo(() => new Traffic(layoutOf(board)), [board]);
   const [isReady, setReady] = useState(false);
   useEffect(() => {

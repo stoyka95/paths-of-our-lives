@@ -11,7 +11,7 @@ import { SIZES } from './scenarios.ts';
 const [humans = '2', bots = '2', seed = 'play', speed = '40'] = process.argv.slice(2);
 const isSlow = Number(speed) <= 3;
 const OUTPUT = join(import.meta.dirname, `../shots/play-${humans}-${bots}${isSlow ? '-slow' : ''}`);
-const LIMIT_MS = 75_000;
+const LIMIT_MS = 150_000;
 // Tři boti po sobě hrají při pomalém běhu i půl minuty.
 const STUCK_MS = isSlow ? 45_000 : 10_000;
 

@@ -7,5 +7,5 @@ export interface LobbyRules {
 
 export const NO_RULES: LobbyRules = {
   teams: false,
-  houseRules: { turbo: false, hardEconomy: false, chaos: false, teasing: false },
+  houseRules: { hardEconomy: false, chaos: false, teasing: false },
 };

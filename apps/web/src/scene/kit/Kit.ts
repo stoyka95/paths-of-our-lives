@@ -1,11 +1,14 @@
 import {
+  Box3,
   BufferGeometry,
   type Camera,
   Color,
   Float32BufferAttribute,
   IcosahedronGeometry,
   Matrix4,
+  Sphere,
   Uint32BufferAttribute,
+  Vector3,
 } from 'three';
 
 import { hidesNorth, NORTH } from './culling.ts';
@@ -456,6 +459,47 @@ export class Kit {
     geometry.computeBoundingSphere();
     return geometry;
   }
+}
+
+/**
+ * Rozdělí geometrii z `Kit.build` na čtverce mapy. Vrcholy mají společné, liší se jen index,
+ * takže se kreslí jen čtverce v záběru a paměť neroste.
+ */
+export function splitByCell(whole: BufferGeometry, cell: number): BufferGeometry[] {
+  const { casters, southStart, southCount } = whole.userData;
+  const ends = [Number(southStart), Number(casters), Number(southStart) + Number(southCount)];
+  const index = whole.getIndex();
+  const position = whole.getAttribute('position');
+  if (!index) return [whole];
+  const cells = new Map<string, [number[], number[], number[], number[]]>();
+  for (let i = 0; i < index.count; i += 3) {
+    const corners = [index.getX(i), index.getX(i + 1), index.getX(i + 2)];
+    const at = (axis: 'getX' | 'getZ') =>
+      Math.floor(corners.reduce((sum, corner) => sum + position[axis](corner), 0) / 3 / cell);
+    const key = `${at('getX')} ${at('getZ')}`;
+    const parts = cells.get(key) ?? [[], [], [], []];
+    cells.set(key, parts);
+    // Pořadí částí odpovídá `Kit.build`: severní a ostatní plné, ostatní a severní ploché.
+    parts[ends.filter((end) => i >= end).length as 0 | 1 | 2 | 3].push(...corners);
+  }
+  return [...cells.values()].map(([north, solid, decor, decorNorth]) => {
+    const geometry = new BufferGeometry();
+    for (const [name, attribute] of Object.entries(whole.attributes)) {
+      geometry.setAttribute(name, attribute);
+    }
+    const all = [north, solid, decor, decorNorth].flat();
+    geometry.setIndex(new Uint32BufferAttribute(all, 1));
+    geometry.userData = {
+      casters: north.length + solid.length,
+      southStart: north.length,
+      southCount: solid.length + decor.length,
+    };
+    const box = new Box3();
+    for (const corner of all)
+      box.expandByPoint(new Vector3().fromBufferAttribute(position, corner));
+    geometry.boundingSphere = box.getBoundingSphere(new Sphere());
+    return geometry;
+  });
 }
 
 /**

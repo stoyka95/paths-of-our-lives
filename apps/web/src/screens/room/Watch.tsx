@@ -13,6 +13,7 @@ import { Icon } from '../../ui/Icon.tsx';
 import type { IconName } from '../../ui/icons.ts';
 import { PlayerBadge } from '../../ui/PlayerBadge.tsx';
 import { Sign } from '../../ui/Sign.tsx';
+import { GoalList } from '../table/Goals.tsx';
 
 /** Mobil toho, kdo zrovna nehraje: kdo je na tahu a co čeká jeho samotného. */
 export function Watch({ view, player }: { view: GameView; player: PlayerView }) {
@@ -26,7 +27,7 @@ export function Watch({ view, player }: { view: GameView; player: PlayerView }) 
     if (isOwnTurn || before === null) return text('hud.watch');
     return before === 0 ? text('watch.next') : text('watch.before', { count: before });
   };
-  const ahead = aheadOf(boardFor(content, view.config.houseRules.turbo), player);
+  const ahead = aheadOf(boardFor(content), player);
   return (
     <Sign
       title={active ? text('hud.onTurn', { name: active.name }) : text('hud.waiting')}
@@ -59,6 +60,8 @@ export function Watch({ view, player }: { view: GameView; player: PlayerView }) 
           <DreamRow {...dreamProgress(content, view, player, player.dream.chosen)} />
         )}
       </ul>
+      <h2 className="font-semibold text-body">{text('goals.title')}</h2>
+      <GoalList view={view} player={player} />
     </Sign>
   );
 }

@@ -41,7 +41,7 @@ const FREE_LOOK_TIMEOUT = 4;
 const CROSSFADE_MS = 200;
 
 // Hrací území, které musí být v přehledu celé vidět.
-const MAP = { left: -12, right: 264, top: 24, bottom: 176 } as const;
+const MAP = { left: -12, right: 268, top: 24, bottom: 232 } as const;
 
 const spot = new Vector3();
 

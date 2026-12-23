@@ -15,7 +15,6 @@ import { defaultName, FIRST_SEATS, type LobbySeat, MAX_SEATS, toGame } from './s
 
 interface Running {
   client: LocalClient;
-  isTurbo: boolean;
   seats: number;
 }
 
@@ -28,8 +27,7 @@ export default function LocalScreen() {
   const [seats, setSeats] = useState<LobbySeat[]>(() => [...FIRST_SEATS]);
   const [rules, setRules] = useState<LobbyRules>(NO_RULES);
 
-  const isTurbo = game?.isTurbo ?? false;
-  const board = useMemo(() => boardFor(content, isTurbo), [isTurbo]);
+  const board = boardFor(content);
   const traffic = useMemo(() => new Traffic(layoutOf(board)), [board]);
 
   const start = () => {
@@ -37,7 +35,7 @@ export default function LocalScreen() {
       defaultName(text, seat, i),
     );
     const client = LocalClient.start({ options, seats: inputs, seed: seedOf() }, saveGame);
-    setGame({ client, isTurbo: options.houseRules.turbo, seats: inputs.length });
+    setGame({ client, seats: inputs.length });
   };
 
   return (
@@ -86,7 +84,6 @@ function resumeFromAddress(): Running | null {
   if (!saved) return null;
   return {
     client: LocalClient.resume(saved, saveGame),
-    isTurbo: saved.state.config.houseRules.turbo,
     seats: saved.state.players.length,
   };
 }

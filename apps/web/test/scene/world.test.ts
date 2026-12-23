@@ -34,7 +34,7 @@ test('9 (architektura) geometrie světa se vejde do rozpočtu', () => {
     ...kits,
     terrain: (terrainGeometry().index?.count ?? 0) / 3,
     water: (waterGeometry().index?.count ?? 0) / 3,
-    road: (roadGeometry(boardFor(content, false), 4).index?.count ?? 0) / 3,
+    road: (roadGeometry(boardFor(content), 4).index?.count ?? 0) / 3,
     broadleaf: of(city.broadleaf, PLANTS.broadleaf),
     conifer: of(city.conifer, PLANTS.conifer),
     farBroadleaf: of(city.farBroadleaf, PLANTS.broadleaf),

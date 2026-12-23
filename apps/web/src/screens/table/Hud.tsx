@@ -1,3 +1,4 @@
+import { content } from '@paths/content';
 import { type Board, type GameView, isSimultaneous } from '@paths/engine';
 import { progressAt } from '../../client/shown.ts';
 import { partnerOf } from '../../game/standing.ts';
@@ -7,10 +8,12 @@ import { DayArc } from '../../ui/DayArc.tsx';
 import { Icon } from '../../ui/Icon.tsx';
 import type { IconName } from '../../ui/icons.ts';
 import { PlayerPlate } from '../../ui/PlayerPlate.tsx';
+import { PILLAR_LOOK } from '../../ui/pillars.ts';
 
 interface TopBarProps {
   view: GameView;
   board: Board;
+  onGoals: () => void;
   onMenu: () => void;
 }
 
@@ -18,7 +21,7 @@ const BAR_BUTTON =
   'flex size-14 cursor-pointer items-center justify-center rounded-button bg-paper text-ink hover:bg-sign-yellow';
 
 /** Portál nad mapou: den jako cesta životem, číslo kola a nabídka. */
-export function TopBar({ view, board, onMenu }: TopBarProps) {
+export function TopBar({ view, board, onGoals, onMenu }: TopBarProps) {
   const text = useText();
   const isMuted = useSound((sound) => sound.isMuted);
   const players = view.players.map(({ id, color, seat, position }) => ({
@@ -32,6 +35,29 @@ export function TopBar({ view, board, onMenu }: TopBarProps) {
       <div className="min-w-0 flex-1">
         <DayArc players={players} />
       </div>
+      <button
+        type="button"
+        onClick={onGoals}
+        aria-label={text('goals.title')}
+        className="flex h-14 cursor-pointer items-center gap-2 rounded-button bg-paper px-3 hover:bg-sign-yellow"
+      >
+        {view.goals.map(({ id, reached }) => {
+          const goal = content.goals.find((candidate) => candidate.id === id);
+          if (!goal) return null;
+          const { icon, tone } = PILLAR_LOOK[goal.pillar];
+          return (
+            <span key={id} className="relative">
+              <Icon name={icon} className={`size-8 ${tone}`} />
+              {reached.length > 0 && (
+                <Icon
+                  name="check"
+                  className="absolute -right-1.5 -bottom-1.5 size-5 rounded-full bg-ink p-0.5 text-paper"
+                />
+              )}
+            </span>
+          );
+        })}
+      </button>
       <p className="pt-1 font-bold text-value tabular-nums">
         {view.round === 0 ? text('hud.setup') : text('hud.round', { round: view.round })}
       </p>

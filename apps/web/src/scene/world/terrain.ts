@@ -21,6 +21,9 @@ export const REGION_OF: Readonly<Record<SegmentId | 'START', Region>> = {
   MID: 'outskirts',
   STUDY: 'outskirts',
   WORK: 'outskirts',
+  CROSS: 'country',
+  LAKE: 'country',
+  WIND: 'country',
   COUNTRY: 'country',
   COAST: 'coast',
 };
@@ -31,7 +34,7 @@ export const WATER_LEVEL = -0.5;
 export function shore(x: number, z: number): number {
   const west = x + 26 + 4 * Math.sin(z * 0.071) + 2 * Math.sin(z * 0.19 + 1);
   const bay = 178 + 2.5 * Math.sin(x * 0.083 + 0.6) + 1.5 * Math.sin(x * 0.21);
-  const south = bay + Math.max(0, x - 92) * 0.95 - z;
+  const south = bay + Math.max(0, x - 88) * 1.12 - z;
   // Hladké minimum zaoblí roh pevniny.
   const k = 14;
   const h = Math.min(1, Math.max(0, 0.5 + (south - west) / (2 * k)));
@@ -41,6 +44,7 @@ export function shore(x: number, z: number): number {
 const PONDS: readonly (readonly [x: number, z: number, r: number])[] = [
   [52, 52, 13],
   [206, 66, 7],
+  [157, 175, 12],
 ];
 
 /** Vzdálenost od břehu nejbližšího jezírka, uvnitř záporná. */
@@ -63,7 +67,7 @@ export function heightAt(x: number, z: number): number {
   const road = distanceToRoad(x, z);
   const open = smoothstep(13, 42, road) * smoothstep(8, 34, coast);
   const hills = (fractal(x * 0.022 + 3, z * 0.022 + 9) - 0.34) * 15;
-  const outside = Math.max(0, 14 - z, x - 268, (z - 190) * 0.7);
+  const outside = Math.max(0, 14 - z, x - 268, (z - 246) * 0.7);
   const ridges = 1 - Math.abs(fractal(x * 0.013, z * 0.013 + 40, 5) * 2 - 1);
   const mountains = smoothstep(4, 95, outside) * (10 + ridges ** 2 * 46);
   const pond = pondEdge(x, z);
@@ -161,7 +165,7 @@ const DEEP = -14;
 
 export function terrainGeometry(step = 3): BufferGeometry {
   const xs = axis(-36, 285, step, 330);
-  const zs = axis(0, 205, step, 330);
+  const zs = axis(0, 252, step, 330);
   const heights = xs.map((x) => zs.map((z) => heightAt(x, z)));
   const positions = new Float32Array(xs.length * zs.length * 3);
   const colors = new Float32Array(xs.length * zs.length * 3);

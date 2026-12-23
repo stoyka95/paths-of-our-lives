@@ -68,7 +68,7 @@ describe.each(ids)('dům %s', (id) => {
       if (other.houseId === id) continue;
       expect(rectanglesTouch(plot, other), `${id} × ${other.houseId ?? other.region}`).toBe(false);
     }
-    for (const node of Object.values(layoutOf(boardFor(content, false)))) {
+    for (const node of Object.values(layoutOf(boardFor(content)))) {
       expect(isOnPlot(node.x, node.z)).toBe(false);
     }
   });

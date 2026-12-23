@@ -15,6 +15,8 @@ const TILE_ICONS: Readonly<Record<string, IconName>> = {
   WEDDING: 'rings',
   ROUTE: 'fork',
   LEARNING: 'book',
+  SECOND_ROUTE: 'fork',
+  CELEBRATION: 'balloons',
   RETIREMENT: 'sunset',
 };
 

@@ -16,6 +16,8 @@ export interface Forced {
   route?: string;
   wedding?: string;
   learning?: string;
+  secondRoute?: string;
+  celebration?: string;
 }
 
 /** Prázdný plán = vyrovnaný bot z enginu. */
@@ -64,6 +66,10 @@ function forcedChoice(decision: Decision, force: Forced | undefined): string | u
       return force.wedding;
     case 'LEARNING':
       return force.learning;
+    case 'SECOND_ROUTE':
+      return force.secondRoute;
+    case 'CELEBRATION':
+      return force.celebration;
     default:
       return undefined;
   }
@@ -99,6 +105,7 @@ function focused(
   if (!me) return undefined;
   switch (decision.kind) {
     case 'CARD_CHOICE':
+    case 'CELEBRATION':
     case 'PROJECT_REPLY':
       return best(open, (option) => gain(option, focus));
     case 'PROJECT_INVITE': {

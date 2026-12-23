@@ -2,7 +2,7 @@ import type { Board } from '@paths/engine';
 import { useFrame } from '@react-three/fiber';
 import { type ReactNode, useMemo, useRef } from 'react';
 import type { Group } from 'three';
-import { castSolids } from '../kit/Kit.ts';
+import { castSolids, splitByCell } from '../kit/Kit.ts';
 import { groundMaterial, roadMaterial, solidMaterial } from '../kit/materials.ts';
 import { roadGeometry } from '../road/roadGeometry.ts';
 import { QUALITY } from '../stage/quality.ts';
@@ -19,6 +19,8 @@ import { terrainGeometry } from './terrain.ts';
 import { waterGeometry, waterMaterial } from './water.ts';
 
 const SMALL_TABLE = 4;
+/** Čtverec drobností; menší by přidal volání, větší by se kreslil zbytečně. */
+const DETAIL_CELL = 64;
 
 /** Rozpětí odstínů, aby dva sousední stromy nebyly stejné. */
 const PLAIN = ['#ffffff', '#ffffff'] as const;
@@ -51,7 +53,10 @@ export function World({ board, seats, city }: WorldProps) {
   const contact = useMemo(() => contactGeometry(city.placements), [city]);
   const broadleaf = useMemo(() => [...city.broadleaf, ...city.farBroadleaf], [city]);
   const conifer = useMemo(() => [...city.conifer, ...city.farConifer], [city]);
-  const details = useMemo(() => city.details.build({ isStill: true }), [city]);
+  const details = useMemo(
+    () => splitByCell(city.details.build({ isStill: true }), DETAIL_CELL),
+    [city],
+  );
 
   return (
     <group>
@@ -73,7 +78,15 @@ export function World({ board, seats, city }: WorldProps) {
       <Monuments />
       {hasDetail && (
         <NearOnly>
-          <mesh geometry={details} material={solidMaterial} {...castSolids} receiveShadow />
+          {details.map((geometry) => (
+            <mesh
+              key={geometry.uuid}
+              geometry={geometry}
+              material={solidMaterial}
+              {...castSolids}
+              receiveShadow
+            />
+          ))}
           <Facades kits={city.facades} />
           <Flora plants={city.tufts} levels={PLANTS.tuft} tint={MEADOW} flat />
         </NearOnly>

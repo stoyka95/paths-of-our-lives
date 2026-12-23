@@ -2,6 +2,7 @@ import { BufferGeometry, Color, Mesh, MeshStandardMaterial, type Object3D } from
 import { describe, expect, test, vi } from 'vitest';
 import { modelOrFallback } from '../../src/assets3d/Model.tsx';
 import { type AssetSpec, manifest } from '../../src/assets3d/manifest.ts';
+import { Kit, splitByCell } from '../../src/scene/kit/Kit.ts';
 
 // Načítání souborů v Three.js hlásí postup třídou, kterou má jen prohlížeč.
 vi.stubGlobal('ProgressEvent', class extends Event {});
@@ -67,4 +68,21 @@ describe('D 9 načítání modelů', () => {
     expect(material.color.getHexString()).toBe(new Color(TINT).getHexString());
     expect(model.getObjectByName('Wheel_FL')).toBeUndefined();
   });
+});
+
+test('rozdělení na čtverce neztratí trojúhelník ani jeho zařazení', () => {
+  const kit = new Kit();
+  for (const x of [10, 40, 90]) {
+    kit.box(x, 0, 10, 2, 2, 2, '#ffffff', { bevel: 0 });
+    kit.flat(() => kit.quad([x, 3, 11], [x + 1, 3, 11], [x + 1, 3, 10], [x, 3, 10], '#ffffff'));
+  }
+  const whole = kit.build({ isStill: true });
+  const cells = splitByCell(whole, 64);
+  expect(cells).toHaveLength(2);
+  const sum = (value: (geometry: BufferGeometry) => number) =>
+    cells.reduce((total, geometry) => total + value(geometry), 0);
+  expect(sum((geometry) => geometry.index?.count ?? 0)).toBe(whole.index?.count);
+  for (const key of ['casters', 'southStart', 'southCount']) {
+    expect(sum((geometry) => Number(geometry.userData[key]))).toBe(whole.userData[key]);
+  }
 });

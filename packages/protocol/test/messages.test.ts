@@ -13,7 +13,7 @@ const code = 'AB2CD';
 const token = 'x'.repeat(22);
 const config = {
   teams: false,
-  houseRules: { turbo: false, hardEconomy: false, chaos: false, teasing: false },
+  houseRules: { hardEconomy: false, chaos: false, teasing: false },
 };
 const bot = { name: 'Bot', color: 'red', vehicle: 'ev', level: 'EASY' } as const;
 const player = { v, code, name: 'Eva', color: 'blue', vehicle: 'van' } as const;

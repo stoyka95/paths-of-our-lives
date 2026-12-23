@@ -8,6 +8,7 @@ import { QUALITY } from '../stage/quality.ts';
 import { useStage } from '../stage/store.ts';
 import { NEAR_DETAIL, view } from '../stage/view.ts';
 import { PAINTS, residentCar } from '../world/city.ts';
+import { TURBINES } from '../world/countryside.ts';
 import type { Street } from '../world/streets.ts';
 import { heightAt } from '../world/terrain.ts';
 import {
@@ -41,6 +42,8 @@ export function Life({ streets }: { streets: readonly Street[] }) {
     </group>
   );
 }
+
+const helper = new Object3D();
 
 const ease = (k: number) => k * k * (3 - 2 * k);
 
@@ -114,47 +117,66 @@ function Train() {
   );
 }
 
-export const TURBINES = [
-  [214, 172, 1],
-  [196, 178, 0.92],
-  [224, 196, 1.05],
-  [244, 8, 1.1],
-  [262, 2, 1],
-  [226, 0, 1],
-] as const;
-
 function Turbines() {
-  const group = useRef<Group>(null);
+  const towers = useRef<InstancedMesh>(null);
+  const rotors = useRef<Group>(null);
   const tower = useMemo(() => turbineTowerGeometry(), []);
   const rotor = useMemo(() => turbineRotorGeometry(), []);
+  useLayoutEffect(() => {
+    if (!towers.current) return;
+    for (const [i, [x, z, scale]] of TURBINES.entries()) {
+      helper.position.set(x, heightAt(x, z) - 0.1, z);
+      helper.rotation.set(0, turbineYaw(x), 0);
+      helper.scale.setScalar(scale);
+      helper.updateMatrix();
+      towers.current.setMatrixAt(i, helper.matrix);
+    }
+    towers.current.instanceMatrix.needsUpdate = true;
+  }, []);
   useFrame(() => {
-    group.current?.children.forEach((turbine, i) => {
-      const blades = turbine.children[1];
+    rotors.current?.children.forEach((turbine, i) => {
+      const blades = turbine.children[0];
       if (blades) blades.rotation.z = sceneClock.time * (0.9 + i * 0.07) + i;
     });
   });
   return (
-    <group ref={group}>
-      {TURBINES.map(([x, z, scale]) => (
-        <group
-          key={x}
-          position={[x, heightAt(x, z) - 0.1, z]}
-          scale={scale}
-          rotation-y={0.35 + x * 0.01}
-        >
-          <mesh geometry={tower} material={solidMaterial} castShadow />
-          <mesh geometry={rotor} material={solidMaterial} position={[0, 11.05, 0.78]} castShadow />
-        </group>
-      ))}
+    <group>
+      <instancedMesh
+        ref={towers}
+        args={[tower, solidMaterial, TURBINES.length]}
+        castShadow
+        frustumCulled={false}
+      />
+      {/* Listy zůstávají zvlášť: přepis instancí v každém snímku stál na Intelu 5 ms. */}
+      <group ref={rotors}>
+        {TURBINES.map(([x, z, scale]) => (
+          <group
+            key={x}
+            position={[x, heightAt(x, z) - 0.1, z]}
+            scale={scale}
+            rotation-y={turbineYaw(x)}
+          >
+            <mesh
+              geometry={rotor}
+              material={solidMaterial}
+              position={[0, 11.05, 0.78]}
+              castShadow
+            />
+          </group>
+        ))}
+      </group>
     </group>
   );
 }
+
+const turbineYaw = (x: number) => 0.35 + x * 0.01;
 
 const SAILS = [
   { x: 24, z: 194, radius: 7, sail: '#d9826f' },
   { x: 78, z: 199, radius: 9, sail: '#6fa3a8' },
   { x: -46, z: 132, radius: 10, sail: '#d8b262' },
   { x: -52, z: 82, radius: 8, sail: '#7f98b8' },
+  { x: 158, z: 177, radius: 5, sail: '#d9826f' },
 ] as const;
 
 function Boats() {
@@ -230,8 +252,6 @@ const LOOKS: readonly Look[] = [
   { skin: '#e8b48c', hair: '#b9803f', top: '#6fa3a8', legs: '#e8b48c', extra: 'dress' },
   { skin: '#c98f68', hair: '#2c2522', top: '#d8b262', legs: '#39434f', extra: 'hat' },
 ];
-
-const helper = new Object3D();
 
 /** Dál už zaparkované a jedoucí auto nikdo nerozezná. */
 const RESIDENTS_REACH = 55;

@@ -35,7 +35,6 @@ const name = z.string().trim().min(1).max(MAX_NAME);
 export const configSchema = z.strictObject({
   teams: z.boolean(),
   houseRules: z.strictObject({
-    turbo: z.boolean(),
     hardEconomy: z.boolean(),
     chaos: z.boolean(),
     teasing: z.boolean(),

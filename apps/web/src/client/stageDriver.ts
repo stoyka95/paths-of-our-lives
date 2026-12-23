@@ -225,7 +225,7 @@ function shotOf(
 
   const focus = view.players.find((player) => player.id === focusId);
   if (!focus) return beat?.kind === 'quiet' ? null : groupShot(view);
-  if (decision?.kind === 'ROUTE' || decision?.kind === 'LEARNING') {
+  if (decision && ['ROUTE', 'LEARNING', 'SECOND_ROUTE'].includes(decision.kind)) {
     return { mode: 'JUNCTION', node: focus.position };
   }
   if (decision?.kind === 'ADJUST') {

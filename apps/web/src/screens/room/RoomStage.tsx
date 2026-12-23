@@ -26,8 +26,7 @@ const goHome = () => window.location.assign('/');
 /** Mapa místnosti: na televizi společná, bez televize ji má u sebe každý hráč. */
 export default function RoomStage({ room, lobby, viewer, children }: RoomStageProps) {
   const { hasGame, isHost } = useRoom();
-  const { turbo } = lobby.config.houseRules;
-  const board = useMemo(() => boardFor(content, turbo), [turbo]);
+  const board = boardFor(content);
   const traffic = useMemo(() => new Traffic(layoutOf(board)), [board]);
   const { players, bots } = lobby;
   const cars = useMemo(

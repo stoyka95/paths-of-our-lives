@@ -51,7 +51,6 @@ export function report(records: readonly GameRecord[]): Check[] {
   const of = (group: string) => groups.get(group) ?? [];
   const main: [string, GameRecord[]][] = [
     ...COUNTS.map((n): [string, GameRecord[]] => [`${n} hráči`, of(`base:${n}`)]),
-    ['turbo (4)', of('turbo:4')],
   ];
   const checks: Check[] = [];
   const check = (
@@ -185,6 +184,19 @@ export function report(records: readonly GameRecord[]): Check[] {
   winTable('domu (koupil ho)', (p) => (p.houses.length > 0 ? p.houses : ['(žádný)']));
   winTable('perku', (p) => [p.perk ?? '(žádný)']);
   winTable('okruhu', (p) => (p.route ? [p.route] : []));
+  winTable('druhé cesty', (p) => (p.secondRoute ? [p.secondRoute] : []));
+
+  table(
+    'Splnění společných cílů (podíl hráčů)',
+    ['Cíl', 'Splněno', 'Vylosován'],
+    (() => {
+      const all = COUNTS.flatMap((n) => of(`base:${n}`)).flatMap((game) => game.goals);
+      return [...new Set(all.map((goal) => goal.id))].sort().map((id) => {
+        const mine = all.filter((goal) => goal.id === id);
+        return [id, percent(mean(mine.map((goal) => goal.reached))), String(mine.length)];
+      });
+    })(),
+  );
 
   table(
     'Strategie jednoho pilíře proti vyrovnaným botům (podíl výher)',
@@ -240,7 +252,6 @@ export function report(records: readonly GameRecord[]): Check[] {
     check(`Poměr největšího a nejmenšího pilíře, ${n} hráči`, ratio, -Infinity, 2, 'ratio');
     check(`Délka partie, ${n} hráči (kol)`, mean(games.map((g) => g.rounds)), 18, 27, 'num');
   }
-  check('Délka turbo partie (kol)', mean(of('turbo:4').map((g) => g.rounds)), -Infinity, 22, 'num');
   for (const [n, min, max] of [
     [2, 0.3, 0.5],
     [4, 0.5, 0.75],

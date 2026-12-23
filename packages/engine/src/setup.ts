@@ -2,6 +2,7 @@ import { nodeId } from './board.ts';
 import { offerCareers } from './careers.ts';
 import { START_CASH, START_TOKENS, UNIVERSITY_FIELDS } from './constants.ts';
 import { addStyle, ask, type Context, change } from './context.ts';
+import { dealGoals } from './goals.ts';
 import { createRng, shuffle } from './rng.ts';
 import type {
   CareerOfferReason,
@@ -29,7 +30,7 @@ export function createState(
   const dreams = dealDreams(rng, content, seats.length);
 
   return {
-    schemaVersion: 1,
+    schemaVersion: 2,
     config: { ...options, mode: seats.length >= PARTY_FROM ? 'PARTY' : 'INTIMATE' },
     phase: 'SETUP',
     setupCareers: false,
@@ -60,6 +61,7 @@ export function createState(
     },
     finalStretch: null,
     milestones: [],
+    goals: dealGoals(rng, content),
     result: null,
     rng,
   };
@@ -130,7 +132,7 @@ export function decideDream(ctx: Context, player: Player, optionId: string): voi
     player,
     'START_PATH',
     [
-      { id: 'JOB', preview: { tokens: 1, happiness: 2 } },
+      { id: 'JOB', preview: { tokens: 1, happiness: 4 } },
       { id: 'COURSE', preview: { cash: -tuition.COURSE } },
       { id: 'UNI', params: { from: cheapest } },
     ],
@@ -149,7 +151,7 @@ export function decideStartPath(ctx: Context, player: Player, optionId: string):
   }
   if (optionId === 'COURSE') return startStudy(ctx, player, 'COURSE');
   player.nextNode = nodeId('JOB', 0);
-  change(ctx, player, { tokens: 1, happiness: 2 }, 'startJob');
+  change(ctx, player, { tokens: 1, happiness: 4 }, 'startJob');
 }
 
 export function decideField(

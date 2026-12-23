@@ -10,8 +10,10 @@ import {
 import {
   BABY_GIFT,
   BUSINESS_PRICE,
+  CELEBRATION,
   COURSE_PRICE,
   KEEP_HOBBY,
+  KEEP_WORKING,
   LATE_TUITION,
   MAX_LEVEL,
   MAX_PASSENGERS,
@@ -38,7 +40,15 @@ import { startHouseTile } from './houses.ts';
 import { pct } from './money.ts';
 import { arrive } from './retirement.ts';
 import { nextInt, sample, shuffle } from './rng.ts';
-import type { CardOption, DecisionOption, Effect, FieldId, GameState, Player } from './types.ts';
+import type {
+  CardOption,
+  Decision,
+  DecisionOption,
+  Effect,
+  FieldId,
+  GameState,
+  Player,
+} from './types.ts';
 
 export function enterTile(ctx: Context, player: Player): void {
   const node = nodeAt(ctx, player);
@@ -305,11 +315,25 @@ function stopTile(ctx: Context, player: Player): void {
     case 'ROUTE':
       return ask(ctx, player, 'ROUTE', [{ id: 'FAMILY' }, { id: 'URBAN' }], 'URBAN');
     case 'LEARNING': {
-      const options: DecisionOption[] = [{ id: 'work', preview: { cash: 40, knowledge: 2 } }];
+      const options: DecisionOption[] = [
+        { id: 'work', preview: { cash: KEEP_WORKING, knowledge: 2 } },
+      ];
       if (missingDegrees(player).length > 0) {
         options.unshift({ id: 'study', preview: { cash: -LATE_TUITION } });
       }
       return ask(ctx, player, 'LEARNING', options, 'work');
+    }
+    case 'SECOND_ROUTE':
+      return ask(ctx, player, 'SECOND_ROUTE', [{ id: 'LAKE' }, { id: 'WIND' }], 'WIND');
+    case 'CELEBRATION': {
+      const { PRICE, POINTS, SAVED } = CELEBRATION;
+      const points = POINTS + player.children;
+      const options: DecisionOption[] = [
+        { id: 'family', preview: { cash: -PRICE, happiness: points + 1 } },
+        { id: 'studies', preview: { cash: -PRICE, knowledge: points } },
+        { id: 'save', preview: { cash: SAVED } },
+      ];
+      return ask(ctx, player, 'CELEBRATION', options, 'save');
     }
     case 'RETIREMENT':
       return arrive(ctx, player);
@@ -355,10 +379,24 @@ export function decideRoute(player: Player, optionId: string): void {
   player.nextNode = nodeId(optionId === 'FAMILY' ? 'FAMILY' : 'URBAN', 0);
 }
 
+export function decideSecondRoute(player: Player, optionId: string): void {
+  player.nextNode = nodeId(optionId === 'LAKE' ? 'LAKE' : 'WIND', 0);
+}
+
+export function decideCelebration(
+  ctx: Context,
+  player: Player,
+  decision: Decision,
+  optionId: string,
+): void {
+  const chosen = decision.options.find((option) => option.id === optionId);
+  change(ctx, player, chosen?.preview ?? {}, 'celebration');
+}
+
 export function decideLearning(ctx: Context, player: Player, optionId: string): void {
   if (optionId === 'work') {
     player.nextNode = nodeId('WORK', 0);
-    return change(ctx, player, { cash: 40, knowledge: 2 }, 'work');
+    return change(ctx, player, { cash: KEEP_WORKING, knowledge: 2 }, 'work');
   }
   player.nextNode = nodeId('STUDY', 0);
   addStyle(ctx, player, 'ADVENTURE');

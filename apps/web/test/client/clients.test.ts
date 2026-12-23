@@ -9,7 +9,7 @@ import { Room, useRoom } from '../../src/client/room.ts';
 
 const CONFIG: RoomConfig = {
   teams: false,
-  houseRules: { turbo: true, hardEconomy: false, chaos: false, teasing: false },
+  houseRules: { hardEconomy: false, chaos: false, teasing: false },
 };
 const BOT = { name: 'Bot', color: 'blue', vehicle: 'van' } as const;
 const EMA = { name: 'Ema', color: 'red', vehicle: 'ev' } as const;

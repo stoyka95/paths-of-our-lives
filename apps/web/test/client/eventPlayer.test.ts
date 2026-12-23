@@ -8,7 +8,7 @@ import { LocalClient } from '../../src/client/LocalClient.ts';
 const COLORS: readonly PlayerColor[] = ['red', 'blue', 'yellow', 'green', 'purple', 'orange'];
 
 function start(players: number, seed: string) {
-  const houseRules = { turbo: false, hardEconomy: false, chaos: true, teasing: true };
+  const houseRules = { hardEconomy: false, chaos: true, teasing: true };
   const seats = COLORS.slice(0, players).map((color, i) => ({
     name: `Bot ${i + 1}`,
     color,

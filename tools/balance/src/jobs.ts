@@ -45,11 +45,20 @@ export const DUELS: readonly Duel[] = [
       variant('work', 'ne', { learning: 'work' }),
     ],
   },
+  {
+    id: 'secondRoute',
+    title: 'Druhá cesta',
+    variants: ['LAKE', 'WIND'].map((id) => variant(id, id, { secondRoute: id })),
+  },
+  {
+    id: 'celebration',
+    title: 'Oslava',
+    variants: ['family', 'studies', 'save'].map((id) => variant(id, id, { celebration: id })),
+  },
 ];
 
 export interface Sizes {
   base: Record<number, number>;
-  turbo: number;
   focus: Record<number, number>;
   /** Partií na každou dvojici variant. */
   duel: number;
@@ -57,22 +66,21 @@ export interface Sizes {
 
 export function buildJobs(sizes: Sizes, level: BotLevel, seed: string): GameSpec[] {
   const jobs: GameSpec[] = [];
-  const add = (group: string, players: number, turbo: boolean, index: number, plans: Plan[]) => {
-    jobs.push({ group, players, turbo, level, plans, seed: `${seed}/${group}/${index}` });
+  const add = (group: string, players: number, index: number, plans: Plan[]) => {
+    jobs.push({ group, players, level, plans, seed: `${seed}/${group}/${index}` });
   };
   const free = (n: number): Plan[] => Array.from({ length: n }, () => ({}));
 
   for (const n of COUNTS) {
-    for (let i = 0; i < (sizes.base[n] ?? 0); i++) add(`base:${n}`, n, false, i, free(n));
+    for (let i = 0; i < (sizes.base[n] ?? 0); i++) add(`base:${n}`, n, i, free(n));
     for (const focus of FOCUSES) {
       for (let i = 0; i < (sizes.focus[n] ?? 0); i++) {
         const plans = free(n);
         plans[i % n] = { focus };
-        add(`focus:${focus}:${n}`, n, false, i, plans);
+        add(`focus:${focus}:${n}`, n, i, plans);
       }
     }
   }
-  for (let i = 0; i < sizes.turbo; i++) add('turbo:4', 4, true, i, free(4));
 
   for (const duel of DUELS) {
     duel.variants.forEach((a, ai) => {
@@ -80,7 +88,7 @@ export function buildJobs(sizes: Sizes, level: BotLevel, seed: string): GameSpec
         for (let i = 0; i < sizes.duel; i++) {
           // Místa se střídají, aby pořadí tahu nezkreslilo výsledek.
           const pair = [{ force: a.force }, { force: b.force }];
-          add(`duel:${duel.id}:${a.id}:${b.id}`, 2, false, i, i % 2 ? pair.reverse() : pair);
+          add(`duel:${duel.id}:${a.id}:${b.id}`, 2, i, i % 2 ? pair.reverse() : pair);
         }
       }
     });

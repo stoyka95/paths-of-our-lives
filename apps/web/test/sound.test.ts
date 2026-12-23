@@ -49,7 +49,7 @@ describe('hudba', () => {
   const regions = Object.keys(THEMES) as Region[];
 
   it('má motiv pro každou čtvrť mapy', () => {
-    const board = boardFor(content, false);
+    const board = boardFor(content);
     for (const { segment } of Object.values(board.nodes)) {
       expect(THEMES[REGION_OF[segment]]).toBeDefined();
     }

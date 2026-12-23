@@ -30,7 +30,7 @@ export function Timer({ deadline, total }: TimerProps) {
         />
       </div>
       {isUrgent && (
-        <span className="w-[1em] text-right font-extrabold text-sign-yellow text-value leading-none tabular-nums">
+        <span className="w-[1em] text-right font-extrabold text-paper text-value leading-none tabular-nums">
           {seconds}
         </span>
       )}

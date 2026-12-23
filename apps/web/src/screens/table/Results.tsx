@@ -1,12 +1,12 @@
-import type { FinalResult, GameView, Pillar, PlayerResult, PlayerView } from '@paths/engine';
+import type { FinalResult, GameView, PlayerResult, PlayerView } from '@paths/engine';
 import { type ReactNode, useEffect, useState } from 'react';
 import { type Standing, standings } from '../../game/standing.ts';
 import { keyOf, type Text, type TextKey, useText } from '../../i18n/index.ts';
 import { money } from '../../ui/format.ts';
 import { Icon } from '../../ui/Icon.tsx';
-import type { IconName } from '../../ui/icons.ts';
 import { prefersReducedMotion } from '../../ui/motion.ts';
 import { PlayerBadge } from '../../ui/PlayerBadge.tsx';
+import { PILLAR_LOOK } from '../../ui/pillars.ts';
 import { Sign } from '../../ui/Sign.tsx';
 import { Stories } from './Stories.tsx';
 
@@ -36,12 +36,6 @@ const STEP_MS = 1500;
 /** Za jak dlouho je odkryté i pořadí. */
 export const REVEAL_MS = STEP_MS * COLUMNS.length;
 
-const PILLAR_LOOK: Readonly<Record<Pillar, { icon: IconName; tone: string }>> = {
-  WEALTH: { icon: 'coin', tone: 'text-wealth' },
-  HAPPINESS: { icon: 'heart', tone: 'text-happiness' },
-  KNOWLEDGE: { icon: 'book', tone: 'text-knowledge' },
-};
-
 /** Body v jednom sloupci; jejich součet je vždy celkové skóre. */
 export function pointsIn(column: Column, result: PlayerResult): number {
   switch (column) {
@@ -52,7 +46,7 @@ export function pointsIn(column: Column, result: PlayerResult): number {
     case 'knowledge':
       return result.knowledge;
     case 'awards':
-      return result.awards.reduce((sum, award) => sum + award.points, 0);
+      return result.awards.reduce((sum, award) => sum + award.points, result.goalPoints);
     case 'dream':
       return result.dreamPoints;
     case 'total':
@@ -210,6 +204,9 @@ function Row({ player, own, revealed, isCrowded, children }: RowProps) {
             className={`size-[1em] ${PILLAR_LOOK[pillar].tone}`}
           />
         ))}
+        {own.goalPoints > 0 && (
+          <Icon name="flag" label={text('result.goals')} className="size-[1em] text-sign-blue" />
+        )}
       </span>
     ),
     dream: (

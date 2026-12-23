@@ -37,19 +37,19 @@ describe('1 konvence', () => {
 });
 
 describe('3 herní plán', () => {
-  const board = boardFor(content, false);
+  const board = boardFor(content);
 
-  test('159 políček a START, nejkratší cesta 108', () => {
-    expect(board.order).toHaveLength(160);
-    expect(distanceToEnd(board, 'START')).toBe(108);
+  test('210 políček a START, nejkratší cesta 135', () => {
+    expect(board.order).toHaveLength(211);
+    expect(distanceToEnd(board, 'START')).toBe(135);
   });
 
-  test('nejdelší cesta má 115 políček a každé políčko vede do důchodu', () => {
+  test('nejdelší cesta má 142 políček a každé políčko vede do důchodu', () => {
     const longest = (id: string): number => {
       const next = board.nodes[id]?.next ?? [];
       return next.length === 0 ? 0 : 1 + Math.max(...next.map(longest));
     };
-    expect(longest('START')).toBe(115);
+    expect(longest('START')).toBe(142);
     for (const node of Object.values(board.nodes)) {
       if (node.next.length === 0) expect(node.stop).toBe('RETIREMENT');
     }
@@ -59,16 +59,7 @@ describe('3 herní plán', () => {
     const joins = Object.values(board.nodes)
       .filter((node) => node.isJunction && node.type !== 'STOP')
       .map((node) => node.id);
-    expect(joins.sort()).toEqual(['CITY1:01', 'COUNTRY:01', 'MID:01']);
-  });
-
-  test('turbo zkrátí CITY2 a COUNTRY', () => {
-    const turbo = boardFor(content, true);
-    const count = (segment: string) =>
-      Object.values(turbo.nodes).filter((node) => node.segment === segment).length;
-    expect(count('CITY2')).toBe(1);
-    expect(turbo.nodes['CITY2:01']?.stop).toBe('ROUTE');
-    expect(count('COUNTRY')).toBe(5);
+    expect(joins.sort()).toEqual(['CITY1:01', 'COUNTRY:01', 'CROSS:01', 'MID:01']);
   });
 
   test('5 zastávka zastaví pohyb a volba určí úsek', () => {

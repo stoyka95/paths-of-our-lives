@@ -16,7 +16,6 @@ export interface GameSpec {
   group: string;
   seed: string;
   players: number;
-  turbo: boolean;
   level: BotLevel;
   /** Plán pro každé místo. */
   plans: Plan[];
@@ -31,11 +30,13 @@ export interface PlayerRecord {
   knowledge: number;
   awards: number;
   dreamPoints: number;
+  goalPoints: number;
   dream: DreamId;
   dreamDone: boolean;
   total: number;
   path: string;
   route: string | null;
+  secondRoute: string | null;
   houses: string[];
   perk: string | null;
   everLoan: boolean;
@@ -43,6 +44,8 @@ export interface PlayerRecord {
 
 export interface GameRecord {
   group: string;
+  /** Podíl hráčů, kteří splnili vylosovaný společný cíl. */
+  goals: { id: string; reached: number }[];
   rounds: number;
   players: PlayerRecord[];
   spread: number;
@@ -71,10 +74,13 @@ function leaders(state: GameState): Set<string> {
     worth: netWorth(content, state, player),
     happiness: player.happiness + (player.partner ? 1 : 0) + player.children + player.pets,
     knowledge: player.knowledge,
+    goals: state.goals
+      .flatMap((goal) => goal.reached)
+      .reduce((sum, { playerId, points }) => sum + (playerId === player.id ? points : 0), 0),
     total: 0,
   }));
   for (const row of rows)
-    row.total = Math.floor(row.worth / CASH_PER_POINT) + row.happiness + row.knowledge;
+    row.total = Math.floor(row.worth / CASH_PER_POINT) + row.happiness + row.knowledge + row.goals;
   for (const key of ['worth', 'happiness', 'knowledge'] as const) {
     const values = [...new Set(rows.map((row) => row[key]))].sort((a, b) => b - a);
     for (const row of rows) row.total += points[values.indexOf(row[key])] ?? 0;
@@ -91,11 +97,12 @@ export function playGame(spec: GameSpec): GameRecord {
     control: 'BOT' as const,
     botLevel: spec.level,
   }));
-  const houseRules = { turbo: spec.turbo, hardEconomy: false, chaos: false, teasing: false };
+  const houseRules = { hardEconomy: false, chaos: false, teasing: false };
   let { state } = createGame(content, { teams: false, houseRules }, seats, spec.seed);
 
   const paths = new Map<string, string>();
   const routes = new Map<string, string>();
+  const secondRoutes = new Map<string, string>();
   const houses = new Map<string, Set<string>>();
   let at12: Set<string> | null = null;
   let at18: Set<string> | null = null;
@@ -113,6 +120,7 @@ export function playGame(spec: GameSpec): GameRecord {
     );
     if (decision.kind === 'START_PATH') paths.set(decision.playerId, optionId);
     if (decision.kind === 'ROUTE') routes.set(decision.playerId, optionId);
+    if (decision.kind === 'SECOND_ROUTE') secondRoutes.set(decision.playerId, optionId);
     const result = apply(content, state, {
       type: 'DECIDE',
       playerId: decision.playerId,
@@ -139,6 +147,10 @@ export function playGame(spec: GameSpec): GameRecord {
     .sort((a, b) => b - a);
   return {
     group: spec.group,
+    goals: state.goals.map((goal) => ({
+      id: goal.id,
+      reached: goal.reached.length / spec.players,
+    })),
     rounds: state.round,
     spread: (totals[0] ?? 0) - (totals[1] ?? 0),
     behind12: behind(at12),
@@ -154,11 +166,13 @@ export function playGame(spec: GameSpec): GameRecord {
         knowledge: result.knowledge,
         awards: result.awards.reduce((sum, award) => sum + award.points, 0),
         dreamPoints: result.dreamPoints,
+        goalPoints: result.goalPoints,
         dream: result.dreamId,
         dreamDone: result.dreamDone,
         total: result.total,
         path: paths.get(player.id) ?? '',
         route: routes.get(player.id) ?? null,
+        secondRoute: secondRoutes.get(player.id) ?? null,
         houses: [...(houses.get(player.id) ?? [])],
         perk: player.perk,
         everLoan: player.everLoan,

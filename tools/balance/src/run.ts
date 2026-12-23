@@ -7,7 +7,6 @@ import { report } from './report.ts';
 
 const SIZES: Sizes = {
   base: { 2: 3000, 4: 2000, 8: 1000 },
-  turbo: 1000,
   focus: { 2: 1000, 4: 600, 8: 400 },
   duel: 500,
 };
@@ -31,7 +30,6 @@ const each = (record: Record<number, number>) =>
 const jobs = buildJobs(
   {
     base: each(SIZES.base),
-    turbo: scaled(SIZES.turbo),
     focus: each(SIZES.focus),
     duel: scaled(SIZES.duel),
   },

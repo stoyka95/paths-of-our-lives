@@ -41,6 +41,7 @@ export function waterGeometry(): BufferGeometry {
   add(-120, -340, 40, 60, 8, true);
   add(34, 34, 70, 70, 2, false);
   add(196, 56, 216, 76, 1.5, false);
+  add(140, 158, 174, 192, 2, false);
   // Vzdálené moře až do mlhy jako několik velkých ploch.
   const far = (x0: number, z0: number, x1: number, z1: number) => {
     const base = positions.length / 3;

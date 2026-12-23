@@ -5,8 +5,8 @@ Slouží k návratu do práce po `/clear`. Drž ho krátký: část **Teď** se 
 ## Teď
 
 - **Fáze:** 6, velká verze (větev `phase-6`); fáze 0 až 5 jsou v `main` jako verze 1.0
-- **Další úkol:** T6.1 návrh velké verze: sepsaný v `RULES.md` kap. 18 a `DESIGN.md` kap. 5, čeká na schválení uživatelem; prototyp je v místní větvi `prototype/long-game`
-- **Stav `pnpm check`:** prochází, 451 testů; `pnpm balance` 15 z 15 ukazatelů v pásmu
+- **Další úkol:** KB6: závěrečná kontrola, první načtení do 3 s, cílová scéna do 14 ms, sloučení do `main`
+- **Stav `pnpm check`:** prochází, 458 testů; `pnpm balance` bez ukazatele mimo pásmo
 - **Co potřebuje vědět další session:**
   1. Celé partie dohrají skripty `pnpm play`, `pnpm online map 2 1 80` a `pnpm online tv 2 6 80`; stavy místnosti fotí `pnpm rooms cs`.
   2. Návod pro hráče je v `README.md`.
@@ -20,12 +20,13 @@ Slouží k návratu do práce po `/clear`. Drž ho krátký: část **Teď** se 
 - 2026-12-22: Karty rozhodnutí modernější a hezčí; místo kola dvě 3D kostky, kolo jen pro zvláštní akce. Hotovo.
 - 2026-12-22: Hlídat limit využití, kolem 95 až 99 % se zastavit a po obnovení pokračovat až do dokončení.
 - 2026-12-22: Po dokončení všeho projít grafiku, animace, přehlednost a zážitek, sepsat plán vylepšení na profesionální úroveň a pokračovat podle něj (T6.0).
+- 2026-12-23: Jediná délka hry, dlouhá, na větší mapě; Turbo a volba délky ze hry zmizely.
 
 ## Otevřené otázky pro uživatele
 
 | Č.  | Otázka                                                                     | Výchozí, nerozhodne-li uživatel | Nejpozději |
 | :-- | :------------------------------------------------------------------------- | :------------------------------ | :--------- |
-| O4  | Partie 8 hráčů vychází odhadem na 17 minut, zadání chce aspoň 20. Vadí to? | nevadí, ověří se hraním         | KB3        |
+| O4  | Partie 5 až 8 hráčů vychází odhadem na 18 minut, zadání chce aspoň 20. Vadí to? | nevadí, ověří se hraním | KB6 |
 
 ## Známé problémy
 
@@ -81,6 +82,12 @@ Ověřeno: které testy a snímky, s výsledkem.
 Odchylky: co je jinak než v zadání a proč; jinak "žádné".
 Dál: co by měl vědět další úkol.
 ```
+
+### 2026-12-23  T6.1, T6.5  Jedna dlouhá hra na větší mapě
+Hotovo: uživatel zvolil jedinou, dlouhou délku. Po druhém rozcestí se jede Jezerním krajem nebo Větrnou farmou, cesty se sejdou na Velké oslavě; tři společné cíle dávají body do závěru. Turbo zmizelo z pravidel, enginu, lobby i testů. Uložené hry mají `schemaVersion` 2, starší se nenabídnou.
+Ověřeno: `pnpm balance` 22 000 partií bez ukazatele mimo pásmo; celé partie 2 až 8 hráčů na jednom zařízení a dvě přes server; snímky nové oblasti, cedulí, mobilu a výsledků.
+Zjištěno: přepis instancí rotorů v každém snímku stál na Intelu 5 ms, proto jsou listy samostatné modely. Drobnosti u silnic se dělí na čtverce mapy a kreslí se jen v záběru (o 35 tisíc trojúhelníků méně). Růst města je naladěný na delší hru.
+Zbývá: `same-tile-8` a `finish` kolem 14,8 ms (limit 14), první načtení nad 3 s; obojí patří do KB6.
 
 ### 2026-12-23  T6.8  Čekání na mobilu
 Hotovo: kdo nehraje, vidí na telefonu, kdo je na tahu a za jak dlouho přijde sám, nejbližší zastávku a výplatu a pokrok ke snu. Název snu ani cílové číslo se neukazují, na telefon může někdo nahlédnout.

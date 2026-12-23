@@ -17,7 +17,7 @@ function playToEnd(count: number, seed: string): GameView {
     vehicle: 'ev' as const,
     control: 'BOT' as const,
   }));
-  const houseRules = { turbo: false, hardEconomy: false, chaos: false, teasing: true };
+  const houseRules = { hardEconomy: false, chaos: false, teasing: true };
   let { state } = createGame(content, { teams: false, houseRules }, seats, seed);
   for (let decision = state.pending[0]; decision; decision = state.pending[0]) {
     const { playerId, id: decisionId } = decision;

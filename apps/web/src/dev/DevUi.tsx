@@ -69,7 +69,7 @@ function visitDecisions(visit: (sample: Sample) => void): void {
       vehicle: 'ev' as const,
       control: 'BOT' as const,
     }));
-    const houseRules = { turbo: false, hardEconomy: false, chaos: true, teasing: true };
+    const houseRules = { hardEconomy: false, chaos: true, teasing: true };
     const seed = `ui-${game}`;
     let { state } = createGame(content, { teams: false, houseRules }, seats, seed);
     for (let decision = state.pending[0]; decision; decision = state.pending[0]) {
@@ -215,7 +215,7 @@ function play(count: number, teams: boolean, until?: Until): GameView {
     vehicle: 'ev' as const,
     control: 'BOT' as const,
   }));
-  const houseRules = { turbo: false, hardEconomy: false, chaos: false, teasing: true };
+  const houseRules = { hardEconomy: false, chaos: false, teasing: true };
   let { state } = createGame(content, { teams, houseRules }, seats, 'results');
   for (let decision = state.pending[0]; decision; decision = state.pending[0]) {
     const { playerId, id: decisionId } = decision;

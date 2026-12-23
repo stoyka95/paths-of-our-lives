@@ -9,6 +9,7 @@ export function partyOf({ event }: NewsItem): CelebrationKind | null {
     case 'PROMOTED':
     case 'GRADUATED':
     case 'PERK_UNLOCKED':
+    case 'GOAL_REACHED':
     case 'RETIRED':
       return 'confetti';
     default:

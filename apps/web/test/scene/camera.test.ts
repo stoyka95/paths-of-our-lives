@@ -6,7 +6,10 @@ import { stallPose } from '../../src/scene/road/planMoves.ts';
 import { lowAngle } from '../../src/scene/stage/CameraDirector.tsx';
 import { clearPitch, obstaclesOf, openPitch } from '../../src/scene/stage/sight.ts';
 import { buildCity } from '../../src/scene/world/city.ts';
+import { TURBINES } from '../../src/scene/world/countryside.ts';
 
+/** Dál za autem už kamera jízdy nestojí. */
+const CAMERA_REACH = 34;
 const house = { x: 0, z: 10, w: 6, d: 4, h: 5, rotation: 0 };
 
 describe('výhled na auto', () => {
@@ -44,7 +47,7 @@ describe('výhled na auto', () => {
 
   test('na žádném políčku nezakryje auto dům ani strom', () => {
     const obstacles = obstaclesOf(buildCity());
-    const layout = layoutOf(boardFor(content, false));
+    const layout = layoutOf(boardFor(content));
     const hidden = Object.keys(layout).flatMap((id) => {
       const node = id as keyof typeof layout;
       return Array.from({ length: 8 }, (_, seat) => {
@@ -54,5 +57,15 @@ describe('výhled na auto', () => {
       }).filter(Boolean);
     });
     expect(hidden).toEqual([]);
+  });
+
+  test('stožár větrné turbíny nestojí mezi kamerou a středem políčka', () => {
+    const nodes = Object.values(layoutOf(boardFor(content)));
+    for (const [x, z] of TURBINES) {
+      const inFront = nodes.filter((node) => z > node.z && z - node.z < CAMERA_REACH);
+      for (const node of inFront) {
+        expect(Math.abs(node.x - x), `${node.id} × ${x}, ${z}`).toBeGreaterThan(3);
+      }
+    }
   });
 });

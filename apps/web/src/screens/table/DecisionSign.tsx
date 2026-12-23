@@ -21,12 +21,21 @@ interface DecisionSignProps {
 const VIEWS: Readonly<Record<string, Pick<Road, 'tone' | 'place'>>> = {
   FAMILY: { tone: 'family', place: 'suburb' },
   URBAN: { tone: 'sky', place: 'town' },
+  LAKE: { tone: 'family', place: 'country' },
+  WIND: { tone: 'work', place: 'country' },
   study: { tone: 'study', place: 'town' },
   work: { tone: 'work', place: 'suburb' },
 };
 
 /** Úhly šipek odpovídají tomu, kam větve na mapě z křižovatky opravdu vedou. */
-const HEADINGS: Readonly<Record<string, number>> = { FAMILY: 40, URBAN: 130, study: 40, work: 130 };
+const HEADINGS: Readonly<Record<string, number>> = {
+  FAMILY: 40,
+  URBAN: 130,
+  study: 40,
+  work: 130,
+  LAKE: 215,
+  WIND: 145,
+};
 
 /** Cedule s jedním rozhodnutím a jeho volbami. */
 export function DecisionSign({ view, decision, selectedId, timer, onChoose }: DecisionSignProps) {

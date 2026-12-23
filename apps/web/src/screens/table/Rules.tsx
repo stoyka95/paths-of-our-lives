@@ -4,7 +4,7 @@ import { Icon } from '../../ui/Icon.tsx';
 import { canPlayInTeams } from '../local/setup.ts';
 import type { LobbyRules } from './noRules.ts';
 
-const HOUSE_RULES = ['turbo', 'hardEconomy', 'chaos', 'teasing'] as const;
+const HOUSE_RULES = ['hardEconomy', 'chaos', 'teasing'] as const;
 
 interface RulesProps {
   seats: number;

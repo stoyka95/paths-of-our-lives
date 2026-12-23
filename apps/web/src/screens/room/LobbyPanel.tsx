@@ -22,8 +22,8 @@ export function LobbyPanel({ room, lobby }: LobbyPanelProps) {
   const { isHost, playerId } = useRoom();
   const { players, bots, config } = lobby;
   const count = countOf(lobby);
-  const isParty = count > 4 || config.houseRules.turbo;
-  const minutes = minutesFor(count, config.houseRules.turbo);
+  const isParty = count > 4;
+  const minutes = minutesFor(count);
   const own = players.find((player) => player.playerId === playerId);
   const setBots = (next: LobbyBot[]) => void room.ask('lobby:configure', { bots: next });
   const start = async () => {

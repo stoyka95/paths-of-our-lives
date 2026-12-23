@@ -237,8 +237,8 @@ Přání uživatele z 22. 12. 2026: po dokončení verze 1.0 špičková grafika
   - DoD: město v posledním kole vypadá znatelně jinak než v prvním; limity platí.
 - [x] **T6.8 [S] Čekání na mobilu.** Kdo nehraje, vidí na telefonu, kdo je na tahu, svůj další cíl a pokrok ke snu. Závisí: T6.0.
   - DoD: snímky v obou jazycích, `pnpm rooms` bez nálezů, tajné údaje jiných hráčů se neukážou.
-- [ ] **T6.1 [A] Návrh velké verze.** Co se prodlouží a čím (větší mapa, víc životních etap, nové události), jak dlouhá má partie být a jak zůstane jednoduchá. Závisí: KB5.
-  - DoD: nové kapitoly v `RULES.md` a `DESIGN.md`, vyvážení ověřené simulací, volba krátké i dlouhé hry; uživatel návrh schválil.
-- [ ] **T6.5 [A] Delší hra.** Pravidla z T6.1 v enginu, obsah a boti. Závisí: T6.1.
+- [x] **T6.1 [A] Návrh velké verze.** Co se prodlouží a čím (větší mapa, víc životních etap, nové události), jak dlouhá má partie být a jak zůstane jednoduchá. Závisí: KB5.
+  - DoD: nové kapitoly v `RULES.md` a `DESIGN.md`, vyvážení ověřené simulací, uživatel návrh schválil 23. 12. 2026 s tím, že hra má jedinou délku, dlouhou, na větší mapě.
+- [x] **T6.5 [A] Delší hra.** Pravidla z T6.1 v enginu, obsah a boti. Závisí: T6.1.
   - DoD: `pnpm balance` v pásmech; hotové partie všech velikostí v prohlížeči.
 - [ ] **KB6.** Velká verze.

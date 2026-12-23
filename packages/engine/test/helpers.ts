@@ -29,7 +29,7 @@ const COLORS: readonly PlayerColor[] = [
   'pink',
 ];
 
-export const NO_RULES = { turbo: false, hardEconomy: false, chaos: false, teasing: false };
+export const NO_RULES = { hardEconomy: false, chaos: false, teasing: false };
 
 export function seats(n: number, overrides: Partial<SeatInput> = {}): SeatInput[] {
   return Array.from({ length: n }, (_, i) => ({

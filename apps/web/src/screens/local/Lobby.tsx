@@ -32,8 +32,8 @@ export function Lobby({ seats, rules, onSeats, onRules, onStart }: LobbyProps) {
   const text = useText();
   const change = (key: number, patch: Partial<LobbySeat>) =>
     onSeats(seats.map((seat) => (seat.key === key ? { ...seat, ...patch } : seat)));
-  const isParty = seats.length > 4 || rules.houseRules.turbo;
-  const minutes = minutesFor(seats.length, rules.houseRules.turbo);
+  const isParty = seats.length > 4;
+  const minutes = minutesFor(seats.length);
   return (
     <div className="absolute inset-0 flex items-center justify-end p-6 portrait:items-end portrait:justify-center">
       <Sign

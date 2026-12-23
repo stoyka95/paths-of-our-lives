@@ -11,6 +11,7 @@ import { speaker } from '../../sound/speaker.ts';
 import { useSpeaker } from '../../sound/useSpeaker.ts';
 import { withSound } from '../../sound/withSound.ts';
 import { useHotkeys } from '../../ui/useHotkeys.ts';
+import { GoalsDialog } from './Goals.tsx';
 import { Plates, TopBar, WorldNotice } from './Hud.tsx';
 import { LifeDialog } from './LifeDialog.tsx';
 import { MenuDialog } from './MenuDialog.tsx';
@@ -45,6 +46,7 @@ export function GameTable({
   const view = useGame((game) => game.view);
   const isPlaying = useGame((game) => game.isPlaying);
   const [lifeOf, setLifeOf] = useState<string | null>(null);
+  const [areGoalsOpen, setGoalsOpen] = useState(false);
   const [isMenuOpen, setMenuOpen] = useState(false);
   const driver = useMemo(
     () => withSound(createStageDriver(board, traffic, viewer), speaker, board, viewer),
@@ -76,7 +78,12 @@ export function GameTable({
         <Results view={view} result={view.result} onAgain={onAgain} onHome={onHome} />
       ) : (
         <div className="pointer-events-none absolute inset-0 flex flex-col gap-4 p-4 *:pointer-events-auto">
-          <TopBar view={view} board={board} onMenu={() => setMenuOpen(true)} />
+          <TopBar
+            view={view}
+            board={board}
+            onGoals={() => setGoalsOpen(true)}
+            onMenu={() => setMenuOpen(true)}
+          />
           <div className="pointer-events-none flex min-h-0 flex-1 items-center justify-end portrait:items-end portrait:justify-center">
             <div
               data-testid="side"
@@ -108,6 +115,7 @@ export function GameTable({
           onClose={() => setLifeOf(null)}
         />
       )}
+      {areGoalsOpen && <GoalsDialog view={view} onClose={() => setGoalsOpen(false)} />}
       {isMenuOpen && (
         <MenuDialog
           onClose={() => setMenuOpen(false)}

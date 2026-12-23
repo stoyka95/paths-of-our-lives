@@ -5,7 +5,7 @@ import { ROAD_IDS, sampleSegment } from '../../src/scene/road/curves.ts';
 import { layoutOf, trackAlong } from '../../src/scene/road/layout.ts';
 import { type Move, overlaps, planMoves, stallPose } from '../../src/scene/road/planMoves.ts';
 
-const board = boardFor(content, false);
+const board = boardFor(content);
 const layout = layoutOf(board);
 
 describe('rozvržení silnic (DESIGN.md kap. 5)', () => {

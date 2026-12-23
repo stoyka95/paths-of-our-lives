@@ -16,7 +16,7 @@ import { type GameServer, type ServerOptions, startServer } from '../src/server.
 
 export const CONFIG: RoomConfig = {
   teams: false,
-  houseRules: { turbo: false, hardEconomy: false, chaos: false, teasing: false },
+  houseRules: { hardEconomy: false, chaos: false, teasing: false },
 };
 export const COLORS = [
   'red',

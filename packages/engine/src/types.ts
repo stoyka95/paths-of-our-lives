@@ -5,7 +5,8 @@ export type Thousands = number;
 
 export type NodeType =
   'START' | 'PAYDAY' | 'ACTION' | 'HOUSE' | 'CAREER' | 'FAMILY' | 'LOTTERY' | 'EXPENSE' | 'STOP';
-export type StopKind = 'GRADUATION' | 'WEDDING' | 'ROUTE' | 'LEARNING' | 'RETIREMENT';
+export type StopKind =
+  'GRADUATION' | 'WEDDING' | 'ROUTE' | 'LEARNING' | 'SECOND_ROUTE' | 'CELEBRATION' | 'RETIREMENT';
 export type SegmentId =
   | 'JOB'
   | 'COURSE'
@@ -18,7 +19,10 @@ export type SegmentId =
   | 'STUDY'
   | 'WORK'
   | 'COUNTRY'
-  | 'COAST';
+  | 'COAST'
+  | 'CROSS'
+  | 'LAKE'
+  | 'WIND';
 
 export interface BoardNode {
   id: NodeId;
@@ -130,11 +134,28 @@ export interface DreamDef {
   points: number;
 }
 
+export type GoalId =
+  | 'homes'
+  | 'toplevel'
+  | 'savings'
+  | 'fullcar'
+  | 'joy'
+  | 'balance'
+  | 'wisdom'
+  | 'degrees'
+  | 'careers';
+
+/** Veřejný cíl, o který se hráči závodí (RULES.md kap. 18). */
+export interface GoalDef {
+  id: GoalId;
+  pillar: Pillar;
+  target: number;
+}
+
 export interface SegmentDef {
   id: SegmentId;
   /** Kódy políček z RULES.md kap. 3 oddělené mezerou. */
   tiles: string;
-  turboTiles?: string;
   next: readonly SegmentId[];
 }
 
@@ -148,6 +169,7 @@ export interface Content {
   houses: readonly HouseDef[];
   hobbies: readonly HobbyDef[];
   dreams: readonly DreamDef[];
+  goals: readonly GoalDef[];
 }
 
 // ---- Stav hry ----
@@ -226,7 +248,6 @@ export interface Player {
 export type Phase = 'SETUP' | 'PREP' | 'RESOLVE' | 'INTERACT' | 'FORCED_RETIREMENT' | 'FINISHED';
 
 export interface HouseRules {
-  turbo: boolean;
   hardEconomy: boolean;
   chaos: boolean;
   teasing: boolean;
@@ -287,6 +308,7 @@ export type MilestoneType =
   | 'PERK'
   | 'LATE_STUDY'
   | 'WINDFALL'
+  | 'GOAL'
   | 'RETIRED';
 
 export interface Milestone {
@@ -298,7 +320,7 @@ export interface Milestone {
 }
 
 export interface GameState {
-  schemaVersion: 1;
+  schemaVersion: 2;
   config: GameConfig;
   phase: Phase;
   /** V přípravě: false = sny a cesty, true = první profese. */
@@ -322,6 +344,7 @@ export interface GameState {
   actionDeck: { draw: string[]; discard: string[] };
   finalStretch: { roundsLeft: number } | null;
   milestones: Milestone[];
+  goals: { id: GoalId; reached: { playerId: PlayerId; points: number }[] }[];
   result: FinalResult | null;
   rng: RngState;
 }
@@ -348,6 +371,8 @@ export type DecisionKind =
   | 'WEDDING'
   | 'ROUTE'
   | 'LEARNING'
+  | 'SECOND_ROUTE'
+  | 'CELEBRATION'
   | 'RETIREMENT_STYLE'
   | 'MENTEE'
   | 'TEASE_TARGET';
@@ -425,6 +450,7 @@ export type Reason =
   | 'wedding'
   | 'single'
   | 'work'
+  | 'celebration'
   | 'meeting'
   | 'mentee'
   | 'mentor'
@@ -487,6 +513,7 @@ export type GameEvent =
       nodeId: NodeId;
       outcome: 'COFFEE' | 'REFERRAL' | 'INSPIRATION';
     }
+  | { type: 'GOAL_REACHED'; playerId: PlayerId; goalId: GoalId; points: number }
   | { type: 'RETIRED'; playerId: PlayerId; rank: number | null }
   | { type: 'FINAL_STRETCH_STARTED' }
   | { type: 'GAME_FINISHED' };
@@ -502,6 +529,7 @@ export interface PlayerResult {
   dreamId: DreamId;
   dreamDone: boolean;
   dreamPoints: number;
+  goalPoints: number;
   total: number;
 }
 

@@ -42,6 +42,8 @@ const KINDS: Readonly<Record<DecisionKind, true>> = {
   WEDDING: true,
   ROUTE: true,
   LEARNING: true,
+  SECOND_ROUTE: true,
+  CELEBRATION: true,
   RETIREMENT_STYLE: true,
   MENTEE: true,
   TEASE_TARGET: true,
@@ -60,7 +62,7 @@ function play(
     vehicle: 'ev' as const,
     control: 'BOT' as const,
   }));
-  const houseRules = { turbo: false, hardEconomy: false, chaos: true, teasing: true };
+  const houseRules = { hardEconomy: false, chaos: true, teasing: true };
   let { state } = createGame(content, { teams: false, houseRules }, seats, seed);
   for (let decision = state.pending[0]; decision; decision = state.pending[0]) {
     const { playerId, id: decisionId } = decision;

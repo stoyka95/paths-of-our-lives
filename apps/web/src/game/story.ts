@@ -45,6 +45,7 @@ const LOOKS: Readonly<Record<MilestoneType, { icon: IconName; weight: number }>>
   CAREER: { icon: 'briefcase', weight: 4 },
   PROMOTED: { icon: 'medal', weight: 4 },
   PERK: { icon: 'star', weight: 3 },
+  GOAL: { icon: 'flag', weight: 6 },
   RETIRED: { icon: 'sunset', weight: 1 },
 };
 
@@ -123,6 +124,8 @@ export function sentence(text: Text, { type, ref }: Milestone): string {
       return text('story.LOTTERY', { amount: money(Number(ref)) });
     case 'PERK':
       return text('story.PERK', { perk: ref ? text(keyOf('perk', ref)) : '' });
+    case 'GOAL':
+      return text('story.GOAL', { goal: ref ? text(keyOf('goal', ref)) : '' });
     case 'RETIRED':
       return text(ref === null ? 'story.RETIRED.late' : 'story.RETIRED');
     default:

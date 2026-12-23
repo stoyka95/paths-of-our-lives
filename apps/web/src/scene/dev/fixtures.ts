@@ -63,7 +63,7 @@ function stage(
   progress: number,
   houses: HouseView[] = owned(),
 ): Fixture {
-  const board = boardFor(content, false);
+  const board = boardFor(content);
   const traffic = new Traffic(layoutOf(board));
   const cars = nodes.map((node, seat): CarView => {
     const id = `p${seat}`;
@@ -94,7 +94,7 @@ const SPREAD = [
 /** Dům na své parcele, jak ho hráč vidí po koupi. */
 function atHouse(houseId: string, progress: number, houses?: HouseView[]): Fixture {
   const plot = PLOTS[houseId];
-  const layout = Object.values(layoutOf(boardFor(content, false)));
+  const layout = Object.values(layoutOf(boardFor(content)));
   if (!plot) throw new Error(`Dům ${houseId} nemá parcelu.`);
   const away = (node: { x: number; z: number }) =>
     Math.hypot(node.x - plot.x, (node.z - plot.z) * 1.3);
@@ -151,6 +151,11 @@ export const fixtures: Readonly<Record<string, () => Fixture>> = {
   'follow-suburb': () => stage(['FAMILY:07', 'FAMILY:09'], { mode: 'FOLLOW', playerId: 'p0' }, 0.5),
   'follow-tech': () => stage(['URBAN:09'], { mode: 'FOLLOW', playerId: 'p0' }, 0.55),
   'follow-country': () => stage(['COUNTRY:08'], { mode: 'FOLLOW', playerId: 'p0' }, 0.8),
+  'follow-lake': () => stage(['LAKE:10', 'LAKE:12'], { mode: 'FOLLOW', playerId: 'p0' }, 0.7),
+  'follow-wind': () => stage(['WIND:05', 'WIND:07'], { mode: 'FOLLOW', playerId: 'p0' }, 0.7),
+  'follow-party': () => stage(['WIND:23', 'LAKE:23'], { mode: 'FOLLOW', playerId: 'p0' }, 0.75),
+  'junction-second': () =>
+    stage(['CROSS:03', 'CROSS:03'], { mode: 'JUNCTION', node: 'CROSS:03' }, 0.65),
   'follow-evening': () => stage(['COAST:08', 'COAST:10'], { mode: 'FOLLOW', playerId: 'p0' }, 0.97),
   'junction-route': () =>
     stage(['CITY2:11', 'CITY2:11'], { mode: 'JUNCTION', node: 'CITY2:11' }, 0.45),

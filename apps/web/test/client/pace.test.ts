@@ -14,7 +14,7 @@ const LIMIT_SECONDS = 45;
 
 /** Odehraje partii botů a sečte, jak dlouho by se každé kolo přehrávalo. */
 function measureRounds(count: number, seed: string): Promise<number[]> {
-  const houseRules = { turbo: false, hardEconomy: false, chaos: false, teasing: true };
+  const houseRules = { hardEconomy: false, chaos: false, teasing: true };
   const seats = PLAYER_COLORS.slice(0, count).map((color, i) => ({
     name: `Bot ${i + 1}`,
     color,
@@ -22,7 +22,7 @@ function measureRounds(count: number, seed: string): Promise<number[]> {
     control: 'BOT' as const,
   }));
   const client = LocalClient.start({ options: { teams: false, houseRules }, seats, seed });
-  const board = boardFor(content, false);
+  const board = boardFor(content);
   const stage = createStageDriver(board, new Traffic(layoutOf(board)), 'TABLE');
   const rounds: number[] = [];
   let round = 0;

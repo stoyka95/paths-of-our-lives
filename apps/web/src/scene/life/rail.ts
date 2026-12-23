@@ -1,21 +1,19 @@
 import { CatmullRomCurve3, Vector3 } from 'three';
 
-/** Trať z tunelu na východě kolem nádraží na jih, kde zmizí v mlze. */
+/** Trať z tunelu na východě kolem nádraží a větrné farmy na jih, kde zmizí v mlze. */
 const RAIL = new CatmullRomCurve3(
   [
     [272, 26],
     [272, 60],
     [272, 100],
     [272, 134],
-    [267, 156],
-    [254, 172],
-    [234, 180],
-    [208, 184],
-    [184, 188],
-    [164, 199],
-    [152, 218],
-    [148, 244],
-    [148, 290],
+    [274, 160],
+    [277, 190],
+    [277, 215],
+    [271, 238],
+    [258, 258],
+    [238, 274],
+    [212, 290],
   ].map(([x = 0, z = 0]) => new Vector3(x, 0, z)),
   false,
   'centripetal',

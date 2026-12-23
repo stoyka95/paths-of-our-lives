@@ -3,8 +3,8 @@ import { boardFor, createGame, viewFor } from '@paths/engine';
 import { describe, expect, test } from 'vitest';
 import { aheadOf, playersBefore } from '../../src/game/ahead.ts';
 
-const board = boardFor(content, false);
-const houseRules = { turbo: false, hardEconomy: false, chaos: false, teasing: false };
+const board = boardFor(content);
+const houseRules = { hardEconomy: false, chaos: false, teasing: false };
 const seats = (['red', 'blue', 'green'] as const).map((color) => ({
   name: color,
   color,

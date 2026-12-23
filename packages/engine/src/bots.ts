@@ -96,7 +96,7 @@ export function chooseForBot(
 
   const rng: RngState = createRng(`${seed}/${decision.id}`, 0);
   const random = () => nextInt(rng, 'world', 10_000) / 10_000;
-  const board = boardFor(content, view.config.houseRules.turbo);
+  const board = boardFor(content);
   const mind: Mind = {
     content,
     view,
@@ -129,6 +129,7 @@ function optionValue(mind: Mind, option: DecisionOption): number {
       return mind.random() * 3 + (dream === 'twodegrees' && option.id !== 'JOB' ? 6 : 0);
     case 'FIELD':
     case 'ROUTE':
+    case 'SECOND_ROUTE':
       return mind.random() * 3;
     case 'CAREER_OFFER':
       return careerValue(mind, option);
@@ -199,7 +200,7 @@ function prepValue(mind: Mind, option: DecisionOption): number {
     const wants = view.config.houseRules.hardEconomy || dream === 'million';
     return wants && spare > 60 ? 4 : -9;
   }
-  const wantsFlex = dream === 'flexlife' && me.flexPaydays < 12;
+  const wantsFlex = dream === 'flexlife' && me.flexPaydays < 16;
   if (wantsFlex) return option.id === 'mode:FLEX_HAPPINESS' && me.workMode === 'FULL' ? 5 : -9;
   return option.id === 'mode:FULL' ? 5 : -9;
 }
@@ -207,7 +208,7 @@ function prepValue(mind: Mind, option: DecisionOption): number {
 function adjustValue(mind: Mind, option: DecisionOption): number {
   const { content, view, me } = mind;
   if (option.id === 'reroll') return 2.6 - TOKEN_VALUE;
-  const board = boardFor(content, view.config.houseRules.turbo);
+  const board = boardFor(content);
   const steps = Number(option.params?.value ?? 0) * (view.finalStretch ? 2 : 1);
   const path = walk(board, me.position, me.nextNode, steps).slice(1);
   const passed = path.filter((id) => nodeOf(board, id).type === 'PAYDAY').length;
