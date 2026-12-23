@@ -48,7 +48,9 @@ export interface GameHost {
 }
 
 /** Hráč je může opakovat, jak chce (změna tempa), takže nesmějí pokaždé dostat nový limit. */
-const REPEATED: readonly DecisionKind[] = ['PREP', 'HOUSE'];
+const PREPARING: readonly DecisionKind[] = ['PREP', 'NUMBER', 'RENOVATE'];
+const sharesLimit = (a: DecisionKind, b: DecisionKind) =>
+  PREPARING.includes(a) ? PREPARING.includes(b) : a === 'HOUSE' && b === 'HOUSE';
 
 /**
  * Partie na serveru: tempo, limity a boti. Vše běží synchronně, takže se akce jedné místnosti
@@ -234,9 +236,8 @@ export class Game {
         (window) =>
           !window.isBot &&
           window.playerId === playerId &&
-          window.kind === kind &&
           window.round === round &&
-          REPEATED.includes(kind),
+          sharesLimit(window.kind, kind),
       );
       const left = repeated ? Math.min(total, Math.max(0, repeated.dueAt - now)) : total;
       const { min, max } = LIMITS.botDelayMs;

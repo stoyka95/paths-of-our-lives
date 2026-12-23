@@ -1,6 +1,7 @@
 import type { GameEvent, GameView, Reason } from '@paths/engine';
 import type { NewsItem } from '@paths/protocol';
 import { cardKey, keyOf, type Text } from '../i18n/index.ts';
+import { money } from '../ui/format.ts';
 import type { IconName } from '../ui/icons.ts';
 
 export interface NewsText {
@@ -119,6 +120,12 @@ export function describeNews(text: Text, view: GameView, { event, count }: NewsI
         text('news.LOTTERY_DRAWN.how', {
           names: named(event.winners.map((winner) => winner.playerId)),
         }),
+      );
+    case 'NUMBER_BOUGHT':
+      return say(
+        text('news.NUMBER_BOUGHT', { number: event.number }),
+        'dice',
+        text('news.NUMBER_BOUGHT.how', { pay: money(event.pay) }),
       );
     case 'DUEL_WON':
       return say(

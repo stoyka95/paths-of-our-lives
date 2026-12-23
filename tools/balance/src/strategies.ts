@@ -33,6 +33,8 @@ const HOBBIES: Readonly<Record<Focus, readonly string[]>> = {
   HAPPINESS: ['garden', 'ceramics'],
   KNOWLEDGE: ['indie', 'tutoring'],
 };
+/** Pokryje i nejdražší vylepšení, takže se strategie nevrací s prázdnou. */
+const RENOVATION_RESERVE = 120;
 const RENOVATION: Readonly<Record<Focus, string>> = {
   WEALTH: 'SOLAR',
   HAPPINESS: 'GARDEN',
@@ -153,8 +155,12 @@ function focused(
       return focus === 'WEALTH' ? undefined : has(open, 'watch');
     case 'PREP': {
       const mode = focus === 'HAPPINESS' ? 'FLEX_REST' : 'FULL';
-      return me.workMode !== mode && me.career ? has(open, `mode:${mode}`) : has(open, 'spin');
+      if (me.workMode !== mode && me.career) return has(open, `mode:${mode}`);
+      if (focus === 'WEALTH' && view.round <= 10 && has(open, 'number')) return 'number';
+      if (me.cash >= RENOVATION_RESERVE && has(open, 'renovate')) return 'renovate';
+      return has(open, 'spin');
     }
+    case 'RENOVATE':
     case 'HOUSE': {
       const renovation = open.find(
         (option) =>
@@ -173,7 +179,7 @@ function focused(
         homes.filter((option) => points(option) > 0),
         points,
       );
-      return home ?? renovation?.id ?? has(open, 'done');
+      return home ?? renovation?.id ?? has(open, 'done') ?? has(open, 'back');
     }
     default:
       return undefined;

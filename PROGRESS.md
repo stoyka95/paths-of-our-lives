@@ -6,7 +6,7 @@ Slouží k návratu do práce po `/clear`. Drž ho krátký: část **Teď** se 
 
 - **Fáze:** 11, hra jako zážitek (větev `phase-11`)
 - **Další úkol:** první nezaškrtnutý z fáze 11 v `TASKS.md`
-- **Stav `pnpm check`:** prochází, 495 testů; `pnpm balance` bez ukazatele mimo pásmo
+- **Stav `pnpm check`:** prochází, 502 testů; `pnpm balance` 5 ukazatelů těsně mimo pásmo, dorovná se v T11.10
 - **Co potřebuje vědět další session:**
   1. Celé partie dohrají skripty `pnpm play`, `pnpm online map 2 1 80` a `pnpm online tv 2 6 80`; stavy místnosti fotí `pnpm rooms cs`.
   2. Návod pro hráče je v `README.md`.
@@ -97,6 +97,10 @@ Ověřeno: které testy a snímky, s výsledkem.
 Odchylky: co je jinak než v zadání a proč; jinak "žádné".
 Dál: co by měl vědět další úkol.
 ```
+
+### 2026-12-23  T11.5 a T11.6  Možnosti před hodem, průchod kartami
+
+Před hodem jde koupit číslo 2 až 12 (padne-li komukoli, majitel vydělá; v průměru 5K za kolo), žeton za 30K a vylepšení domu. Výnosy se vyplácejí po hodech celé dávky, protože v párty režimu by jinak rozhodovalo pořadí kliknutí; to našel test nezávislosti na pořadí. U zamčených voleb je napsané, kolik peněz chybí, a test hlídá, že žádná nemlčí. Limit na přípravu je delší (45 s, v párty 15 s). `pnpm balance`: 5 ze 14 těsně mimo (UNI 57,3 %, COURSE 42,3 %, pilíře 2,04 až 2,06); T11.5 se zaškrtne po vyvážení v T11.10.
 
 ### 2026-12-23  T11.11  Souboj v aréně
 

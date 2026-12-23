@@ -314,9 +314,9 @@ Zadání uživatele z 23. 12. 2026: v loterii točí kolem ten, kdo na ni přije
   - DoD: bez klepnutí je vidět, co vlastním; stejný přehled na mobilu; tři jazyky.
 - [ ] **T11.4 Vážnější a modernější vzhled.** Tmavá lišta, klidné plochy, jeden akcent, bez kreslených obrázků a bonbonových tlačítek; klidnější políčka a barvy krajiny. Závisí: T11.3.
   - DoD: `DESIGN.md` kap. 2 a 7; kontrast podle `audit.ts`; snímky všech druhů karet na televizi i mobilu.
-- [ ] **T11.5 Víc možností v tahu.** Před hodem jde vylepšit dům a investovat do čísla kostky: padne-li komukoli, majitel dostane podíl.
+- [ ] **T11.5 Víc možností v tahu.** Před hodem jde koupit číslo (padne-li komukoli, majitel vydělá), žeton a vylepšení domu. Hotovo až na vyvážení, to se dělá naráz s T11.10.
   - DoD: `RULES.md`; test pravidel; `pnpm balance` bez ukazatele mimo pásmo; hráč vidí, komu hod vydělal.
-- [ ] **T11.6 Průchod všemi kartami.** Každá karta říká, co jde právě udělat, proč je volba zamčená a co se stane.
+- [x] **T11.6 Průchod všemi kartami.** Každá karta říká, co jde právě udělat, proč je volba zamčená a co se stane.
   - DoD: prohlédnuté všechny druhy rozhodnutí ve více stavech; nálezy opravené.
 - [x] **T11.7 Síla hodu.** Tlačítko hodu se podrží a pustí: zlehka, normálně, naplno. Síla mění let kostek i to, jak krajní čísla padají; průměr zůstává 7. Závisí: T11.2.
   - DoD: `RULES.md` kap. 5; test rozdělení a průměru; ovládání myší, prstem i klávesou; prosté klepnutí je normální hod; na telefonu i televizi; boti sílu volí podle cíle.

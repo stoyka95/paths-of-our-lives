@@ -393,7 +393,7 @@ function Parts() {
             hotkey="2"
             onChoose={noop}
           />
-          <ChoiceButton title="Nedostupná volba" detail="Chybí peníze" isLocked onChoose={noop} />
+          <ChoiceButton title="Nedostupná volba" isLocked lockNote="Chybí 20K" onChoose={noop} />
         </Sign>
         <Wheel
           className="w-[26rem]"

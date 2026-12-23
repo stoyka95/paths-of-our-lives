@@ -41,6 +41,10 @@ function applyNews(view: GameView, { event, count, changes }: NewsItem): GameVie
           : [...player.pets, event.passenger],
     }));
   }
+  if (event.type === 'NUMBER_BOUGHT') {
+    const { number } = event;
+    return withPlayer(next, event.playerId, (player) => ({ ...player, number }));
+  }
   if (event.type === 'HOUSE_BOUGHT') {
     const { houseId, price } = event;
     const house = { houseId, paidPrice: price, boughtAtRound: next.round, renovation: null };

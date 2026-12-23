@@ -95,7 +95,7 @@ Komorní i párty režim používají **stejný automat**. Liší se jen velikos
 ```text
 SETUP                 tajný sen, startovní cesta, obor; pak první profese (všichni najednou)
   -> začátek kola     trendy, rozdělení na dávky
-  -> PREP             tempo práce, splátka půjček, hod dvěma kostkami, volitelný žeton; hráč v důchodu volí svěřence
+  -> PREP             tempo práce, nákupy před hodem (kap. 4.1), hod dvěma kostkami, volitelný žeton; hráč v důchodu volí svěřence
   -> pohyb            všechna auta dávky a efekty průjezdu (bez vstupu hráče)
   -> RESOLVE          rozhodnutí na políčku, u každého hráče v dávce nezávisle
   -> INTERACT         fronta událostí mezi hráči: projekt, prodej domu, loterie, souboj, setkání
@@ -117,7 +117,7 @@ Pravidla automatu:
 | Časový limit                        | Komorní | Párty |        
 | :---------------------------------- | ------: | ------------: |
 | `SETUP`                             |    60 s |          45 s |
-| `PREP` s hodem                       |    30 s |          10 s |
+| `PREP` s nákupy a hodem              |    45 s |          15 s |
 | `ADJUST`                            |    15 s |           6 s |
 | `RESOLVE`                           |    45 s |          20 s |
 | Pozvánka k projektu, výměna koníčků |    15 s |          10 s |
@@ -126,7 +126,23 @@ Pravidla automatu:
 | Loterie, roztočení kola             |    10 s |           6 s |
 | Souboj, hod                         |    15 s |           8 s |
 
-Limity platí jen na serveru, na jednom zařízení se hraje bez nich. Opakovaná volba v `PREP` nebo u nemovitosti limit neprodlouží, platí původní konec.
+Limity platí jen na serveru, na jednom zařízení se hraje bez nich. Opakovaná volba v `PREP` (i výběr čísla a vylepšení) nebo u nemovitosti limit neprodlouží, platí původní konec.
+
+### 4.1 Co jde zařídit před hodem
+
+V `PREP` může hráč před hodem udělat cokoli z tohoto, v libovolném pořadí. Nic z toho se nedá pořídit na půjčku a výchozí volba je rovnou hodit.
+
+- **Koupit číslo** za 60K, jednou za život. Hráč si vybere součet 2 až 12. Kdykoli ten součet padne na dvou kostkách komukoli, v tahu i v souboji, i při hodu, který hráč za žeton zahodil, banka majiteli vyplatí `round(180 / (počet hráčů * počet způsobů))`, kde způsobů je `6 - |7 - součet|`. Úprava hodu za žeton číslo nemění. V průměru tak každé číslo vydělá 5K za kolo; časté číslo po menších částkách, vzácné zřídka a hodně. V komorním režimu má číslo nejvýš jednoho majitele, v párty režimu ho může mít víc hráčů. Vyplácí se až po hodech celé dávky, takže nezáleží na tom, kdo klikl dřív.
+
+  | Součet      |   7 | 6, 8 | 5, 9 | 4, 10 | 3, 11 | 2, 12 |
+  | :---------- | --: | ---: | ---: | ----: | ----: | ----: |
+  | 2 hráči     | 15K |  18K |  23K |   30K |   45K |   90K |
+  | 4 hráči     |  8K |   9K |  11K |   15K |   23K |   45K |
+  | 8 hráčů     |  4K |   5K |   6K |    8K |   11K |   23K |
+
+- **Koupit žeton** za 30K, dokud jich hráč nemá 6.
+- **Vylepšit dům**, který vylepšený ještě není; ceny a účinky jsou v kapitole 8.3.
+- **Splatit půjčku** (kap. 7) a **změnit tempo práce** (kap. 6).
 
 ## 5. Pohyb
 
@@ -650,6 +666,7 @@ Dopady jednotlivých voleb v duelu, kde je 50 % ideál:
 | Téma                                    | Rozhodnutí                               | Důvod                                    |
 | :-------------------------------------- | :--------------------------------------- | :--------------------------------------- |
 | Souběžná nabídka domu                   | nerozhoduje rychlost, ale nejnižší jmění | latence sítě by jinak vybírala vítěze    |
+| Vlastní číslo a nákupy před hodem       | číslo vydělá v průměru 5K za kolo, ať je jakékoli; k tomu žeton za 30K a vylepšení domu | přání uživatele 23. 12. 2026 (víc možností); hráč sleduje i hody soupeřů a síla hodu dostává další důvod |
 | Síla hodu mění jen rozptyl              | průměr 7 zůstává, hráč volí jistotu, nebo risk | přání uživatele 23. 12. 2026; rychlejší pohyb by jinak byl vždy výhodnější nebo nevýhodný |
 | Pohyb dvěma kostkami místo kola         | hod je zajímavější, kolo zůstává na zvláštní chvíle | přání uživatele 22. 12. 2026; kvůli rychlejšímu pohybu má plán o 16 políček víc |
 | 1 bod Bohatství stojí 25K               | původně 20K                              | s delší cestou je výplat víc a peníze by převážily |

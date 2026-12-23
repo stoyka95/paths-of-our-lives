@@ -29,6 +29,8 @@ const KINDS: Readonly<Record<DecisionKind, true>> = {
   CAREER_OFFER: true,
   PREP: true,
   ADJUST: true,
+  NUMBER: true,
+  RENOVATE: true,
   CARD_CHOICE: true,
   PROJECT_INVITE: true,
   PROJECT_REPLY: true,
@@ -59,6 +61,7 @@ function play(
   players: number,
   seed: string,
   visit: (view: GameView, decision: Decision | null, events: readonly GameEvent[]) => void,
+  prefer: (decision: Decision) => string | undefined = () => undefined,
 ): void {
   const seats = COLORS.slice(0, players).map((color, i) => ({
     name: `Hráč ${i + 1}`,
@@ -72,7 +75,7 @@ function play(
     const { playerId, id: decisionId } = decision;
     const view = viewFor(state, playerId);
     visit(view, decision, []);
-    const optionId = chooseForBot(content, view, decision, 'NORMAL', seed);
+    const optionId = prefer(decision) ?? chooseForBot(content, view, decision, 'NORMAL', seed);
     const result = apply(content, state, { type: 'DECIDE', playerId, decisionId, optionId });
     if (!result.ok) throw new Error(result.error);
     state = result.value.state;
@@ -82,35 +85,55 @@ function play(
 
 // Projde desítky partií; na vytíženém počítači to trvá déle než výchozích 5 s.
 test('každý druh rozhodnutí a každá zpráva mají v obou jazycích úplný text', {
-  timeout: 30_000,
+  timeout: 60_000,
 }, () => {
   const seen = new Set<DecisionKind>();
+  // Nálezy se sbírají do jedné kontroly, statisíce volání expect by trvaly půl minuty.
+  const wrong = new Set<string>();
   const all = Object.keys(KINDS).length;
+  // Boti domy skoro neprodávají, bez pobídky by se na dražbu čekalo přes sto partií.
+  const sellHouse = ({ options }: Decision) => options.find(({ id }) => id.startsWith('sell:'))?.id;
   // Výměna koníčků je vzácná; hraje se, dokud se neobjeví každý druh.
   for (let game = 0; game < 24 || (seen.size < all && game < 200); game++) {
     const players = game % 2 === 0 ? 4 : 6;
-    play(players, `texts-${game}`, (view, decision, events) => {
-      for (const text of TEXTS) {
-        if (decision) {
-          seen.add(decision.kind);
-          const { title, body, choices } = describeDecision(text, view, decision);
-          const texts = [title, body ?? 'x', ...choices.flatMap((c) => [c.title, c.detail ?? 'x'])];
-          expect(choices.length, decision.kind).toBe(decision.options.length);
-          expect(
-            texts.filter((value) => !isComplete(value)),
-            decision.kind,
-          ).toEqual([]);
-        }
-        for (const beat of toBeats(events, { isSimultaneous: players > 4 })) {
-          if (beat.kind !== 'news') continue;
-          for (const item of beat.items) {
-            const { title, detail = 'x' } = describeNews(text, view, item);
-            expect([title, detail].every(isComplete), `${item.event.type}: ${title}`).toBe(true);
+    play(
+      players,
+      `texts-${game}`,
+      (view, decision, events) => {
+        for (const text of TEXTS) {
+          if (decision) {
+            seen.add(decision.kind);
+            const { title, body, choices } = describeDecision(text, view, decision);
+            const texts = [
+              title,
+              body ?? 'x',
+              ...choices.flatMap((c) => [c.title, c.detail ?? 'x', c.lockNote ?? 'x']),
+            ];
+            if (choices.length !== decision.options.length) wrong.add(`${decision.kind}: volby`);
+            for (const value of texts) {
+              if (!isComplete(value)) wrong.add(`${decision.kind}: „${value}“`);
+            }
+            // Zamčená volba vždycky říká proč; u loterie to za všechna čísla řekne věta nahoře.
+            for (const { id, isLocked, lockNote, playerId, detail } of choices) {
+              const isExplained = lockNote || (decision.kind === 'NUMBER' ? playerId : detail);
+              if (isLocked && !isExplained && decision.kind !== 'LOTTERY') {
+                wrong.add(`${decision.kind}: ${id} neříká, proč je zamčená`);
+              }
+            }
+          }
+          for (const beat of toBeats(events, { isSimultaneous: players > 4 })) {
+            if (beat.kind !== 'news') continue;
+            for (const item of beat.items) {
+              const { title, detail = 'x' } = describeNews(text, view, item);
+              if (![title, detail].every(isComplete)) wrong.add(`${item.event.type}: ${title}`);
+            }
           }
         }
-      }
-    });
+      },
+      sellHouse,
+    );
   }
+  expect([...wrong]).toEqual([]);
   expect([...seen].sort()).toEqual(Object.keys(KINDS).sort());
 });
 

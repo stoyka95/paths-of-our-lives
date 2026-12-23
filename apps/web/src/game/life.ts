@@ -47,6 +47,9 @@ export function describeLife(text: Text, view: GameView, player: PlayerView): Li
     careerLines.push({ title: text('hud.student', { field: text(keyOf('field', studying)) }) });
   }
   if (player.hasBusiness) careerLines.push({ title: text('life.business') });
+  if (player.number !== null) {
+    careerLines.push({ title: text('assets.number', { number: player.number }) });
+  }
 
   const family: LifeRow['lines'] = [];
   if (player.partner) family.push({ title: text('life.partner') });

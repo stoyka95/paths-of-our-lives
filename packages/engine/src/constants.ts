@@ -4,6 +4,8 @@ import type { StyleTag, ThrowForce, TrendId } from './types.ts';
 export const START_CASH = 50; // 2
 export const START_TOKENS = 3; // 2
 export const MAX_TOKENS = 6; // 5
+export const TOKEN_PRICE = 30; // 4.1
+export const NUMBER = { PRICE: 60, PER_ROUND: 5 } as const; // 4.1
 export const MAX_LEVEL = 6; // 6
 export const STIPEND = 20; // 6
 export const CHILD_UPKEEP = 5; // 6

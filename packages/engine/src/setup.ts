@@ -108,6 +108,7 @@ function createPlayer(seat: SeatInput, index: number, dreams: DreamId[]): Player
     houses: [],
     hobbyId: null,
     hasBusiness: false,
+    number: null,
     projectsDone: 0,
     stylePoints: { SAVER: 0, WORK: 0, ADVENTURE: 0, SOCIAL: 0 },
     perk: null,

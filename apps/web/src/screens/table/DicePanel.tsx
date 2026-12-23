@@ -1,4 +1,10 @@
-import type { Decision, GameView, WorkMode } from '@paths/engine';
+import {
+  type Decision,
+  type GameView,
+  numberPay,
+  type PlayerView,
+  type WorkMode,
+} from '@paths/engine';
 import type { Roll } from '@paths/protocol';
 import { type ReactNode, useEffect, useState } from 'react';
 import { describeDecision } from '../../game/describe.ts';
@@ -6,6 +12,7 @@ import { keyOf, useText } from '../../i18n/index.ts';
 import { ChoiceButton } from '../../ui/ChoiceButton.tsx';
 import { DieFace } from '../../ui/DieFace.tsx';
 import { FlatDice } from '../../ui/FlatDice.tsx';
+import { money } from '../../ui/format.ts';
 import { PlayerBadge } from '../../ui/PlayerBadge.tsx';
 import { Sign } from '../../ui/Sign.tsx';
 import { ThrowButton } from '../../ui/ThrowButton.tsx';
@@ -23,6 +30,8 @@ interface DicePanelProps {
   onChoose?: ((optionId: string) => void) | undefined;
 }
 
+/** Co se dá zařídit ještě před hodem. */
+const EXTRAS: readonly string[] = ['number', 'token', 'renovate', 'repay'];
 const MODES: readonly WorkMode[] = ['FULL', 'FLEX_REST', 'FLEX_TOKEN'];
 
 /** Tah začíná tady: jak rychle pracovat, jestli splácet, a hod kostkami. */
@@ -34,7 +43,7 @@ export function DicePanel(props: DicePanelProps) {
 
   if (!player) return null;
   const described = decision && describeDecision(text, view, decision);
-  const repay = described?.choices.find((choice) => choice.id === 'repay');
+  const extras = described?.choices.filter((choice) => EXTRAS.includes(choice.id)) ?? [];
   const { name, color, seat } = player;
   return (
     <Sign
@@ -56,21 +65,38 @@ export function DicePanel(props: DicePanelProps) {
           onThrow={canThrow ? () => onChoose('spin') : undefined}
         />
       )}
-      {roll?.dice && <Sum key={roll.key} roll={roll} dice={roll.dice} color={color} name={name} />}
+      {roll?.dice && (
+        <Sum
+          key={roll.key}
+          roll={roll}
+          dice={roll.dice}
+          color={color}
+          name={name}
+          winners={view.players.filter((owner) => owner.number === roll.value)}
+          pay={money(numberPay(view.players.length, roll.value))}
+        />
+      )}
       {decision && (
         <>
           {player.career && !isDuel && <WorkPace current={player.workMode} onChoose={onChoose} />}
-          {repay && (
-            <ChoiceButton
-              isCompact
-              title={repay.title}
-              detail={repay.detail}
-              effect={repay.effect}
-              icon={repay.icon}
-              isLocked={repay.isLocked}
-              onChoose={onChoose && (() => onChoose('repay'))}
-            />
+          {extras.length > 0 && (
+            <div className="grid grid-cols-2 gap-3 *:last:odd:col-span-2">
+              {extras.map((choice) => (
+                <ChoiceButton
+                  key={choice.id}
+                  isCompact
+                  title={choice.title}
+                  detail={choice.detail}
+                  effect={choice.effect}
+                  icon={choice.icon}
+                  isLocked={choice.isLocked}
+                  lockNote={choice.lockNote}
+                  onChoose={onChoose && (() => onChoose(choice.id))}
+                />
+              ))}
+            </div>
           )}
+          <Numbers view={view} />
           {canThrow && (
             <ThrowButton
               onThrow={(force) => onChoose(force === 'NORMAL' ? 'spin' : `spin:${force}`)}
@@ -79,6 +105,28 @@ export function DicePanel(props: DicePanelProps) {
         </>
       )}
     </Sign>
+  );
+}
+
+/** Komu které číslo vydělává; podle toho se dá zvolit i síla hodu. */
+function Numbers({ view }: { view: GameView }) {
+  const text = useText();
+  const owners = view.players
+    .flatMap(({ id, number, color, seat }) =>
+      number === null ? [] : [{ id, number, color, seat }],
+    )
+    .sort((a, b) => a.number - b.number);
+  if (owners.length === 0) return null;
+  return (
+    <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-detail text-ink-soft">
+      {text('number.owned')}
+      {owners.map(({ id, number, color, seat }) => (
+        <span key={id} className="flex items-center gap-1 text-ink">
+          <PlayerBadge color={color} seat={seat} className="size-[1.4em]" />
+          <span className="font-bold tabular-nums">{number}</span>
+        </span>
+      ))}
+    </p>
   );
 }
 
@@ -111,12 +159,15 @@ interface SumProps {
   dice: readonly [number, number];
   color: Parameters<typeof DieFace>[0]['color'];
   name: string;
+  /** Komu součet patří a kolik mu právě vydělal. */
+  winners: readonly PlayerView[];
+  pay: string;
 }
 
 const TUMBLE_MS = 110;
 
 /** Součet se ukáže, až kostky dojedou; do té doby se malé kostky převracejí. */
-function Sum({ roll, dice, color, name }: SumProps) {
+function Sum({ roll, dice, color, name, winners, pay }: SumProps) {
   const text = useText();
   const [isOpen, setOpen] = useState(false);
   const [turn, setTurn] = useState(0);
@@ -153,6 +204,15 @@ function Sum({ roll, dice, color, name }: SumProps) {
             {text(keyOf('dice', 'force', roll.force))}
           </span>
         )}
+        {winners.map((owner) => (
+          <span
+            key={owner.id}
+            className="flex items-center gap-2 rounded-button bg-wealth px-3 py-1.5 font-bold text-body text-white"
+          >
+            <PlayerBadge color={owner.color} seat={owner.seat} className="size-[1.4em]" />
+            {text('number.earned', { name: owner.name, pay })}
+          </span>
+        ))}
       </span>
       {isOpen && (
         <span className="sr-only">{text('dice.result', { name, value: roll.value })}</span>

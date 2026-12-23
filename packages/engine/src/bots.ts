@@ -63,6 +63,8 @@ const DREAM_CHANCE: Readonly<Record<DreamId, number>> = {
 const NOISE: Readonly<Record<BotLevel, number>> = { EASY: 9, NORMAL: 1.6, HARD: 0.15 };
 const NODES_PER_PAYDAY = 6.5;
 const TOKEN_VALUE = 0.7;
+/** Do kterého kola se koupě čísla nejspíš stihne vrátit. */
+const NUMBER_ROUNDS = 10;
 
 interface Mind {
   content: Content;
@@ -139,6 +141,11 @@ function optionValue(mind: Mind, option: DecisionOption): number {
       return careerValue(mind, option);
     case 'PREP':
       return prepValue(mind, option);
+    case 'RENOVATE':
+      // Otevřel si ho, jen když na vylepšení má; návrat bez něj by se opakoval donekonečna.
+      return option.id === 'back' ? -99 : houseValue(mind, option);
+    case 'NUMBER':
+      return option.id === 'back' ? -1 : mind.random();
     case 'ADJUST':
       return adjustValue(mind, option);
     case 'PROJECT_INVITE':
@@ -210,6 +217,10 @@ function prepValue(mind: Mind, option: DecisionOption): number {
     const wants = view.config.houseRules.hardEconomy || dream === 'million';
     return wants && spare > 60 ? 4 : -9;
   }
+  if (option.id === 'number') return view.round <= NUMBER_ROUNDS ? 6 : -9;
+  // Vylepšit se vyplatí skoro vždy, ale s rezervou na políčka před sebou.
+  if (option.id === 'renovate') return me.cash >= Number(option.params?.from ?? 0) + 60 ? 5 : -9;
+  if (option.id === 'token') return me.tokens === 0 && me.cash >= 100 ? 4 : -9;
   const wantsFlex = dream === 'flexlife' && me.flexPaydays < 16;
   if (wantsFlex) return option.id === 'mode:FLEX_REST' && me.workMode === 'FULL' ? 5 : -9;
   return option.id === 'mode:FULL' ? 5 : -9;

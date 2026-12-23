@@ -24,6 +24,8 @@ export interface Choice {
   /** Volba míří na hráče; ukáže se jeho značka. */
   playerId?: PlayerId;
   isLocked: boolean;
+  /** Proč volba teď nejde. */
+  lockNote?: string;
   /** Volby se stejným nadpisem patří k sobě (renovace a prodej jednoho domu). */
   group?: string;
   /** Ve skupině stojí na vlastním řádku. */
@@ -49,6 +51,8 @@ const ICONS: Readonly<Record<DecisionKind, IconName>> = {
   FIELD: 'cap',
   CAREER_OFFER: 'briefcase',
   PREP: 'dice',
+  NUMBER: 'dice',
+  RENOVATE: 'house',
   ADJUST: 'token',
   CARD_CHOICE: 'card',
   PROJECT_INVITE: 'handshake',
@@ -77,7 +81,7 @@ const ICONS: Readonly<Record<DecisionKind, IconName>> = {
 /** Nadpis oslovuje toho, kdo má něco udělat, ne toho, od koho nabídka přišla. */
 const ON_TURN: readonly DecisionKind[] = ['PREP', 'LOTTERY_SPIN', 'DUEL_THROW'];
 
-type Face = Omit<Choice, 'id' | 'isLocked'>;
+type Face = Omit<Choice, 'id' | 'isLocked' | 'lockNote'>;
 
 /** Texty jednoho rozhodnutí. Stejné pro televizi i mobil, vzhled dodá obrazovka. */
 export function describeDecision(text: Text, view: GameView, decision: Decision): DecisionText {
@@ -104,9 +108,11 @@ export function describeDecision(text: Text, view: GameView, decision: Decision)
     choices: newHouseFirst(decision).map((option) => {
       const { id, preview, locked } = option;
       const face = faceOf(text, decision, option, nameOf);
+      const lockNote = locked ? whyLocked(text, view, decision, option) : null;
       return {
         id,
         isLocked: locked === true,
+        ...(lockNote ? { lockNote } : {}),
         ...(preview ? { effect: preview } : {}),
         ...face,
       };
@@ -114,9 +120,25 @@ export function describeDecision(text: Text, view: GameView, decision: Decision)
   };
 }
 
+/** Nejčastěji chybí peníze; hráč potřebuje vědět kolik. Dům jde i na půjčku, ten má vlastní větu. */
+function whyLocked(
+  text: Text,
+  view: GameView,
+  { kind, playerId, data }: Decision,
+  { id, preview, params }: DecisionOption,
+): string | null {
+  if (id.startsWith('buy:')) return null;
+  const card = kind === 'PROJECT_INVITE' && content.cards.find(({ id }) => id === data.cardId);
+  const share = card && 'cost' in card ? card.cost : -(preview?.cash ?? 0);
+  const cost = Number(params?.from ?? share);
+  const cash = view.players.find((player) => player.id === playerId)?.cash ?? 0;
+  if (cost > cash) return text('choice.missing', { amount: money(cost - cash) });
+  return kind === 'PROJECT_INVITE' ? text('choice.theyCannot') : null;
+}
+
 function layoutOf(kind: DecisionKind): Layout {
   if (kind === 'ROUTE' || kind === 'LEARNING' || kind === 'SECOND_ROUTE') return 'ROADS';
-  if (kind === 'LOTTERY') return 'NUMBERS';
+  if (kind === 'LOTTERY' || kind === 'NUMBER') return 'NUMBERS';
   return kind === 'PREP' || kind === 'DUEL_THROW' ? 'WHEEL' : 'LIST';
 }
 
@@ -136,6 +158,9 @@ function bodyOf(
     return { body: text(data.rolled ? 'duel.second' : 'duel.first', params) };
   }
   if (kind === 'LOTTERY' && data.picks?.length) return { body: text('decision.LOTTERY.second') };
+  if (kind === 'LOTTERY' && decision.options[0]?.locked) {
+    return { body: text('decision.LOTTERY.broke', params) };
+  }
   return { body: text(keyOf('decision', kind, 'body'), params) };
 }
 
@@ -192,6 +217,12 @@ function faceOf(
           detail: text('loan.left', { count: params.count ?? 0 }),
           icon: 'loan',
         };
+      }
+      if (id === 'number') return { title: text('number.buy'), icon: 'dice' };
+      if (id === 'token') return { title: text('token.buy'), icon: 'token' };
+      if (id === 'renovate') {
+        const detail = text('house.renovateFrom', { from: amount('from') });
+        return { title: text('house.renovateAny'), detail, icon: 'house' };
       }
       return modeFace(text, String(params.mode));
     case 'ADJUST': {
@@ -252,6 +283,7 @@ function faceOf(
         detail: text('hobby.swap.how', { mine: text(keyOf('hobby', String(params.mine))) }),
         icon: 'leaf',
       };
+    case 'RENOVATE':
     case 'HOUSE':
       return houseFace(text, id, params, locked === true, options);
     case 'HOUSE_BID':
@@ -279,6 +311,13 @@ function faceOf(
     case 'SHELTER':
       if (id === 'help') return { title: text('shelter.help'), icon: 'handshake' };
       return { title: text(keyOf('pet', id)), detail: text(keyOf('pet', id, 'how')), icon: 'pet' };
+    case 'NUMBER':
+      if (id === 'back') return { title: text('prep.back'), icon: 'forward' };
+      return {
+        title: id,
+        detail: amount('pay'),
+        ...(params.ownerId ? { playerId: String(params.ownerId) } : {}),
+      };
     case 'DUEL':
       if (id === 'watch') return { title: text('duel.watch'), icon: 'forward' };
       return {
@@ -382,6 +421,7 @@ function houseFace(
   options: readonly DecisionOption[],
 ): Face {
   if (id === 'done') return { title: text('house.done'), icon: 'forward' };
+  if (id === 'back') return { title: text('prep.back'), icon: 'forward' };
   const house = text(keyOf('house', String(params.houseId)));
   const price = money(Number(params.price));
   if (id.startsWith('buy:')) {

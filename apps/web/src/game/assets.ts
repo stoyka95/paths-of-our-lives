@@ -7,6 +7,7 @@ import {
   marketPrice,
   netWorth,
   nodeOf,
+  numberPay,
   type PlayerView,
   salaryOf,
   walk,
@@ -90,6 +91,16 @@ export function describeAssets(
     ...(player.houses.length === 0
       ? [{ id: 'houses', icon: 'house' as const, title: text('assets.noHouse'), isEmpty: true }]
       : []),
+    ...(player.number === null
+      ? []
+      : [
+          {
+            id: 'number',
+            icon: 'dice' as const,
+            title: text('assets.number', { number: player.number }),
+            value: `+${money(numberPay(view.players.length, player.number))}`,
+          },
+        ]),
     {
       id: 'family',
       icon: 'family',

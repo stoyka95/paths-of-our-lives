@@ -256,6 +256,8 @@ export interface Player {
   houses: OwnedHouse[];
   hobbyId: string | null;
   hasBusiness: boolean;
+  /** Součet kostek, který hráči vydělává, ať padne komukoli. */
+  number: number | null;
   projectsDone: number;
 
   stylePoints: Record<StyleTag, number>;
@@ -290,6 +292,8 @@ export interface SpinState {
   rolled: number;
   adjusted: number;
   force: ThrowForce;
+  /** Všechny součty tahu včetně hodu, který hráč za žeton zahodil; každý někomu vydělá. */
+  sums: number[];
 }
 
 export type RngStream = 'world' | `seat:${number}`;
@@ -396,6 +400,8 @@ export type DecisionKind =
   | 'FIELD'
   | 'CAREER_OFFER'
   | 'PREP'
+  | 'NUMBER'
+  | 'RENOVATE'
   | 'ADJUST'
   | 'CARD_CHOICE'
   | 'PROJECT_INVITE'
@@ -517,7 +523,8 @@ export type Reason =
   | 'adventure'
   | 'techLeap'
   | 'tease'
-  | 'duel';
+  | 'duel'
+  | 'number';
 
 export type GameEvent =
   | { type: 'ROUND_STARTED'; round: number }
@@ -559,6 +566,7 @@ export type GameEvent =
   | { type: 'PROJECT_DONE'; ownerId: PlayerId; guestId: PlayerId; cardId: string }
   | { type: 'PROJECT_DECLINED'; ownerId: PlayerId; guestId: PlayerId; cardId: string }
   | { type: 'TEASED'; ownerId: PlayerId; targetId: PlayerId; cardId: string }
+  | { type: 'NUMBER_BOUGHT'; playerId: PlayerId; number: number; pay: Thousands }
   | { type: 'DUEL_WON'; winnerId: PlayerId; loserId: PlayerId; high: number; low: number }
   | { type: 'PERK_UNLOCKED'; playerId: PlayerId; perk: StyleTag }
   | {

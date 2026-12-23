@@ -9,6 +9,7 @@ import {
   rollDice,
   success,
 } from './context.ts';
+import { payNumbers } from './numbers.ts';
 import { teamsOf } from './scoring.ts';
 import type { DecisionOption, Interaction, Player } from './types.ts';
 
@@ -74,7 +75,9 @@ export function decideThrow(ctx: Context, player: Player, optionId: string): voi
   const duel = ctx.state.currentInteraction;
   if (duel?.kind !== 'DUEL') return;
   const force = THROW_OPTIONS[optionId as keyof typeof THROW_OPTIONS];
-  duel.thrown[player.id] = rollDice(ctx, player, force, 'DUEL');
+  const sum = rollDice(ctx, player, force, 'DUEL');
+  duel.thrown[player.id] = sum;
+  payNumbers(ctx, sum);
 }
 
 /**

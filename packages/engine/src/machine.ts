@@ -3,8 +3,10 @@ import { careerOf, setCareer } from './careers.ts';
 import {
   FINAL_STRETCH_ROUNDS,
   KEEP_HOBBY,
+  MAX_TOKENS,
   PROJECT_DECLINED,
   THROW_OPTIONS,
+  TOKEN_PRICE,
   TREND_LENGTH,
   TRENDS,
 } from './constants.ts';
@@ -23,7 +25,7 @@ import {
 } from './context.ts';
 import { decideDuel, decideThrow } from './duel.ts';
 import { checkGoals } from './goals.ts';
-import { decideHouse } from './houses.ts';
+import { askRenovation, decideHouse, decideRenovation, prepRenovation } from './houses.ts';
 import {
   decideLottery,
   finishInteraction,
@@ -31,6 +33,7 @@ import {
   spinLottery,
   startInteraction,
 } from './interactions.ts';
+import { askNumber, decideNumber, numberOption, payNumbers } from './numbers.ts';
 import { payday } from './payday.ts';
 import {
   askMentee,
@@ -194,7 +197,18 @@ function askPrep(ctx: Context, player: Player): void {
       if (mode !== player.workMode) options.push({ id: `mode:${mode}`, params: { mode } });
     }
   }
-  options.push(...repayOption(ctx.state, player));
+  options.push(
+    ...numberOption(player),
+    ...prepRenovation(ctx, player),
+    ...repayOption(ctx.state, player),
+  );
+  if (player.tokens < MAX_TOKENS) {
+    options.push({
+      id: 'token',
+      preview: { cash: -TOKEN_PRICE, tokens: 1 },
+      ...(player.cash >= TOKEN_PRICE ? {} : { locked: true as const }),
+    });
+  }
   ask(ctx, player, 'PREP', options, 'spin');
 }
 
@@ -205,11 +219,14 @@ function decidePrep(ctx: Context, player: Player, optionId: string): void {
   if (isThrow(optionId)) {
     const force = THROW_OPTIONS[optionId];
     const rolled = rollDice(ctx, player, force);
-    ctx.state.spins[player.id] = { rolled, adjusted: rolled, force };
+    ctx.state.spins[player.id] = { rolled, adjusted: rolled, force, sums: [rolled] };
     if (player.tokens > 0) askAdjust(ctx, player, rolled);
     return;
   }
+  if (optionId === 'number') return askNumber(ctx, player);
+  if (optionId === 'renovate') return askRenovation(ctx, player);
   if (optionId === 'repay') repayLoan(ctx, player);
+  else if (optionId === 'token') change(ctx, player, { cash: -TOKEN_PRICE, tokens: 1 }, 'token');
   else player.workMode = optionId.slice('mode:'.length) as WorkMode;
   askPrep(ctx, player);
 }
@@ -235,6 +252,7 @@ function decideAdjust(ctx: Context, player: Player, optionId: string): void {
   if (optionId === 'reroll') {
     state.rolled = rollDice(ctx, player, state.force);
     state.adjusted = state.rolled;
+    state.sums.push(state.rolled);
     return;
   }
   state.adjusted += optionId === 'plus' ? 1 : -1;
@@ -259,6 +277,10 @@ function moveBatch(ctx: Context): void {
   const movers = state.batch
     .map((id) => playerById(state, id))
     .filter((player) => player.retirement === null);
+  // Až po všech hodech dávky: na tom, kdo si číslo koupil dřív, než soupeř klikl, nezáleží.
+  for (const { id } of evaluationOrder(state)) {
+    for (const sum of state.spins[id]?.sums ?? []) payNumbers(ctx, sum);
+  }
   for (const player of movers) move(ctx, player);
   state.phase = 'RESOLVE';
   for (const player of movers) enterTile(ctx, player);
@@ -344,6 +366,12 @@ export function decide(ctx: Context, player: Player, decision: Decision, optionI
       return decideCareerOffer(ctx, player, decision, optionId);
     case 'PREP':
       return decidePrep(ctx, player, optionId);
+    case 'NUMBER':
+      decideNumber(ctx, player, optionId);
+      return askPrep(ctx, player);
+    case 'RENOVATE':
+      decideRenovation(ctx, player, optionId);
+      return askPrep(ctx, player);
     case 'ADJUST':
       return decideAdjust(ctx, player, optionId);
     case 'CARD_CHOICE':

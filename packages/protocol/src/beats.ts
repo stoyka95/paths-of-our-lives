@@ -75,6 +75,7 @@ const BELONGS: Partial<Record<GameEvent['type'], readonly Reason[]>> = {
   TEASED: ['tease'],
   LOTTERY_DRAWN: ['lottery'],
   DUEL_WON: ['duel'],
+  NUMBER_BOUGHT: ['number'],
   MET: ['meeting'],
   TREND_STARTED: ['techLeap'],
 };
@@ -90,6 +91,7 @@ const QUIET: readonly Reason[] = [
   'mentor',
   'adventure',
   'lottery',
+  'number',
 ];
 
 export function toBeats(events: readonly GameEvent[], { isSimultaneous }: BeatOptions): Beat[] {
@@ -186,8 +188,12 @@ export function toBeats(events: readonly GameEvent[], { isSimultaneous }: BeatOp
           owner.event.reason === event.reason &&
           SHARED.includes(event.reason);
         if (owner && (belongs || isShared)) owner.changes.push(change);
-        else if (QUIET.includes(event.reason)) beats.push({ kind: 'quiet', changes: [change] });
-        else news(event, event.playerId).changes.push(change);
+        else if (QUIET.includes(event.reason)) {
+          // V párty režimu vydělávají čísla po každém kole hodů, jedna chvilka stačí pro všechny.
+          const isMore = last?.kind === 'quiet' && last.changes[0]?.reason === event.reason;
+          if (isSimultaneous && isMore) last.changes.push(change);
+          else beats.push({ kind: 'quiet', changes: [change] });
+        } else news(event, event.playerId).changes.push(change);
         break;
       }
       case 'LOAN_TAKEN': {
