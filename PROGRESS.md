@@ -6,7 +6,7 @@ Slouží k návratu do práce po `/clear`. Drž ho krátký: část **Teď** se 
 
 - **Fáze:** 11, hra jako zážitek (větev `phase-11`)
 - **Další úkol:** první nezaškrtnutý z fáze 11 v `TASKS.md`
-- **Stav `pnpm check`:** prochází, 502 testů; `pnpm balance` 5 ukazatelů těsně mimo pásmo, dorovná se v T11.10
+- **Stav `pnpm check`:** prochází, 502 testů; `pnpm balance` 14 ze 14 ukazatelů v pásmu
 - **Co potřebuje vědět další session:**
   1. Celé partie dohrají skripty `pnpm play`, `pnpm online map 2 1 80` a `pnpm online tv 2 6 80`; stavy místnosti fotí `pnpm rooms cs`.
   2. Návod pro hráče je v `README.md`.
@@ -97,6 +97,10 @@ Ověřeno: které testy a snímky, s výsledkem.
 Odchylky: co je jinak než v zadání a proč; jinak "žádné".
 Dál: co by měl vědět další úkol.
 ```
+
+### 2026-12-23  T11.10  Delší cesta a ostrov
+
+Trasa má 167 až 174 políček (dřív 135 až 142) a končí na novém ostrově ve volném moři, takže celá mapa zůstala v záběru stejně velká. Přibyl obloukový most, hotel ve tvaru plachty a přístav. První verze mostu s pylony a lany zakrývala auto, proto je nízký. Delší hra zvedla Bohatství na 88 bodů a univerzitu na 61 % duelů; dorovnaly to řidší výplaty na konci trasy, nové školné, dražší svatba, čtyři karty ve prospěch Znalostí a menší ceny za Lásku a Odpočinek. `pnpm balance`: poprvé od T11.9 všech 14 ukazatelů v pásmu, 28 až 29 kol (pásmo je nově 22 až 33). Uložené hry ze starší verze se zahodí (`schemaVersion` 4). Větší mapa přetáhla limit trojúhelníků (307 tisíc), vzdálený les je proto řidší: přehled mapy má 299,5 tisíce a 13,4 ms na Intel UHD. `pnpm play 2 2` partii dohrál.
 
 ### 2026-12-23  T11.5 a T11.6  Možnosti před hodem, průchod kartami
 

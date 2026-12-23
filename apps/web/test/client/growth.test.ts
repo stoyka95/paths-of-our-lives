@@ -29,7 +29,7 @@ describe('růst města', () => {
   test('po naplněném životě je kraj hotový', () => {
     const rich = start.map((player) => ({
       ...player,
-      position: 'COAST:13',
+      position: 'ISLAND:32',
       cash: 1600,
       love: 22,
       rest: 16,

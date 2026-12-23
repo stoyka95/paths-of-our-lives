@@ -42,7 +42,7 @@ const FREE_LOOK_TIMEOUT = 4;
 const CROSSFADE_MS = 200;
 
 // Hrací území, které musí být v přehledu celé vidět.
-const MAP = { left: -12, right: 268, top: 24, bottom: 232 } as const;
+const MAP = { left: -12, right: 268, top: 24, bottom: 244 } as const;
 
 /** Pohled na hrací stůl: shora tak, aby byla vidět horní stěna kostek i boky. */
 const DICE = { pitch: 53, distance: 25, halfWidth: 4.8 } as const;
@@ -216,7 +216,7 @@ function frame(
       const angle = (yaw * Math.PI) / 180;
       const lift = shot.isCovered ? 17 : 0;
       return {
-        target: new Vector3(12 + Math.sin(angle) * lift, 1.5, 153 + Math.cos(angle) * lift),
+        target: new Vector3(36 + Math.sin(angle) * lift, 3, 211 + Math.cos(angle) * lift),
         distance: 44 * narrow,
         pitch: 25,
         yaw,

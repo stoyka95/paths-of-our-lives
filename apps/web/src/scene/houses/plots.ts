@@ -31,7 +31,7 @@ export const PLOTS: Readonly<Record<string, Plot>> = {
   cottage: { x: 166.2, z: 218.5, w: 8, d: 6.8, rotation: -0.25 },
   container: { x: 143.3, z: 146.9, w: 8, d: 6.6, rotation: 0.25 },
   // Vila stojí na pláži mezi silnicí a mořem, terasou k vodě.
-  villa: { x: 43.5, z: 169.4, w: 9.6, d: 6.2, rotation: 0, isBeach: true },
+  villa: { x: 43.5, z: 169.6, w: 9.6, d: 6.2, rotation: 0, isBeach: true },
 };
 
 /** Přepočte bod parcely na mapu. */

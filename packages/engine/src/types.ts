@@ -30,6 +30,7 @@ export type SegmentId =
   | 'WORK'
   | 'COUNTRY'
   | 'COAST'
+  | 'ISLAND'
   | 'CROSS'
   | 'LAKE'
   | 'WIND';
@@ -363,7 +364,7 @@ export interface Milestone {
 }
 
 export interface GameState {
-  schemaVersion: 3;
+  schemaVersion: 4;
   config: GameConfig;
   phase: Phase;
   /** V přípravě: false = sny a cesty, true = první profese. */

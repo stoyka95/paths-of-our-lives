@@ -33,6 +33,7 @@ import { CORNERS, emptyLot } from './corners.ts';
 import { cabin, camp, jetty, party, researchStation, solarField, TURBINES } from './countryside.ts';
 import { GARDEN, terrace } from './facades.ts';
 import { clinic, shelter } from './family.ts';
+import { drawBridge, drawMarina, sailHotel } from './island.ts';
 import { MONUMENTS } from './monuments.ts';
 import { gapsBetweenTiles, hasPavement, PAVEMENT_END, type Street } from './streets.ts';
 import {
@@ -290,6 +291,8 @@ const MAKERS: Readonly<Record<Region, Maker>> = {
   country: (random, limit) =>
     fit(random() < 0.35 ? barn(random) : familyHouse(random, 'country'), limit),
   coast: (random, limit) => fit(familyHouse(random, 'coast'), limit),
+  island: (random, limit) =>
+    fit(random() < 0.3 ? cabin(random) : familyHouse(random, 'coast'), limit),
 };
 
 /** Kolik řad domů stojí podél silnice a jak jsou husté. */
@@ -302,6 +305,7 @@ const DENSITY: Readonly<Record<Region, { rows: number; chance: number; gap: numb
   outskirts: { rows: 1, chance: 0.75, gap: 1.6 },
   country: { rows: 1, chance: 0.22, gap: 5 },
   coast: { rows: 1, chance: 0.55, gap: 2.2 },
+  island: { rows: 1, chance: 0.5, gap: 2.6 },
 };
 
 const TRIES = 5;
@@ -422,6 +426,7 @@ const CORNER_REST: Readonly<Record<Region, number>> = {
   outskirts: 0.45,
   country: 0.6,
   coast: 0.35,
+  island: 0.4,
 };
 /** Jak daleko za chodníkem místo leží. Dál od silnice už kamera drobnosti skoro nevidí. */
 const CORNER_ROWS = [0.3, 2.4, 5, 8] as const;
@@ -902,7 +907,11 @@ function landmarks(city: CityBuilder, random: Random): void {
   place(city, station, 268, 112, 0, 'outskirts');
   placeNear(city, resort, 8, 143, 'coast');
   // Maják stojí na výběžku, kam se běžné stavby nesmějí.
-  city.add(lighthouse, -13, 160, 0, 'coast');
+  city.add(lighthouse, -15, 158, 0, 'coast');
+  // Hotel stojí na vlastním molu nad vodou; severně od něj nezakryje žádné políčko.
+  city.add(sailHotel, 46, 203, 0, 'island');
+  drawBridge(city.kit('island'));
+  drawMarina(city.kit('island'), 78, 196);
   for (const [x, z] of [
     [124, 150],
     [168, 143],
@@ -954,8 +963,11 @@ const SUNSHADES = ['#d9826f', '#6fa3a8', '#d8b262', '#7f98b8'] as const;
 function beach(city: CityBuilder, random: Random): void {
   const kit = city.kit('coast');
   let placed = 0;
-  for (let i = 0; i < 900 && placed < 34; i++) {
-    const [x, z] = [between(random, -6, 98), between(random, 164, 184)];
+  for (let i = 0; i < 1800 && placed < 54; i++) {
+    const onIsland = i % 2 === 1;
+    const [x, z] = onIsland
+      ? [between(random, -14, 108), between(random, 196, 250)]
+      : [between(random, -6, 98), between(random, 164, 184)];
     const edge = shore(x, z);
     if (edge < 2.4 || edge > 6.6 || distanceToRoad(x, z, 12) < 6) continue;
     if (city.placements.some((other) => Math.hypot(other.x - x, other.z - z) < 2.4 + other.w / 2))
@@ -968,21 +980,21 @@ function beach(city: CityBuilder, random: Random): void {
   }
   // Molo s altánem
   const [px, pz] = [56, 170.5];
-  kit.box(px, -0.05, pz + 10, 1.7, 0.16, 21, '#d9bd94', { bevel: 0.02 });
-  for (let i = 0; i < 11; i++) {
+  kit.box(px, -0.05, pz + 7, 1.7, 0.16, 15, '#d9bd94', { bevel: 0.02 });
+  for (let i = 0; i < 7; i++) {
     for (const side of [-0.7, 0.7])
       kit.cylinder(px + side, -2.4, pz + 2 + i * 1.8, 0.09, 0.09, 2.5, 6, '#b69a75', null);
   }
-  kit.box(px, -0.05, pz + 21.5, 5, 0.18, 4.2, '#d9bd94', { bevel: 0.02 });
+  kit.box(px, -0.05, pz + 15.5, 5, 0.18, 4.2, '#d9bd94', { bevel: 0.02 });
   for (const [x, z] of [
-    [-1.6, 20],
-    [1.6, 20],
-    [-1.6, 23],
-    [1.6, 23],
+    [-1.6, 14],
+    [1.6, 14],
+    [-1.6, 17],
+    [1.6, 17],
   ] as const) {
     kit.cylinder(px + x, 0.1, pz + z, 0.08, 0.08, 1.7, 6, '#ffffff', null);
   }
-  kit.frustum(px, 1.8, pz + 21.5, [4, 3.8], [0, 0], 1.3, { color: '#7fa9bb', top: '#a9c8d3' });
+  kit.frustum(px, 1.8, pz + 15.5, [4, 3.8], [0, 0], 1.3, { color: '#7fa9bb', top: '#a9c8d3' });
 }
 
 // ---- Zeleň a lampy ----
@@ -999,6 +1011,7 @@ const NATURE: Readonly<Record<Region, number>> = {
   outskirts: 0.34,
   country: 0.16,
   coast: 0.13,
+  island: 0.32,
 };
 
 function plant(city: CityBuilder, random: Random, plan: CityPlan): void {
@@ -1033,12 +1046,12 @@ function plant(city: CityBuilder, random: Random, plan: CityPlan): void {
       for (const [region, weight] of regionWeights(x, z)) density += NATURE[region] * weight;
       const clump = fractal(x * 0.045 + 7, z * 0.045 + 3, 3);
       const wild = smoothstep(14, 34, road);
-      density = density * (0.35 + clump * 1.2) + wild * smoothstep(0.42, 0.62, clump) * 0.78;
+      density = density * (0.35 + clump * 1.2) + wild * smoothstep(0.42, 0.62, clump) * 0.64;
       const height = heightAt(x, z);
       density *= 1 - smoothstep(17, 27, height);
       // Mimo hrací území stačí řidší les, stejně ho halí mlha.
       const away = Math.max(0, -10 - z, x - 285, z - 250, -30 - x);
-      density *= 1 - smoothstep(10, 60, away) * 0.75;
+      density *= 1 - smoothstep(4, 42, away) * 0.85;
       if (random() > density) continue;
       const roadside = road < 7.5;
       const isFar = road > 17;
@@ -1058,7 +1071,7 @@ function plant(city: CityBuilder, random: Random, plan: CityPlan): void {
       }
       const isMountain =
         smoothstep(4, 14, height) + smoothstep(0.55, 0.7, fractal(x * 0.03, z * 0.03 + 60, 2));
-      if (coast < 26 && x < 100 && z > 120) {
+      if (coast < 26 && x < 110 && z > 120) {
         (random() < 0.5 ? plan.palm : plan.bush).push(entry);
       } else if (random() < isMountain * 0.8 + 0.12)
         (isFar ? plan.farConifer : plan.conifer).push(entry);

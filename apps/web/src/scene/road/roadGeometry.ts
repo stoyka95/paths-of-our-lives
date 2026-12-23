@@ -176,7 +176,7 @@ export function roadGeometry(
     }
   }
   for (const [id, [start, end]] of ends) {
-    for (const point of id === 'START' ? [end] : id === 'COAST' ? [start] : [start, end]) {
+    for (const point of id === 'START' ? [end] : id === 'ISLAND' ? [start] : [start, end]) {
       if (!point) continue;
       disc(kit, point.x, point.z, JUNCTION * 0.5 + KERB, Y.kerb, ROAD.kerb);
       disc(kit, point.x, point.z, JUNCTION * 0.5, Y.asphalt, ROAD.asphalt);

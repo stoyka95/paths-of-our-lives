@@ -51,6 +51,7 @@ export const PAVEMENT = {
   outskirts: '#d3cab6',
   country: '#d2c39c',
   coast: '#e3cfa4',
+  island: '#e6d8b8',
 } as const;
 
 export const GROUND = {
@@ -62,6 +63,7 @@ export const GROUND = {
   outskirts: '#8dab5b',
   country: '#a7b062',
   coast: '#a2b56c',
+  island: '#7fae5a',
   forest: '#6c924a',
   /** Louka není jednolitá: šťavnatá místa a vyschlé pruhy. */
   lush: '#749f4e',
@@ -135,6 +137,18 @@ export const FAMILY_LOOK = {
   wood: '#c79a6b',
   darkWood: '#5d4632',
   rail: '#6d7680',
+} as const;
+
+/** Ostrov: most, hotel a přístav drží světlý beton, sklo a jeden teplý odstín dřeva. */
+export const ISLAND_LOOK = {
+  deck: '#dfe2e1',
+  steel: '#eef2f3',
+  cable: '#f7f9f9',
+  light: '#ffdca0',
+  glass: '#5f8fa6',
+  shell: '#f6f5f0',
+  pool: '#58c4d6',
+  teak: '#b98d61',
 } as const;
 
 /** Aréna na kostky: světlý kámen, tmavý kov a teplé světlo. */

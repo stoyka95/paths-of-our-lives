@@ -30,7 +30,7 @@ export function createState(
   const dreams = dealDreams(rng, content, seats.length);
 
   return {
-    schemaVersion: 3,
+    schemaVersion: 4,
     config: { ...options, mode: seats.length >= PARTY_FROM ? 'PARTY' : 'INTIMATE' },
     phase: 'SETUP',
     setupCareers: false,

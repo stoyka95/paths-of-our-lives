@@ -10,7 +10,7 @@ import { answer, pendingOf, sandbox, seat } from './helpers.ts';
 
 function retired(player: Player, round = 1, rank: number | null = 1): void {
   player.retirement = { round, rank, style: 'RESORT', menteeId: null, menteeRewarded: false };
-  player.position = 'COAST:13';
+  player.position = 'ISLAND:32';
 }
 
 describe('13 důchod', () => {
@@ -122,7 +122,7 @@ describe('15 vyúčtování', () => {
       rest: 18,
       knowledge: 30,
     });
-    expect(result?.total).toBe(107 + 4 * 6);
+    expect(result?.total).toBe(107 + 2 * 6 + 2 * 4);
   });
 
   test('ceny při shodě dostanou všichni, záporné jmění dává záporné body', () => {
@@ -187,9 +187,9 @@ describe('12 sny', () => {
       { career: { careerId: 'sales', level: 5 } },
     ],
     ['flexlife', { flexPaydays: 16 }, { flexPaydays: 15 }],
-    ['zoo', { pets: ['dog', 'cat', 'dog', 'cat'] }, { pets: ['dog', 'cat', 'dog'] }],
+    ['zoo', { pets: ['dog', 'cat', 'dog'] }, { pets: ['dog', 'cat'] }],
     ['networker', { projectsDone: 2 }, { projectsDone: 1 }],
-    ['million', { cash: 700 }, { cash: 900, loans: [{ takenAtRound: 1 }] }],
+    ['million', { cash: 1000 }, { cash: 1200, loans: [{ takenAtRound: 1 }] }],
     ['polymath', { knowledge: 40 }, { knowledge: 39 }],
     [
       'fullhouse',

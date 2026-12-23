@@ -14,9 +14,19 @@ import type {
 } from './types.ts';
 
 /** Ceny pro nejlepší v každé oblasti (RULES.md kap. 15). */
-export const PRIZE_CASH = { INTIMATE: [150], PARTY: [150, 100, 50] } as const;
-
 export const PRIZES: readonly Prize[] = ['WEALTH', 'LOVE', 'REST', 'EDUCATION'];
+
+type Mode = GameState['config']['mode'];
+type PrizeAmounts = Readonly<Record<Mode, readonly number[]>>;
+const WHOLE_PILLAR: PrizeAmounts = { INTIMATE: [150], PARTY: [150, 100, 50] };
+/** Láska a Odpočinek jsou dvě ceny jednoho pilíře, proto je každá menší. */
+const HALF_PILLAR: PrizeAmounts = { INTIMATE: [100], PARTY: [100, 50, 25] };
+export const PRIZE_CASH: Readonly<Record<Prize, PrizeAmounts>> = {
+  WEALTH: WHOLE_PILLAR,
+  LOVE: HALF_PILLAR,
+  REST: HALF_PILLAR,
+  EDUCATION: WHOLE_PILLAR,
+};
 
 export function finalNetWorth(content: Content, state: GameState, player: Player): number {
   const houses = player.houses.reduce(
@@ -54,19 +64,21 @@ export function scoreGame(content: Content, state: GameState): FinalResult {
     };
   }
   const all = Object.values(results);
-  givePrizes(all, 'WEALTH', (result) => result.netWorth, PRIZE_CASH[state.config.mode]);
-  givePrizes(all, 'LOVE', (result) => result.love, PRIZE_CASH[state.config.mode]);
-  givePrizes(all, 'REST', (result) => result.rest, PRIZE_CASH[state.config.mode]);
-  givePrizes(all, 'EDUCATION', (result) => result.knowledge, PRIZE_CASH[state.config.mode]);
+  const { mode } = state.config;
+  givePrizes(all, 'WEALTH', mode, (result) => result.netWorth);
+  givePrizes(all, 'LOVE', mode, (result) => result.love);
+  givePrizes(all, 'REST', mode, (result) => result.rest);
+  givePrizes(all, 'EDUCATION', mode, (result) => result.knowledge);
   return { players: results, ...rank(state, results) };
 }
 
 function givePrizes(
   results: PlayerResult[],
   prize: Prize,
+  mode: Mode,
   measure: (result: PlayerResult) => number,
-  amounts: readonly number[],
 ): void {
+  const amounts = PRIZE_CASH[prize][mode];
   const values = [...new Set(results.map(measure))].sort((a, b) => b - a);
   for (const result of results) {
     const cash = amounts[values.indexOf(measure(result))];

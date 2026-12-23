@@ -21,6 +21,7 @@ const DISTRICT_STEPS: Readonly<Record<Region, readonly [number, number]>> = {
   outskirts: [0.36, 0.68],
   country: [0.4, 0.7],
   coast: [0.45, 0.72],
+  island: [0.5, 0.75],
 };
 
 type Measure = (player: PlayerView) => number;
@@ -39,6 +40,7 @@ const DISTRICT_DRIVE: Readonly<Record<Region, readonly [measure: Measure, full: 
   outskirts: [({ houses }) => houses.length, 1.3],
   country: [family, 2.4],
   coast: [happinessOf, 36],
+  island: [({ rest }) => rest, 20],
 };
 /** Čtvrť, které se nikdo nevěnuje, roste o čtvrtinu pomaleji, oblíbená o čtvrtinu rychleji. */
 const [SLOWEST, CHOICE] = [0.75, 0.5];
@@ -75,6 +77,7 @@ export function growthOf(board: Board, players: readonly PlayerView[], before: G
       outskirts: district('outskirts'),
       country: district('country'),
       coast: district('coast'),
+      island: district('island'),
     },
   };
 }

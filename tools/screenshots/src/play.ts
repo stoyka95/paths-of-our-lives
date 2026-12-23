@@ -118,7 +118,7 @@ try {
     const spin = side.locator('.key-main:enabled');
     const choices = side.locator('.choice:enabled, .road:enabled');
     const target =
-      kind === 'PREP' || kind === 'LOTTERY_SPIN'
+      kind === 'PREP' || kind === 'LOTTERY_SPIN' || kind === 'DUEL_THROW'
         ? spin.first()
         : choices.nth(pick(Math.max(1, await choices.count())));
     await target.click({ timeout: 5000 });

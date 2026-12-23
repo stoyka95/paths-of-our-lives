@@ -561,4 +561,5 @@ export const CORNERS: Readonly<Record<Region, readonly Corner[]>> = {
   outskirts: [pocketPark, flowerBed, picnic, busStop, stall, rocks],
   country: [hayBales, sunflowers, rocks, beehives, sunflowers, picnic],
   coast: [surfboards, iceCream, rowingBoat, picnic, rocks, cafe],
+  island: [cafe, flowerBed, picnic, surfboards, rocks, pocketPark],
 };

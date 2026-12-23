@@ -254,7 +254,7 @@ export function report(records: readonly GameRecord[]): Check[] {
     ];
     const ratio = Math.max(...pillars) / Math.min(...pillars);
     check(`Poměr největšího a nejmenšího pilíře, ${n} hráči`, ratio, -Infinity, 2, 'ratio');
-    check(`Délka partie, ${n} hráči (kol)`, mean(games.map((g) => g.rounds)), 18, 27, 'num');
+    check(`Délka partie, ${n} hráči (kol)`, mean(games.map((g) => g.rounds)), 22, 33, 'num');
   }
   for (const [n, min, max] of [
     [2, 0.3, 0.5],

@@ -63,12 +63,12 @@ export function GoalList({ view, player }: GoalsProps) {
 export function PrizeList({ view }: { view: GameView }) {
   const text = useText();
   const leads = prizesAhead(view);
-  const amounts = PRIZE_CASH[view.config.mode].map((cash) => money(cash)).join(' / ');
   return (
     <ul className="flex flex-col gap-2">
       {PRIZES.map((prize) => {
         const { icon, tone, name } = PRIZE_LOOK[prize];
         const leaders = view.players.filter(({ id }) => leads.get(id)?.has(prize));
+        const amounts = PRIZE_CASH[prize][view.config.mode].map((cash) => money(cash)).join(' / ');
         return (
           <li key={prize} className="flex items-center gap-3.5 rounded-button bg-paper px-4 py-2.5">
             <Icon name={icon} className={`size-[1.4em] shrink-0 text-choice ${tone}`} />

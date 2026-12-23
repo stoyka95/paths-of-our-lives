@@ -9,6 +9,7 @@ import {
   netWorth,
   type PlayerColor,
   PRIZE_CASH,
+  PRIZES,
   viewFor,
 } from '@paths/engine';
 import { choose, type Plan } from './strategies.ts';
@@ -70,7 +71,6 @@ const MAX_ACTIONS = 20_000;
 
 /** Průběžné skóre bez tajných snů: pilíře a ceny jako v závěru. */
 function leaders(state: GameState): Set<string> {
-  const points = PRIZE_CASH[state.config.mode].map((cash) => cash / CASH_PER_POINT);
   const rows = state.players.map((player) => ({
     id: player.id,
     worth: netWorth(content, state, player),
@@ -85,9 +85,12 @@ function leaders(state: GameState): Set<string> {
   for (const row of rows)
     row.total =
       Math.floor(row.worth / CASH_PER_POINT) + row.love + row.rest + row.knowledge + row.goals;
-  for (const key of ['worth', 'love', 'rest', 'knowledge'] as const) {
+  const measured = { WEALTH: 'worth', LOVE: 'love', REST: 'rest', EDUCATION: 'knowledge' } as const;
+  for (const prize of PRIZES) {
+    const key = measured[prize];
+    const cash = PRIZE_CASH[prize][state.config.mode];
     const values = [...new Set(rows.map((row) => row[key]))].sort((a, b) => b - a);
-    for (const row of rows) row.total += points[values.indexOf(row[key])] ?? 0;
+    for (const row of rows) row.total += (cash[values.indexOf(row[key])] ?? 0) / CASH_PER_POINT;
   }
   const top = Math.max(...rows.map((row) => row.total));
   return new Set(rows.filter((row) => row.total === top).map((row) => row.id));

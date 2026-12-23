@@ -82,6 +82,7 @@ const CROWD: Readonly<Record<Region, number>> = {
   outskirts: 0.045,
   country: 0,
   coast: 0.08,
+  island: 0.03,
 };
 
 export function crowd(looks: number): Walker[] {

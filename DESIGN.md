@@ -103,6 +103,7 @@ Platné odstíny terénu a dlažby jsou v `palette.ts` (`GROUND`, `PAVEMENT`), f
 | Příměstí           | `MID`, `STUDY`, `WORK` | `#8DAB5B` | `#EFEFEA`                    | škola, nádraží              |
 | Venkov             | `CROSS`, `LAKE`, `WIND`, `COUNTRY` | `#A7B062` | `#F4EBDD`                    | pole, stodola, větrník      |
 | Pobřeží            | `COAST`                | `#A2B56C` | `#FFFFFF`                    | maják, molo, voda `#1FA9C4` |
+| Ostrov             | `ISLAND`               | `#7FAE5A` | `#F6F5F0` a sklo `#5F8FA6`   | obloukový most, hotel Plachta, přístav |
 
 Silnice `#5B5E63`, čáry `#FFFFFF`, parkovací stání světlá dlažba `#94989B`; tmavá stání dělala ze silnice řadu křížů.
 
@@ -159,7 +160,7 @@ Přehled mapy má vždy světlo 13:00. V párty režimu se bere průměr `t` akt
 
 ### Souřadnice a měřítko
 
-`x` na východ, `z` na jih, `y` nahoru. Mapa zabírá přibližně 280 × 210 jednotek. Auto je dlouhé 1,45 a široké 0,7 (plánovač jízdy počítá s 0,75). Přízemní domek má výšku asi 2, věž nejvýš 18.
+`x` na východ, `z` na jih, `y` nahoru. Mapa zabírá přibližně 280 × 220 jednotek. Auto je dlouhé 1,45 a široké 0,7 (plánovač jízdy počítá s 0,75). Přízemní domek má výšku asi 2, věž nejvýš 18.
 
 ```text
  z=30                                              FAMILY (předměstí)
@@ -172,15 +173,17 @@ START-COURSE-+----. (centrum)                        '---------'    \
   \___JOB___/      '--'                                             MID
                                                           WORK ___ /
  moře                                                   .-----' LEARNING
- důchod ~~~ COAST ~~~~--.          .-----.            .-'---STUDY--'
- z=170                   \        ( jezero \----------< SECOND_ROUTE
-                          \        '----.   LAKE       \----.
-                       COUNTRY           \                   WIND (větrná farma)
- z=230                      '-------------+--- CELEBRATION --'
+ .-- most --- COAST ----.          .-----.            .-'---STUDY--'
+ z=170   záliv            \       ( jezero \----------< SECOND_ROUTE
+ |  ISLAND (ostrov) .-.   \        '----.   LAKE       \----.
+ |  důchod --------'  |  COUNTRY          \                   WIND (větrná farma)
+ z=230 --------------'      '-------------+--- CELEBRATION --'
  x=0                                                                x=260
 ```
 
-Trasa končí na jihozápadě, na dohled od startu. Z terasy důchodového domu je vidět kampus, kde cesta začala.
+Trasa končí na jihozápadě na ostrově, na dohled od startu: přes záliv je vidět celé město, kde cesta začala.
+
+**Ostrov** `ISLAND` leží ve volném moři, takže delší trasa nezvětšila záběr celé mapy. Vede na něj nízký obloukový most; vysoké pylony a lana kameře zakrývaly auto. Dominantou je hotel ve tvaru plachty na severním břehu, kde nestojí před žádným políčkem, a přístav s jachtami v zálivu (`world/island.ts`).
 
 #### Druhá půlka života
 
@@ -201,10 +204,10 @@ Každý úsek je `CatmullRomCurve3` typu `centripetal` s těmito body `[x, z]`:
 | `JOB`     |      10 | [14,120] [30,138] [54,139] [74,120]                                  |
 | `COURSE`  |      10 | [14,120] [34,116] [54,116] [74,120]                                  |
 | `UNI`     |      14 | [14,120] [10,94] [32,80] [60,86] [74,120]                            |
-| `CITY1`   |      15 | [74,120] [96,126] [114,114] [110,92] [92,78] [94,58] [112,46]        |
+| `CITY1`   |      20 | [74,120] [96,126] [114,114] [110,92] [92,78] [94,58] [112,46]        |
 | `CITY2`   |      11 | [112,46] [134,38] [154,46] [164,66]                                  |
-| `FAMILY`  |      16 | [164,66] [176,44] [198,30] [222,30] [238,46] [236,66] [226,84]       |
-| `URBAN`   |      16 | [164,66] [150,84] [148,104] [164,119] [186,116] [202,100] [226,84]   |
+| `FAMILY`  |      19 | [164,66] [176,44] [198,30] [222,30] [238,46] [236,66] [226,84]       |
+| `URBAN`   |      19 | [164,66] [150,84] [148,104] [164,119] [186,116] [202,100] [226,84]   |
 | `MID`     |       9 | [226,84] [246,92] [256,110] [250,130]                                |
 | `STUDY`   |       8 | [250,130] [257,146] [244,158] [228,161] [212,152]                    |
 | `WORK`    |       5 | [250,130] [232,136] [212,152]                                        |
@@ -212,7 +215,8 @@ Každý úsek je `CatmullRomCurve3` typu `centripetal` s těmito body `[x, z]`:
 | `LAKE` | 24 | [205,174] [199,184] [187,188.5] [176,179] [166,160] [150,154] [137,166] [138,184] [152,195] [172,198] [185,208] [186,224] |
 | `WIND` | 24 | [205,174] [212,184] [226,190] [244,184] [259,192] [262,208] [252,222] [236,225] [220,219] [204,226] [186,224] |
 | `COUNTRY` | 21 | [186,224] [168,229] [150,220] [136,208] [123,196] [119,180] [116,164] [102,152] [86,158] |
-| `COAST`   |      13 | [86,158] [66,166] [44,160] [22,166] [4,158]                          |
+| `COAST`   |      13 | [86,158] [66,166] [44,160] [24,166] [6,162]                          |
+| `ISLAND`  |      32 | [6,162] [-5,166] [-9,177] [-8,192] [0,207] [3,222] [15,234] [36,239] [58,236] [76,238] [92,232] [94,217] [80,208] [68,209] [56,215] [40,219] [26,214] |
 
 Tyto body jsou spočítané: rozteč políček vychází 6,2 až 9 jednotek, nejmenší poloměr zatáčky 6 a úseky, které na sebe nenavazují, mají mezi osami víc než 13 jednotek. Test rozvržení hlídá rozteč 6 až 9, poloměr nejméně 6 a odstup nejméně 12.
 
@@ -310,7 +314,7 @@ Perspektivní, zorný úhel 35°. Stavy řídí jediný `CameraDirector` podle f
 | `TILE`     | vyhodnocení políčka                           | přiblížení na 19, sklon od 26°, políčko v levé třetině, vpravo je cedule                                     |
 | `DICE`     | než hráč na tahu hodí a než kostky dopadnou   | přelet do arény uprostřed mapy, stůl mezi panelem majetku a kartou; po výsledku zpět k autu    |
 | `WHEEL`    | loterie a rozstřel                            | scéna zůstává, kolo štěstí se vysune s kartou                                                  |
-| `FINISH`   | vyhlášení                                     | pobřeží při západu slunce, pomalý oblouk                                                       |
+| `FINISH`   | vyhlášení                                     | cíl na ostrově při západu slunce, pomalý oblouk; za ním hotel, most a město                                                       |
 
 Pravidla:
 

@@ -37,7 +37,7 @@ describe('2 příprava hry', () => {
     const course = setup('COURSE').players[0] as Player;
     expect([course.cash, course.studying, course.nextNode]).toEqual([10, 'COURSE', 'COURSE:01']);
     const uni = setup('UNI', 'MED').players[0] as Player;
-    expect([uni.cash, uni.loans.length, uni.nextNode]).toEqual([30, 4, 'UNI:01']);
+    expect([uni.cash, uni.loans.length, uni.nextNode]).toEqual([0, 5, 'UNI:01']);
   });
 
   test('sny: 8 hráčů, stejný nejvýš dvakrát, jinak bez opakování', () => {

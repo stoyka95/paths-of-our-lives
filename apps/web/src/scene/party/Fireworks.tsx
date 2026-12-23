@@ -17,7 +17,7 @@ import { useStage } from '../stage/store.ts';
 const SHELLS = 7;
 const SPARKS = 110;
 /** Mezi kamerou a hotelem; závěrečný záběr nebe neukazuje. */
-const PLACE = { x: 8, z: 150, wide: 34, deep: 14, low: 9.5, high: 12.5 } as const;
+const PLACE = { x: 32, z: 212, wide: 36, deep: 14, low: 9.5, high: 12.5 } as const;
 
 /** Jiskry všech raket v jediné geometrii; let počítá grafická karta. */
 function sparkGeometry(): BufferGeometry {
@@ -105,7 +105,7 @@ const sparkMaterial = () =>
       }`,
   });
 
-/** Ohňostroj nad pobřežím v závěru partie. */
+/** Ohňostroj nad ostrovem v závěru partie. */
 export function Fireworks() {
   const isFinish = useStage((stage) => stage.shot.mode === 'FINISH');
   if (!isFinish || prefersReducedMotion()) return null;

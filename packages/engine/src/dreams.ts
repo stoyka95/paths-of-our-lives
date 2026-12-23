@@ -45,11 +45,11 @@ export function dreamProgress(
     case 'flexlife':
       return reach(player.flexPaydays, 16);
     case 'zoo':
-      return reach(player.pets.length, 4);
+      return reach(player.pets.length, 3);
     case 'networker':
       return reach(player.projectsDone, 2);
     case 'million':
-      return reach(Math.max(0, player.cash), 700, player.loans.length === 0);
+      return reach(Math.max(0, player.cash), 1000, player.loans.length === 0);
     case 'polymath':
       return reach(player.knowledge, 40);
     case 'fullhouse':

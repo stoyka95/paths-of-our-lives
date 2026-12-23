@@ -314,7 +314,7 @@ Zadání uživatele z 23. 12. 2026: v loterii točí kolem ten, kdo na ni přije
   - DoD: bez klepnutí je vidět, co vlastním; stejný přehled na mobilu; tři jazyky.
 - [ ] **T11.4 Vážnější a modernější vzhled.** Tmavá lišta, klidné plochy, jeden akcent, bez kreslených obrázků a bonbonových tlačítek; klidnější políčka a barvy krajiny. Závisí: T11.3.
   - DoD: `DESIGN.md` kap. 2 a 7; kontrast podle `audit.ts`; snímky všech druhů karet na televizi i mobilu.
-- [ ] **T11.5 Víc možností v tahu.** Před hodem jde koupit číslo (padne-li komukoli, majitel vydělá), žeton a vylepšení domu. Hotovo až na vyvážení, to se dělá naráz s T11.10.
+- [x] **T11.5 Víc možností v tahu.** Před hodem jde koupit číslo (padne-li komukoli, majitel vydělá), žeton a vylepšení domu.
   - DoD: `RULES.md`; test pravidel; `pnpm balance` bez ukazatele mimo pásmo; hráč vidí, komu hod vydělal.
 - [x] **T11.6 Průchod všemi kartami.** Každá karta říká, co jde právě udělat, proč je volba zamčená a co se stane.
   - DoD: prohlédnuté všechny druhy rozhodnutí ve více stavech; nálezy opravené.
@@ -324,7 +324,7 @@ Zadání uživatele z 23. 12. 2026: v loterii točí kolem ten, kdo na ni přije
   - DoD: `RULES.md` 8.5; obě stavby poznat z pohledu za autem; přírůstek do rodiny je vidět na mapě; tři jazyky.
 - [x] **T11.9 Láska, odpočinek, vzdělání.** Štěstí se skládá z Lásky a Odpočinku. Na konci dostane nejlepší v každé oblasti peněžní cenu. Závisí: T11.8.
   - DoD: každý zisk říká, do které oblasti patří; ceny vidět v průběhu hry i ve výsledcích; `pnpm balance` v pásmech.
-- [ ] **T11.10 Delší cesta a větší mapa.** Nová krajina a víc políček, aby hod dvěma kostkami nepřeskočil půl čtvrti. Závisí: T11.8.
+- [x] **T11.10 Delší cesta a větší mapa.** Nová krajina a víc políček, aby hod dvěma kostkami nepřeskočil půl čtvrti. Závisí: T11.8.
   - DoD: `RULES.md` kap. 3; výkon v limitech kap. 9; nová část má vlastní dominantu; délka partie změřená `pnpm balance`.
 - [x] **T11.11 Souboj v aréně.** Nové políčko: hráč vyzve soupeře, oba hodí v aréně a vyšší hod bere cenu. Závisí: T11.7.
   - DoD: `RULES.md` 8; žádný hráč neodejde s dluhem; vidět na televizi i mobilu; boti hrají.

@@ -50,7 +50,7 @@ Plán je orientovaný graf. Trasa je zapsaná po úsecích, zleva doprava. Kódy
 
 | Úsek      | Název                              | Počet | Políčka                               | Pokračuje         |
 | :-------- | :--------------------------------- | ----: | :------------------------------------ | :---------------- |
-| `JOB`     | Práce                              |    10 | `P A E A C P A H A L`                 | CITY1             |
+| `JOB`     | Práce                              |    10 | `P A E A C P A H P L`                 | CITY1             |
 | `COURSE`  | Odborný kurz                       |    10 | `A1 P A1 E A1 H A1 P A1 Sg`           | CITY1             |
 | `UNI`     | Univerzita                         |    14 | `A1 A2 E A1 P A2 Z A1 L A2 P A1 E Sg` | CITY1             |
 | `CITY1`   | Centrum města                      |    20 | `A H P C A E A A P L B H C A E P A H C Sw` | CITY2             |
@@ -61,10 +61,11 @@ Plán je orientovaný graf. Trasa je zapsaná po úsecích, zleva doprava. Kódy
 | `STUDY`   | Pozdní studium                     |     8 | `A1 A2 P A1 E A2 A1 Sg`               | CROSS             |
 | `WORK`    | Pokračování v práci                |     5 | `A P C A E`                           | CROSS             |
 | `CROSS`   | Rozcestí                           |     3 | `A C Sv`                              | LAKE nebo WIND    |
-| `LAKE`    | Jezerní kraj                       |    24 | `Z A H E A B P A D Z H A E A B L A P H A Z E A So` | COUNTRY |
+| `LAKE`    | Jezerní kraj                       |    24 | `Z A H E A B A1 A D Z H A E A B L A P H A Z E A So` | COUNTRY |
 | `WIND`    | Větrná farma                       |    24 | `C A1 A H E A P A2 C D A A1 A L H A E P C A A2 A A So` | COUNTRY |
 | `COUNTRY` | Venkov                             |    21 | `A P Z H A E A C P L A H B A E A D E P H A` | COAST             |
-| `COAST`   | Pobřeží                            |    13 | `P A H Z A C P A L E D P Sx`          | konec             |
+| `COAST`   | Pobřeží                            |    13 | `P A H Z A C P A L E D A1 A`          | ISLAND            |
+| `ISLAND`  | Ostrov                             |    32 | `A1 P E A D A1 Z A H C A P B A2 H L A D A Z E A1 P A H C A A2 P A H Sx` | konec |
 
 Zastávky: `Sg` promoce (`GRADUATION`), `Sw` svatba (`WEDDING`), `Sr` volba okruhu (`ROUTE`), `Sl` celoživotní vzdělávání (`LEARNING`), `Sv` druhá cesta (`SECOND_ROUTE`), `So` oslava (`CELEBRATION`), `Sx` důchod (`RETIREMENT`).
 
@@ -80,11 +81,11 @@ START ------ COURSE (10) ---------+--> CITY1 (20) --> CITY2 (11) --+
                                                                                          |
         +------------------------------ SECOND_ROUTE ------------------------------------+
         |
-        +--> LAKE (24) --+--> COUNTRY (21) --> COAST (13) = důchod
+        +--> LAKE (24) --+--> COUNTRY (21) --> COAST (13) --> ISLAND (32) = důchod
         +--> WIND (24) --+
 ```
 
-Nejkratší cesta má 135 políček, nejdelší 142. Celý graf má 210 políček a uzel `START`, který nic nedělá.
+Nejkratší cesta má 167 políček, nejdelší 174. Celý graf má 242 políček a uzel `START`, který nic nedělá.
 
 **Křižovatka** je každý `STOP` a každé první políčko úseku, kde se cesty spojují (`CITY1`, `MID`, `CROSS`, `COUNTRY`). Pojem používá perk Dobrodruh.
 
@@ -292,15 +293,15 @@ Lízne se karta výdaje (kap. 14). `částka = pevná + pct(plat, % platu) + za 
 | Promoce po `COURSE`            | +4 K, obor `COURSE`, výběr ze 2 profesí, úroveň 2                                                             |
 | Promoce po `UNI`               | +5 K, titul, výběr ze 2 profesí oboru, úroveň 1                                                               |
 | Promoce po `STUDY`             | +6 K, titul nového oboru, výběr ze 2 profesí s úrovní `max(1, úroveň - 1)`, nebo ponechat dosavadní (výchozí) |
-| Svatba: ano                    | -20K, partner v autě, +5 L, dar od každého soupeře 10K v komorním a 4K v párty režimu                         |
+| Svatba: ano                    | -40K, partner v autě, +5 L, dar od každého soupeře 10K v komorním a 4K v párty režimu                         |
 | Svatba: ne (výchozí)           | +40K, +2 K, +1 žeton                                                                                          |
 | Okruh                          | `FAMILY` (Rodinné předměstí), nebo `URBAN` (Městský okruh). Výchozí: `URBAN`                                  |
-| Vzdělávání: studovat           | školné 100K (i na půjčku), volba univerzitního oboru, který hráč ještě nemá, pokračuje na `STUDY`             |
+| Vzdělávání: studovat           | školné 140K (i na půjčku), volba univerzitního oboru, který hráč ještě nemá, pokračuje na `STUDY`             |
 | Vzdělávání: pracovat (výchozí) | +80K, +2 K, pokračuje na `WORK`                                                                               |
 | Druhá cesta                    | `LAKE` (Jezerní kraj), nebo `WIND` (Větrná farma). Výchozí: `WIND`                                            |
 | Oslava: velká rodinná          | -20K, +4 L a +1 L za každé dítě                                                                               |
 | Oslava: společné kurzy         | -20K, +3 K a +1 K za každé dítě                                                                               |
-| Oslava: ušetřit (výchozí)      | +50K                                                                                                          |
+| Oslava: ušetřit (výchozí)      | +70K                                                                                                          |
 | Důchod                         | kapitola 13                                                                                                   |
 
 Dary soupeřů jsou povinné platby. Během úseku `STUDY` hráč dál pobírá plat své profese.
@@ -330,15 +331,15 @@ Přijatá výzva přidá vyzyvateli bod stylu Dobrodružství. Žetony osudu se 
 
 | Obor                         | Id       | Školné | Trvalý bonus, dokud hráč pracuje v oboru                                           |
 | :--------------------------- | :------- | -----: | :--------------------------------------------------------------------------------- |
-| Medicína a zdravotnictví     | `MED`    |   220K | +1 L a +1 K při každé výplatě, kde je `paydays` dělitelné 3                        |
-| Technologie a inženýrství    | `TECH`   |    90K | flexibilní tempo 90 % platu místo 80 %; +30K na začátku Technologického skoku      |
-| Ekonomie, právo a management | `ECON`   |   100K | prodej nemovitostí bance za 110 %                                                  |
-| Umění, design a média        | `ART`    |   140K | při výplatě `spin()`: 9 a 10 znamená +50K a +1 L; povýšení +1 O                    |
-| Věda, příroda a vzdělávání   | `SCI`    |   140K | +1 K při každé výplatě, kde `paydays` není dělitelné 3; solární panely za polovinu |
+| Medicína a zdravotnictví     | `MED`    |   300K | +1 L a +1 K při každé výplatě, kde je `paydays` dělitelné 3                        |
+| Technologie a inženýrství    | `TECH`   |   100K | flexibilní tempo 90 % platu místo 80 %; +30K na začátku Technologického skoku      |
+| Ekonomie, právo a management | `ECON`   |    80K | prodej nemovitostí bance za 110 %                                                  |
+| Umění, design a média        | `ART`    |   190K | při výplatě `spin()`: 9 a 10 znamená +50K a +1 L; povýšení +1 O                    |
+| Věda, příroda a vzdělávání   | `SCI`    |   170K | +1 K při každé výplatě, kde `paydays` není dělitelné 3; solární panely za polovinu |
 | Odborné kurzy a řemesla      | `COURSE` |    40K | může si založit firmu (kap. 8.4)                                                   |
 | Přímá praxe                  | `DIRECT` |      0 | žádný; náskok dává plat od prvního kola                                             |
 
-Pozdní studium stojí vždy 100K. Bonus oboru závisí na oboru **aktuální profese**, ne na počtu titulů.
+Pozdní studium stojí vždy 140K. Bonus oboru závisí na oboru **aktuální profese**, ne na počtu titulů.
 
 ## 10. Profese
 
@@ -475,18 +476,18 @@ První trend začne v kole 6, 7 nebo 8 (náhodně). Trvá 3 kola. Další začne
 | :----------- | :------------------------- | :--------------------------------------------------------------------------------------------- | ---: |
 | `magnate`    | Realitní srdce             | vlastní aspoň 3 zrenovované nemovitosti                                                        |   18 |
 | `threejobs`  | Tři životy v jednom        | měl během hry aspoň 3 různé profese                                                            |   18 |
-| `bigfamily`  | Velká rodina, žádný diplom | má aspoň 3 děti a žádný vysokoškolský titul                                                    |   10 |
+| `bigfamily`  | Velká rodina, žádný diplom | má aspoň 3 děti a žádný vysokoškolský titul                                                    |   16 |
 | `twodegrees` | Dvojí diplom               | dokončil 2 různé obory (počítá se i odborný kurz)                                              |    8 |
 | `debtfree`   | Bez dluhů a s úsměvem      | `everLoan` je nepravda a má nejvyšší Štěstí (v párty režimu nejhůř druhé nejvyšší); shoda se uznává |   18 |
 | `top`        | Na vrcholu oboru           | na konci je na úrovni 6                                                                        |   10 |
 | `flexlife`   | Život ve vlastním tempu    | dostal aspoň 16 výplat ve flexibilním tempu                                                    |    8 |
-| `zoo`        | Zvěřinec                   | má aspoň 4 mazlíčky                                                                            |   14 |
+| `zoo`        | Zvěřinec                   | má aspoň 3 mazlíčky                                                                            |   14 |
 | `networker`  | Společně to dáme           | dokončil aspoň 2 společné projekty                                                             |   10 |
-| `million`    | Finanční polštář           | na konci má hotovost aspoň 700K a žádnou půjčku (před prodejem domů)                           |    8 |
+| `million`    | Finanční polštář           | na konci má hotovost aspoň 1000K a žádnou půjčku (před prodejem domů)                           |   10 |
 | `polymath`   | Věčný student              | má aspoň 40 K                                                                                  |   12 |
-| `fullhouse`  | Plné auto                  | má partnera, aspoň 2 děti a aspoň 1 mazlíčka                                                   |   12 |
+| `fullhouse`  | Plné auto                  | má partnera, aspoň 2 děti a aspoň 1 mazlíčka                                                   |   14 |
 | `early`      | První na pláži             | dojel do důchodu první (v párty režimu mezi prvními 2 pořadími)                                |   14 |
-| `collector`  | Tři adresy                 | vlastní nemovitosti ve 3 různých čtvrtích                                                      |   10 |
+| `collector`  | Tři adresy                 | vlastní nemovitosti ve 3 různých čtvrtích                                                      |   14 |
 
 Sen se vyhodnocuje až v závěru. Hráč průběžně vidí postup vlastního snu, soupeři ne.
 
@@ -536,18 +537,18 @@ Balíček tvoří všechny karty Voleb, Projektů a 5 karet Koníček. Sloupec V
 | `backpack`    | Měsíc s batohem            | Vyrazit                   | -35K, +4 O (`ADVENTURE`)           | Poslat fotky z balkonu a šetřit   | +35K (`SAVER`)                  | A         |
 | `mentoring`   | Stážista v týmu            | Věnovat se mu             | +1 L, +1 K (`SOCIAL`)              | Předat mu rutinu a vydělat        | +40K (`WORK`)                   | ne        |
 | `library`     | Zavírá místní knihovna     | Zorganizovat sbírku       | -15K, +2 L, +1 K (`SOCIAL`)        | Odkoupit odborné knihy            | -15K, +3 K (`WORK`)             | ne        |
-| `investtip`   | Tip na investici           | Nejdřív si nastudovat trh | +2 K (`WORK`)                      | Uložit peníze na spoření          | +35K (`SAVER`)                  | ne        |
-| `neighbour`   | Hádka se sousedy           | Pozvat je na gril         | -10K, +3 L (`SOCIAL`)              | Zavřít okna a číst si             | +2 K (`SAVER`)                  | A         |
-| `hackathon`   | Víkendový hackathon        | Programovat 48 hodin      | +2 K (`WORK`)                      | Jít místo toho na hory            | -15K, +3 O (`ADVENTURE`)        | B         |
-| `charity`     | Dobročinný běh             | Darovat startovné         | -15K, +3 L (`SOCIAL`)              | Zajistit sponzory                 | +35K (`WORK`)                   | ne        |
+| `investtip`   | Tip na investici           | Nejdřív si nastudovat trh | -5K, +3 K (`WORK`)                 | Uložit peníze na spoření          | +35K (`SAVER`)                  | ne        |
+| `neighbour`   | Hádka se sousedy           | Pozvat je na gril         | -15K, +3 L (`SOCIAL`)              | Zavřít okna a číst si             | +2 K (`SAVER`)                  | A         |
+| `hackathon`   | Víkendový hackathon        | Programovat 48 hodin      | +3 K (`WORK`)                      | Jít místo toho na hory            | -15K, +3 O (`ADVENTURE`)        | B         |
+| `charity`     | Dobročinný běh             | Darovat startovné         | -15K, +2 L, +1 K (`SOCIAL`)        | Zajistit sponzory                 | +35K (`WORK`)                   | ne        |
 | `freelance`   | Zakázka bokem              | Přijmout                  | +45K (`WORK`)                      | Doporučit kolegu                  | +10K, +1 L, +1 žeton (`SOCIAL`) | ne        |
 | `cooking`     | Kurz vaření                | Vařit s přáteli           | -10K, +2 L, +1 K (`SOCIAL`)        | Vařit do krabiček                 | +35K (`SAVER`)                  | A         |
 | `concert`     | Koncert na poslední chvíli | Jet přes půl země         | -20K, +3 O (`ADVENTURE`)           | Prodat lístek dál                 | +35K (`SAVER`)                  | A         |
 | `burnout`     | Únava z práce              | Vzít si týden volna       | -10K, +2 O, +1 žeton (`ADVENTURE`) | Zatnout zuby                      | +45K (`WORK`)                   | A         |
 | `museum`      | Noc muzeí                  | Projít všechny expozice   | +1 O, +1 K (`ADVENTURE`)           | Dělat průvodce                    | +15K, +1 K (`WORK`)             | ne        |
 | `flea`        | Bleší trh                  | Vyklidit sklep            | +35K (`SAVER`)                     | Uspořádat ho pro celou ulici      | +2 L (`SOCIAL`)                 | ne        |
-| `thesis`      | Odborný článek             | Publikovat                | +2 K (`WORK`)                      | Napsat ho srozumitelně pro noviny | +20K, +1 K (`SOCIAL`)           | ne        |
-| `camper`      | Půjčená obytná dodávka     | Objet pobřeží             | -25K, +3 O, +1 žeton (`ADVENTURE`) | Pronajmout ji dál                 | +35K (`SAVER`)                  | A         |
+| `thesis`      | Odborný článek             | Publikovat                | +3 K (`WORK`)                      | Napsat ho srozumitelně pro noviny | +25K, +1 K (`SOCIAL`)           | ne        |
+| `camper`      | Půjčená obytná dodávka     | Objet pobřeží             | -25K, +2 O, +1 K, +1 žeton (`ADVENTURE`) | Pronajmout ji dál                 | +35K (`SAVER`)                  | A         |
 | `volunteer`   | Útulek hledá pomoc         | Venčit psy každý víkend   | +2 L (`SOCIAL`)                    | Navrhnout jim web                 | +1 L, +1 K (`WORK`)             | ne        |
 
 ### Projekty
@@ -611,8 +612,8 @@ Trendy se v závěru ignorují. Postup:
 3. **Body pilířů:** `W = floor(čisté jmění / 25)` (i záporné), `H = L + O`, `K = Znalosti`. 1 bod Lásky, Odpočinku nebo Znalostí má tedy hodnotu 25K.
 4. **Společné cíle:** body získané během hry podle kapitoly 18.
 5. **Ceny** v penězích pro nejlepší ve čtyřech oblastech: Bohatství (čisté jmění), Láska, Odpočinek a Vzdělání (Znalosti).
-   - 2 až 4 hráči: 150K nejlepšímu, tedy 6 bodů.
-   - 5 až 8 hráčů: 150K, 100K a 50K prvním třem. Hodnoty se řadí bez mezer (po dvou prvních následuje druhý).
+   - Bohatství a Vzdělání: 150K, tedy 6 bodů. Láska a Odpočinek: 100K, tedy 4 body, protože obě patří k jednomu pilíři.
+   - 2 až 4 hráči: celou cenu dostane nejlepší. 5 až 8 hráčů: 150K, 100K a 50K prvním třem, u Lásky a Odpočinku 100K, 50K a 25K. Hodnoty se řadí bez mezer (po dvou prvních následuje druhý).
    - Při shodě dostanou cenu všichni se stejnou hodnotou. Ceny se do čistého jmění nepočítají, body za ně mají vlastní sloupec.
    - Kdo právě vede, je vidět po celou hru.
 6. `skóre = W + H + K + ceny / 25 + společné cíle + odměna za splněný sen`.
@@ -625,41 +626,41 @@ Trendy se v závěru ignorují. Postup:
 
 ## 16. Vyvážení
 
-Čísla hlídá `pnpm balance`: 22 000 partií vyrovnaných botů, asi 100 sekund, stejné semínko dá stejný výsledek. Poslední měření s pohybem na dvě kostky:
+Čísla hlídá `pnpm balance`: 22 000 partií vyrovnaných botů, asi 100 sekund, stejné semínko dá stejný výsledek. Poslední měření na trase s ostrovem (23. 12. 2026):
 
 | Ukazatel                            | 2 hráči | 4 hráči | 8 hráčů |
 | :---------------------------------- | ------: | ------: | ------: |
-| Průměrný počet kol                  |    24,0 |    24,9 |    24,5 |
-| Průměr bodů Bohatství               |    64,0 |    62,3 |    63,0 |
-| Průměr bodů Štěstí                  |    42,1 |    46,3 |    47,1 |
-| Průměr bodů Znalostí                |    33,4 |    33,2 |    32,8 |
-| Průměrné skóre                      |   164,8 |   160,2 |   160,4 |
-| Náskok prvního před druhým          |    25,5 |    16,4 |    11,4 |
-| První dva dělí nejvýš 10 bodů (%)   |      25 |      42 |      56 |
-| Vítěz nevedl po 12. kole (%)        |      33 |      55 |      70 |
-| Hráči, kteří si někdy půjčili (%)   |      48 |      48 |      50 |
-| Výhry strategie „jen peníze" (%)    |      24 |       5 |       2 |
-| Výhry strategie „jen štěstí" (%)    |      45 |      25 |      11 |
-| Výhry strategie „jen znalosti" (%)  |      31 |      11 |       4 |
+| Průměrný počet kol                  |    28,2 |    29,1 |    28,7 |
+| Průměr bodů Bohatství               |    74,2 |    73,5 |    74,7 |
+| Průměr bodů Štěstí                  |    43,9 |    47,8 |    47,9 |
+| Průměr bodů Znalostí                |    37,9 |    38,0 |    37,5 |
+| Průměrné skóre                      |   180,0 |   177,3 |   176,9 |
+| Náskok prvního před druhým          |    22,2 |    14,2 |    10,8 |
+| První dva dělí nejvýš 10 bodů (%)   |      29 |      47 |      60 |
+| Vítěz nevedl po 12. kole (%)        |      40 |      64 |      74 |
+| Hráči, kteří si někdy půjčili (%)   |      43 |      44 |      44 |
+| Výhry strategie „jen peníze" (%)    |      39 |      16 |       6 |
+| Výhry strategie „jen štěstí" (%)    |      54 |      35 |      22 |
+| Výhry strategie „jen znalosti" (%)  |      36 |      14 |       5 |
 | Férový podíl výher (%)              |      50 |      25 |    12,5 |
 
 Dopady jednotlivých voleb v duelu, kde je 50 % ideál:
 
 | Volba              | Podíl výher                                        |
 | :----------------- | :------------------------------------------------- |
-| Start              | práce 48 %, kurz 49 %, univerzita 53 %             |
-| Obor na univerzitě | MED 55 %, TECH 46 %, ECON 45 %, ART 52 %, SCI 52 % |
-| Svatba             | ano 51 %, ne 49 %                                  |
-| Okruh              | předměstí 48 %, město 52 %                         |
-| Pozdní studium     | ano 54 %, ne 46 %                                  |
-| Druhá cesta        | jezero 50 %, větrná farma 50 %                     |
-| Oslava             | rodinná 50 %, kurzy 53 %, ušetřit 47 %             |
+| Start              | práce 49 %, kurz 47 %, univerzita 54 %             |
+| Obor na univerzitě | MED 50 %, TECH 46 %, ECON 48 %, ART 51 %, SCI 55 % |
+| Svatba             | ano 54 %, ne 46 %                                  |
+| Okruh              | předměstí 52 %, město 48 %                         |
+| Pozdní studium     | ano 51 %, ne 49 %                                  |
+| Druhá cesta        | jezero 49 %, větrná farma 51 %                     |
+| Oslava             | rodinná 53 %, kurzy 49 %, ušetřit 48 %             |
 
-**Přijatelná pásma**, mimo která `pnpm balance` skončí chybou: v duelu každá startovní cesta 43 až 57 % výher, žádná strategie zaměřená na jeden pilíř nad 57 %, průměry pilířů se neliší víc než dvojnásobně, délka 18 až 27 kol. Napínavost: v duelu vítěz nevedl po 12. kole v 30 až 50 % partií, ve 4 hráčích v 50 až 75 %.
+**Přijatelná pásma**, mimo která `pnpm balance` skončí chybou: v duelu každá startovní cesta 43 až 57 % výher, žádná strategie zaměřená na jeden pilíř nad 57 %, průměry pilířů se neliší víc než dvojnásobně, délka 22 až 33 kol. Napínavost: v duelu vítěz nevedl po 12. kole v 30 až 50 % partií, ve 4 hráčích v 50 až 75 %.
 
-**Odhad délky** (nezměřený, předpokládá průměrný tah 25 s, v párty režimu 45 s na kolo): 2 hráči asi 20 minut, 3 hráči asi 31 minut, 4 hráči asi 42 minut, 5 až 8 hráčů asi 18 minut.
+**Odhad délky** (nezměřený, předpokládá průměrný tah 25 s, v párty režimu 45 s na kolo): 2 hráči asi 24 minut, 3 hráči asi 36 minut, 4 hráči asi 49 minut, 5 až 8 hráčů asi 22 minut.
 
-**Na co si dát pozor:** splnění snů se silně liší (dva tituly a flexibilní život skoro vždy, zvěřinec a velká rodina kolem 4 %), protože boti některé sny neumějí sledovat. Boti nejsou lidé, takže čísla ověří až skutečné hraní.
+**Na co si dát pozor:** splnění snů se silně liší (dva tituly a flexibilní život skoro vždy, velká rodina kolem 5 %), protože boti některé sny neumějí sledovat. Boti nejsou lidé, takže čísla ověří až skutečné hraní.
 
 ## 17. Rozhodnutí nad rámec původního zadání
 
@@ -675,13 +676,16 @@ Dopady jednotlivých voleb v duelu, kde je 50 % ideál:
 | Kurz začíná na úrovni 2                 | náskok oproti univerzitě                 | bez toho vyhrávala univerzita 76 % duelů |
 | Děti stojí 5K při výplatě               | trvalý kompromis peníze a Štěstí         | jinak by rodina neměla nevýhodu          |
 | Souboj v aréně                          | výzva soupeři na hod kostkami o peníze   | hráči se mají víc potkávat; vyzvaný reaguje silou hodu, takže nejde jen o náhodu |
-| Štěstí tvoří Láska a Odpočinek, ceny na konci jsou v penězích | čtyři ceny po 150K místo tří ocenění po 8 bodech | přání uživatele 23. 12. 2026; součet cen zůstal 24 bodů, takže se poměr sil nezměnil |
+| Štěstí tvoří Láska a Odpočinek, ceny na konci jsou v penězích | Bohatství a Vzdělání 150K, Láska a Odpočinek 100K | přání uživatele 23. 12. 2026; se čtyřmi stejnými cenami vyhrávala strategie „jen štěstí“ 60 % duelů, protože brala dvě |
 | Láska za rodinu se připíše hned         | dřív +1 za každého až v závěru           | čísla ve hře a ve výsledcích se nesmějí lišit |
 | Porodnice a útulek místo políčka Rodina | dvě políčka s vlastními stavbami na mapě | přání uživatele 23. 12. 2026: má být vidět, kde se rodí děti a berou mazlíčci |
 | Kdo rodinu nerozšíří, může pomoct       | 15K nebo žeton místo ničeho              | obě volby mají být rozumné; dítě ani mazlíčka hráč nedostane proti své vůli |
 | Křižovatka zahrnuje i spojení cest      | víc příležitostí pro Dobrodruha          | samotných zastávek je málo               |
 | Jediná, delší partie na větší mapě      | bez Turba a bez volby délky              | rozhodnutí uživatele 23. 12. 2026        |
-| Školné MED 220K, TECH 90K, ECON 100K; `JOB` +2 L a +2 O | dorovnání pro delší hru         | v delší hře by jinak medicína vyhrávala 57 % duelů a přímá práce 44 % |
+| Školné MED 300K, ART 190K, SCI 170K, TECH 100K, ECON 80K, pozdní studium 140K; třetí výplata v `JOB` | dorovnání pro trasu s ostrovem | bez něj vyhrávala medicína 61 % a univerzita jako celek 61 % duelů, přímá práce 44 % |
+| Ostrov za mostem, trasa 167 až 174 políček | dřív 135 až 142 | přání uživatele 23. 12. 2026: hod dvěma kostkami přeskočil příliš velký kus mapy |
+| Ostrov má jen čtyři výplaty, Jezerní kraj jednu | výplaty jsou řidší než jinde | každá další výplata zvedala Bohatství o 3 body a ostatní pilíře zaostávaly |
+| Svatba 40K, ušetřená oslava 70K | dřív 20K a 50K | obě volby mají mít v duelu 43 až 57 % výher |
 | Práce místo studia +80K                 | původně +40K                             | v delší hře se titul vyplácí déle        |
 | „Nejvyšší Štěstí" u snu Bez dluhů       | v párty režimu stačí 2. místo            | s 8 hráči by byl sen téměř nesplnitelný  |
 
@@ -695,10 +699,10 @@ Na začátku se veřejně vylosuje jeden cíl z každého pilíře. Kontrolují 
 | `toplevel` | Špička oboru          | Bohatství | je na úrovni 6                           |
 | `savings`  | Plná kasička          | Bohatství | má hotovost 500K a žádnou půjčku         |
 | `fullcar`  | Veselé auto           | Štěstí    | veze 3 spolucestující (i partnera)       |
-| `joy`      | Dobrá nálada          | Štěstí    | má 33 Štěstí (Láska a Odpočinek dohromady) |
+| `joy`      | Dobrá nálada          | Štěstí    | má 38 Štěstí (Láska a Odpočinek dohromady) |
 | `balance`  | Život není jen práce  | Štěstí    | má partnera a koníček                    |
-| `wisdom`   | Chytrá hlava          | Znalosti  | má 28 Znalostí                           |
+| `wisdom`   | Chytrá hlava          | Znalosti  | má 32 Znalostí                           |
 | `degrees`  | Dva obory             | Znalosti  | dokončil 2 obory (i odborný kurz)        |
 | `careers`  | Změna je život        | Znalosti  | měl během hry 2 různé profese            |
 
-V simulaci cíl splní 24 % (`careers`) až 85 % (`joy`) hráčů, kteří o něj hrají.
+V simulaci cíl splní 23 % (`careers`) až 99 % (`toplevel`) hráčů, kteří o něj hrají.

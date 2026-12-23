@@ -460,7 +460,7 @@ describe('8.8 zastávky', () => {
     land(ctx, player, TILE.wedding);
     answer(ctx, player, 'yes');
     closeBatch(ctx);
-    expect([player.partner, player.cash, player.love]).toEqual([true, 50, 5]);
+    expect([player.partner, player.cash, player.love]).toEqual([true, 30, 5]);
     const single = seat(ctx, 1);
     ctx.state.phase = 'RESOLVE';
     land(ctx, single, TILE.wedding);
@@ -501,7 +501,7 @@ describe('8.8 zastávky', () => {
     };
     expect(celebrate('LAKE:24', 'family')).toEqual([30, 6, 0]);
     expect(celebrate('WIND:24', 'studies')).toEqual([30, 0, 5]);
-    expect(celebrate('LAKE:24', 'save')).toEqual([100, 0, 0]);
+    expect(celebrate('LAKE:24', 'save')).toEqual([120, 0, 0]);
   });
 
   test('pozdní studium: školné, nový obor, titul a nabídka se zachováním profese', () => {
@@ -511,7 +511,7 @@ describe('8.8 zastávky', () => {
     player.degrees = ['SCI'];
     land(ctx, player, TILE.learning);
     answer(ctx, player, 'study');
-    expect([player.cash, player.loans.length]).toEqual([0, 1]);
+    expect([player.cash, player.loans.length]).toEqual([10, 2]);
     expect(optionIds(ctx, player)).not.toContain('SCI');
     answer(ctx, player, 'MED');
     expect(player.nextNode).toBe('STUDY:01');

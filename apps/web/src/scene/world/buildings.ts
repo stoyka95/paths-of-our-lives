@@ -107,7 +107,7 @@ export function windowGrid(
 }
 
 /** Souvislé pásy oken jako na kancelářských domech. */
-function windowBands(
+export function windowBands(
   kit: Kit,
   random: Random,
   w: number,
