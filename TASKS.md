@@ -385,8 +385,8 @@ Přání uživatele z 23. 12. 2026: německy, francouzsky, slovensky, polsky, it
 - [x] **T15.3 [A] Francouzština.** Závisí: T15.2.
   - DoD jednoho jazyka: `i18n.test.ts` (klíče, parametry, čísla, abeceda). Přirozenost a snímky kontroluje T15.9.
 - [x] **T15.4 [A] Němčina.** Závisí: T15.2.
-- [ ] **T15.5 [A] Slovenština.** Závisí: T15.2.
-- [ ] **T15.6 [A] Polština.** Závisí: T15.2.
+- [x] **T15.5 [A] Slovenština.** Závisí: T15.2.
+- [x] **T15.6 [A] Polština.** Závisí: T15.2.
 - [ ] **T15.7 [A] Italština.** Závisí: T15.2.
 - [ ] **T15.8 [A] Španělština.** Závisí: T15.2.
 - [ ] **T15.9 [A] Nezávislá kontrola překladů.** Závisí: T15.3 až T15.8.
