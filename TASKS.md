@@ -297,6 +297,6 @@ Zadání uživatele z 23. 12. 2026: svět hezčí, modernější a bližší sku
 - [x] **T10.3 Veselejší barvy a světlo.** Azurová obloha, teplé slunce, čisté stíny, neutrální asfalt, živé fasády. Závisí: T10.2.
   - DoD: porovnání před a po ve všech denních dobách; políčka a auta zůstanou nejvýraznější.
 - [x] **T10.4 Stromy a tráva.** Koruny z listí místo koulí, stébla u silnice. Závisí: T10.2.
-- [ ] **T10.5 Domy.** Okna s hloubkou a pokojem za sklem, jemnější členění fasád. Závisí: T10.2.
-- [ ] **T10.6 Auta.** Skutečné proporce, lak s odrazem, světla, disky a skla. Závisí: T10.3.
+- [x] **T10.5 Domy.** Okna s hloubkou a pokojem za sklem, jemnější členění fasád. Závisí: T10.2.
+- [x] **T10.6 Auta.** Skutečné proporce, lak s odrazem, světla, disky a skla. Závisí: T10.3.
 - [ ] **KB10.** Mapa `medium` do 150 volání, 300 tisíc trojúhelníků a 14 ms na integrované grafice; `low` na rozměru telefonu; celé partie.

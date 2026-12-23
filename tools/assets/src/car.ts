@@ -1,7 +1,7 @@
 import { type BufferGeometry, Color, Float32BufferAttribute } from 'three';
 import { mergeVertices, toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js';
 import { Kit, type Vec } from '../../../apps/web/src/scene/kit/Kit.ts';
-import { VEHICLES } from '../../../apps/web/src/scene/vehicles/vehicles.ts';
+import { SLIM, VEHICLES } from '../../../apps/web/src/scene/vehicles/vehicles.ts';
 import { GlbWriter } from './glb.ts';
 
 const SMOOTH = 0.75;
@@ -35,6 +35,8 @@ export interface CarSpec {
 export interface Car {
   /** Řezy karoserie mezi dvěma místy, od středu podvozku přes bok na kapotu. */
   cuts: (from: number, to: number) => Vec[][];
+  /** Jediný řez v daném místě. */
+  at: (z: number) => Vec[];
 }
 
 const ARCH_STEPS = 8;
@@ -65,7 +67,9 @@ function sectionAt(
 }
 
 /** Výška výřezu nad kolem, mimo oblouk nula. */
-const archCenters = (spec: CarSpec) => [...new Set(VEHICLES[spec.kind].wheels.map(({ z }) => z))];
+const archCenters = (spec: CarSpec) => [
+  ...new Set(VEHICLES[spec.kind].wheels.map(({ z }) => z / SLIM.z)),
+];
 
 function archAt(spec: CarSpec, z: number): number {
   const { y, radius } = spec.arch;
@@ -201,7 +205,16 @@ function windshield(kit: Kit, { base, top }: CarSpec['windshield']): void {
   }
 }
 
-/** Pneumatika se zaoblenou hranou a litý disk na vnější straně (+X); dovnitř je jen hladká. */
+/** Kruh kolmý k ose kola, bez hrany: vrstvy disku jsou od sebe na vlas. */
+function plate(kit: Kit, y: number, radius: number, segments: number, color: string): void {
+  const at = (i: number): Vec => {
+    const angle = (i / segments) * Math.PI * 2;
+    return [Math.sin(angle) * radius, y, Math.cos(angle) * radius];
+  };
+  for (let i = 0; i < segments; i++) kit.triangle([0, y, 0], at(i), at(i + 1), color);
+}
+
+/** Nízká pneumatika a litý disk s pěti dvojitými paprsky na vnější straně (+X). */
 function wheel(radius: number): Kit {
   const kit = new Kit({ shadeGround: false });
   const half = 0.052;
@@ -211,25 +224,30 @@ function wheel(radius: number): Kit {
     kit.cylinder(0, 0, 0, radius * 0.93, radius, 0.014, segments, RUBBER, null);
     kit.cylinder(0, 0.014, 0, radius, radius, width - 0.028, segments, RUBBER, null);
     kit.cylinder(0, width - 0.014, 0, radius, radius * 0.93, 0.014, segments, RUBBER);
-    kit.cylinder(0, width, 0, radius * 0.66, radius * 0.64, 0.003, 10, '#4a545f');
+    plate(kit, width + 0.002, radius * 0.78, segments, CHROME);
+    plate(kit, width + 0.004, radius * 0.71, segments, '#20262d');
+    // Za paprsky je vidět brzdový kotouč.
+    plate(kit, width + 0.006, radius * 0.42, 10, '#8d969e');
+    const [near, far, y] = [radius * 0.08, radius * 0.74, width + 0.009];
     for (let i = 0; i < 5; i++) {
-      kit.at(0, width + 0.002, 0, (i / 5) * Math.PI * 2, () =>
-        kit.box(0, 0, radius * 0.32, 0.022, 0.008, radius * 0.6, CHROME, { bevel: 0 }),
-      );
+      for (const twin of [-0.16, 0.16]) {
+        kit.at(0, 0, 0, (i / 5) * Math.PI * 2 + twin, () =>
+          kit.quad([-0.007, y, far], [0.007, y, far], [0.005, y, near], [-0.005, y, near], CHROME),
+        );
+      }
     }
-    kit.cylinder(0, width + 0.002, 0, 0.022, 0.018, 0.012, 6, CHROME);
+    kit.cylinder(0, y, 0, 0.022, 0.018, 0.008, 6, CHROME);
   });
-  kit.tilt(-half, 0, 0, 'z', Math.PI / 2, () =>
-    kit.cylinder(0, 0, 0, radius * 0.93, radius * 0.93, 0.001, segments, RUBBER),
-  );
+  kit.tilt(-half, 0, 0, 'z', Math.PI / 2, () => plate(kit, 0, radius * 0.93, segments, RUBBER));
   return kit;
 }
 
 /** Sloučí shodné vrcholy, aby soubor neobsahoval každý roh několikrát. */
-function packed(kit: Kit, isSmooth: boolean): BufferGeometry {
+function packed(kit: Kit, isSmooth: boolean, isBody = true): BufferGeometry {
   let geometry = kit.build();
   geometry.deleteAttribute('aEffect');
   geometry.userData = {};
+  if (isBody) geometry.scale(SLIM.x, 1, SLIM.z);
   if (isSmooth) {
     geometry = toCreasedNormals(geometry.toNonIndexed(), SMOOTH);
     shade(geometry);
@@ -262,6 +280,7 @@ export function buildCar(spec: CarSpec): Buffer {
       rows(spec)
         .filter((z) => z > from && z < to)
         .map((z) => profile(spec, z)),
+    at: (z) => profile(spec, z),
   });
 
   const writer = new GlbWriter();
@@ -276,7 +295,7 @@ export function buildCar(spec: CarSpec): Buffer {
   );
   const [first] = VEHICLES[spec.kind].wheels;
   const rim = writer.mesh('Wheel', [
-    { geometry: packed(wheel(first?.radius ?? 0.13), false), material: 'Detail' },
+    { geometry: packed(wheel(first?.radius ?? 0.142), false, false), material: 'Detail' },
   ]);
   for (const { name, x, z, radius } of VEHICLES[spec.kind].wheels) {
     writer.node(name, rim, [x, radius, z], x < 0);

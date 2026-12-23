@@ -424,8 +424,10 @@ function patchWorld(shader: WebGLProgramParametersWithUniforms, surface: Surface
         vec3 eye = inverseTransformDirection(normalize(vViewPosition), viewMatrix);
         vec3 mirrored = reflect(-eye, face);
         float edge = pow(1.0 - max(dot(eye, face), 0.0), 3.0);
-        float above = smoothstep(-0.05, 0.3, mirrored.y);
-        totalEmissiveRadiance += skyAt(mirrored) * above * (0.14 + 0.6 * edge) * (1.0 - uNight * 0.35);
+        float above = smoothstep(-0.02, 0.14, mirrored.y);
+        // Pod obzorem se v laku zrcadlí tmavá silnice, na přechodu vznikne ostrá linka.
+        diffuseColor.rgb *= 0.7 + 0.3 * above;
+        totalEmissiveRadiance += skyAt(mirrored) * above * (0.2 + 0.7 * edge) * (1.0 - uNight * 0.35);
         float toSun = max(dot(mirrored, uSunWay), 0.0);
         totalEmissiveRadiance += uSunColor * (pow(toSun, 260.0) * 1.6 + pow(toSun, 24.0) * 0.14);
       }

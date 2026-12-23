@@ -1,6 +1,8 @@
 import type { SegmentId } from '@paths/engine';
+import { BufferGeometry, Float32BufferAttribute } from 'three';
+import { toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js';
 import { isOnPlot, PLOTS } from '../houses/plots.ts';
-import { Kit, type Paint } from '../kit/Kit.ts';
+import { Kit, type Paint, type Vec } from '../kit/Kit.ts';
 import { between, fractal, pickOne, type Random, seeded, smoothstep } from '../kit/random.ts';
 import { railSamples, TRAM } from '../life/rail.ts';
 import { walks } from '../life/walks.ts';
@@ -665,28 +667,65 @@ export const PAINTS = ['#e9ecec', '#aebcc6', '#6f8294', '#d9c49a', '#8fae93', '#
 const HEADLIGHT: Paint = { color: CAR_LIGHTS.front, surface: 'lamp' };
 const TAILLIGHT: Paint = { color: CAR_LIGHTS.rear, surface: 'lamp' };
 
+/** Průřezy auta obyvatel: místo, poloviční šířka, spodek a hrana pod okny. */
+const SEDAN = [
+  [-0.64, 0.25, 0.16, 0.235],
+  [-0.58, 0.305, 0.11, 0.285],
+  [-0.3, 0.33, 0.09, 0.33],
+  [0.35, 0.33, 0.09, 0.35],
+  [0.57, 0.31, 0.11, 0.335],
+  [0.64, 0.265, 0.17, 0.28],
+] as const;
+
+/** Karoserie hladce spojená z průřezů; hranatý kvádr vedle aut hráčů vypadal jako náhrada. */
+function sedanBody(): BufferGeometry {
+  const points: number[] = [];
+  const quad = (...[a, b, c, d]: [Vec, Vec, Vec, Vec]) =>
+    points.push(...a, ...b, ...c, ...a, ...c, ...d);
+  const flip = ([x, y, z]: Vec): Vec => [-x, y, z];
+  const cuts = SEDAN.map(([z, half, low, high]): Vec[] => [
+    [half * 0.9, low, z],
+    [half, low + (high - low) * 0.5, z],
+    [half * 0.94, high, z],
+    [half * 0.7, high + 0.014, z],
+    [0, high + 0.018, z],
+  ]);
+  for (const [i, near] of cuts.entries()) {
+    const far = cuts[i + 1];
+    for (let k = 0; k < near.length - 1; k++) {
+      const [a, b] = [near[k], near[k + 1]];
+      if (!a || !b) continue;
+      if (i === 0) quad(a, flip(a), flip(b), b);
+      if (!far) quad(flip(a), a, b, flip(b));
+      const [c, d] = [far?.[k + 1], far?.[k]];
+      if (!c || !d) continue;
+      quad(a, b, c, d);
+      quad(flip(b), flip(a), flip(d), flip(c));
+    }
+  }
+  const geometry = new BufferGeometry();
+  geometry.setAttribute('position', new Float32BufferAttribute(points, 3));
+  return toCreasedNormals(geometry, 0.7);
+}
+
 /** Zaparkované auto obyvatel: schválně tlumené, aby se nepletlo s auty hráčů. */
 export function residentCar(kit: Kit, x: number, z: number, rotation: number, color: string): void {
+  const paint = { color, surface: 'gloss' } as const;
   kit.at(x, 0, z, rotation, () => {
-    for (const wx of [-0.27, 0.27]) {
-      for (const wz of [-0.36, 0.36])
-        kit.box(wx, 0, wz, 0.12, 0.22, 0.24, '#2b323b', { bevel: 0.03 });
+    kit.shape(sedanBody(), paint);
+    for (const side of [-1, 1]) {
+      for (const wz of [-0.39, 0.39]) {
+        kit.tilt(side * 0.24, 0.115, wz, 'z', (-side * Math.PI) / 2, () => {
+          kit.cylinder(0, 0, 0, 0.115, 0.115, 0.1, 9, '#2b323b');
+          kit.cylinder(0, 0.1, 0, 0.072, 0.066, 0.004, 7, '#c3cad0');
+        });
+      }
+      kit.box(side * 0.2, 0.2, -0.63, 0.14, 0.045, 0.03, HEADLIGHT, { bevel: 0 });
+      kit.box(side * 0.2, 0.235, 0.633, 0.15, 0.04, 0.03, TAILLIGHT, { bevel: 0 });
     }
-    kit.box(0, 0.1, 0, 0.66, 0.24, 1.24, { color, surface: 'gloss' }, { bevel: 0.07 });
-    for (const wx of [-0.22, 0.22]) {
-      kit.box(wx, 0.2, -0.62, 0.13, 0.07, 0.02, HEADLIGHT, { bevel: 0 });
-      kit.box(wx, 0.2, 0.62, 0.13, 0.06, 0.02, TAILLIGHT, { bevel: 0 });
-    }
-    kit.box(
-      0,
-      0.32,
-      0.05,
-      0.58,
-      0.2,
-      0.7,
-      { color: '#5d778c', top: '#9db8c9', glow: 0.01 },
-      { bevel: 0.07, roof: { color, surface: 'gloss' } },
-    );
+    const glass = { color: '#3f5566', top: '#8fabbd', glow: 0.01 };
+    kit.frustum(0, 0.335, 0.08, [0.58, 0.84], [0.45, 0.46], 0.17, glass);
+    kit.box(0, 0.5, 0.08, 0.47, 0.022, 0.48, paint, { bevel: 0 });
   });
 }
 

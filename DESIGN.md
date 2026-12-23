@@ -127,7 +127,8 @@ Na hlavní obrazovce není nic menší než 24 px, na mobilu nic menší než 15
 - **Silnice** má uprostřed každého pruhu dvě tmavší stopy kol, u krajnice světlý prach a čáry, kterými prosvítá zrno asfaltu.
 - **Okna** (`hasRoom`) mají za sklem pokoj, do kterého je vidět podle úhlu pohledu, záclony nebo žaluzie, rám a odraz oblohy. Všechno je jeden čtyřúhelník.
 - **Čtení textury ve shaderu:** uvnitř větve jen s pevnou úrovní (`textureLod`). Automatická úroveň překladači pro Direct3D zakáže větev přeskočit a integrovaná karta pak počítá všechny (stálo to 2 ms na snímek).
-- **Auta** mají lak (`surface: 'gloss'`): odraz oblohy, silnější po hranách, a odlesk slunce. Reflektory a koncová světla (`lamp`) se večer rozzáří. Modely ze souboru dostanou při načtení stejný materiál jako svět a barvu hráče ve vrcholech.
+- **Domy ve městě** mají nárožní pilíře, dvoustupňovou římsu, parapety, překlady a balkony (`facades.ts`), okno ukazuje pokoj za sklem.
+- **Auta** mají lak (`surface: 'gloss'`): odraz oblohy, silnější po hranách, pod obzorem tmavší pruh jako od silnice, a odlesk slunce. Karoserie se kreslí v původních mírách a `SLIM` ji zúží a protáhne; to platí i pro sedadla a kola. Auta obyvatel vznikají z průřezů (`sedanBody`). Reflektory a koncová světla (`lamp`) se večer rozzáří. Modely ze souboru dostanou při načtení stejný materiál jako svět a barvu hráče ve vrcholech.
 - **Malá místa** (`corners.ts`) vyplňují prázdná místa mezi domy a silnicí: kavárna, zastávka, kašna, trh, park, slunečnice, úly, člun. Každá čtvrť má svůj seznam a místa se otáčejí čelem ke kameře. Kreslí se jen zblízka.
 - **Koruny stromů, jehličí a tráva** jsou zblízka z větviček (`Kit.sprig`, `leafMaterial`): kresba s obrysem upečená mezi povrchy, kterou shader rozevře a natočí ke kameře. Pod listím je tmavé jádro, které vrhá stín. Dál od kamery než 95 zbývají hladké shluky. Listnáče jsou tři: dub, bříza a topol; topol roste jen daleko od silnice, protože by zakryl auta.
 - Stíny se obnovují v každém druhém snímku, z přehledu mapy v každém čtvrtém. Zem se kreslí až po stavbách, aby se nepočítalo, co je zakryté.
@@ -153,7 +154,7 @@ Přehled mapy má vždy světlo 13:00. V párty režimu se bere průměr `t` akt
 
 ### Souřadnice a měřítko
 
-`x` na východ, `z` na jih, `y` nahoru. Mapa zabírá přibližně 280 × 210 jednotek. Auto je dlouhé 1,3 a široké 0,75. Přízemní domek má výšku asi 2, věž nejvýš 18.
+`x` na východ, `z` na jih, `y` nahoru. Mapa zabírá přibližně 280 × 210 jednotek. Auto je dlouhé 1,45 a široké 0,7 (plánovač jízdy počítá s 0,75). Přízemní domek má výšku asi 2, věž nejvýš 18.
 
 ```text
  z=30                                              FAMILY (předměstí)

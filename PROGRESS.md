@@ -5,7 +5,7 @@ Slouží k návratu do práce po `/clear`. Drž ho krátký: část **Teď** se 
 ## Teď
 
 - **Fáze:** 10, skutečnější svět (větev `phase-10`); fáze 0 až 9 jsou v `main`
-- **Další úkol:** T10.5 domy; z T10.2 zbývá 0,5 ms v centru města
+- **Další úkol:** KB10; z T10.2 zbývá 0,5 ms v centru města
 - **Stav `pnpm check`:** prochází, 477 testů; `pnpm balance` bez ukazatele mimo pásmo
 - **Co potřebuje vědět další session:**
   1. Celé partie dohrají skripty `pnpm play`, `pnpm online map 2 1 80` a `pnpm online tv 2 6 80`; stavy místnosti fotí `pnpm rooms cs`.
@@ -91,6 +91,16 @@ Ověřeno: které testy a snímky, s výsledkem.
 Odchylky: co je jinak než v zadání a proč; jinak "žádné".
 Dál: co by měl vědět další úkol.
 ```
+
+### 2026-12-23  T10.6  Auta
+Hotovo: auta jsou užší a delší, mají větší kola s dvojitými paprsky a brzdou, úzké světlomety, spáry dveří, tmavé prahy a v laku odraz obzoru. Auta obyvatel jsou sedany z průřezů s kulatými koly místo kvádrů.
+Ověřeno: 477 testů; `pnpm assets:check` bez chyby (nejvýš 2877 trojúhelníků); snímky přehlídky vozidel, plného políčka, centra, předměstí a křižovatky.
+Odchylky: závazný obal vozidla se změnil na 0,7 × 1,43 a délka auta v plánovači na 1,45, protože původní míry neodpovídaly proporcím skutečného auta.
+
+### 2026-12-23  T10.5  Domy
+Hotovo: nárožní pilíře, druhý stupeň římsy a překlady nad okny; okna s pokojem za sklem přišla už s T10.2.
+Ověřeno: 477 testů; snímky centra a křižovatky; `pnpm perf medium` 12,3 až 14,9 ms, nejvýš 122 volání a 289 tisíc trojúhelníků.
+Odchylky: žádné.
 
 ### 2026-12-23  T10.4  Stromy a tráva
 Hotovo: koruny, smrkové větve i tráva jsou z větviček natočených ke kameře místo koulí a kuželů. Trávy je u silnice dvakrát víc a neroste na chodníku.

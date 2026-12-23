@@ -7,7 +7,7 @@ export const STALL_WIDTH = 1;
 export const STALL_DEPTH = 1.6;
 export const LANE_OFFSET = 0.62;
 export const STALL_CENTER = 1.5 + STALL_DEPTH / 2;
-export const CAR_LENGTH = 1.3;
+export const CAR_LENGTH = 1.45;
 export const CAR_WIDTH = 0.75;
 
 const PULL_TIME = 0.35;

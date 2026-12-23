@@ -116,15 +116,27 @@ function cabin(kit: Kit, color: string, from: number, to: number, y: number, w: 
   kit.box(0, y - 0.04, to + 0.015, w + 0.06, 0.1, 0.05, color, { bevel: 0.018 });
 }
 
-const seatGrid = (y: number, rows: readonly number[], x = 0.15) =>
-  rows.flatMap((z) => [[-x, y, z] as const, [x, y, z] as const]);
+/**
+ * Karoserie se kreslí v původních mírách a pak se zúží a protáhne: skutečné auto je víc
+ * než dvakrát delší, než je široké. Víc se na parkovací místo nevejde.
+ */
+export const SLIM = { x: 0.88, z: 1.06 } as const;
 
-const pair = (front: number, rear: number, x: number, radius: number): Wheel[] => [
-  { name: 'Wheel_FL', x: -x, z: front, radius },
-  { name: 'Wheel_FR', x, z: front, radius },
-  { name: 'Wheel_RL', x: -x, z: rear, radius },
-  { name: 'Wheel_RR', x, z: rear, radius },
-];
+const seatGrid = (y: number, rows: readonly number[], x = 0.15) =>
+  rows.flatMap((z) => [
+    [-x * SLIM.x, y, z * SLIM.z] as const,
+    [x * SLIM.x, y, z * SLIM.z] as const,
+  ]);
+
+const pair = (from: number, to: number, half: number, radius: number): Wheel[] => {
+  const [front, rear, x] = [from * SLIM.z, to * SLIM.z, half * SLIM.x];
+  return [
+    { name: 'Wheel_FL', x: -x, z: front, radius },
+    { name: 'Wheel_FR', x, z: front, radius },
+    { name: 'Wheel_RL', x: -x, z: rear, radius },
+    { name: 'Wheel_RR', x, z: rear, radius },
+  ];
+};
 
 const ROWS = {
   ev: [-0.12, 0.08, 0.28, 0.47],
@@ -135,7 +147,7 @@ const ROWS = {
 
 export const VEHICLES: Readonly<Record<VehicleKind, VehicleSpec>> = {
   ev: {
-    wheels: pair(-0.41, 0.41, 0.31, 0.13),
+    wheels: pair(-0.41, 0.41, 0.32, 0.142),
     seats: seatGrid(0.35, ROWS.ev),
     cabin: { y: 0.38, width: 0.56, to: 0.57, rows: ROWS.ev },
     label: [0, 0.95, 0],
@@ -164,7 +176,7 @@ export const VEHICLES: Readonly<Record<VehicleKind, VehicleSpec>> = {
     },
   },
   wagon: {
-    wheels: pair(-0.42, 0.42, 0.31, 0.135),
+    wheels: pair(-0.42, 0.42, 0.32, 0.146),
     seats: seatGrid(0.36, ROWS.wagon),
     cabin: { y: 0.395, width: 0.56, to: 0.47, rows: ROWS.wagon },
     label: [0, 1, 0],
@@ -197,7 +209,7 @@ export const VEHICLES: Readonly<Record<VehicleKind, VehicleSpec>> = {
     },
   },
   van: {
-    wheels: pair(-0.4, 0.4, 0.31, 0.135),
+    wheels: pair(-0.4, 0.4, 0.32, 0.146),
     seats: seatGrid(0.42, ROWS.van),
     cabin: { y: 0.455, width: 0.58, to: 0.54, rows: ROWS.van },
     label: [0, 1.08, 0],
@@ -227,7 +239,7 @@ export const VEHICLES: Readonly<Record<VehicleKind, VehicleSpec>> = {
     },
   },
   coupe: {
-    wheels: pair(-0.42, 0.42, 0.315, 0.13),
+    wheels: pair(-0.42, 0.42, 0.32, 0.142),
     seats: seatGrid(0.29, ROWS.coupe, 0.14),
     cabin: { y: 0.325, width: 0.52, to: 0.6, rows: ROWS.coupe },
     label: [0, 0.9, 0],
@@ -342,7 +354,8 @@ export function wheelGeometry(radius: number): BufferGeometry {
 export function vehicleGeometry(kind: VehicleKind, color: string): BufferGeometry {
   const kit = new Kit({ shadeGround: false });
   VEHICLES[kind].draw(kit, color);
-  return kit.build();
+  const geometry = kit.build();
+  return kind === 'scooter' ? geometry : geometry.scale(SLIM.x, 1, SLIM.z);
 }
 
 const SKIN = ['#f0c8a4', '#c98f68', '#8a5a3c', '#e8b48c', '#a8714b'] as const;
@@ -419,15 +432,16 @@ export function crewGeometry(
   const kit = new Kit({ shadeGround: false });
   const { seats, cabin: inside } = VEHICLES[kind];
   if (inside) {
+    const [width, to] = [inside.width * SLIM.x, inside.to * SLIM.z];
     // Sedadla jen pro obsazené řady (nejméně dvě), zbytek kryje plachta. S rodinou řad přibývá.
     const used = Math.min(inside.rows.length, Math.max(2, Math.ceil((passengers.length + 1) / 2)));
     for (const z of inside.rows.slice(0, used)) {
-      kit.box(0, inside.y, z + 0.09, inside.width - 0.06, 0.13, 0.05, '#e6d6b8', { bevel: 0.02 });
+      kit.box(0, inside.y, z * SLIM.z + 0.09, width - 0.05, 0.13, 0.05, '#e6d6b8', { bevel: 0.02 });
     }
-    const from = (inside.rows[used - 1] ?? 0) + 0.13;
-    if (inside.to - from > 0.08) {
-      const middle = (from + inside.to) / 2;
-      kit.box(0, inside.y, middle, inside.width, 0.06, inside.to - from, '#cdbb98', {
+    const from = (inside.rows[used - 1] ?? 0) * SLIM.z + 0.13;
+    if (to - from > 0.08) {
+      const middle = (from + to) / 2;
+      kit.box(0, inside.y, middle, width, 0.06, to - from, '#cdbb98', {
         bevel: 0.025,
       });
     }

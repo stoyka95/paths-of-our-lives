@@ -26,7 +26,7 @@ export interface AssetSpec {
 
 const vehicle = (kind: VehicleKind, height: number): AssetSpec => ({
   source: { kind: 'procedural' },
-  size: [0.76, height, 1.32],
+  size: [0.7, height, 1.43],
   tintMaterial: 'Body',
   build: ({ tint }) => {
     const group = new Group();

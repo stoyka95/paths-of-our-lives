@@ -85,6 +85,47 @@ function steering(kit: Kit, x: number, y: number, z: number): void {
   kit.tilt(x, y, z, 'x', -1.1, () => kit.cylinder(0, 0, 0, 0.052, 0.052, 0.012, 9, DARK));
 }
 
+/** Tmavý světlomet s úzkým svítícím proužkem místo kulaté baňky. */
+function slimLamp(kit: Kit, side: number, at: Vec, size: readonly [number, number], color: string) {
+  const [x, y, z] = at;
+  kit.at(side * x, y, z, side * (z < 0 ? -0.42 : 0.42), () => {
+    kit.box(0, 0, 0, size[0], size[1], 0.05, DARK, { bevel: 0.01 });
+    const front = z < 0 ? -0.026 : 0.026;
+    kit.box(0, size[1] * 0.52, front, size[0] * 0.86, size[1] * 0.24, 0.006, color, { bevel: 0 });
+    kit.box(
+      side * size[0] * 0.2,
+      size[1] * 0.14,
+      front,
+      size[0] * 0.36,
+      size[1] * 0.26,
+      0.006,
+      color,
+      {
+        bevel: 0,
+      },
+    );
+  });
+}
+
+/** Spáry dveří a tmavý práh; bez nich vypadá bok jako z jednoho kusu. */
+function panels(kit: Kit, car: Car, seams: readonly number[], y: readonly [number, number]): void {
+  sideBand(kit, car, [-0.27, 0.27], [0.095, 0.122], DARK);
+  for (const z of seams) {
+    const cut = car.at(z);
+    for (const side of [-1, 1]) {
+      const [low, high] = [onSide(cut, y[0]), onSide(cut, y[1])];
+      const [a, b] = [side * low[0], side * high[0]];
+      const quad: [Vec, Vec, Vec, Vec] = [
+        [a, low[1], z + side * 0.004],
+        [a, low[1], z - side * 0.004],
+        [b, high[1], z - side * 0.004],
+        [b, high[1], z + side * 0.004],
+      ];
+      kit.quad(...quad, DARK);
+    }
+  }
+}
+
 /** Lišta s klikou na každých dveřích. */
 function doors(kit: Kit, car: Car, seams: readonly number[], y: number): void {
   for (const z of seams) sideBand(kit, car, [z - 0.09, z + 0.09], [y - 0.012, y], CHROME);
@@ -108,7 +149,7 @@ const coupe: CarSpec = {
     [0.645, 0.28, 0.15, 0.302, 0.318],
     [0.66, 0.22, 0.18, 0.262, 0.27],
   ],
-  arch: { y: 0.13, radius: 0.156 },
+  arch: { y: 0.13, radius: 0.166 },
   cabin: { from: -0.1, to: 0.545, half: 0.262, floor: 0.215 },
   windshield: {
     base: { y: 0.332, z: -0.12, half: 0.27 },
@@ -119,16 +160,20 @@ const coupe: CarSpec = {
     hoodStripes(kit, car, [-0.61, -0.14], 0.03, 0.075);
     for (const side of [-1, 1]) {
       // Světlomety v blatnících, zadní světla a výfuky.
-      kit.ball(side * 0.262, 0.243, -0.592, 0.046, LAMP, { segments: 8, rings: 4 });
-      kit.ball(side * 0.245, 0.258, 0.632, 0.036, REAR, { segments: 7, rings: 3 });
+      slimLamp(kit, side, [0.238, 0.205, -0.612], [0.15, 0.05], LAMP);
+      slimLamp(kit, side, [0.225, 0.235, 0.63], [0.16, 0.045], REAR);
       kit.tilt(side * 0.13, 0.135, 0.63, 'x', Math.PI / 2, () =>
         kit.cylinder(0, 0, 0, 0.022, 0.022, 0.035, 8, CHROME, DARK),
       );
     }
+    panels(kit, car, [-0.14, 0.24], [0.13, 0.3]);
+    doors(kit, car, [0.18], 0.285);
     mirrors(kit, 0.325, 0.355, -0.11);
     // Mřížka chladiče a rámeček
-    kit.box(0, 0.142, -0.655, 0.25, 0.05, 0.02, CHROME, { bevel: 0.008 });
-    kit.box(0, 0.15, -0.662, 0.215, 0.034, 0.014, DARK, { bevel: 0.004 });
+    kit.box(0, 0.12, -0.652, 0.34, 0.062, 0.024, DARK, { bevel: 0.008 });
+    for (let i = 0; i < 3; i++)
+      kit.box(0, 0.13 + i * 0.016, -0.665, 0.3, 0.004, 0.006, CHROME, { bevel: 0 });
+    kit.box(0, 0.1, -0.64, 0.46, 0.016, 0.06, DARK, { bevel: 0.004 });
     kit.box(0, 0.105, 0.6, 0.4, 0.05, 0.09, RUBBER, { bevel: 0.015 });
     steering(kit, -0.13, 0.32, -0.035);
   },
@@ -151,7 +196,7 @@ const ev: CarSpec = {
     [0.642, 0.28, 0.15, 0.31, 0.325],
     [0.66, 0.21, 0.185, 0.265, 0.27],
   ],
-  arch: { y: 0.13, radius: 0.156 },
+  arch: { y: 0.13, radius: 0.166 },
   cabin: { from: -0.22, to: 0.565, half: 0.275, floor: 0.27 },
   windshield: {
     base: { y: 0.388, z: -0.27, half: 0.285 },
@@ -160,12 +205,13 @@ const ev: CarSpec = {
   backrests: { z: [-0.02, 0.18, 0.375], y: 0.285, color: '#e8e2d4' },
   fittings: (kit, car) => {
     sideBand(kit, car, [-0.25, 0.25], [0.105, 0.145], '#3fb6a8');
-    doors(kit, car, [0.02, 0.3], 0.33);
+    panels(kit, car, [-0.24, 0.05], [0.15, 0.35]);
+    doors(kit, car, [-0.02, 0.2], 0.33);
     kit.box(0, 0.262, -0.644, 0.46, 0.022, 0.03, LAMP, { bevel: 0.006 });
     kit.box(0, 0.292, 0.644, 0.44, 0.022, 0.03, REAR, { bevel: 0.006 });
     for (const side of [-1, 1]) {
-      kit.ball(side * 0.262, 0.262, -0.612, 0.05, LAMP, { segments: 9, rings: 5 });
-      kit.ball(side * 0.255, 0.292, 0.618, 0.042, REAR, { segments: 8, rings: 4 });
+      slimLamp(kit, side, [0.255, 0.238, -0.618], [0.13, 0.055], LAMP);
+      slimLamp(kit, side, [0.25, 0.272, 0.622], [0.13, 0.05], REAR);
     }
     kit.box(0, 0.135, -0.645, 0.3, 0.05, 0.024, DARK, { bevel: 0.008 });
     kit.box(0, 0.15, 0.645, 0.22, 0.05, 0.02, WHITE, { bevel: 0.006 });
@@ -189,7 +235,7 @@ const wagon: CarSpec = {
     [0.645, 0.344, 0.128, 0.364, 0.38],
     [0.66, 0.31, 0.155, 0.32, 0.33],
   ],
-  arch: { y: 0.135, radius: 0.16 },
+  arch: { y: 0.135, radius: 0.162 },
   cabin: { from: -0.24, to: 0.47, half: 0.275, floor: 0.285 },
   windshield: {
     base: { y: 0.404, z: -0.29, half: 0.295 },
@@ -199,6 +245,7 @@ const wagon: CarSpec = {
   fittings: (kit, car) => {
     sideBand(kit, car, [-0.27, 0.27], [0.19, 0.315], '#c0894f');
     for (const y of [0.18, 0.315]) sideBand(kit, car, [-0.27, 0.27], [y, y + 0.014], '#efd9b0');
+    panels(kit, car, [-0.24, 0.02], [0.13, 0.375]);
     doors(kit, car, [-0.05, 0.2], 0.355);
     for (const [z, y] of [
       [-0.658, 0.125],
@@ -242,7 +289,7 @@ const van: CarSpec = {
     [0.645, 0.315, 0.14, 0.4, 0.412],
     [0.66, 0.26, 0.175, 0.35, 0.36],
   ],
-  arch: { y: 0.135, radius: 0.16 },
+  arch: { y: 0.135, radius: 0.162 },
   cabin: { from: -0.47, to: 0.545, half: 0.28, floor: 0.35 },
   windshield: {
     base: { y: 0.464, z: -0.55, half: 0.3 },
@@ -251,7 +298,8 @@ const van: CarSpec = {
   backrests: { z: [-0.21, 0.01, 0.23], y: 0.36, color: '#e9d9b4' },
   fittings: (kit, car) => {
     sideBand(kit, car, [-0.6, 0.6], [0.325, 0.395], WHITE);
-    doors(kit, car, [-0.33, 0.05], 0.415);
+    panels(kit, car, [-0.2, 0.08], [0.13, 0.43]);
+    doors(kit, car, [-0.13, 0.15], 0.415);
     for (const side of [-1, 1]) {
       kit.tilt(side * 0.235, 0.27, -0.64, 'x', -Math.PI / 2, () => {
         kit.cylinder(0, 0, 0, 0.062, 0.056, 0.022, 10, CHROME);
