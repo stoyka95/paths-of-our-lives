@@ -394,7 +394,7 @@ export const uk: Dictionary = {
   'decision.RETIREMENT_STYLE.body': 'Далі радитимеш молодшим і щораунду крутитимеш колесо.',
   'retirement.RESORT': 'Мандрувати світом',
   'retirement.VILLA': 'Оселитися в селі',
-  'retirement.VILLA.how': '+3 відпочинку й +1 любов за кожного в авті',
+  'retirement.VILLA.how': '+3 відпочинку й +1 любов за кожного попутника',
   'decision.MENTEE': 'Кому радитимеш?',
   'decision.MENTEE.body': 'Гравець отримає 5K. Якщо йому щаститиме, маєш +1 любов.',
   'decision.TEASE_TARGET': '{card}',

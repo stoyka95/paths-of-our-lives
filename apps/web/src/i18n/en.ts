@@ -395,7 +395,7 @@ export const en: Dictionary = {
   'decision.RETIREMENT_STYLE.body': 'You will still advise the younger ones and spin every round.',
   'retirement.RESORT': 'Travel the world',
   'retirement.VILLA': 'Settle in the country',
-  'retirement.VILLA.how': '+3 rest and +1 love for everyone in the car',
+  'retirement.VILLA.how': '+3 rest and +1 love per passenger',
   'decision.MENTEE': 'Who will you advise?',
   'decision.MENTEE.body': 'They get 5K. When they do well, you get +1 love.',
   'decision.TEASE_TARGET': '{card}',

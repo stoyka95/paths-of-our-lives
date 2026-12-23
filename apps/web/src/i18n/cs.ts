@@ -390,7 +390,7 @@ export const cs = {
   'decision.RETIREMENT_STYLE.body': 'Dál budeš radit mladším a každé kolo si zatočíš.',
   'retirement.RESORT': 'Cestovat po světě',
   'retirement.VILLA': 'Usadit se na venkově',
-  'retirement.VILLA.how': '+3 odpočinku a +1 láska za každého v autě',
+  'retirement.VILLA.how': '+3 odpočinku a +1 láska za každého spolucestujícího',
   'decision.MENTEE': 'Komu budeš radit?',
   'decision.MENTEE.body': 'Dostane 5K. Když se mu bude dařit, máš +1 lásku.',
   'decision.TEASE_TARGET': '{card}',

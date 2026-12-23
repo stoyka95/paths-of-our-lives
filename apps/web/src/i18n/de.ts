@@ -396,7 +396,7 @@ export const de: Dictionary = {
   'decision.RETIREMENT_STYLE.body': 'Du berätst weiter die Jüngeren und drehst jede Runde am Rad.',
   'retirement.RESORT': 'Um die Welt reisen',
   'retirement.VILLA': 'Aufs Land ziehen',
-  'retirement.VILLA.how': '+3 Erholung und +1 Liebe für alle im Auto',
+  'retirement.VILLA.how': '+3 Erholung und +1 Liebe pro Mitfahrer',
   'decision.MENTEE': 'Wen berätst du?',
   'decision.MENTEE.body': 'Die Person bekommt 5K. Hat sie Erfolg, bekommst du +1 Liebe.',
   'decision.TEASE_TARGET': '{card}',
