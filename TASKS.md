@@ -387,8 +387,8 @@ Přání uživatele z 23. 12. 2026: německy, francouzsky, slovensky, polsky, it
 - [x] **T15.4 [A] Němčina.** Závisí: T15.2.
 - [x] **T15.5 [A] Slovenština.** Závisí: T15.2.
 - [x] **T15.6 [A] Polština.** Závisí: T15.2.
-- [ ] **T15.7 [A] Italština.** Závisí: T15.2.
-- [ ] **T15.8 [A] Španělština.** Závisí: T15.2.
+- [x] **T15.7 [A] Italština.** Závisí: T15.2.
+- [x] **T15.8 [A] Španělština.** Závisí: T15.2.
 - [ ] **T15.9 [A] Nezávislá kontrola překladů.** Závisí: T15.3 až T15.8.
   - DoD: každý jazyk přečetl někdo jiný než překladatel; prohlédnuté snímky karet, telefonu a výsledků ve všech jazycích; audit přístupnosti bez nálezu.
 - [ ] **T15.10 [A] Hudba a zvuky.** Hlavní motiv obměňovaný podle čtvrtí, teplejší nástroje, bohatší a rozlišitelné zvuky. Vše vzniká kódem.
