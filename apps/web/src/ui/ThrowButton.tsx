@@ -100,7 +100,7 @@ export function ThrowButton({ onThrow }: ThrowButtonProps) {
         onContextMenu={(event) => event.preventDefault()}
         // Myš a prst už vyřídilo puštění; kliknutí bez ukazatele posílá čtečka obrazovky.
         onClick={(event) => event.detail === 0 && onThrow('NORMAL')}
-        className="key key-main throw relative min-h-20 touch-none select-none overflow-hidden rounded-button bg-brass px-6 pt-1 font-extrabold text-ink text-title"
+        className="key key-main throw relative min-h-20 touch-none select-none overflow-hidden rounded-button bg-accent px-6 font-bold text-ink text-title"
       >
         <span className="relative">
           {force ? text(keyOf('dice', 'force', force)) : text('dice.throw')}

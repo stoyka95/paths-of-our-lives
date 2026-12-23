@@ -363,3 +363,13 @@ Přání uživatele z 23. 12. 2026: lepší a větší výběr autíček, víc b
 - [x] **T13.4 [A] Výběr vzhledu.** Jeden výběr pro počítač i telefon s okamžitým náhledem místo klikání dokola. Závisí: T13.2, T13.3.
   - DoD: `DESIGN.md` kap. 7 a 8; tři jazyky; snímky lobby, telefonu a výsledků; celé partie na všech třech způsobech hraní.
 - [x] **KB13.** Výkon, celé partie a sloučení do `main`.
+
+## Fáze 14: Skleněné rozhraní
+
+Přání uživatele z 23. 12. 2026: design víc jako moderní webové aplikace a Apple, skleněný efekt, moderně technologicky.
+
+- [x] **T14.1 [A] Základ.** Sklo, systémové písmo, nové barvy, kapsle, přepínače a vypínače. `DESIGN.md` kap. 1 až 3 a 7.
+  - DoD: text na skle čitelný i nad tmavou mapou (test); cena rozmazání změřená na integrované grafice; náhrada bez rozmazání.
+- [x] **T14.2 [A] Všechny obrazovky.** Úvod, lobby, lišty, karty, štítky, kolo, okna, telefon, výsledky a popisky ve scéně. Závisí: T14.1.
+  - DoD: `pnpm shots` všech obrazovek ve třech jazycích bez nálezu přístupnosti; snímky z partie.
+- [ ] **KB14.** Celé partie na všech třech způsobech hraní a sloučení do `main`.

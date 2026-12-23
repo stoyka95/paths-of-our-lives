@@ -9,7 +9,6 @@
     "typecheck": "tsc -p ."
   },
   "dependencies": {
-    "@fontsource-variable/overpass": "~5.3.1",
     "@paths/content": "workspace:*",
     "@paths/engine": "workspace:*",
     "@paths/protocol": "workspace:*",

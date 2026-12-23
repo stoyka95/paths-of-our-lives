@@ -29,7 +29,7 @@ Verze ověřené v npm 22. 12. 2026. Fáze 0 je zapíše do lockfile.
 | Testy             | Vitest, fast-check                           | 5.1, 5.0         |                                                                            |
 | Vizuální kontrola | @playwright/test                             | 1.66             |                                                                            |
 | Lint a formát     | Biome                                        | 2.6              | `typescript-eslint` zatím podporuje jen TypeScript `<6.1`                  |
-| Písmo             | @fontsource-variable/overpass                | 5.3              | obsahuje českou diakritiku (`latin-ext`)                                   |
+| Písmo             | systémové (San Francisco, Segoe UI, Roboto)  |                  | nic se nestahuje, česká i ukrajinská diakritika je všude                   |
 | QR                | qrcode.react                                 | 4.2              |                                                                            |
 
 ### Proč Node.js + Socket.IO, a ne PartyKit

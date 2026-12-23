@@ -67,7 +67,7 @@ export function TurnSignal({ view, waiting, player }: TurnSignalProps) {
           className="absolute right-3 bottom-3 size-20"
         />
       </span>
-      <strong className="px-6 text-center font-extrabold text-hero leading-tight">
+      <strong className="px-6 text-center font-bold text-hero leading-tight">
         {text('turn.mine')}
       </strong>
     </div>

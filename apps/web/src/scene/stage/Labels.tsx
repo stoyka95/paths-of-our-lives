@@ -1,18 +1,21 @@
 import { useFrame } from '@react-three/fiber';
 import { useEffect, useMemo, useRef } from 'react';
 import { CanvasTexture, type Sprite, SpriteMaterial, SRGBColorSpace } from 'three';
+import { CANVAS_FONT } from '../kit/font.ts';
 import { sceneClock } from './clock.ts';
 import { type Popup, type Target, useStage } from './store.ts';
 import type { Traffic } from './traffic.ts';
 import { view } from './view.ts';
 
 // Tytéž barvy jako v app.css; plátno neumí číst tokeny.
-const INK = '#1f2a37';
+const INK = '#101828';
 const PAPER = '#ffffff';
-const YELLOW = '#ffc933';
+const ACCENT = '#0a66f5';
 const GREEN = '#1f7a4d';
 
 const HEIGHT = 96;
+/** Místo na stín a bílý lem kolem kapsle. */
+const MARGIN = 14;
 const POPUP_SECONDS = 1.7;
 /** Velikost vůči vzdálenosti kamery, aby text šel přečíst v každém záběru. */
 const SIZE = 0.05;
@@ -32,29 +35,35 @@ function labelMaterial({ text, back, color, hasTip }: Label): {
   const canvas = document.createElement('canvas');
   const context = canvas.getContext('2d');
   if (!context) throw new Error('Chybí 2D kontext pro popisky.');
-  const font = '800 58px "Overpass Variable", sans-serif';
+  const font = `700 58px ${CANVAS_FONT}`;
   context.font = font;
-  const width = Math.max(HEIGHT, Math.ceil(context.measureText(text).width) + 44);
+  const width = Math.max(HEIGHT, Math.ceil(context.measureText(text).width) + 56);
   const tip = hasTip ? 26 : 0;
-  canvas.width = width + 8;
-  canvas.height = HEIGHT + 8 + tip;
+  canvas.width = width + MARGIN * 2;
+  canvas.height = HEIGHT + MARGIN * 2 + tip;
+  const middle = canvas.width / 2;
+  const bottom = MARGIN + HEIGHT;
   context.lineJoin = 'round';
   context.fillStyle = back;
-  context.strokeStyle = INK;
-  context.lineWidth = 6;
+  context.strokeStyle = PAPER;
+  context.lineWidth = 9;
   context.beginPath();
-  context.roundRect(4, 4, width, HEIGHT, 16);
+  context.roundRect(MARGIN, MARGIN, width, HEIGHT, HEIGHT / 2);
   if (hasTip) {
-    context.moveTo(width / 2 - 18, HEIGHT + 4);
-    context.lineTo(width / 2 + 4, HEIGHT + tip);
-    context.lineTo(width / 2 + 26, HEIGHT + 4);
+    context.moveTo(middle - 20, bottom - 3);
+    context.lineTo(middle, bottom + tip - 6);
+    context.lineTo(middle + 20, bottom - 3);
   }
+  context.shadowColor = 'rgb(15 23 42 / 45%)';
+  context.shadowBlur = 9;
+  context.shadowOffsetY = 3;
   context.stroke();
+  context.shadowColor = 'transparent';
   context.fill();
   context.font = font;
   context.fillStyle = color;
   context.textAlign = 'center';
-  context.fillText(text, width / 2 + 4, 73);
+  context.fillText(text, middle, MARGIN + 69);
   const map = new CanvasTexture(canvas);
   map.colorSpace = SRGBColorSpace;
   const material = new SpriteMaterial({ map, depthTest: false, depthWrite: false, fog: false });
@@ -97,8 +106,8 @@ function TargetLabel({ target, traffic }: { target: Target; traffic: Traffic }) 
   const sprite = useRef<Sprite>(null);
   const { material, ratio } = useLabel({
     text: target.label,
-    back: YELLOW,
-    color: INK,
+    back: ACCENT,
+    color: PAPER,
     hasTip: true,
   });
   const node = traffic.layout[target.node];

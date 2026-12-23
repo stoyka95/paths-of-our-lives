@@ -1,6 +1,7 @@
 import type { Board, BoardNode } from '@paths/engine';
 import { CanvasTexture, SRGBColorSpace } from 'three';
 import { ICONS, type IconName } from '../../ui/icons.ts';
+import { CANVAS_FONT } from '../kit/font.ts';
 import { BONUS } from '../palette.ts';
 
 const COLUMNS = 5;
@@ -89,7 +90,7 @@ export function iconAtlas(): CanvasTexture {
         context.fill();
       }
       context.fillStyle = BONUS.text;
-      context.font = '800 13px "Overpass Variable", sans-serif';
+      context.font = `700 13px ${CANVAS_FONT}`;
       context.textAlign = 'center';
       context.fillText(symbol === 'bonus1' ? '+1' : '+2', 11.7, 16.7);
     } else {

@@ -14,8 +14,7 @@ interface MenuDialogProps {
   onPause?: (() => void) | undefined;
 }
 
-const BUTTON =
-  'min-h-14 cursor-pointer rounded-button bg-lacquer px-6 pt-1 font-semibold text-body text-on-color hover:bg-ink-soft';
+const BUTTON = 'key min-h-14 px-6 font-semibold text-body text-ink';
 
 export function MenuDialog(props: MenuDialogProps) {
   const { onClose, onLeave, leaveHow = 'menu.leave.how', onPause } = props;
@@ -66,7 +65,7 @@ export function MenuDialog(props: MenuDialogProps) {
             {text('menu.pause')}
           </button>
         )}
-        <div className="flex flex-wrap items-center gap-4 border-sky border-t-2 pt-6">
+        <div className="flex flex-wrap items-center gap-4 border-line border-t pt-6">
           <button type="button" onClick={onLeave} className={BUTTON}>
             {text('menu.leave')}
           </button>

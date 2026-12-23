@@ -4,8 +4,8 @@ Slouží k návratu do práce po `/clear`. Drž ho krátký: část **Teď** se 
 
 ## Teď
 
-- **Fáze:** 13 (auta, barvy a postavy) na větvi `phase-13`
-- **Další úkol:** T13.1 až T13.4; potom rozhodne uživatel o nálezech auditu (`REVIEW.md`, čtvrtá revize)
+- **Fáze:** 14 (skleněné rozhraní) na větvi `phase-14`; fáze 13 (auta, barvy, postavy) je v `main`
+- **Další úkol:** KB14; potom rozhodne uživatel o nálezech auditu (`REVIEW.md`, čtvrtá revize)
 - **Stav `pnpm check`:** prochází, 524 testů; `pnpm balance` 32 z 32 ukazatelů v pásmu
 - **Co potřebuje vědět další session:**
   1. Celé partie dohrají skripty `pnpm play`, `pnpm online map 2 1 80` a `pnpm online tv 2 6 80`; stavy místnosti fotí `pnpm rooms cs`.
@@ -28,6 +28,7 @@ Slouží k návratu do práce po `/clear`. Drž ho krátký: část **Teď** se 
 - 2026-12-23: Vidět, kde se rodí děti a berou mazlíčci; body za vzdělání, lásku a odpočinek s penězi pro nejlepšího na konci; delší cesta na větší mapě; vymyslet, čím hru udělat zajímavější; síla hodu kostkami (T11.7 až T11.11).
 - 2026-12-23: Více studijních oborů a profesí; povýšení od začátečníka až po vysokou pozici, kam se nedostane každý; podnikání v různých oborech, někdy lepší než zaměstnání, někdy horší; platy podobné skutečným, z evropských zdrojů, ne jen českých, a zjednodušené pro hru. Televize s mobily přehlednější: lišta s tím, kdo je na tahu, a signál, že má hrát majitel telefonu (fáze 12).
 - 2026-12-23: Audit hry (čtvrtá revize v `REVIEW.md`) a po něm lepší a větší výběr aut, víc barev a figurek na výběr (fáze 13).
+- 2026-12-23: Design víc jako moderní webové aplikace a Apple, skleněný efekt, moderně technologicky (fáze 14); ruší dřívější tmavý lak a mosaz.
 
 ## Otevřené otázky pro uživatele
 
@@ -94,6 +95,10 @@ Zásadní rozhodnutí z návrhu jsou v `ARCHITECTURE.md` kap. 11 a `RULES.md` ka
 | 2026-12-23 | KB12 celé partie | `play 2 2` 151 kliknutí, `online map 2 6 80` 141, `online tv 2 1 80` 177 | dohrané do výsledků |
 
 ## Log
+
+### 2026-12-23  T14.1, T14.2  Skleněné rozhraní
+
+Tmavý lak a mosaz nahradily průsvitné desky, pod kterými se rozmazává mapa, systémové písmo, kapsle, přepínače a jediný modrý akcent. Změnily se všechny obrazovky, telefon má plovoucí lišty na pozadí v barvě hráče. Overpass zmizel ze závislostí, telefon nestahuje žádné písmo. Rozmazání stojí na Intel UHD asi půl milisekundy na snímek; kvalita `low` a vypnutá průhlednost ho nemají. Všechny snímky rozhraní ve třech jazycích prošly kontrolou přístupnosti.
 
 ### 2026-12-23  T13.1 až T13.4  Auta, barvy a postavy
 

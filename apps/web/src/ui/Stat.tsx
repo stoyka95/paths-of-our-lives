@@ -30,17 +30,17 @@ export function Stat({ pillar, value, isShort, isBest }: StatProps) {
           <Icon
             name="crown"
             label={text('prize.leads')}
-            className="absolute -top-[0.42em] left-1/2 size-[0.62em] -translate-x-1/2 text-brass"
+            className="absolute -top-[0.42em] left-1/2 size-[0.62em] -translate-x-1/2 text-gold"
           />
         )}
       </span>
-      {!(isShort && change !== 0) && <span className="pt-[0.12em]">{`${shown}${unit}`}</span>}
+      {!(isShort && change !== 0) && <span>{`${shown}${unit}`}</span>}
       {change !== 0 && (
         <span
           key={value}
-          className={`stat-change rounded-plate border-2 border-ink px-[0.35em] pt-[0.12em] font-bold ${
+          className={`stat-change rounded-full px-[0.5em] shadow-md font-bold ${
             isShort ? '-my-[0.12em] text-detail' : 'absolute bottom-full left-0 mb-[2em]'
-          } ${change > 0 ? 'bg-paper text-ink' : 'bg-ink text-paper'}`}
+          } ${change > 0 ? 'bg-wealth text-paper' : 'bg-ink text-paper'}`}
         >
           {signed(change, unit)}
         </span>

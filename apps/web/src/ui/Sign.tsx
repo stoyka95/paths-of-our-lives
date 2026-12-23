@@ -19,26 +19,30 @@ interface SignProps {
 }
 
 /**
- * Herní karta: tmavé záhlaví se znakem v barvě tématu a světlá plocha s obsahem.
+ * Herní karta: skleněná deska, v rohu znak a slabá záře v barvě tématu.
  */
 export function Sign(props: SignProps) {
   const { title, body, icon, badge, timer, children, isHero, className = '' } = props;
   return (
     <section
-      className={`card relative flex min-h-0 flex-col overflow-hidden rounded-sign bg-mist text-ink ${className}`}
+      className={`glass card relative flex min-h-0 flex-col overflow-hidden rounded-sign text-ink ${className}`}
       style={{ '--tone': toneColor(toneOf(icon)) }}
     >
-      <header className="card-head relative shrink-0 px-6 py-5 portrait:px-5 portrait:py-4">
+      <header
+        className={`relative shrink-0 px-6 pt-6 portrait:px-5 portrait:pt-5 ${children ? 'pb-1' : 'pb-6 portrait:pb-5'}`}
+      >
         <div className={`relative flex gap-5 ${body ? 'items-start' : 'items-center'}`}>
           {(icon || badge) && <Medal icon={icon} badge={badge} isHero={isHero} />}
           <div className="min-w-0 flex-1">
             <h2
               tabIndex={-1}
-              className={`text-balance outline-none pt-[0.1em] font-extrabold leading-[1.06] ${isHero ? 'text-hero' : 'text-title'}`}
+              className={`text-balance outline-none font-bold leading-[1.06] ${isHero ? 'text-hero' : 'text-title'}`}
             >
               {title}
             </h2>
-            {body && <p className="mt-1.5 max-w-[60ch] text-body leading-snug">{body}</p>}
+            {body && (
+              <p className="mt-1.5 max-w-[60ch] text-body text-ink-soft leading-snug">{body}</p>
+            )}
           </div>
         </div>
         {timer}

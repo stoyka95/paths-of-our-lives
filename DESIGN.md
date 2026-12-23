@@ -7,12 +7,12 @@
 Z toho plynou tři pravidla:
 
 1. **Svět je slunný a veselý, hráči jsou nejvýraznější.** Krajina a domy mají živé, ale skutečné barvy. Nejsytější zůstávají vozidla, políčka a UI, aby se v obraze neztratily.
-2. **Rozhraní je klidné jako palubní deska.** Tmavý lak, jeden mosazný akcent a světlá plocha pro volby; stejné materiály má kolo štěstí a stůl na kostky. Písmo vychází z dálničního písma, takže je čitelné z gauče. Žádné kreslené obrázky ani plastická tlačítka (uživatel 23. 12. 2026).
+2. **Rozhraní je sklo nad světem.** Průsvitné desky, pod kterými se rozmazává mapa, čisté systémové písmo, kapsle místo rámečků a jediný modrý akcent; vzorem jsou současné systémy Applu a moderní webové aplikace (uživatel 23. 12. 2026). Žádné kreslené obrázky ani plastická tlačítka.
 3. **Odvážné je světlo, zbytek je klidný.** Krása vzniká světlem, materiály, kompozicí a živým městem, ne množstvím efektů. Každý efekt musí nést informaci nebo oživovat mapu.
 
 Laťka: kterýkoli snímek hry má obstát jako obrázek na titulní stránce. Vzorem jsou slunné hry o městech a autech (GTA V, NFS Payback): skutečné proporce, povrchy s reliéfem, odrazy oblohy. Hračkový vzhled z fází 2 až 9 uživatel 23. 12. 2026 opustil.
 
-Čemu se vyhnout: neony, skleněné panely, tmavý režim jako výchozí vzhled, stažené textury a modely (všechno vzniká kódem), drobné dekorace bez významu, emoji místo ikon.
+Čemu se vyhnout: neony, sklo ve skle (deska smí ležet jen na mapě nebo na pozadí), tmavý režim jako výchozí vzhled, stažené textury a modely (všechno vzniká kódem), drobné dekorace bez významu, emoji místo ikon.
 
 ## 2. Barvy
 
@@ -20,21 +20,26 @@ Laťka: kterýkoli snímek hry má obstát jako obrázek na titulní stránce. V
 
 | Token         | Hodnota   | Použití                                 |
 | :------------ | :-------- | :-------------------------------------- |
-| `ink`         | `#1B2430` | text, tmavé ikony                       |
-| `ink-soft`    | `#55616F` | vedlejší text (na `sky` aspoň 4,5)      |
-| `sky`         | `#E3E8ED` | pozadí obrazovek                        |
-| `paper`       | `#FFFFFF` | volby a panely                          |
-| `mist`        | `#F0F3F6` | podklad voleb uvnitř karty              |
-| `line`        | `#CCD4DD` | tenký okraj tlačítek a voleb            |
-| `lacquer`     | `#18212E` | záhlaví karet, lišty, vybraná záložka   |
-| `brass`       | `#E9BD5B` | jediný akcent: hlavní krok, výběr, kdo je na tahu |
-| `brass-deep`  | `#80590C` | tatáž mosaz na světlé ploše (bílý text aspoň 4,5) |
+| `ink`         | `#101828` | text, tmavé ikony                       |
+| `ink-soft`    | `#475467` | vedlejší text; čitelný i na skle nad nejtmavším místem mapy (test) |
+| `pane`        | bílá 66 % | volby a řádky na skle                   |
+| `fill`        | šedomodrá 14 % | políčka, prohlubeň přepínače, kulatá tlačítka |
+| `line`        | `ink` 11 % | dělicí linky                           |
+| `accent`      | `#0A66F5` | jediný akcent: hlavní krok, výběr, kdo je na tahu |
+| `gold`        | `#C4860C` | jen vedoucí hráč, vítěz a slunce        |
+| `token`       | `#955A05` | žetony                                  |
 
-Tmavá lišta (`.deck`) má tytéž názvy barev se světlými protějšky, prvky se proto nemění.
+### Sklo
+
+Deska (`.glass`) je bílý přechod s krytím 86 až 77 %, pod kterým se mapa rozmaže o 28 px a mírně zesytí. Nahoře má světlou hranu, kolem jemný lem a měkký stín. Karta (`.card`) má v levém horním rohu slabou záři v barvě tématu. Znaky vypadají jako ikony aplikací: barva tématu s přechodem a světlou hranou.
+
+- Rozmazání stojí na integrované grafice asi půl milisekundy na snímek (měřeno 23. 12. 2026 s kartou, lištou, čtyřmi štítky a panelem).
+- Kdo si v systému vypnul průhlednost, a zařízení v kvalitě `low` dostanou stejné tvary bez rozmazání, téměř neprůsvitné.
+- Obrazovky bez mapy (telefon, úvod na mobilu, načítání) mají pozadí `.page`: měkké barevné světlo. Na telefonu ho barví hráč (`--aura`).
 
 ### Tóny karet
 
-Barvu tématu nese jen znak karty a tenká linka pod záhlavím; stejný tón má políčko na mapě. Bílý znak má na všech kontrast aspoň 4,5. Obojí hlídá `tones.test.ts`.
+Barvu tématu nese jen znak karty a záře v rohu; stejný tón má políčko na mapě. Znak ho má o něco sytější a světlejší. Bílý znak má na všech kontrast aspoň 4,5. Obojí hlídá `tones.test.ts`.
 
 | Token         | Hodnota   | Použití                         |
 | :------------ | :-------- | :------------------------------ |
@@ -123,13 +128,13 @@ Okolí silnice (`streets.ts`): ve městě sahá dlažba až k obrubníku, v osta
 
 ## 3. Písmo
 
-Jediná rodina: **Overpass** (variabilní, vychází z amerického dálničního písma, má českou diakritiku). Čísla vždy `tabular-nums`.
+Písmo zařízení: na Applu San Francisco, ve Windows Segoe UI Variable, na Androidu Roboto. Nic se nestahuje a všechna umějí česky i ukrajinsky. Nadpisy mají těsnější rozpal (−0,02 až −0,04 em). Do plátna ve scéně totéž píše `scene/kit/font.ts`. Čísla vždy `tabular-nums`.
 
 | Role            | Hlavní obrazovka (1080p) | Mobil            | Řez |
 | :-------------- | :----------------------- | :--------------- | :-- |
-| Výsledek hodu   | 160 px                   | 96 px            | 800 |
-| Slavnostní nadpis | 80 px                  | 44 px            | 800 |
-| Nadpis karty    | 44 px                    | 28 px            | 800 |
+| Výsledek hodu   | 160 px                   | 96 px            | 700 |
+| Slavnostní nadpis | 80 px                  | 44 px            | 700 |
+| Nadpis karty    | 44 px                    | 28 px            | 700 |
 | Volba, tlačítko | 30 px                    | 20 px            | 700 |
 | Hodnoty hráče   | 26 px                    | 22 px            | 600 |
 | Text            | 28 px                    | 17 px, řádek 1,5 | 400 |
@@ -345,9 +350,9 @@ Pravidla:
 
 | Prvek          | Popis                                                                                         |
 | :------------- | :-------------------------------------------------------------------------------------------- |
-| `Sign`         | karta: tmavé záhlaví se znakem v barvě tématu, pod ním světlé tělo s volbami, poloměr 16 |
+| `Sign`         | skleněná karta: znak v barvě tématu, nadpis, pod ním volby; poloměr 28 |
 | `Gantry`       | dvě cesty vedle sebe pro volbu trasy; šipky míří tam, kam cesta opravdu vede   |
-| `ChoiceButton` | bílá plocha s tenkým okrajem. Vlevo znak, text volby, dopady ve štítcích (ikona, znaménko, číslo): zisk je plný, cena jen obrys. Vybraná má mosazný okraj |
+| `ChoiceButton` | světlá dlaždice na skle. Vlevo znak, text volby, dopady v kapslích (ikona, znaménko, číslo): zisk je plný, cena jen obrys. Vybraná má modrý kroužek a záři |
 | `Stat`         | ikona oblasti, číslo, u vedoucího hráče korunka; změna se na 1,2 s ukáže vedle čísla se znaménkem                         |
 | `PlayerPlate`  | štítek hráče: jeho postava na pruhu v jeho barvě, tvar s číslem, jméno, hodnoty |
 | `PlayerFace`   | portrét postavy na barvě hráče, v rohu tvar s číslem; záhlaví telefonu, lobby, výsledky a příběhy |
@@ -356,9 +361,10 @@ Pravidla:
 | `Timer`        | ubývající linka na okraji cedule; posledních 5 s i číslo                                      |
 | `ThrowButton`  | podržením roste výplň zleva, puštění hodí: zlehka, normálně, vší silou; klepnutí je normální hod |
 | `FlatDice`     | dvě zaoblené kostky v barvě hráče (`ui/dice/`, vlastní shader bez Three.js); po dopadu ploché vedle součtu |
-| `Wheel`        | kolo 1 až 10 v tmavém laku a mosazi; loterie, povýšení, dítě a důchod. Svítí jen dílky, na kterých záleží: v loterii barvou sázejícího hráče, jinde zlatě. Zhaslá čísla ztmavnou. Točí se tlačítkem uprostřed, mezerníkem i tažením |
+| `Segmented`    | přepínač: prohlubeň a v ní bílá kapsle s vybranou možností; zapnuto a vypnuto je `.switch` |
+| `Wheel`        | kolo 1 až 10 ze světlého skla; loterie, povýšení, dítě a důchod. Svítí jen dílky, na kterých záleží: v loterii barvou sázejícího hráče, jinde modře. Zhaslá čísla ztmavnou. Točí se tlačítkem uprostřed, mezerníkem i tažením |
 
-Karta má jeden měkký stín, který ji odlepí od mapy; tlačítka mají jen tenký okraj a při stisku se nepatrně zmenší. Mosazné tlačítko (`key-main`) je na obrazovce nejvýš jedno: hlavní krok. Poloměry: karta 16, tlačítko 10, štítek 7.
+Tlačítka jsou kapsle, při stisku se pružně zmenší. Modré tlačítko (`key-main`) je na obrazovce nejvýš jedno: hlavní krok. Poloměry: karta 28, volba 17, štítek hráče 18, tlačítko plná kapsle.
 
 ### Hlavní obrazovka (TV, PC)
 
@@ -395,7 +401,7 @@ Na výšku, ovladatelný jedním palcem, bez 3D scény. Vždy jedna věc na obra
 Pod záhlavím je na všech záložkách **stálá lišta** (`TurnBar`):
 
 - **Hraje někdo jiný:** tmavá lišta, odznak a jméno hráče na tahu, kolik hráčů je před majitelem telefonu a pořadí dalších hráčů; vlastní odznak je v něm zvýrazněný.
-- **Jsi na tahu** nebo **Čeká se na tebe** (souboj, projekt, dražba v cizím tahu): lišta je mosazná a pulzuje, dokud hráč neodpoví.
+- **Jsi na tahu** nebo **Čeká se na tebe** (souboj, projekt, dražba v cizím tahu): lišta je modrá a pulzuje, dokud hráč neodpoví.
 
 **Signál** (`TurnSignal`): na začátku vlastního tahu se celý displej na 1,5 s přebarví barvou hráče s nápisem „Jsi na tahu". K tomu zazvoní tři tóny a dvě dlouhé vibrace; bez odpovědi se zvuk po 12 s zopakuje. Klepnutí signálem projde, hrát jde hned. V cizím tahu stačí lišta, zvuk a vibrace. Zvuk i vibrace vypíná reproduktor v záhlaví.
 
@@ -424,7 +430,7 @@ Strom rolí: záhlaví s hodnotami a žetony, tělo podle aktuálního `Decision
 - **Můj život:** profese a plat, dluhy, domy, rodina, koníček, rys. Prázdné položky říkají, jak je získat, například „Zatím bez koníčku. Nabídne ti ho akční karta."
 - **Cíle:** sen je zakrytý, odkryje se podržením a ukazuje postup; pod ním společné cíle a ceny na konci hry.
 
-Dotykové plochy mají nejméně 48 × 48 px s mezerou 8. Kostky se hodí tahem i tlačítkem. Záhlaví je tmavá lišta s pruhem v barvě hráče. Další otázku uprostřed vlastního tahu ohlásí jen krátká vibrace. Obrazovka nezhasíná, pokud to prohlížeč dovolí (Wake Lock).
+Dotykové plochy mají nejméně 48 × 48 px s mezerou 8. Kostky se hodí tahem i tlačítkem. Záhlaví, lišta tahu i spodní záložky jsou plovoucí skleněné desky na pozadí v barvě hráče. Další otázku uprostřed vlastního tahu ohlásí jen krátká vibrace. Obrazovka nezhasíná, pokud to prohlížeč dovolí (Wake Lock).
 
 ### Další obrazovky
 

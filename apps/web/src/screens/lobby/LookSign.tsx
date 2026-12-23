@@ -37,7 +37,7 @@ export function LookSign({ name, seat, look, free, onChange, onDone }: LookSignP
         <button
           type="button"
           onClick={onDone}
-          className="key key-main min-h-18 shrink-0 rounded-button bg-brass px-6 pt-1.5 font-extrabold text-choice text-ink"
+          className="key key-main min-h-18 shrink-0 rounded-button bg-accent px-6 font-bold text-choice text-ink"
         >
           {text('look.done')}
         </button>

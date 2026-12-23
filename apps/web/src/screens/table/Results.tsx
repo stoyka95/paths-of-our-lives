@@ -102,10 +102,10 @@ export function Results(props: ResultsProps) {
         {hasStories ? (
           <Stories view={view} result={result} />
         ) : (
-          <div className="min-h-0 overflow-auto rounded-button bg-paper text-ink">
+          <div className="min-h-0 overflow-auto rounded-button bg-pane text-ink">
             <table className="w-full border-collapse tabular-nums">
               <thead>
-                <tr className="border-sky border-b-2 text-detail text-ink-soft">
+                <tr className="border-line border-b text-detail text-ink-soft">
                   <th className="p-3" />
                   {COLUMNS.map((column) => (
                     <Heading key={column} name={COLUMN_NAMES[column]} />
@@ -116,7 +116,7 @@ export function Results(props: ResultsProps) {
               {groups.map((group) => (
                 <tbody
                   key={seatOf(group)}
-                  className={`border-sky border-b-2 last:border-b-0 ${isDone && group.isWinner ? 'winner' : ''}`}
+                  className={`border-line border-b last:border-b-0 ${isDone && group.isWinner ? 'winner' : ''}`}
                 >
                   {group.members.map((player, i) => (
                     <Row
@@ -129,7 +129,7 @@ export function Results(props: ResultsProps) {
                       {isTeamGame && i === 0 && (
                         <td
                           rowSpan={group.members.length}
-                          className="border-sky border-l-2 px-5 text-right align-middle font-extrabold text-title"
+                          className="border-line border-l px-5 text-right align-middle font-bold text-title"
                         >
                           <span className={isDone ? 'reveal block' : 'invisible block'}>
                             {group.total}
@@ -172,7 +172,7 @@ function Action({ onClick, children, isMain = false }: ActionProps) {
     <button
       type="button"
       onClick={onClick}
-      className={`key min-h-16 rounded-button px-7 pt-1 font-bold text-body text-ink ${isMain ? 'key-main bg-brass' : 'bg-paper'}`}
+      className={`key min-h-16 px-8 font-semibold text-body text-ink ${isMain ? 'key-main' : ''}`}
     >
       {children}
     </button>
@@ -217,7 +217,7 @@ function Row({ player, own, revealed, isCrowded, children }: RowProps) {
           />
         ))}
         {own.goalPoints > 0 && (
-          <Icon name="flag" label={text('result.goals')} className="size-[1em] text-brass-deep" />
+          <Icon name="flag" label={text('result.goals')} className="size-[1em] text-accent" />
         )}
       </span>
     ),
@@ -239,14 +239,14 @@ function Row({ player, own, revealed, isCrowded, children }: RowProps) {
       <th className={`text-left font-bold text-choice ${isCrowded ? 'px-4 py-1' : 'px-4 py-3'}`}>
         <span className="flex items-center gap-3">
           <PlayerFace player={player} className={isCrowded ? 'text-[0.7em]' : 'text-[0.95em]'} />
-          <span className="max-w-[9em] truncate pt-1">{player.name}</span>
+          <span className="max-w-[9em] truncate">{player.name}</span>
         </span>
       </th>
       {COLUMNS.map((column, i) => (
         <td key={column} className="px-3 text-right align-middle">
           <span className={i < revealed ? 'reveal block' : 'invisible block'}>
             <span
-              className={`block leading-tight ${column === 'total' ? 'font-extrabold text-title' : 'font-bold text-choice'}`}
+              className={`block leading-tight ${column === 'total' ? 'font-bold text-title' : 'font-bold text-choice'}`}
             >
               {pointsIn(column, own)}
             </span>

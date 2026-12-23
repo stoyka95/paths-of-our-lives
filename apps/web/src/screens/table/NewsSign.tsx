@@ -44,7 +44,7 @@ function SingleNews({ view, item }: { view: GameView; item: NewsItem }) {
           {byPlayer.map((change) => (
             <li
               key={change.playerId}
-              className="flex items-center gap-4 rounded-button bg-paper px-4 py-2.5 text-ink"
+              className="flex items-center gap-4 rounded-button bg-pane px-4 py-2.5 text-ink"
             >
               {(byPlayer.length > 1 || change.playerId !== item.playerId) && (
                 <Who view={view} id={change.playerId} />
@@ -63,14 +63,14 @@ function NewsRow({ view, item }: { view: GameView; item: NewsItem }) {
   const { title } = describeNews(text, view, item);
   const own = mergeChanges(item.changes).find((change) => change.playerId === item.playerId);
   return (
-    <li className="flex items-center gap-3 rounded-button bg-paper px-3 py-1.5 text-ink">
+    <li className="flex items-center gap-3 rounded-button bg-pane px-3 py-1.5 text-ink">
       {item.playerId && <Who view={view} id={item.playerId} isShort />}
       <span className="min-w-0 flex-1">
-        <span className="block truncate pt-1 font-semibold text-detail leading-tight">{title}</span>
+        <span className="block truncate font-semibold text-detail leading-tight">{title}</span>
         {own && <Effects effect={own.effect} loans={own.loans} className="text-detail" />}
       </span>
       {item.rolled !== undefined && (
-        <span className="rounded-plate bg-brass px-2 pt-1 font-extrabold text-body">
+        <span className="rounded-full bg-accent px-3 font-bold text-body text-on-color">
           {item.rolled}
         </span>
       )}
@@ -84,7 +84,7 @@ function Who({ view, id, isShort = false }: { view: GameView; id: string; isShor
   return (
     <span className="flex items-center gap-2 font-semibold text-body">
       <PlayerBadge color={player.color} seat={player.seat} />
-      <span className={isShort ? 'sr-only' : 'max-w-[8em] truncate pt-1'}>{player.name}</span>
+      <span className={isShort ? 'sr-only' : 'max-w-[8em] truncate'}>{player.name}</span>
     </span>
   );
 }

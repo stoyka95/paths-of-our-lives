@@ -80,8 +80,8 @@ interface RowProps {
 
 function Row({ icon, title, detail, children }: RowProps) {
   return (
-    <li className="flex items-center gap-3.5 rounded-button bg-paper px-4 py-3">
-      <Icon name={icon} className="size-[1.4em] shrink-0 text-choice text-brass-deep" />
+    <li className="flex items-center gap-3.5 rounded-button bg-pane px-4 py-3">
+      <Icon name={icon} className="size-[1.4em] shrink-0 text-choice text-accent" />
       <div className="min-w-0 flex-1">
         <p className="font-semibold text-body leading-snug">{title}</p>
         {detail && <p className="text-detail text-ink-soft tabular-nums">{detail}</p>}
@@ -103,9 +103,9 @@ function DreamRow({ value, target }: { value: number; target: number }) {
         aria-valuenow={percent}
         aria-valuemin={0}
         aria-valuemax={100}
-        className="mt-2 h-3 overflow-hidden rounded-full bg-sky"
+        className="mt-2 h-3 overflow-hidden rounded-full bg-fill"
       >
-        <div className="h-full rounded-full bg-brass-deep" style={{ width: `${percent}%` }} />
+        <div className="h-full rounded-full bg-accent" style={{ width: `${percent}%` }} />
       </div>
     </Row>
   );

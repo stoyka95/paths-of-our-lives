@@ -130,10 +130,10 @@ export function DecisionSign({ view, decision, selectedId, timer, onChoose }: De
               disabled={choice.isLocked || !onChoose}
               aria-pressed={choice.id === selectedId}
               onClick={() => onChoose?.(choice.id)}
-              className={`choice font-extrabold text-ink text-title ${
+              className={`choice font-bold text-ink text-title ${
                 hasPay
                   ? 'flex flex-col items-center rounded-button pt-2 pb-1 leading-tight'
-                  : 'aspect-square rounded-full pt-[0.12em]'
+                  : 'aspect-square rounded-full'
               }`}
             >
               {choice.title}

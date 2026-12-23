@@ -56,10 +56,8 @@ export function LotteryPanel({ view, spinnerId, table, spin, timer, onSpin }: Lo
           .map(({ id, name, color, seat }) => (
             <li key={id} className="flex items-center gap-2 text-detail">
               <PlayerBadge color={color} seat={seat} className="size-[1.4em]" />
-              <span className="pt-0.5 font-semibold">{name}</span>
-              <span className="pt-0.5 font-extrabold tabular-nums">
-                {table.bets[id]?.join(', ')}
-              </span>
+              <span className="font-semibold">{name}</span>
+              <span className="font-bold tabular-nums">{table.bets[id]?.join(', ')}</span>
             </li>
           ))}
       </ul>

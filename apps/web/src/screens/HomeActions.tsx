@@ -4,10 +4,11 @@ import { hasSavedGame } from '../game/savedGame.ts';
 import { type TextKey, useText } from '../i18n/index.ts';
 import { Icon } from '../ui/Icon.tsx';
 import type { IconName } from '../ui/icons.ts';
+import { toneColor, toneOf } from '../ui/tones.ts';
 import { NO_RULES } from './table/noRules.ts';
 
 const LOOK =
-  'key flex min-h-16 w-full items-center gap-4 rounded-button px-5 pt-0.5 text-left font-bold text-ink text-lg lg:text-2xl';
+  'key flex min-h-17 w-full items-center gap-4 rounded-[1.3rem] px-3.5 text-left font-semibold text-ink text-lg lg:text-xl';
 
 /** Všechny způsoby, jak začít: bez výkladu, každý má jedno tlačítko. */
 export function HomeActions() {
@@ -31,7 +32,7 @@ export function HomeActions() {
   return (
     <div className="mt-8 flex flex-col gap-3.5">
       {hasSavedGame() && (
-        <a href="/local?continue" className={`${LOOK} key-main bg-brass`}>
+        <a href="/local?continue" className={`${LOOK} key-main`}>
           <Label icon="flag">{text('home.continue')}</Label>
         </a>
       )}
@@ -40,23 +41,23 @@ export function HomeActions() {
         type="button"
         disabled={isBusy}
         onClick={() => open((code) => `/table/${code}`)}
-        className={`${LOOK} bg-mist disabled:opacity-60`}
+        className={`${LOOK} disabled:opacity-60`}
       >
         <Label icon="phone">{text('home.tv')}</Label>
       </button>
-      <a href="/local" className={`${LOOK} bg-mist`}>
+      <a href="/local" className={LOOK}>
         <Label icon="dice">{text('home.newGame')}</Label>
       </a>
       <button
         type="button"
         disabled={isBusy}
         onClick={() => open((code) => `/play/${code}?map`)}
-        className={`${LOOK} bg-mist disabled:opacity-60`}
+        className={`${LOOK} disabled:opacity-60`}
       >
         <Label icon="map">{text('home.online')}</Label>
       </button>
       {problem && (
-        <p role="alert" className="font-semibold text-lg text-brass lg:text-xl">
+        <p role="alert" className="font-semibold text-lg text-love lg:text-xl">
           {text(problem)}
         </p>
       )}
@@ -67,8 +68,13 @@ export function HomeActions() {
 function Label({ icon, children }: { icon: IconName; children: ReactNode }) {
   return (
     <>
-      <Icon name={icon} className="size-7 shrink-0 text-brass-deep" />
-      <span className="pt-1 leading-tight">{children}</span>
+      <span
+        className="tile flex size-11 shrink-0 items-center justify-center rounded-[0.85rem]"
+        style={{ '--tone': toneColor(toneOf(icon)) }}
+      >
+        <Icon name={icon} className="size-6" />
+      </span>
+      <span className="leading-tight">{children}</span>
     </>
   );
 }
@@ -96,12 +102,9 @@ function JoinByCode() {
         autoComplete="off"
         autoCapitalize="characters"
         spellCheck={false}
-        className="h-16 w-0 min-w-0 flex-1 rounded-button border border-line bg-paper px-4 pt-1 font-extrabold text-ink text-lg tracking-widest placeholder:font-semibold placeholder:text-ink-soft placeholder:tracking-normal lg:text-2xl"
+        className="field h-16 w-0 min-w-0 flex-1 px-5 font-bold text-lg tracking-widest placeholder:font-medium placeholder:text-ink-soft placeholder:tracking-normal lg:text-xl"
       />
-      <button
-        type="submit"
-        className="key key-main min-h-16 rounded-button bg-brass px-6 pt-1 font-extrabold text-ink text-lg lg:text-2xl"
-      >
+      <button type="submit" className="key key-main min-h-16 px-7 font-semibold text-lg lg:text-xl">
         {text('home.go')}
       </button>
     </form>

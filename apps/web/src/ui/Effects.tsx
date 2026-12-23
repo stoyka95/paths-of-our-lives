@@ -28,8 +28,8 @@ export const PILLARS = {
   tokens: {
     icon: 'token',
     name: 'pillar.tokens',
-    tone: 'text-brass-deep',
-    pill: 'bg-brass-deep',
+    tone: 'text-token',
+    pill: 'bg-token',
     unit: '',
   },
 } as const satisfies Record<string, PillarLook>;
@@ -39,7 +39,7 @@ export type PillarKey = keyof typeof PILLARS;
 const ORDER: readonly PillarKey[] = ['cash', 'love', 'rest', 'knowledge', 'tokens'];
 
 const PILL =
-  'flex items-center gap-[0.35em] rounded-plate border px-[0.5em] py-[0.08em] font-bold leading-snug';
+  'flex items-center gap-[0.35em] rounded-full border px-[0.6em] py-[0.1em] font-bold leading-snug';
 
 interface EffectsProps {
   effect: Effect;
@@ -61,14 +61,14 @@ export function Effects({ effect, loans = 0, className = '' }: EffectsProps) {
         return (
           <span key={key} className={`${PILL} ${look}`}>
             <Icon name={icon} label={text(name)} className="size-[1.05em]" />
-            <span className="pt-[0.12em]">{signed(value, unit)}</span>
+            <span>{signed(value, unit)}</span>
           </span>
         );
       })}
       {loans !== 0 && (
         <span className={`${PILL} border-current text-ink`}>
           <Icon name="loan" label={text('pillar.loans')} className="size-[1.05em]" />
-          <span className="pt-[0.12em]">{signed(loans)}</span>
+          <span>{signed(loans)}</span>
         </span>
       )}
     </span>

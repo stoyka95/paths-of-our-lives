@@ -111,7 +111,7 @@ export default function DevUi() {
   if (only === 'look') return <Looks isPhone={params.has('phone')} />;
   if (only === 'broken') return <Inaccessible />;
   return (
-    <main data-screen="table" className="min-h-dvh bg-[#a9c79a] p-6">
+    <main data-screen="table" className="min-h-dvh page p-6">
       {(only === null || only === 'parts') && <Parts />}
       {(only === null || only === 'dice') && (
         <Rolling sample={samples.find(({ decision }) => decision.kind === 'PREP')} />
@@ -149,7 +149,7 @@ function Looks({ isPhone }: { isPhone: boolean }) {
   return (
     <main
       data-screen={isPhone ? 'controller' : 'table'}
-      className={`flex h-dvh flex-col justify-center bg-[#a9c79a] ${isPhone ? 'p-3' : 'items-end p-6'}`}
+      className={`flex h-dvh flex-col justify-center page ${isPhone ? 'p-3' : 'items-end p-6'}`}
     >
       <Sign
         title="Žofie"
@@ -171,7 +171,7 @@ function Looks({ isPhone }: { isPhone: boolean }) {
 /** Schválně nepřístupná stránka: dokazuje, že kontrola snímků takové chyby najde. */
 function Inaccessible() {
   return (
-    <main className="bg-paper p-6">
+    <main className="bg-pane p-6">
       <button type="button" className="size-12 bg-tone-sky" />
       <button type="button" className="h-6 text-ink">
         Malé tlačítko
@@ -198,7 +198,7 @@ function Longest() {
   return (
     <main
       data-screen={isPhone ? 'controller' : 'table'}
-      className={`flex h-dvh flex-col justify-center bg-[#a9c79a] ${isPhone ? 'px-3 pt-[8.75rem] pb-[5rem]' : 'items-end px-4 pt-24 pb-36'}`}
+      className={`flex h-dvh flex-col justify-center page ${isPhone ? 'px-3 pt-[8.75rem] pb-[5rem]' : 'items-end px-4 pt-24 pb-36'}`}
     >
       <div className={`flex max-h-full min-h-0 flex-col ${isPhone ? '' : 'w-[38rem]'}`}>
         <DecisionSign view={sample.view} decision={sample.decision} onChoose={noop} />
@@ -220,7 +220,7 @@ function Finished() {
   const phone = params.get('phone');
   const player = view.players.find(({ id }) => id === phone);
   return (
-    <main data-screen={player ? 'controller' : 'table'} className="relative h-dvh bg-[#a9c79a]">
+    <main data-screen={player ? 'controller' : 'table'} className="relative h-dvh page">
       {player ? (
         <OwnResult view={view} result={view.result} player={player} />
       ) : (
@@ -248,7 +248,7 @@ function Lottery() {
   return (
     <main
       data-screen={isPhone ? 'controller' : 'table'}
-      className="flex min-h-dvh items-start justify-center gap-6 bg-[#a9c79a] p-4 *:w-[38rem] *:max-w-full"
+      className="flex min-h-dvh items-start justify-center gap-6 page p-4 *:w-[38rem] *:max-w-full"
     >
       {!isPhone && (
         <LotteryPanel
@@ -286,7 +286,7 @@ function GoalsAndPlates() {
   const view = useMemo(() => play(seats, false, { viewer: 'p1', round: 12 }), [seats]);
   useEffect(() => useLanguage.setState({ language }), [language]);
   return (
-    <main data-screen="table" className="min-h-dvh bg-[#a9c79a] p-6">
+    <main data-screen="table" className="min-h-dvh page p-6">
       <Plates view={view} isPlaying onOpen={noop} />
       <GoalsDialog view={view} onClose={noop} />
     </main>
@@ -305,7 +305,7 @@ function Waiting() {
   return (
     <main
       data-screen="controller"
-      className="flex h-dvh flex-col justify-center bg-[#a9c79a] px-3 pt-[8.75rem] pb-[5rem]"
+      className="flex h-dvh flex-col justify-center page px-3 pt-[8.75rem] pb-[5rem]"
     >
       <Watch view={view} player={player} />
     </main>
@@ -364,7 +364,7 @@ function Parts() {
   const plate = { love: 7, rest: 5, knowledge: 9, tokens: 3, loans: 0 };
   return (
     <div className="mb-8 flex flex-col gap-6">
-      <div className="deck rounded-sign px-5 py-2">
+      <div className="glass rounded-sign px-5 py-2">
         <DayArc
           players={PLAYER_COLORS.slice(0, MAX_PLAYERS).map((color, seat) => ({
             id: color,

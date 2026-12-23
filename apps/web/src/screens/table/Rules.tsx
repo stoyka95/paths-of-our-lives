@@ -22,8 +22,8 @@ export function Rules({ seats, rules, onRules }: RulesProps) {
   return (
     <details open={isOpen} onToggle={(event) => setOpen(event.currentTarget.open)}>
       <summary className="flex cursor-pointer items-center gap-3 font-semibold text-body">
-        <Icon name="gear" className="size-[1.2em] text-brass-deep" />
-        <span className="min-w-0 flex-1 pt-[0.1em]">
+        <Icon name="gear" className="size-[1.2em] text-accent" />
+        <span className="min-w-0 flex-1">
           {text('lobby.rules')}
           {active.length > 0 &&
             `: ${active.map((rule) => text(keyOf('rule', rule)).toLowerCase()).join(', ')}`}
@@ -74,7 +74,7 @@ function Toggle({ name, how, isOn, isDisabled = false, onChange }: ToggleProps) 
         aria-labelledby={`${id}-name`}
         aria-describedby={`${id}-how`}
         onChange={(event) => onChange(event.target.checked)}
-        className="mt-1 size-7 shrink-0 cursor-pointer accent-brass-deep"
+        className="switch mt-0.5"
       />
       <span className="text-detail leading-snug">
         <span id={`${id}-name`} className="block font-semibold">
