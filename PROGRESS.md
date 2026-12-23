@@ -6,7 +6,7 @@ Slouží k návratu do práce po `/clear`. Drž ho krátký: část **Teď** se 
 
 - **Fáze:** 11, hra jako zážitek (větev `phase-11`)
 - **Další úkol:** první nezaškrtnutý z fáze 11 v `TASKS.md`
-- **Stav `pnpm check`:** prochází, 477 testů; `pnpm balance` bez ukazatele mimo pásmo
+- **Stav `pnpm check`:** prochází, 488 testů; `pnpm balance` bez ukazatele mimo pásmo
 - **Co potřebuje vědět další session:**
   1. Celé partie dohrají skripty `pnpm play`, `pnpm online map 2 1 80` a `pnpm online tv 2 6 80`; stavy místnosti fotí `pnpm rooms cs`.
   2. Návod pro hráče je v `README.md`.
@@ -97,6 +97,18 @@ Ověřeno: které testy a snímky, s výsledkem.
 Odchylky: co je jinak než v zadání a proč; jinak "žádné".
 Dál: co by měl vědět další úkol.
 ```
+
+### 2026-12-23  T11.8  Porodnice a útulek
+
+Políčko Rodina se rozdělilo na dvě a každé má na mapě vlastní stavbu. V útulku se vybírá ze dvou ze čtyř mazlíčků, kteří mají jiný přínos i podobu v autě. Kdo rodinu nerozšíří, může pomoct za 15K nebo žeton. Stav hry má nové `schemaVersion` 3, rozehrané partie ze starší verze se nenačtou.
+
+### 2026-12-23  T11.7  Síla hodu
+
+Tlačítko se podrží a pustí. Zlehka a vší silou vybírá ze dvou dvojic kostek podle vzdálenosti od 7, průměr zůstává 7. Síla vybírá i spočítaný let kostek.
+
+### 2026-12-23  T11.1 až T11.3  Loterie, aréna, přehled majetku
+
+V loterii se točí, dokud někdo nevyhraje. Kostky mají stálou arénu uprostřed mapy. Vlevo je vidět, co hráč na tahu má a vlastní, štítky ukazují domy a rodinu.
 
 ### 2026-12-23  Oprava  Karta nemovitostí
 Hotovo: uživatel nerozuměl kartě po koupi domu. Věta teď říká jen to, co jde právě udělat (koupit, vylepšit, nebo že na vylepšení chybí peníze), vylepšení nového domu je první a „Jet dál“ zůstává viditelné dole.

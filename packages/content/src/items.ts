@@ -1,4 +1,4 @@
-import type { DreamDef, ExpenseDef, GoalDef, HobbyDef, HouseDef } from '@paths/engine';
+import type { DreamDef, ExpenseDef, GoalDef, HobbyDef, HouseDef, PetDef } from '@paths/engine';
 
 /** RULES.md kap. 18. */
 export const goals: readonly GoalDef[] = [
@@ -49,6 +49,14 @@ export const hobbies: readonly HobbyDef[] = [
   { id: 'ceramics', effect: { happiness: 1 }, everyPayday: false },
   { id: 'tutoring', effect: { knowledge: 1 }, everyPayday: false },
   { id: 'investblog', effect: { cash: 10 }, everyPayday: true },
+];
+
+/** RULES.md kap. 8.5. */
+export const pets: readonly PetDef[] = [
+  { id: 'dog', effect: { cash: -20, happiness: 3 } },
+  { id: 'cat', effect: { cash: -10, happiness: 2 } },
+  { id: 'parrot', effect: { cash: -10, happiness: 1, knowledge: 1 } },
+  { id: 'turtle', effect: { cash: -5, happiness: 1, tokens: 1 } },
 ];
 
 /** RULES.md kap. 12; podmínky vyhodnocuje engine. */

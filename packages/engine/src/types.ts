@@ -4,7 +4,16 @@ export type NodeId = string;
 export type Thousands = number;
 
 export type NodeType =
-  'START' | 'PAYDAY' | 'ACTION' | 'HOUSE' | 'CAREER' | 'FAMILY' | 'LOTTERY' | 'EXPENSE' | 'STOP';
+  | 'START'
+  | 'PAYDAY'
+  | 'ACTION'
+  | 'HOUSE'
+  | 'CAREER'
+  | 'CLINIC'
+  | 'SHELTER'
+  | 'LOTTERY'
+  | 'EXPENSE'
+  | 'STOP';
 export type StopKind =
   'GRADUATION' | 'WEDDING' | 'ROUTE' | 'LEARNING' | 'SECOND_ROUTE' | 'CELEBRATION' | 'RETIREMENT';
 export type SegmentId =
@@ -41,6 +50,7 @@ export interface Board {
   start: NodeId;
 }
 
+export type PetId = 'dog' | 'cat' | 'parrot' | 'turtle';
 export type FieldId = 'DIRECT' | 'COURSE' | 'MED' | 'TECH' | 'ECON' | 'ART' | 'SCI';
 export type StyleTag = 'SAVER' | 'WORK' | 'ADVENTURE' | 'SOCIAL';
 export type WorkMode = 'FULL' | 'FLEX_HAPPINESS' | 'FLEX_TOKEN';
@@ -159,6 +169,12 @@ export interface SegmentDef {
   next: readonly SegmentId[];
 }
 
+/** Mazlíček z útulku; povaha je to, co hráči přinese. */
+export interface PetDef {
+  id: PetId;
+  effect: Effect;
+}
+
 export interface Content {
   segments: readonly SegmentDef[];
   tuition: Readonly<Record<FieldId, Thousands>>;
@@ -168,6 +184,7 @@ export interface Content {
   expenses: readonly ExpenseDef[];
   houses: readonly HouseDef[];
   hobbies: readonly HobbyDef[];
+  pets: readonly PetDef[];
   dreams: readonly DreamDef[];
   goals: readonly GoalDef[];
 }
@@ -231,7 +248,7 @@ export interface Player {
 
   partner: boolean;
   children: number;
-  pets: number;
+  pets: PetId[];
   houses: OwnedHouse[];
   hobbyId: string | null;
   hasBusiness: boolean;
@@ -331,7 +348,7 @@ export interface Milestone {
 }
 
 export interface GameState {
-  schemaVersion: 2;
+  schemaVersion: 3;
   config: GameConfig;
   phase: Phase;
   /** V přípravě: false = sny a cesty, true = první profese. */
@@ -377,7 +394,8 @@ export type DecisionKind =
   | 'HOUSE'
   | 'HOUSE_BID'
   | 'CAREER_TILE'
-  | 'FAMILY'
+  | 'CLINIC'
+  | 'SHELTER'
   | 'LOTTERY'
   | 'LOTTERY_SPIN'
   | 'WEDDING'
@@ -463,6 +481,8 @@ export type Reason =
   | 'business'
   | 'family'
   | 'fullCar'
+  | 'babysitting'
+  | 'volunteering'
   | 'gift'
   | 'lottery'
   | 'lotteryExact'
@@ -517,7 +537,7 @@ export type GameEvent =
       buyerId: PlayerId | null;
     }
   | { type: 'HOUSE_RENOVATED'; playerId: PlayerId; houseId: string; renovation: Renovation }
-  | { type: 'PASSENGER_ADDED'; playerId: PlayerId; passenger: 'PARTNER' | 'CHILD' | 'PET' }
+  | { type: 'PASSENGER_ADDED'; playerId: PlayerId; passenger: 'PARTNER' | 'CHILD' | PetId }
   | { type: 'HOBBY_SET'; playerId: PlayerId; hobbyId: string }
   | { type: 'PROJECT_DONE'; ownerId: PlayerId; guestId: PlayerId; cardId: string }
   | { type: 'PROJECT_DECLINED'; ownerId: PlayerId; guestId: PlayerId; cardId: string }

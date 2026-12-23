@@ -58,7 +58,8 @@ const ICONS: Readonly<Record<DecisionKind, IconName>> = {
   HOUSE: 'house',
   HOUSE_BID: 'house',
   CAREER_TILE: 'briefcase',
-  FAMILY: 'family',
+  CLINIC: 'child',
+  SHELTER: 'pet',
   LOTTERY: 'wheel',
   LOTTERY_SPIN: 'wheel',
   WEDDING: 'rings',
@@ -260,12 +261,15 @@ function faceOf(
         ...(detail ? { detail } : {}),
       };
     }
-    case 'FAMILY':
+    case 'CLINIC':
       return {
-        title: text(keyOf('family', id)),
-        ...(id === 'child' ? { detail: text('family.child.how') } : {}),
-        icon: id === 'no' ? 'forward' : id === 'pet' ? 'pet' : 'child',
+        title: text(keyOf('clinic', id)),
+        ...(id === 'child' ? { detail: text('clinic.child.how') } : {}),
+        icon: id === 'child' ? 'child' : 'handshake',
       };
+    case 'SHELTER':
+      if (id === 'help') return { title: text('shelter.help'), icon: 'handshake' };
+      return { title: text(keyOf('pet', id)), detail: text(keyOf('pet', id, 'how')), icon: 'pet' };
     case 'LOTTERY_SPIN':
       return { title: text('wheel.spin'), icon: 'wheel' };
     case 'LOTTERY':
@@ -392,7 +396,7 @@ function houseFace(
 }
 
 /** Čím se větve liší; ostatní políčka jsou na obou podobná. */
-const ROUTE_TILES = ['FAMILY', 'CAREER', 'HOUSE'] as const;
+const ROUTE_TILES = ['CLINIC', 'SHELTER', 'CAREER', 'HOUSE'] as const;
 
 function tilesOn(text: Text, segment: string): string {
   const counts = countTiles(boardFor(content), segment);

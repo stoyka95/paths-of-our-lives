@@ -52,7 +52,7 @@ function rankReward(rank: number | null): number {
 }
 
 function villaHappiness(player: Player): number {
-  return VILLA_HAPPINESS + (player.partner ? 1 : 0) + player.children + player.pets;
+  return VILLA_HAPPINESS + (player.partner ? 1 : 0) + player.children + player.pets.length;
 }
 
 export function decideRetirementStyle(ctx: Context, player: Player, optionId: string): void {

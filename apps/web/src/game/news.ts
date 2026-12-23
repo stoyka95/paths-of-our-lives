@@ -21,6 +21,8 @@ const REASON_ICONS: Partial<Record<Reason, IconName>> = {
   course: 'book',
   business: 'briefcase',
   fullCar: 'family',
+  babysitting: 'child',
+  volunteering: 'pet',
   gift: 'heart',
   lottery: 'wheel',
   single: 'star',
@@ -160,7 +162,10 @@ export function describeNews(text: Text, view: GameView, { event, count }: NewsI
     howMany: number,
   ): NewsText {
     if (added.passenger === 'PARTNER') return say(text('news.PARTNER'), 'rings', undefined, true);
-    if (added.passenger === 'PET') return say(text('news.PET'), 'pet', undefined, true);
+    if (added.passenger !== 'CHILD') {
+      const pet = text(keyOf('pet', added.passenger));
+      return say(text('news.PET', { pet }), 'pet', undefined, true);
+    }
     return say(text(howMany > 1 ? 'news.TWINS' : 'news.CHILD'), 'child', undefined, true);
   }
 }

@@ -5,7 +5,7 @@ import { addStyle, type Context } from '../src/context.ts';
 import type { Player, StyleTag } from '../src/index.ts';
 import { advance } from '../src/machine.ts';
 import { enterTile } from '../src/tiles.ts';
-import { answer, rigSpin, sandbox, seat } from './helpers.ts';
+import { answer, optionIds, rigSpin, sandbox, seat } from './helpers.ts';
 
 function land(ctx: Context, player: Player, node: string): void {
   player.position = node;
@@ -57,7 +57,7 @@ const SOURCES: [string, StyleTag, (ctx: Context, player: Player) => void][] = [
     'dítě',
     'SOCIAL',
     (ctx, player) => {
-      land(ctx, player, 'CITY1:07');
+      land(ctx, player, 'CITY1:11');
       answer(ctx, player, 'child');
     },
   ],
@@ -65,8 +65,8 @@ const SOURCES: [string, StyleTag, (ctx: Context, player: Player) => void][] = [
     'mazlíček',
     'SOCIAL',
     (ctx, player) => {
-      land(ctx, player, 'CITY1:07');
-      answer(ctx, player, 'pet');
+      land(ctx, player, 'CITY2:06');
+      answer(ctx, player, optionIds(ctx, player)[0] ?? '');
     },
   ],
   [

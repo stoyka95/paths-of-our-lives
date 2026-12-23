@@ -27,7 +27,7 @@ export function scoreGame(content: Content, state: GameState): FinalResult {
   // Štěstí za rodinu se připočítává před vyhodnocením snů (RULES.md kap. 15).
   const players = state.players.map((player) => ({
     ...player,
-    happiness: player.happiness + (player.partner ? 1 : 0) + player.children + player.pets,
+    happiness: player.happiness + (player.partner ? 1 : 0) + player.children + player.pets.length,
   }));
   const situation = { config: state.config, players };
 

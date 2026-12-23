@@ -72,7 +72,7 @@ function leaders(state: GameState): Set<string> {
   const rows = state.players.map((player) => ({
     id: player.id,
     worth: netWorth(content, state, player),
-    happiness: player.happiness + (player.partner ? 1 : 0) + player.children + player.pets,
+    happiness: player.happiness + (player.partner ? 1 : 0) + player.children + player.pets.length,
     knowledge: player.knowledge,
     goals: state.goals
       .flatMap((goal) => goal.reached)

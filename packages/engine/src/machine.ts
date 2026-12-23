@@ -51,10 +51,11 @@ import {
 import {
   decideCareerTile,
   decideCelebration,
-  decideFamily,
+  decideClinic,
   decideLearning,
   decideRoute,
   decideSecondRoute,
+  decideShelter,
   decideWedding,
   enterTile,
 } from './tiles.ts';
@@ -379,8 +380,10 @@ export function decide(ctx: Context, player: Player, decision: Decision, optionI
       return;
     case 'CAREER_TILE':
       return decideCareerTile(ctx, player, optionId);
-    case 'FAMILY':
-      return decideFamily(ctx, player, optionId);
+    case 'CLINIC':
+      return decideClinic(ctx, player, optionId);
+    case 'SHELTER':
+      return decideShelter(ctx, player, optionId);
     case 'LOTTERY':
       return decideLottery(ctx, player, decision, optionId);
     case 'LOTTERY_SPIN':

@@ -7,7 +7,7 @@ import type { Player } from '../src/index.ts';
 import { advance } from '../src/machine.ts';
 import { createRng } from '../src/rng.ts';
 import { enterTile, optionEffect } from '../src/tiles.ts';
-import { answer, optionIds, pendingOf, rigSpin, sandbox, seat } from './helpers.ts';
+import { answer, newGame, optionIds, pendingOf, rigSpin, sandbox, seat } from './helpers.ts';
 
 function land(ctx: Context, player: Player, node: string): void {
   player.position = node;
@@ -29,7 +29,8 @@ const TILE = {
   career: 'JOB:05',
   house: 'JOB:08',
   lottery: 'JOB:10',
-  family: 'CITY1:07',
+  clinic: 'CITY1:11',
+  shelter: 'CITY2:06',
   wedding: 'CITY1:20',
   route: 'CITY2:11',
   learning: 'MID:09',
@@ -300,7 +301,7 @@ describe('8.5 rodina', () => {
   test('dvojčata při 10, dar jen jednou za událost', () => {
     const ctx = sandbox(3);
     const player = seat(ctx);
-    land(ctx, player, TILE.family);
+    land(ctx, player, TILE.clinic);
     rigSpin(ctx, player, 10);
     answer(ctx, player, 'child');
     closeBatch(ctx);
@@ -311,7 +312,7 @@ describe('8.5 rodina', () => {
   test('v párty režimu je dar 2K', () => {
     const ctx = sandbox(5);
     const player = seat(ctx);
-    land(ctx, player, TILE.family);
+    land(ctx, player, TILE.clinic);
     rigSpin(ctx, player, 3);
     answer(ctx, player, 'child');
     closeBatch(ctx);
@@ -321,14 +322,54 @@ describe('8.5 rodina', () => {
   test('s jedním volným místem dvojčata nejsou, plné auto dá +2 H', () => {
     const ctx = sandbox();
     const player = seat(ctx);
-    player.pets = 5;
-    land(ctx, player, TILE.family);
+    player.pets = ['dog', 'cat', 'dog', 'cat', 'turtle'];
+    land(ctx, player, TILE.clinic);
     rigSpin(ctx, player, 10);
     answer(ctx, player, 'child');
     expect([player.children, player.happiness]).toEqual([1, 3]);
-    land(ctx, player, TILE.family);
+    land(ctx, player, TILE.clinic);
     expect(ctx.state.pending).toHaveLength(0);
     expect(player.happiness).toBe(5);
+    land(ctx, player, TILE.shelter);
+    expect(ctx.state.pending).toHaveLength(0);
+    expect(player.happiness).toBe(7);
+  });
+
+  test('útulek nabídne dva různé mazlíčky a každý přinese to, co má v povaze', () => {
+    const met = new Set<string>();
+    for (let i = 0; i < 30; i++) {
+      const ctx = sandbox(2);
+      const player = seat(ctx);
+      ctx.state.rng = newGame(2, `utulek${i}`).state.rng;
+      land(ctx, player, TILE.shelter);
+      const [first = '', second = '', last] = optionIds(ctx, player);
+      expect(first).not.toBe(second);
+      expect(last).toBe('help');
+      const { effect } = content.pets.find(({ id }) => id === first) ?? {};
+      answer(ctx, player, first);
+      expect(player.pets).toEqual([first]);
+      expect(player.cash - 50).toBe(effect?.cash);
+      expect(player.happiness).toBe(effect?.happiness);
+      expect([player.knowledge, player.tokens - 3]).toEqual([
+        effect?.knowledge ?? 0,
+        effect?.tokens ?? 0,
+      ]);
+      met.add(first).add(second);
+    }
+    expect(met.size).toBe(content.pets.length);
+  });
+
+  test('kdo rodinu nerozšíří, může pomoct: v porodnici za peníze, v útulku za žeton', () => {
+    const ctx = sandbox();
+    const player = seat(ctx);
+    land(ctx, player, TILE.clinic);
+    expect(pendingOf(ctx, player).defaultOptionId).toBe('help');
+    answer(ctx, player, 'help');
+    land(ctx, player, TILE.shelter);
+    answer(ctx, player, 'help');
+    expect([player.cash, player.tokens, player.children, player.pets.length]).toEqual([
+      65, 4, 0, 0,
+    ]);
   });
 });
 

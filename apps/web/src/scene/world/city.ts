@@ -32,6 +32,7 @@ import {
 import { CORNERS, emptyLot } from './corners.ts';
 import { cabin, camp, jetty, party, researchStation, solarField, TURBINES } from './countryside.ts';
 import { GARDEN, terrace } from './facades.ts';
+import { clinic, shelter } from './family.ts';
 import { MONUMENTS } from './monuments.ts';
 import { gapsBetweenTiles, hasPavement, PAVEMENT_END, type Street } from './streets.ts';
 import {
@@ -870,6 +871,11 @@ function field(
 }
 
 function landmarks(city: CityBuilder, random: Random): void {
+  // Porodnice a útulky stojí u svých políček, ostatní stavby se jim vyhnou.
+  placeNear(city, clinic, 176, 43, 'suburb');
+  placeNear(city, clinic, 125, 97, 'center');
+  placeNear(city, shelter, 244, 29, 'suburb');
+  placeNear(city, shelter, 156, 145, 'country');
   place(city, library, 40, 99.5, 0, 'campus');
   sportsField(city, 30, 126.5);
   place(city, townHall, 95, 103, 0, 'center');

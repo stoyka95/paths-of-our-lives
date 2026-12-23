@@ -4,6 +4,7 @@ import { toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js';
 import { Kit, mixHex, type Paint } from '../kit/Kit.ts';
 import { CAR_LIGHTS } from '../palette.ts';
 import type { Passenger } from '../stage/store.ts';
+import { drawPet } from './pets.ts';
 
 type Point = readonly [z: number, y: number];
 
@@ -361,7 +362,6 @@ export function vehicleGeometry(kind: VehicleKind, color: string): BufferGeometr
 const SKIN = ['#f0c8a4', '#c98f68', '#8a5a3c', '#e8b48c', '#a8714b'] as const;
 const HAIR = ['#4a3528', '#2c2522', '#b9803f', '#7a4a2f', '#d9c08a'] as const;
 const CLOTHES = ['#f4efe4', '#e6b84c', '#3f8f98', '#d9604f', '#7d9c5a', '#9a7fc4'] as const;
-const FUR = ['#b9834f', '#6b5444', '#e8dcc6', '#4b4a4d'] as const;
 const EYES = '#2a2420';
 /** Účesy a pokrývky hlavy se střídají, aby si dvě posádky nebyly podobné. */
 const STYLES = ['short', 'long', 'cap', 'bun', 'short', 'hat'] as const;
@@ -415,12 +415,6 @@ function figure(kit: Kit, { size, skin, hair, clothes, style, isDriving }: Perso
   }
 }
 
-function pet(kit: Kit, fur: string): void {
-  kit.ball(0, 0.06, 0.02, 0.06, fur, { segments: 7, rings: 4 });
-  kit.ball(0, 0.145, -0.03, 0.05, fur, { segments: 7, rings: 4 });
-  for (const x of [-0.032, 0.032]) kit.box(x, 0.17, -0.025, 0.022, 0.05, 0.02, fur, { bevel: 0 });
-}
-
 const at = <T>(items: readonly T[], i: number): T => items[i % items.length] as T;
 
 /** Řidič a cestující jako jedna geometrie; vzhled plyne z místa hráče, takže se nemění. */
@@ -450,16 +444,15 @@ export function crewGeometry(
     const [x, y, z] = seats[i] ?? [0, 0, 0];
     const k = seat * 3 + i;
     kit.at(x, y, z, 0, () => {
-      if (who === 'PET') pet(kit, at(FUR, k));
-      else
-        figure(kit, {
-          size: who === 'CHILD' ? 0.95 : 1.28,
-          skin: at(SKIN, k),
-          hair: at(HAIR, k + 2),
-          clothes: at(CLOTHES, k + seat),
-          style: at(STYLES, seat + i * 2),
-          isDriving: i === 0,
-        });
+      if (who !== 'DRIVER' && who !== 'PARTNER' && who !== 'CHILD') return drawPet(kit, who, k);
+      figure(kit, {
+        size: who === 'CHILD' ? 0.95 : 1.28,
+        skin: at(SKIN, k),
+        hair: at(HAIR, k + 2),
+        clothes: at(CLOTHES, k + seat),
+        style: at(STYLES, seat + i * 2),
+        isDriving: i === 0,
+      });
     });
   });
   return kit.build();

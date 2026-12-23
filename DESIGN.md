@@ -77,12 +77,15 @@ Barva je vždy doplněná číslem a tvarem, aby byla rozlišitelná i při poru
 | `ACTION`  | `#0A5AA8`   | karta                                |
 | `HOUSE`   | `#A2642A`   | dům                                  |
 | `CAREER`  | `#54657A`   | kufřík                               |
-| `FAMILY`  | `#D2543F`   | dvě postavy                          |
+| `CLINIC`  | `#D2543F`   | dítě                                 |
+| `SHELTER` | `#0F7D86`   | tlapka                               |
 | `LOTTERY` | `#6B46B8`   | kolo štěstí                          |
 | `EXPENSE` | `#1F2A37`   | účtenka                              |
 | `STOP`    | `#C81E2B`   | osmiúhelník přes celou šířku silnice |
 
 Bonus `A1` a `A2` ukazuje malá kniha s číslem na desce.
+
+Porodnice a útulek mají u svého políčka i stavbu ve stejné barvě: bílý dům se srdcem a nízký dřevěný dům s tlapkou a výběhem (`world/family.ts`). Mazlíčci v autě i ve výběhu mají stejný tvar (`vehicles/pets.ts`).
 
 ### Krajina a čtvrti
 

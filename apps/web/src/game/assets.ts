@@ -15,6 +15,7 @@ import { keyOf, type Text } from '../i18n/index.ts';
 import { money } from '../ui/format.ts';
 import type { IconName } from '../ui/icons.ts';
 import type { Owned } from '../ui/PlayerPlate.tsx';
+import { petNames } from './life.ts';
 
 /** Jedna věc, kterou hráč má: co to je a jakou má cenu. */
 export interface Asset {
@@ -26,7 +27,7 @@ export interface Asset {
   isEmpty?: boolean;
 }
 
-const crew = ({ partner, children, pets }: PlayerView) => Number(partner) + children + pets;
+const crew = ({ partner, children, pets }: PlayerView) => Number(partner) + children + pets.length;
 
 const careerName = (text: Text, { career, studying }: PlayerView): string | null => {
   if (career) return text(keyOf('career', career.careerId));
@@ -63,7 +64,7 @@ export function describeAssets(
   const family = [
     ...(player.partner ? [text('life.partner')] : []),
     ...(player.children > 0 ? [text('life.children', { count: player.children })] : []),
-    ...(player.pets > 0 ? [text('life.pets', { count: player.pets })] : []),
+    ...petNames(text, player),
   ];
   const assets: Asset[] = [
     {

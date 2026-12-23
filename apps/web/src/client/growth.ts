@@ -27,7 +27,7 @@ type Measure = (player: PlayerView) => number;
 
 const worth: Measure = ({ cash, houses }) =>
   cash + houses.reduce((sum, { houseId }) => sum + houseDef(content, houseId).price, 0);
-const family: Measure = ({ partner, children, pets }) => (partner ? 1 : 0) + children + pets;
+const family: Measure = ({ partner, children, pets }) => (partner ? 1 : 0) + children + pets.length;
 
 /** Co čtvrť popohání a kolik toho mívá jeden hráč na konci hry. */
 const DISTRICT_DRIVE: Readonly<Record<Region, readonly [measure: Measure, full: number]>> = {

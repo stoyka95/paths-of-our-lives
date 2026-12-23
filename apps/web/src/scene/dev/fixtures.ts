@@ -36,13 +36,13 @@ const COLORS: readonly PlayerColor[] = [
 ];
 const KINDS: readonly VehicleKind[] = ['ev', 'wagon', 'van', 'coupe', 'scooter'];
 const CREW: readonly (readonly Passenger[])[] = [
-  ['PARTNER', 'CHILD', 'PET'],
+  ['PARTNER', 'CHILD', 'dog'],
   ['PARTNER'],
   [],
-  ['PARTNER', 'CHILD', 'CHILD', 'CHILD', 'PET', 'PET', 'PET'],
-  ['PET'],
+  ['PARTNER', 'CHILD', 'CHILD', 'CHILD', 'dog', 'cat', 'parrot'],
+  ['turtle'],
   ['PARTNER', 'CHILD', 'CHILD'],
-  ['CHILD', 'PET'],
+  ['CHILD', 'cat'],
   [],
 ];
 
@@ -156,6 +156,11 @@ export const fixtures: Readonly<Record<string, () => Fixture>> = {
   'follow-party': () => stage(['WIND:23', 'LAKE:23'], { mode: 'FOLLOW', playerId: 'p0' }, 0.75),
   'junction-second': () =>
     stage(['CROSS:03', 'CROSS:03'], { mode: 'JUNCTION', node: 'CROSS:03' }, 0.65),
+  clinic: () => stage(['FAMILY:01', 'FAMILY:03'], { mode: 'FOLLOW', playerId: 'p0' }, 0.45),
+  'clinic-evening': () => stage(['FAMILY:01'], { mode: 'FOLLOW', playerId: 'p0' }, 0.97),
+  shelter: () => stage(['FAMILY:12', 'FAMILY:14'], { mode: 'FOLLOW', playerId: 'p0' }, 0.45),
+  'clinic-city': () => stage(['CITY1:11'], { mode: 'FOLLOW', playerId: 'p0' }, 0.3),
+  'shelter-lake': () => stage(['LAKE:10'], { mode: 'FOLLOW', playerId: 'p0' }, 0.6),
   arena: () => stage(['CITY1:06', 'CITY1:08'], { mode: 'DICE', playerId: 'p0' }, 0.4),
   'arena-evening': () => stage(['CITY1:06', 'CITY1:08'], { mode: 'DICE', playerId: 'p0' }, 0.97),
   'follow-evening': () => stage(['COAST:08', 'COAST:10'], { mode: 'FOLLOW', playerId: 'p0' }, 0.97),

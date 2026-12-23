@@ -47,7 +47,7 @@ export function dreamProgress(
     case 'flexlife':
       return reach(player.flexPaydays, 16);
     case 'zoo':
-      return reach(player.pets, 4);
+      return reach(player.pets.length, 4);
     case 'networker':
       return reach(player.projectsDone, 2);
     case 'million':
@@ -56,7 +56,7 @@ export function dreamProgress(
       return reach(player.knowledge, 40);
     case 'fullhouse':
       return reach(
-        bool(player.partner) + Math.min(2, player.children) + Math.min(1, player.pets),
+        bool(player.partner) + Math.min(2, player.children) + Math.min(1, player.pets.length),
         4,
       );
     case 'early': {

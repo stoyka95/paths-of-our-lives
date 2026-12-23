@@ -18,7 +18,8 @@ export const TILE_HEX: Readonly<Record<NodeType, string>> = {
   ACTION: '#0a5aa8',
   HOUSE: '#a2642a',
   CAREER: '#54657a',
-  FAMILY: '#d2543f',
+  CLINIC: '#d2543f',
+  SHELTER: '#0f7d86',
   LOTTERY: '#6b46b8',
   EXPENSE: '#1f2a37',
   STOP: '#c81e2b',
@@ -100,7 +101,8 @@ export const LANDING: Readonly<Partial<Record<NodeType, readonly string[]>>> = {
   ACTION: ['#ffffff', '#6fb4f2'],
   HOUSE: ['#e0703c', '#c8552e'],
   CAREER: ['#ffffff', '#ffc93c'],
-  FAMILY: ['#e8506a', '#ff96a8'],
+  CLINIC: ['#e8506a', '#ff96a8'],
+  SHELTER: ['#ffffff', '#5fd0cf'],
   LOTTERY: ['#ffd34d', '#b98cf2', '#7fd6ff'],
   EXPENSE: ['#ffffff', '#f1e9d8'],
 };
@@ -118,6 +120,19 @@ export const DICE_TRAY = {
   frame: '#39424e',
   paper: '#ffffff',
   ink: '#1f2a37',
+} as const;
+
+/** Porodnice a útulek: barvy jejich políček, aby stavba a deska patřily k sobě. */
+export const FAMILY_LOOK = {
+  coral: '#d2543f',
+  coralGlow: '#ee5b52',
+  teal: '#0f7d86',
+  tealGlow: '#1d9aa3',
+  white: '#f6f5f0',
+  paving: '#dcd8cd',
+  wood: '#c79a6b',
+  darkWood: '#5d4632',
+  rail: '#6d7680',
 } as const;
 
 /** Aréna na kostky: světlý kámen, tmavý kov a teplé světlo. */

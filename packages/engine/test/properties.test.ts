@@ -14,7 +14,7 @@ test('hotovost nikdy záporná, H a K neklesají, profese v komorní hře uniká
           expect(player.happiness).toBeGreaterThanOrEqual(previous[i]?.happiness ?? 0);
           expect(player.knowledge).toBeGreaterThanOrEqual(previous[i]?.knowledge ?? 0);
           expect(player.tokens).toBeLessThanOrEqual(6);
-          expect(player.children + player.pets).toBeLessThanOrEqual(6);
+          expect(player.children + player.pets.length).toBeLessThanOrEqual(6);
         });
         if (n <= 4) {
           const jobs = state.players.flatMap((p) => (p.career ? [p.career.careerId] : []));

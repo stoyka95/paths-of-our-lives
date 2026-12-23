@@ -35,7 +35,7 @@ const DICE_LOOK = 0.45;
 const passengersOf = (player: PlayerView): Passenger[] => [
   ...(player.partner ? (['PARTNER'] as const) : []),
   ...Array.from({ length: player.children }, () => 'CHILD' as const),
-  ...Array.from({ length: player.pets }, () => 'PET' as const),
+  ...player.pets,
 ];
 
 const carOf = (player: PlayerView): CarView => ({

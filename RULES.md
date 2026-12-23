@@ -40,7 +40,8 @@ Plán je orientovaný graf. Trasa je zapsaná po úsecích, zleva doprava. Kódy
 | A   | `ACTION`         | Akční políčko; `A1` a `A2` navíc dávají +1 nebo +2 K při zastavení |
 | H   | `HOUSE`          | Nemovitost                                                         |
 | C   | `CAREER`         | Kariéra a rekvalifikace                                            |
-| F   | `FAMILY`         | Rodina a mazlíčci                                                  |
+| B   | `CLINIC`         | Porodnice                                                          |
+| Z   | `SHELTER`        | Útulek                                                             |
 | L   | `LOTTERY`        | Velká loterie                                                      |
 | E   | `EXPENSE`        | Výdaje a daně                                                      |
 | S   | `STOP`           | Povinná zastávka; druhé písmeno určuje druh                        |
@@ -49,19 +50,19 @@ Plán je orientovaný graf. Trasa je zapsaná po úsecích, zleva doprava. Kódy
 | :-------- | :--------------------------------- | ----: | :------------------------------------ | :---------------- |
 | `JOB`     | Práce                              |    10 | `P A E A C P A H A L`                 | CITY1             |
 | `COURSE`  | Odborný kurz                       |    10 | `A1 P A1 E A1 H A1 P A1 Sg`           | CITY1             |
-| `UNI`     | Univerzita                         |    14 | `A1 A2 E A1 P A2 F A1 L A2 P A1 E Sg` | CITY1             |
-| `CITY1`   | Centrum města                      |    20 | `A H P C A E F A P L A H C A E P A H C Sw` | CITY2             |
-| `CITY2`   | Finanční čtvrť                     |    11 | `P A E H A F C P A L Sr`              | FAMILY nebo URBAN |
-| `FAMILY`  | Rodinné předměstí                  |    19 | `F A H P F A E F A P H F A L F A P H A` | MID               |
+| `UNI`     | Univerzita                         |    14 | `A1 A2 E A1 P A2 Z A1 L A2 P A1 E Sg` | CITY1             |
+| `CITY1`   | Centrum města                      |    20 | `A H P C A E A A P L B H C A E P A H C Sw` | CITY2             |
+| `CITY2`   | Finanční čtvrť                     |    11 | `P A E H A Z C P A L Sr`              | FAMILY nebo URBAN |
+| `FAMILY`  | Rodinné předměstí                  |    19 | `B A H P Z A E B A P H Z A L B A P H A` | MID               |
 | `URBAN`   | Městský okruh a technologický park |    19 | `C A P L A C E A P C A H E A C A P H A` | MID               |
 | `MID`     | Příměstí                           |     9 | `P A H E A C P A Sl`                  | STUDY nebo WORK   |
 | `STUDY`   | Pozdní studium                     |     8 | `A1 A2 P A1 E A2 A1 Sg`               | CROSS             |
 | `WORK`    | Pokračování v práci                |     5 | `A P C A E`                           | CROSS             |
 | `CROSS`   | Rozcestí                           |     3 | `A C Sv`                              | LAKE nebo WIND    |
-| `LAKE`    | Jezerní kraj                       |    24 | `F A H E A F P A A F H A E A F L A P H A F E A So` | COUNTRY |
+| `LAKE`    | Jezerní kraj                       |    24 | `Z A H E A B P A A Z H A E A B L A P H A Z E A So` | COUNTRY |
 | `WIND`    | Větrná farma                       |    24 | `C A1 A H E A P A2 C A A A1 A L H A E P C A A2 A A So` | COUNTRY |
-| `COUNTRY` | Venkov                             |    21 | `A P F H A E A C P L A H F A E A A E P H A` | COAST             |
-| `COAST`   | Pobřeží                            |    13 | `P A H F A C P A L E A P Sx`          | konec             |
+| `COUNTRY` | Venkov                             |    21 | `A P Z H A E A C P L A H B A E A A E P H A` | COAST             |
+| `COAST`   | Pobřeží                            |    13 | `P A H Z A C P A L E A P Sx`          | konec             |
 
 Zastávky: `Sg` promoce (`GRADUATION`), `Sw` svatba (`WEDDING`), `Sr` volba okruhu (`ROUTE`), `Sl` celoživotní vzdělávání (`LEARNING`), `Sv` druhá cesta (`SECOND_ROUTE`), `So` oslava (`CELEBRATION`), `Sx` důchod (`RETIREMENT`).
 
@@ -230,15 +231,25 @@ Hráč s profesí dostane +1 K a vybere jednu možnost:
 
 Na úrovni 6 je výchozí Odborný kurz, bez peněz +1 K. Student bez profese dostane +3 K a nevybírá.
 
-### 8.5 Rodina a mazlíčci
+### 8.5 Porodnice a útulek
 
-Cestujících kromě partnera může být nejvýš 6. Volby:
+Cestujících kromě partnera může být nejvýš 6. Je-li auto plné, hráč dostane na obou políčkách +2 H.
+
+**Porodnice** (`CLINIC`):
 
 - **Dítě:** `spin()`: 10 znamená dvojčata (je-li místo pro dvě). Za každé dítě +3 H a stálý náklad 5K při výplatě. Za událost (ne za každé dítě) dá každý soupeř 5K v komorním a 2K v párty režimu.
-- **Mazlíček** (výchozí): -10K, +2 H.
-- **Zatím ne:** beze změny.
+- **Pohlídat děti kamarádům** (výchozí): +15K.
 
-Je-li auto plné, hráč dostane +2 H.
+**Útulek** (`SHELTER`) nabídne dva náhodné, ale různé mazlíčky:
+
+| Id       | Mazlíček | Povaha                 | Efekt               |
+| :------- | :------- | :--------------------- | :------------------ |
+| `dog`    | Pes      | věrný, chce hodně péče | -20K, +3 H          |
+| `cat`    | Kočka    | samostatná             | -10K, +2 H          |
+| `parrot` | Papoušek | zvědavý                | -10K, +1 H, +1 K    |
+| `turtle` | Želva    | klidná                 | -5K, +1 H, +1 žeton |
+
+- **Pomoct v útulku** (výchozí): +1 žeton.
 
 ### 8.6 Velká loterie
 
@@ -412,7 +423,7 @@ Každé označené rozhodnutí přidá 1 bod stylu. Jakmile má některý styl 3
 | `SAVER`     | volby na kartách                                  | Minimalista | výdaje na políčku `EXPENSE` -25 %                                   |
 | `WORK`      | volby na kartách, žádost o povýšení               | Workoholik  | bonus při povýšení +50 %                                            |
 | `ADVENTURE` | volby na kartách, změna profese, pozdní studium   | Dobrodruh   | +1 H na každé křižovatce (průjezd i zastavení)                      |
-| `SOCIAL`    | volby na kartách, dokončený vlastní projekt, dítě nebo mazlíček na políčku Rodina | Srdcař      | hráčova odměna z projektu `pct(odměna, 150)`, u každé složky zvlášť |
+| `SOCIAL`    | volby na kartách, dokončený vlastní projekt, dítě nebo mazlíček | Srdcař      | hráčova odměna z projektu `pct(odměna, 150)`, u každé složky zvlášť |
 
 ### Globální trendy
 
@@ -632,7 +643,8 @@ Dopady jednotlivých voleb v duelu, kde je 50 % ideál:
 | Růst cen domů                           | 2 % za kolo, nejvýš 25 %                 | bez růstu by se brzký nákup nevyplatil   |
 | Kurz začíná na úrovni 2                 | náskok oproti univerzitě                 | bez toho vyhrávala univerzita 76 % duelů |
 | Děti stojí 5K při výplatě               | trvalý kompromis peníze a Štěstí         | jinak by rodina neměla nevýhodu          |
-| Rodina nabízí výběr dítě, mazlíček, nic | místo náhodného přidělení                | hráč nemá dostat dítě proti své vůli     |
+| Porodnice a útulek místo políčka Rodina | dvě políčka s vlastními stavbami na mapě | přání uživatele 23. 12. 2026: má být vidět, kde se rodí děti a berou mazlíčci |
+| Kdo rodinu nerozšíří, může pomoct       | 15K nebo žeton místo ničeho              | obě volby mají být rozumné; dítě ani mazlíčka hráč nedostane proti své vůli |
 | Křižovatka zahrnuje i spojení cest      | víc příležitostí pro Dobrodruha          | samotných zastávek je málo               |
 | Jediná, delší partie na větší mapě      | bez Turba a bez volby délky              | rozhodnutí uživatele 23. 12. 2026        |
 | Školné MED 220K, TECH 90K, ECON 100K; `JOB` +4 H | dorovnání pro delší hru         | v delší hře by jinak medicína vyhrávala 57 % duelů a přímá práce 44 % |

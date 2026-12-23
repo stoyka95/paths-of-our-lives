@@ -42,7 +42,12 @@ const SHAPES: Readonly<Partial<Record<NodeType, string>>> = {
     float stem = step(abs(vSpot.x), 0.26) * step(abs(vSpot.y + 0.4), 0.5);
     float head = step(0.0, vSpot.y) * step(abs(vSpot.x), 0.8 * (1.0 - vSpot.y / 0.9));
     float shape = max(stem, head);`,
-  FAMILY: HEART_SHAPE,
+  CLINIC: HEART_SHAPE,
+  SHELTER: /* glsl */ `
+    vec2 q = vec2(abs(vSpot.x), vSpot.y);
+    float shape = 1.0 - smoothstep(0.42, 0.5, length((vSpot + vec2(0.0, 0.32)) * vec2(0.9, 1.0)));
+    shape = max(shape, 1.0 - smoothstep(0.2, 0.26, length(q - vec2(0.26, 0.52))));
+    shape = max(shape, 1.0 - smoothstep(0.19, 0.25, length(q - vec2(0.68, 0.16))));`,
   LOTTERY: /* glsl */ `
     float turnOf = atan(vSpot.x, vSpot.y) / 1.25664;
     float toTip = abs(fract(turnOf + 0.5) - 0.5) * 2.0;

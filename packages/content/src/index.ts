@@ -1,7 +1,7 @@
 import type { Content } from '@paths/engine';
 import { cards, teaseCards } from './cards.ts';
 import { careers } from './careers.ts';
-import { dreams, expenses, goals, hobbies, houses } from './items.ts';
+import { dreams, expenses, goals, hobbies, houses, pets } from './items.ts';
 import { segments } from './segments.ts';
 
 export const content: Content = {
@@ -13,6 +13,7 @@ export const content: Content = {
   expenses,
   houses,
   hobbies,
+  pets,
   dreams,
   goals,
 };

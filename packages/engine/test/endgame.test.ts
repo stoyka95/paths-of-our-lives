@@ -25,7 +25,7 @@ describe('13 důchod', () => {
 
     const villa = sandbox();
     const player = seat(villa);
-    Object.assign(player, { partner: true, children: 2, pets: 1 });
+    Object.assign(player, { partner: true, children: 2, pets: ['dog'] });
     arrive(villa, player);
     answer(villa, player, 'VILLA');
     expect([player.cash, player.happiness]).toEqual([50, 7]);
@@ -185,14 +185,14 @@ describe('12 sny', () => {
       { career: { careerId: 'sales', level: 5 } },
     ],
     ['flexlife', { flexPaydays: 16 }, { flexPaydays: 15 }],
-    ['zoo', { pets: 4 }, { pets: 3 }],
+    ['zoo', { pets: ['dog', 'cat', 'dog', 'cat'] }, { pets: ['dog', 'cat', 'dog'] }],
     ['networker', { projectsDone: 2 }, { projectsDone: 1 }],
     ['million', { cash: 700 }, { cash: 900, loans: [{ takenAtRound: 1 }] }],
     ['polymath', { knowledge: 40 }, { knowledge: 39 }],
     [
       'fullhouse',
-      { partner: true, children: 2, pets: 1 },
-      { partner: false, children: 4, pets: 2 },
+      { partner: true, children: 2, pets: ['dog'] },
+      { partner: false, children: 4, pets: ['dog', 'cat'] },
     ],
     [
       'early',

@@ -21,6 +21,14 @@ export interface LifeRow {
   empty: string;
 }
 
+/** Mazlíčci jménem; víc stejných se sečte. */
+export const petNames = (text: Text, { pets }: Pick<PlayerView, 'pets'>): string[] =>
+  [...new Set(pets)].map((id) => {
+    const pet = text(keyOf('pet', id));
+    const count = pets.filter((other) => other === id).length;
+    return count > 1 ? text('life.pets', { pet, count }) : pet;
+  });
+
 /** Celý život hráče na jednom místě; prázdné řádky říkají, jak je získat. */
 export function describeLife(text: Text, view: GameView, player: PlayerView): LifeRow[] {
   const { career, studying } = player;
@@ -44,7 +52,7 @@ export function describeLife(text: Text, view: GameView, player: PlayerView): Li
   if (player.partner) family.push({ title: text('life.partner') });
   if (player.children > 0)
     family.push({ title: text('life.children', { count: player.children }) });
-  if (player.pets > 0) family.push({ title: text('life.pets', { count: player.pets }) });
+  for (const title of petNames(text, player)) family.push({ title });
 
   const rows: Omit<LifeRow, 'label' | 'empty'>[] = [
     { id: 'career', icon: 'briefcase', lines: careerLines },

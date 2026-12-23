@@ -148,7 +148,7 @@ function nicknamesOf(view: GameView, result: FinalResult): Map<PlayerId, TextKey
   const traits: readonly Trait[] = [
     { key: 'nick.family', from: 3, value: ({ children }) => children },
     { key: 'nick.keys', from: 3, value: count('HOUSE') },
-    { key: 'nick.pets', from: 2, value: ({ pets }) => pets },
+    { key: 'nick.pets', from: 2, value: ({ pets }) => pets.length },
     { key: 'nick.jobs', from: 3, value: ({ careersHeld }) => careersHeld.length },
     { key: 'nick.luck', from: 1, value: count('LOTTERY') },
     { key: 'nick.student', from: 2, value: ({ degrees }) => degrees.length },

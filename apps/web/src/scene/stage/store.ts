@@ -1,9 +1,9 @@
-import type { NodeId, NodeType, PlayerColor, Renovation, VehicleKind } from '@paths/engine';
+import type { NodeId, NodeType, PetId, PlayerColor, Renovation, VehicleKind } from '@paths/engine';
 import { create } from 'zustand';
 import { FULLY_GROWN, type Growth } from './growth.ts';
 import type { Quality, Sharpness } from './quality.ts';
 
-export type Passenger = 'PARTNER' | 'CHILD' | 'PET';
+export type Passenger = 'PARTNER' | 'CHILD' | PetId;
 
 export interface CarView {
   id: string;

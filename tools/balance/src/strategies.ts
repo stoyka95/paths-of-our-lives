@@ -119,9 +119,12 @@ function focused(
       if (!worth) return has(open, 'alone');
       return open.find((option) => option.id !== 'alone')?.id ?? has(open, 'alone');
     }
-    case 'FAMILY':
-      if (focus === 'WEALTH') return has(open, 'no');
+    case 'CLINIC':
+      if (focus === 'WEALTH') return has(open, 'help');
       return focus === 'HAPPINESS' ? has(open, 'child') : undefined;
+    case 'SHELTER':
+      if (focus === 'WEALTH') return has(open, 'help');
+      return best(open, (option) => gain(option, focus));
     case 'WEDDING':
       if (focus === 'HAPPINESS') return has(open, 'yes');
       return has(open, 'no');

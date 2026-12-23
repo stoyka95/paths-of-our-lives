@@ -22,7 +22,8 @@ import type {
 const TILE_VALUE: Readonly<Record<NodeType, number>> = {
   START: 0,
   PAYDAY: 4.5,
-  FAMILY: 3,
+  CLINIC: 2.8,
+  SHELTER: 2.6,
   CAREER: 3,
   STOP: 3,
   ACTION: 2.2,
@@ -152,7 +153,8 @@ function optionValue(mind: Mind, option: DecisionOption): number {
       return option.id === 'yes' ? 1.5 : 0;
     case 'CAREER_TILE':
       return careerTileValue(mind, option, base);
-    case 'FAMILY':
+    case 'CLINIC':
+    case 'SHELTER':
       return familyValue(mind, option, base);
     case 'LOTTERY':
       return option.id === 'skip' ? 0 : 0.8;
@@ -290,9 +292,9 @@ function careerTileValue(mind: Mind, option: DecisionOption, base: number): numb
 
 function familyValue(mind: Mind, option: DecisionOption, base: number): number {
   const { me, dream, paydaysLeft, view } = mind;
-  if (option.id === 'no') return 0;
-  if (option.id === 'pet') {
-    const wanted = dream === 'zoo' || (dream === 'fullhouse' && me.pets < 1);
+  if (option.id === 'help') return base;
+  if (option.id !== 'child') {
+    const wanted = dream === 'zoo' || (dream === 'fullhouse' && me.pets.length < 1);
     return base + 1 + (wanted ? 5 : 0);
   }
   const wanted =

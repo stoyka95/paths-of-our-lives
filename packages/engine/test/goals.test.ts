@@ -37,7 +37,7 @@ describe('18 společné cíle', () => {
       { career: { careerId: 'climate', level: 6 } },
     ],
     ['savings', { cash: 600, loans: [{ takenAtRound: 1 }] }, { cash: 500 }],
-    ['fullcar', { children: 1, pets: 1 }, { children: 1, pets: 1, partner: true }],
+    ['fullcar', { children: 1, pets: ['dog'] }, { children: 1, pets: ['dog'], partner: true }],
     ['joy', { happiness: 29 }, { happiness: 30 }],
     ['balance', { partner: true }, { partner: true, hobbyId: 'garden' }],
     ['wisdom', { knowledge: 27 }, { knowledge: 28 }],

@@ -9,17 +9,20 @@ import {
 } from './careers.ts';
 import {
   BABY_GIFT,
+  BABYSITTING,
   BUSINESS_PRICE,
   CELEBRATION,
+  CHILD_HAPPINESS,
   COURSE_PRICE,
   KEEP_HOBBY,
   KEEP_WORKING,
   LATE_TUITION,
   MAX_LEVEL,
   MAX_PASSENGERS,
-  PET_PRICE,
   PROJECT_DECLINED,
   PROMOTION_ROLL,
+  SHELTER_OFFER,
+  VOLUNTEERING,
   WEDDING_GIFT,
   WEDDING_PRICE,
 } from './constants.ts';
@@ -64,8 +67,10 @@ export function enterTile(ctx: Context, player: Player): void {
       return startHouseTile(ctx, player);
     case 'CAREER':
       return careerTile(ctx, player);
-    case 'FAMILY':
-      return familyTile(ctx, player);
+    case 'CLINIC':
+      return clinicTile(ctx, player);
+    case 'SHELTER':
+      return shelterTile(ctx, player);
     case 'EXPENSE':
       return expenseTile(ctx, player);
     case 'LOTTERY':
@@ -210,49 +215,64 @@ export function decideCareerTile(ctx: Context, player: Player, optionId: string)
   }
 }
 
-// ---- Rodina ----
+// ---- Porodnice a útulek ----
 
-function familyTile(ctx: Context, player: Player): void {
-  if (player.children + player.pets >= MAX_PASSENGERS) {
-    change(ctx, player, { happiness: 2 }, 'fullCar');
-    return;
-  }
-  ask(
-    ctx,
-    player,
-    'FAMILY',
-    [
-      { id: 'child', preview: { happiness: 3 } },
-      { id: 'pet', preview: { cash: -PET_PRICE, happiness: 2 } },
-      { id: 'no' },
-    ],
-    'pet',
-  );
+export const passengers = ({ children, pets }: Pick<Player, 'children' | 'pets'>): number =>
+  children + pets.length;
+
+/** V plném autě už nikdo místo nemá, hráč si cestu aspoň užije. */
+function isFull(ctx: Context, player: Player): boolean {
+  if (passengers(player) < MAX_PASSENGERS) return false;
+  change(ctx, player, { happiness: 2 }, 'fullCar');
+  return true;
 }
 
-export function decideFamily(ctx: Context, player: Player, optionId: string): void {
-  if (optionId === 'no') return;
+function clinicTile(ctx: Context, player: Player): void {
+  if (isFull(ctx, player)) return;
+  const options = [
+    { id: 'child', preview: { happiness: CHILD_HAPPINESS } },
+    { id: 'help', preview: BABYSITTING },
+  ];
+  ask(ctx, player, 'CLINIC', options, 'help');
+}
+
+export function decideClinic(ctx: Context, player: Player, optionId: string): void {
+  if (optionId === 'help') return change(ctx, player, BABYSITTING, 'babysitting');
   addStyle(ctx, player, 'SOCIAL');
-  if (optionId === 'pet') {
-    player.pets += 1;
-    ctx.events.push({ type: 'PASSENGER_ADDED', playerId: player.id, passenger: 'PET' });
-    milestone(ctx, player, 'PET', null);
-    change(ctx, player, { cash: -PET_PRICE, happiness: 2 }, 'family');
-    return success(ctx, player);
-  }
-  const hasRoomForTwo = player.children + player.pets + 2 <= MAX_PASSENGERS;
+  const hasRoomForTwo = passengers(player) + 2 <= MAX_PASSENGERS;
   const count = spin(ctx, player, 'CHILD') === 10 && hasRoomForTwo ? 2 : 1;
   for (let i = 0; i < count; i++) {
     player.children += 1;
     ctx.events.push({ type: 'PASSENGER_ADDED', playerId: player.id, passenger: 'CHILD' });
   }
   milestone(ctx, player, count === 2 ? 'TWINS' : 'CHILD', null);
-  change(ctx, player, { happiness: 3 * count }, 'family');
+  change(ctx, player, { happiness: CHILD_HAPPINESS * count }, 'family');
   ctx.state.gifts.push({
     toId: player.id,
     amount: BABY_GIFT[ctx.state.config.mode],
     from: 'RIVALS',
   });
+  success(ctx, player);
+}
+
+function shelterTile(ctx: Context, player: Player): void {
+  if (isFull(ctx, player)) return;
+  const pets = sample(ctx.state.rng, seatStream(player), ctx.content.pets, SHELTER_OFFER);
+  const options = [
+    ...pets.map(({ id, effect }) => ({ id, preview: effect })),
+    { id: 'help', preview: VOLUNTEERING },
+  ];
+  ask(ctx, player, 'SHELTER', options, 'help');
+}
+
+export function decideShelter(ctx: Context, player: Player, optionId: string): void {
+  const pet = ctx.content.pets.find(({ id }) => id === optionId);
+  if (!pet) return change(ctx, player, VOLUNTEERING, 'volunteering');
+  addStyle(ctx, player, 'SOCIAL');
+  player.pets.push(pet.id);
+  ctx.events.push({ type: 'PASSENGER_ADDED', playerId: player.id, passenger: pet.id });
+  milestone(ctx, player, 'PET', pet.id);
+  change(ctx, player, pet.effect, 'family');
   success(ctx, player);
 }
 

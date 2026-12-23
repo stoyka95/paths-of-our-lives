@@ -34,7 +34,10 @@ function applyNews(view: GameView, { event, count, changes }: NewsItem): GameVie
       ...player,
       partner: player.partner || event.passenger === 'PARTNER',
       children: player.children + (event.passenger === 'CHILD' ? count : 0),
-      pets: player.pets + (event.passenger === 'PET' ? 1 : 0),
+      pets:
+        event.passenger === 'PARTNER' || event.passenger === 'CHILD'
+          ? player.pets
+          : [...player.pets, event.passenger],
     }));
   }
   if (event.type === 'HOUSE_BOUGHT') {

@@ -9,7 +9,7 @@ import type { Passenger } from '../stage/store.ts';
 import { crewGeometry } from '../vehicles/vehicles.ts';
 
 const KINDS: readonly VehicleKind[] = ['ev', 'wagon', 'van', 'coupe', 'scooter'];
-const FULL: readonly Passenger[] = ['PARTNER', 'CHILD', 'CHILD', 'CHILD', 'PET', 'PET', 'PET'];
+const FULL: readonly Passenger[] = ['PARTNER', 'CHILD', 'CHILD', 'CHILD', 'dog', 'cat', 'parrot'];
 
 /** Soubor schválně neexistuje: na snímku musí být vidět náhradní model. */
 const MISSING: AssetSpec = {

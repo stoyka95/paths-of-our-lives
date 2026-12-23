@@ -26,7 +26,7 @@ export function goalProgress({ id, target }: GoalDef, player: Player | PlayerVie
     case 'savings':
       return reach(Math.max(0, player.cash), target, player.loans.length === 0);
     case 'fullcar':
-      return reach((player.partner ? 1 : 0) + player.children + player.pets, target);
+      return reach((player.partner ? 1 : 0) + player.children + player.pets.length, target);
     case 'joy':
       return reach(player.happiness, target);
     case 'balance':
