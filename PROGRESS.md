@@ -4,13 +4,14 @@ Slouží k návratu do práce po `/clear`. Drž ho krátký: část **Teď** se 
 
 ## Teď
 
-- **Fáze:** 15 (devět jazyků a nový zvuk), větev `phase-15`; fáze 14 je v `main`
-- **Další úkol:** T15.10 hudba a zvuky (rozpracované v pracovní kopii, `apps/web/src/sound`), potom KB15; jazyky T15.1 až T15.9 jsou hotové
-- **Stav `pnpm check`:** celý naposledy prošel na konci fáze 14 (576 testů); ve fázi 15 zatím prošly jen testy jazyků, textů a mobilního balíčku. O nálezech auditu (`REVIEW.md`, čtvrtá revize) rozhodne uživatel.
+- **Fáze:** 15 (devět jazyků, nová hudba a zvuky) je hotová a sloučená do `main`
+- **Další úkol:** žádný otevřený; o nálezech auditu (`REVIEW.md`, čtvrtá revize) a dvou nálezech v části Nápady rozhodne uživatel
+- **Stav `pnpm check`:** prochází, 613 testů (jeden přeskočený platí jen pro latinku, ukrajinštinu hlídá vlastní); `pnpm balance` 32 z 32 ukazatelů v pásmu (naposledy ve fázi 12, pravidla se od té doby nezměnila)
 - **Co potřebuje vědět další session:**
   1. Celé partie dohrají skripty `pnpm play`, `pnpm online map 2 1 80` a `pnpm online tv 2 6 80`; stavy místnosti fotí `pnpm rooms cs`.
   2. Návod pro hráče je v `README.md`.
-  3. Na skutečném telefonu a s lidmi hru ověří uživatel (T3.12, KB2 až KB4).
+  3. Hudbu a zvuky posoudí uživatel poslechem; `pnpm sounds` je vykreslí do WAV. Překlady ještě nečetl rodilý mluvčí.
+  4. Na skutečném telefonu a s lidmi hru ověří uživatel (T3.12, KB2 až KB4).
 
 ## Přání uživatele
 
@@ -99,6 +100,14 @@ Nálezy z kontroly textů (T15.2), které nejsou v textech, ale v chování:
 | 2026-12-23 | KB12 celé partie | `play 2 2` 151 kliknutí, `online map 2 6 80` 141, `online tv 2 1 80` 177 | dohrané do výsledků |
 
 ## Log
+
+### 2026-12-23  T15.10, KB15  Hudba a zvuky
+
+Celá zvuková část je nová. Jeden hlavní motiv se vrací v devíti čtvrtích, pokaždé v jiné tónině, tempu a nástrojích; nástroje (el. piano, kytara, kalimba, marimba, vibrafon, dechy, smyčce, bicí) se počítají kódem. Zvuků je 29 místo 14: každá životní událost má vlastní, ladí do tóniny hudby a při velké chvíli hudba ustoupí. Takty míchá worker do jednoho zvuku, takže hlavní vlákno stojí takt asi půl milisekundy a výpočet zvuku je čtyřikrát levnější než dřív. Hudba -25 až -26 LUFS ve všech čtvrtích, špička všeho naplno -3,3 dBFS. `pnpm perf medium` beze změny (12,1 až 14,5 ms, nejvýš 299 782 trojúhelníků). Celé partie dohrané na jednom zařízení, na televizi s mobily i online.
+
+### 2026-12-23  T15.1 až T15.9  Devět jazyků
+
+Slovníky se stahují až na požádání; mobilní balíček tím klesl ze 192 na 162 KB. Kontrola 997 textů proti enginu opravila v češtině 55 vět (čtyři cesty místo tří, kdo může pokračovat po pauze, co přesně dělají obory a rysy), stejně v angličtině a ukrajinštině; v `RULES.md` se opravilo šest rozporů s kódem. Němčinu, francouzštinu, slovenštinu a polštinu přečetl celé někdo jiný než překladatel, italštinu a španělštinu také (67 oprav). Číslo se nově drží i slova s velkým písmenem, kvůli němčině. Snímky místnosti a karet prohlédnuté ve všech šesti nových jazycích.
 
 ### 2026-12-23  T14.1, T14.2  Skleněné rozhraní
 
