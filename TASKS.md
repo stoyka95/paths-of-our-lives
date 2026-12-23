@@ -362,4 +362,4 @@ Přání uživatele z 23. 12. 2026: lepší a větší výběr autíček, víc b
   - DoD: `pnpm portraits`; portrét bez Three.js; mobilní balíček do 200 KB.
 - [x] **T13.4 [A] Výběr vzhledu.** Jeden výběr pro počítač i telefon s okamžitým náhledem místo klikání dokola. Závisí: T13.2, T13.3.
   - DoD: `DESIGN.md` kap. 7 a 8; tři jazyky; snímky lobby, telefonu a výsledků; celé partie na všech třech způsobech hraní.
-- [ ] **KB13.** Výkon, celé partie a sloučení do `main`.
+- [x] **KB13.** Výkon, celé partie a sloučení do `main`.

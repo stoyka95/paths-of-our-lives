@@ -95,6 +95,10 @@ Zásadní rozhodnutí z návrhu jsou v `ARCHITECTURE.md` kap. 11 a `RULES.md` ka
 
 ## Log
 
+### 2026-12-23  T13.1 až T13.4  Auta, barvy a postavy
+
+12 aut (sedm nových: supersport, muscle car, teréňák, pickup, mini, limuzína, veterán), 16 barev a 20 postav se 6 odstíny pleti a 8 barvami vlasů. Tvar štítku i vlajky patří k místu u stolu, ne k barvě, takže barev může být víc než hráčů. Vzhled se vybírá v jednom okně se třemi záložkami; na počítači u toho kamera zblízka ukazuje vlastní auto, na telefonu je nahoře náhled. Auta a postavy v rozhraní fotí `pnpm portraits` ze skutečných modelů po vrstvách, přebarvuje je CSS a telefon nestahuje Three.js. `pnpm perf medium` beze změny (11 až 14,5 ms, nejvýš 299 782 trojúhelníků). Nezávislá kontrola našla deset rozdílů proti zbytku rozhraní, hlavně chybějící zaměření klávesnicí; opraveno. Rozehrané partie z dřívějška se neotevřou (`schemaVersion` 6, protokol 2).
+
 ### 2026-12-23  KB12  Obory, kariéra a podnikání
 
 Hotovo: celá fáze 12, partie dohrané na jednom zařízení, online i na televizi s telefony. 3D scéna se neměnila, rychlost je stejná jako v KB11.
@@ -103,10 +107,6 @@ Hotovo: celá fáze 12, partie dohrané na jednom zařízení, online i na telev
 
 Školné, platy a tržby doladěné simulací, 32 z 32 ukazatelů v pásmu; kontroluje se nově i každý obor a podíl hráčů, kteří se dostanou na vrchol. Telefon má stálou lištu s tím, kdo hraje a kdo přijde po něm, a signál přes celý displej se zvoněním a vibrací, když je na řadě jeho majitel. Čekající hráč vidí jednou větou, co se děje; cíle a ceny se přestěhovaly na záložku Cíle.
 Ověřeno: partie televize se dvěma telefony dohraná do konce, snímky telefonů ve všech stavech; ovladač zůstal bez Three.js (hlídá test). Vibraci a zvuk na skutečném telefonu ověří uživatel; iPhone webovým stránkám vibrovat nedovolí.
-
-### 2026-12-23: T13.1 až T13.4, auta, barvy a postavy
-
-12 aut (sedm nových: supersport, muscle car, teréňák, pickup, mini, limuzína, veterán), 16 barev a 20 postav se 6 odstíny pleti a 8 barvami vlasů. Tvar štítku i vlajky patří k místu u stolu, ne k barvě, takže barev může být víc než hráčů. Vzhled se vybírá v jednom okně se třemi záložkami; na počítači u toho kamera zblízka ukazuje vlastní auto, na telefonu je nahoře náhled. Auta a postavy v rozhraní fotí `pnpm portraits` ze skutečných modelů po vrstvách, přebarvuje je CSS a telefon nestahuje Three.js. `pnpm perf medium` beze změny (11 až 14,5 ms, nejvýš 299 782 trojúhelníků). Nezávislá kontrola našla deset rozdílů proti zbytku rozhraní, hlavně chybějící zaměření klávesnicí; opraveno. Rozehrané partie z dřívějška se neotevřou (`schemaVersion` 6, protokol 2).
 
 ### 2026-12-23  T12.1 až T12.4  Obory, pohovory, vlastní firmy
 
