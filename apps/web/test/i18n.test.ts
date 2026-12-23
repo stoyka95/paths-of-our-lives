@@ -77,8 +77,11 @@ test('ukrajinské texty nemají cizí písmena ani rovný apostrof', async () =>
   }
 });
 
-test('jednopísmenné slovo ani francouzská interpunkce nezůstanou na kraji řádku samy', () => {
+test('jednopísmenné slovo, číslo ani francouzská interpunkce nezůstanou na kraji řádku samy', () => {
   expect(translate('uk', 'retirement.VILLA')).toBe('Оселитися в\u00a0селі');
+  // Německé podstatné jméno začíná velkým písmenem, i tak patří k číslu před sebou.
+  const german = KEYS.map((key: TextKey) => translate('de', key)).join('\n');
+  expect(german).not.toMatch(/\d (?=\p{L})/u);
   const french = KEYS.map((key: TextKey) => translate('fr', key)).join('\n');
   expect(french).not.toMatch(/ [:;!?»]|« /);
 });

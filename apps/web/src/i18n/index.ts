@@ -49,7 +49,7 @@ export async function loadLanguage(language: Language): Promise<void> {
 const glue = (text: string): string =>
   text
     .replace(/(^|[\s(])([kvszouiaweyàèKVSZOUIAWEYÀÈівузойаяєжбІВУЗОЙАЯЄ]) (?=\S)/g, '$1$2\u00a0')
-    .replace(/(\d\.?|\}) (?=%)|(\d\.?) (?=\p{Ll})/gu, '$1$2\u00a0')
+    .replace(/(\d\.?|\}) (?=%)|(\d\.?) (?=\p{L})/gu, '$1$2\u00a0')
     .replace(/ (?=[:;!?»])|(?<=«) /g, '\u00a0');
 
 export function translate(language: Language, key: TextKey, params: TextParams = {}): string {
