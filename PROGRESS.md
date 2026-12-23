@@ -63,7 +63,10 @@ Zásadní rozhodnutí z návrhu jsou v `ARCHITECTURE.md` kap. 11 a `RULES.md` ka
 
 ## Nápady (mimo zadání)
 
-- zatím žádné
+Nálezy z kontroly textů (T15.2), které nejsou v textech, ale v chování:
+
+- Nabídka říká „hra počká, než hlavní obrazovku otevřeš“, i divákovi; jeho odchod hru nezastaví.
+- Kdo zve do společného projektu, nevidí na kartě, jaká je odměna; pozvaný ji vidí.
 
 ## Naměřené hodnoty
 

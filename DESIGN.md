@@ -128,7 +128,7 @@ Okolí silnice (`streets.ts`): ve městě sahá dlažba až k obrubníku, v osta
 
 ## 3. Písmo
 
-Písmo zařízení: na Applu San Francisco, ve Windows Segoe UI Variable, na Androidu Roboto. Nic se nestahuje a všechna umějí česky i ukrajinsky. Nadpisy mají těsnější rozpal (−0,02 až −0,04 em). Do plátna ve scéně totéž píše `scene/kit/font.ts`. Čísla vždy `tabular-nums`.
+Písmo zařízení: na Applu San Francisco, ve Windows Segoe UI Variable, na Androidu Roboto. Nic se nestahuje a všechna umějí všech devět jazyků hry. Nadpisy mají těsnější rozpal (−0,02 až −0,04 em). Do plátna ve scéně totéž píše `scene/kit/font.ts`. Čísla vždy `tabular-nums`.
 
 | Role            | Hlavní obrazovka (1080p) | Mobil            | Řez |
 | :-------------- | :----------------------- | :--------------- | :-- |
@@ -457,7 +457,7 @@ Dotykové plochy mají nejméně 48 × 48 px s mezerou 8. Kostky se hodí tahem 
 
 ### Texty
 
-Rozhraní je česky, anglicky a ukrajinsky, jazyk se volí na úvodu a na mobilu zvlášť pro každého hráče. Výchozí je jazyk prohlížeče, jinak čeština. Každá obrazovka se musí vejít v obou jazycích. Česky tyká, používá krátké věty a slovesa. Tlačítko říká, co se stane: „Koupit za 160K", ne „Potvrdit". Peníze se píší `160K`, záporné `-20K`. Texty se rodově vyhýbají minulému času („Povýšení: úroveň 3").
+Rozhraní mluví devíti jazyky, jazyk se volí na úvodu a na mobilu zvlášť pro každého hráče. Výchozí je jazyk prohlížeče, jinak čeština. Každá obrazovka se musí vejít ve všech jazycích. Všude tyká, používá krátké věty a slovesa. Tlačítko říká, co se stane: „Koupit za 160K", ne „Potvrdit". Peníze se píší `160K`, záporné `-20K`. Texty se rodově vyhýbají minulému času („Povýšení: úroveň 3").
 
 **Jazyky:** čeština (vzor), angličtina, ukrajinština, němčina, francouzština, slovenština, polština, italština a španělština. Čeština je v balíčku vždy, ostatní se stahují až po zvolení; jazyk se vybírá v úvodu a v nabídce. Klíče, parametry, čísla a abecedu hlídá `i18n.test.ts`.
 

@@ -1,6 +1,6 @@
 # Paths of Our Lives
 
-3D desková hra o životě pro 2 až 8 hráčů, která běží v prohlížeči. Hraje se na jednom počítači, online v domácí síti, nebo na televizi s mobily jako ovladači. Vyhrává nejlepší součet Bohatství, Štěstí a Znalostí a každý má navíc tajný životní sen. Hra umí česky, anglicky a ukrajinsky.
+3D desková hra o životě pro 2 až 8 hráčů, která běží v prohlížeči. Hraje se na jednom počítači, online v domácí síti, nebo na televizi s mobily jako ovladači. Vyhrává nejlepší součet Bohatství, Štěstí a Znalostí a každý má navíc tajný životní sen. Hra umí devět jazyků: češtinu, angličtinu, ukrajinštinu, němčinu, francouzštinu, slovenštinu, polštinu, italštinu a španělštinu. Každý mobil může mít jiný.
 
 _[English](#english) a [Українська](#українська)_
 
@@ -48,7 +48,7 @@ Začni v [CLAUDE.md](CLAUDE.md), pravidla hry jsou v [RULES.md](RULES.md) a náv
 
 ## English
 
-A 3D board game about life for 2 to 8 players that runs in the browser. Play on one computer, over your home network, or on a TV with phones as controllers. The best total of Wealth, Happiness and Knowledge wins, and everyone also has a secret life dream. The game speaks Czech, English and Ukrainian.
+A 3D board game about life for 2 to 8 players that runs in the browser. Play on one computer, over your home network, or on a TV with phones as controllers. The best total of Wealth, Happiness and Knowledge wins, and everyone also has a secret life dream. The game speaks nine languages: Czech, English, Ukrainian, German, French, Slovak, Polish, Italian and Spanish. Each phone can use a different one.
 
 ### Start
 
@@ -90,7 +90,7 @@ The phone screen turns off according to the phone's own settings. Browsers only 
 
 ## Українська
 
-Настільна 3D-гра про життя для 2–8 гравців, що працює в браузері. Грати можна на одному комп’ютері, у домашній мережі або на телевізорі з телефонами замість пультів. Перемагає найкраща сума Статків, Щастя і Знань, а ще в кожного є таємна життєва мрія. Гра розмовляє чеською, англійською й українською.
+Настільна 3D-гра про життя для 2–8 гравців, що працює в браузері. Грати можна на одному комп’ютері, у домашній мережі або на телевізорі з телефонами замість пультів. Перемагає найкраща сума Статків, Щастя і Знань, а ще в кожного є таємна життєва мрія. Гра розмовляє дев’ятьма мовами: чеською, англійською, українською, німецькою, французькою, словацькою, польською, італійською та іспанською. На кожному телефоні мова може бути інша.
 
 ### Запуск
 

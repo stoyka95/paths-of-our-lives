@@ -29,7 +29,7 @@ Verze ověřené v npm 22. 12. 2026. Fáze 0 je zapíše do lockfile.
 | Testy             | Vitest, fast-check                           | 5.1, 5.0         |                                                                            |
 | Vizuální kontrola | @playwright/test                             | 1.66             |                                                                            |
 | Lint a formát     | Biome                                        | 2.6              | `typescript-eslint` zatím podporuje jen TypeScript `<6.1`                  |
-| Písmo             | systémové (San Francisco, Segoe UI, Roboto)  |                  | nic se nestahuje, česká i ukrajinská diakritika je všude                   |
+| Písmo             | systémové (San Francisco, Segoe UI, Roboto)  |                  | nic se nestahuje, diakritika všech devíti jazyků je všude                   |
 | QR                | qrcode.react                                 | 4.2              |                                                                            |
 
 ### Proč Node.js + Socket.IO, a ne PartyKit
@@ -74,7 +74,7 @@ paths-of-our-lives/
         assets3d/                manifest a <Model>
         screens/                 local, room, table, lobby (výběr vzhledu) a úvod
         ui/                      sdílené komponenty a tokeny
-        i18n/                    cs.ts, en.ts, uk.ts, výběr jazyka
+        i18n/                    cs.ts (vzor), osm dalších jazyků, výběr
       public/models/             modely .glb a LICENSES.md
     server/
       src/                       main, server, room, game, messages, limits, snapshots, lan
@@ -105,7 +105,7 @@ Typy jsou na jednom místě v `packages/engine/src/types.ts` a tento dokument je
 - Rozhodnutí `PREP` a `HOUSE` se opakují: po dílčí volbě (splátka, žeton, renovace) přijde nové `Decision`, dokud hráč nehodí nebo nezvolí „Hotovo". `NUMBER` a `RENOVATE` jsou podotázky k `PREP` a vracejí se do něj.
 - Hotovost, body a žetony se mění jen funkcí `change` v `context.ts`; ta hlídá půjčky, strop žetonů a trendy.
 - Výplaty mezi hráči (dary) a fronta setkání se vyhodnotí až při uzavření fáze v pevném pořadí. Proto nezáleží na tom, kdo klikl dřív.
-- **Texty** nejsou v datech enginu, ale v `apps/web/src/i18n/cs.ts`, `en.ts` a `uk.ts`. Čeština je vzor, ostatní musí mít stejné klíče, jinak neprojde kontrola typů. Server posílá jen id a parametry, takže každý hráč může mít na mobilu jiný jazyk než televize.
+- **Texty** nejsou v datech enginu, ale v `apps/web/src/i18n`, pro každý jazyk soubor rozhraní a obsahu. Čeština je vzor a záloha, je vždy v balíčku; dalších osm jazyků se stahuje na požádání (`loadLanguage`), aby se mobilní balíček vešel do limitu. Musí mít stejné klíče, jinak neprojde kontrola typů. Server posílá jen id a parametry, takže každý hráč může mít na mobilu jiný jazyk než televize.
 
 ### Veřejné rozhraní enginu
 
