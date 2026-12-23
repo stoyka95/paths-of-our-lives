@@ -424,7 +424,8 @@
 }
 
 .choice {
-  &[aria-pressed="true"] {
+  &[aria-pressed="true"],
+  &[aria-pressed="true"]:enabled:hover {
     background: color-mix(in oklab, var(--color-accent) 11%, white);
     box-shadow:
       0 0 0 2px var(--color-accent),
