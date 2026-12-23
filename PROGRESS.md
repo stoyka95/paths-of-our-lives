@@ -5,7 +5,7 @@ Slouží k návratu do práce po `/clear`. Drž ho krátký: část **Teď** se 
 ## Teď
 
 - **Fáze:** 10, skutečnější svět (větev `phase-10`); fáze 0 až 9 jsou v `main`
-- **Další úkol:** T10.4 stromy a tráva; z T10.2 zbývá 0,5 ms v centru města
+- **Další úkol:** T10.5 domy; z T10.2 zbývá 0,5 ms v centru města
 - **Stav `pnpm check`:** prochází, 477 testů; `pnpm balance` bez ukazatele mimo pásmo
 - **Co potřebuje vědět další session:**
   1. Celé partie dohrají skripty `pnpm play`, `pnpm online map 2 1 80` a `pnpm online tv 2 6 80`; stavy místnosti fotí `pnpm rooms cs`.
@@ -91,6 +91,11 @@ Ověřeno: které testy a snímky, s výsledkem.
 Odchylky: co je jinak než v zadání a proč; jinak "žádné".
 Dál: co by měl vědět další úkol.
 ```
+
+### 2026-12-23  T10.4  Stromy a tráva
+Hotovo: koruny, smrkové větve i tráva jsou z větviček natočených ke kameře místo koulí a kuželů. Trávy je u silnice dvakrát víc a neroste na chodníku.
+Ověřeno: 477 testů; snímky předměstí, venkova a kampusu v `high` i `medium`; `pnpm perf medium` 12,2 až 14,9 ms, nejvýš 122 volání a 287 tisíc trojúhelníků.
+Odchylky: žádné. Strom má zblízka méně trojúhelníků než dřív, proto většina scén zrychlila.
 
 ### 2026-12-23  T10.2, T10.3  Povrchy s reliéfem, veselejší barvy
 Hotovo: asfalt, cihly, omítka, dlažba, tašky, tráva a další se při startu upečou na grafické kartě do deseti vrstev s reliéfem a hra z nich jen čte. Okna mají za sklem pokoj, záclony a rám. Silnice má stopy kol, užší obrubníky a neutrální barvu. Obloha je azurová, fasády živější a večer není fialový.

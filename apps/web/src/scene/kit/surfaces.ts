@@ -13,7 +13,10 @@ import {
   type WebGLRenderer,
 } from 'three';
 
-/** Povrchy v pořadí vrstev; prvních šest odpovídá číslům povrchů stěn a střech. */
+/**
+ * Povrchy v pořadí vrstev; prvních šest odpovídá číslům povrchů stěn a střech.
+ * Poslední tři jsou větvičky a tráva: místo lesku mají obrys, okraj musí zůstat prázdný.
+ */
 export const SURFACE_LAYERS = [
   'plaster',
   'brick',
@@ -25,6 +28,9 @@ export const SURFACE_LAYERS = [
   'paving',
   'grass',
   'soil',
+  'leaves',
+  'needles',
+  'blades',
 ] as const;
 
 export type SurfaceLayer = (typeof SURFACE_LAYERS)[number];
@@ -175,6 +181,71 @@ const BAKE = /* glsl */ `
       float tall = smoothstep(0.32, 0.7, blades);
       return vec3(tall * 0.9 + clump * 0.5,
         0.5 + (tall - 0.5) * 0.24 + (clump - 0.5) * 0.24, 0.1);
+    }
+    if (uLayer == 10) {
+      // Trs listů od středu ven; vnitřní leží navrchu.
+      vec3 best = vec3(0.0);
+      for (int i = 27; i >= 0; i--) {
+        float n = float(i);
+        float turn = n * 2.4 + dice(vec2(n, 1.0)) * 0.7;
+        vec2 out_ = vec2(cos(turn), sin(turn));
+        vec2 stalk = 0.5 + out_ * sqrt(n / 28.0) * 0.3;
+        float bend = turn + (dice(vec2(n, 2.0)) - 0.5) * 1.5;
+        vec2 way = vec2(cos(bend), sin(bend));
+        vec2 from = uv - stalk;
+        float long_ = dot(from, way) / (0.125 + 0.035 * dice(vec2(n, 3.0)));
+        float side = dot(from, vec2(-way.y, way.x));
+        float wide = 0.056 * max(0.0, 1.0 - long_ * long_) * (1.15 - long_ * 0.35);
+        float inside = wide - abs(side);
+        if (inside > 0.0) {
+          float rib = smoothstep(0.004, 0.0, abs(side));
+          best = vec3(0.3 + (1.0 - n / 28.0) * 0.4 + inside * 4.0 - rib * 0.1,
+            0.36 + dice(vec2(n, 4.0)) * 0.2 + (1.0 - n / 28.0) * 0.06 + rib * 0.09 + long_ * 0.05,
+            smoothstep(0.0, 0.006, inside));
+        }
+      }
+      return best.z > 0.0 ? best : vec3(0.0, 0.42, 0.0);
+    }
+    if (uLayer == 11) {
+      // Smrková větev: hlavní prut a postranní proutky s jehlicemi.
+      vec3 best = vec3(0.0, 0.4, 0.0);
+      for (int i = 0; i < 17; i++) {
+        float n = float(i);
+        bool isStem = i == 16;
+        float sign_ = mod(n, 2.0) * 2.0 - 1.0;
+        vec2 stalk = isStem ? vec2(0.5, 0.04) : vec2(0.5, 0.06 + n * 0.047);
+        float lean = isStem ? 0.0 : sign_ * (0.95 - n * 0.022);
+        vec2 way = vec2(sin(lean), cos(lean));
+        float reach = isStem ? 0.9 : 0.4 * (1.0 - n * 0.045) * (0.85 + 0.3 * dice(vec2(n, 6.0)));
+        vec2 from = uv - stalk;
+        float long_ = dot(from, way) / reach;
+        float side = abs(dot(from, vec2(-way.y, way.x)));
+        float comb = 0.62 + 0.38 * sin((long_ * reach - side * 0.7) * 260.0);
+        float wide = 0.05 * comb * smoothstep(1.0, 0.75, long_) * step(0.0, long_);
+        float inside = wide - side;
+        if (inside > 0.0) {
+          best = vec3(0.4 + inside * 8.0, 0.38 + long_ * 0.16 + comb * 0.06 - smoothstep(0.006, 0.0, side) * 0.1,
+            smoothstep(0.0, 0.006, inside));
+        }
+      }
+      return best;
+    }
+    if (uLayer == 12) {
+      // Trs trávy: ohnutá stébla různé výšky.
+      vec3 best = vec3(0.0, 0.42, 0.0);
+      for (int i = 0; i < 26; i++) {
+        float n = float(i);
+        float root = 0.5 + (dice(vec2(n, 7.0)) - 0.5) * 0.5;
+        float tall = 0.45 + 0.5 * dice(vec2(n, 8.0));
+        float lean = (root - 0.5) * 0.7 + (dice(vec2(n, 9.0)) - 0.5) * 0.3;
+        float rise = (uv.y - 0.01) / tall;
+        float inside = 0.013 * (1.0 - rise) + 0.002 - abs(uv.x - root - lean * rise * rise);
+        if (rise > 0.0 && rise < 1.0 && inside > 0.0) {
+          best = vec3(0.4 + inside * 10.0, 0.34 + rise * 0.2 + dice(vec2(n, 5.0)) * 0.1,
+            smoothstep(0.0, 0.004, inside));
+        }
+      }
+      return best;
     }
     vec2 clod = grains(uv, 34.0);
     float rough = fbm(uv, vec2(14.0));

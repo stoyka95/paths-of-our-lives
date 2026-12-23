@@ -71,7 +71,7 @@ export const CLOUDS = /* glsl */ `
   }
 `;
 
-type Surface = 'solid' | 'ground' | 'road';
+type Surface = 'solid' | 'ground' | 'road' | 'leaf';
 
 const rgb = (hex: string) => `vec3(${new Color(hex).toArray().map((part) => part.toFixed(4))})`;
 
@@ -109,7 +109,7 @@ const layer = (name: SurfaceLayer) => layerOf(name).toFixed(1);
 const repeat = (name: keyof typeof REPEAT) => REPEAT[name].toFixed(1);
 
 /** Kresba povrchů. Proměnná `gloss` určuje odlesk, `normal` se skloní podle reliéfu. */
-const SURFACES: Readonly<Record<Surface, string>> = {
+const SURFACES: Readonly<Record<Exclude<Surface, 'leaf'>, string>> = {
   solid: /* glsl */ `
     if (uNear > 0.0) {
       // Velikost bodu obrazu ve světě se musí spočítat mimo větev, čtení až v ní:
@@ -223,6 +223,48 @@ const SHADOW_FILTER = ShaderChunk.shadowmap_pars_fragment.replace(
   }`,
 );
 
+/** Rozevře větvičku do čtverce natočeného ke kameře; kresbou míří ven z koruny. */
+const OPEN_SPRIG = /* glsl */ `
+  vCard = vec3(0.0, 0.0, -1.0);
+  if (aEffect.z > 0.5) {
+    float sheet = floor((aEffect.z - 0.5) / 4.0);
+    float corner = aEffect.z - 1.0 - sheet * 4.0;
+    vec2 spread = vec2(corner > 0.5 && corner < 2.5 ? 1.0 : 0.0, corner > 1.5 ? 1.0 : 0.0);
+    float dice = fract(sin(dot(position, vec3(12.99, 78.23, 37.72))) * 4375.85) - 0.5;
+    // Listí roste ven, smrkové větve navíc visí a tráva stojí.
+    vec2 up = normalize(transformedNormal.xy + vec2(0.001, 0.0));
+    if (sheet > 0.5) up = normalize(vec2(up.x, -0.55));
+    if (sheet > 1.5) up = vec2(0.0, 1.0);
+    float turn = dice * (sheet > 1.5 ? 0.3 : sheet > 0.5 ? 0.7 : 2.0);
+    up = mat2(cos(turn), sin(turn), -sin(turn), cos(turn)) * up;
+    vec2 open_ = (spread * 2.0 - 1.0) * aEffect.y * fold;
+    #ifdef USE_INSTANCING
+      open_ *= length(instanceMatrix[1].xyz);
+    #endif
+    mvPosition.xy += vec2(up.y, -up.x) * open_.x + up * open_.y;
+    gl_Position = projectionMatrix * mvPosition;
+    vCard = vec3(spread, sheet);
+  }
+`;
+
+const SPRIG = /* glsl */ `
+  vec4 sprig = texture(uSurfaces, vec3(vCard.xy, max(vCard.z, 0.0) + ${layer('leaves')}));
+  float cover = (sprig.a - 0.42) / max(fwidth(sprig.a), 0.02) + 0.5;
+  if (vCard.z > -0.5) {
+    #ifdef FINE
+      // Efekty kreslí do obrazu bez vyhlazování vzorky, hrany tam uhladí až SMAA.
+      if (cover < 0.5) discard;
+      diffuseColor.a = 1.0;
+    #else
+      if (cover < 0.1) discard;
+      diffuseColor.a = min(cover, 1.0);
+    #endif
+    diffuseColor.rgb *= sprig.b * 2.0;
+    if (vCard.z > 1.5) diffuseColor.rgb *= mix(vec3(1.0), vec3(1.5, 1.05, 0.6), uSeason.y * 0.75);
+    normal = normalize(normal + vec3(sprig.rg * 2.0 - 1.0, 0.0) * 0.5);
+  }
+`;
+
 function patchWorld(shader: WebGLProgramParametersWithUniforms, surface: Surface): void {
   Object.assign(shader.uniforms, shared, skyUniforms);
   shader.vertexShader = shader.vertexShader
@@ -237,6 +279,7 @@ function patchWorld(shader: WebGLProgramParametersWithUniforms, surface: Surface
       varying vec2 vGround;
       varying float vCloud;
       varying vec4 vHaze;
+      ${surface === 'leaf' ? 'varying vec3 vCard;' : ''}
       uniform float uTime;
       uniform float uWind;
       uniform float uCloud;
@@ -253,19 +296,23 @@ function patchWorld(shader: WebGLProgramParametersWithUniforms, surface: Surface
       vGlow = aEffect.x;
       vKind = aEffect.z;
       vPane = aEffect.y;
+      float swing = aEffect.y;
+      float fold = 1.0;
+      ${surface === 'leaf' ? 'if (aEffect.z > 0.5) { vKind = 0.0; swing = position.y * 0.4; }' : ''}
       vec4 worldSpot = vec4(transformed, 1.0);
       #ifdef USE_INSTANCING
         // Strom těsně před kamerou by zakryl půl obrazu, proto se před ní složí k zemi.
-        transformed *= smoothstep(5.0, 10.0, distance(instanceMatrix[3].xyz, cameraPosition));
+        fold = smoothstep(5.0, 10.0, distance(instanceMatrix[3].xyz, cameraPosition));
+        transformed *= fold;
         worldSpot.xyz = transformed;
         worldSpot = instanceMatrix * worldSpot;
       #endif
       worldSpot = modelMatrix * worldSpot;
       // Okno se nevlní, místo toho nese svou svislou souřadnici zvětšenou o jednu.
-      if (aEffect.y > 0.0 && aEffect.x <= 0.0) {
+      if (swing > 0.0 && aEffect.x <= 0.0) {
         float phase = uTime * 1.4 + worldSpot.x * 0.35 + worldSpot.z * 0.22;
-        transformed.x += (sin(phase) + 0.4 * sin(phase * 2.3)) * aEffect.y * uWind * 0.07;
-        transformed.z += cos(phase * 0.8) * aEffect.y * uWind * 0.04;
+        transformed.x += (sin(phase) + 0.4 * sin(phase * 2.3)) * swing * uWind * 0.07;
+        transformed.z += cos(phase * 0.8) * swing * uWind * 0.04;
       }
       #ifdef USE_INSTANCING
         if (aEffect.y < 0.0) {
@@ -298,6 +345,18 @@ function patchWorld(shader: WebGLProgramParametersWithUniforms, surface: Surface
         vColor.rgb = inSeason(vColor.rgb, fract(sin(dot(root, vec2(12.9898, 78.233))) * 43758.5453));
       }`,
     );
+  if (surface === 'leaf') {
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <project_vertex>', `#include <project_vertex>\n${OPEN_SPRIG}`)
+      .replace(
+        '#include <worldpos_vertex>',
+        // Střed větvičky leží uvnitř koruny, stín se proto čte až na jejím povrchu.
+        `#include <worldpos_vertex>
+        #ifdef USE_SHADOWMAP
+          if (aEffect.z > 0.5) worldPosition.xyz += inverseTransformDirection(transformedNormal, viewMatrix) * aEffect.y;
+        #endif`,
+      );
+  }
   shader.fragmentShader = shader.fragmentShader
     .replace(
       '#include <opaque_fragment>',
@@ -316,6 +375,7 @@ function patchWorld(shader: WebGLProgramParametersWithUniforms, surface: Surface
       varying vec2 vGround;
       varying float vCloud;
       varying vec4 vHaze;
+      ${surface === 'leaf' ? 'varying vec3 vCard;' : ''}
       uniform float uNight;
       uniform vec3 uGlow;
       uniform float uNear;
@@ -334,7 +394,7 @@ function patchWorld(shader: WebGLProgramParametersWithUniforms, surface: Surface
       '#include <normal_fragment_maps>',
       `#include <normal_fragment_maps>
       float gloss = 0.0;
-      ${SURFACES[surface]}`,
+      ${surface === 'leaf' ? SPRIG + SURFACES.solid : SURFACES[surface]}`,
     )
     .replace(
       '#include <lights_fragment_begin>',
@@ -410,6 +470,8 @@ export function worldMaterial(surface: Surface = 'solid') {
   const material = new MeshLambertMaterial({ vertexColors: true });
   // Stavby nemají spodní stěny. Stín proto vrhají plochy přivrácené ke slunci, ty nemají mezery.
   material.shadowSide = FrontSide;
+  // Okraje listů vyhladí karta sama při vyhlazování hran.
+  if (surface === 'leaf') material.alphaToCoverage = true;
   material.onBeforeCompile = (shader) => patchWorld(shader, surface);
   material.customProgramCacheKey = () => `world-${surface}`;
   return material;
@@ -417,7 +479,7 @@ export function worldMaterial(surface: Surface = 'solid') {
 
 /** Odlesk slunce na površích; na slabé kartě by stál desetinu snímku, proto se tam nepřekládá. */
 export function setFine(isFine: boolean): void {
-  for (const material of [solidMaterial, groundMaterial, roadMaterial]) {
+  for (const material of [solidMaterial, leafMaterial, groundMaterial, roadMaterial]) {
     const { FINE, ...others } = material.defines ?? {};
     if ((FINE !== undefined) === isFine) continue;
     material.defines = isFine ? { ...others, FINE: '' } : others;
@@ -427,5 +489,7 @@ export function setFine(isFine: boolean): void {
 
 /** Jediný materiál staveb, stromů a aut: méně přepínání stavu a kratší kompilace. */
 export const solidMaterial = worldMaterial();
+/** Koruny a tráva z větviček. Zahazuje body obrazu, což je dražší, proto jen pro rostliny zblízka. */
+export const leafMaterial = worldMaterial('leaf');
 export const groundMaterial = worldMaterial('ground');
 export const roadMaterial = worldMaterial('road');

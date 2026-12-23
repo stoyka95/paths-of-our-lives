@@ -70,6 +70,9 @@ const INNER: Partial<Record<Region, number>> = {
   outskirts: VERGE,
   coast: VERGE,
 };
+/** Venkov má místo chodníku ohrady. */
+export const hasPavement = (region: Region): boolean => INNER[region] !== undefined;
+
 /** Pod obrubníkem silnice, proto se křižovatky překryjí samy. */
 const HEIGHT = 0.028;
 

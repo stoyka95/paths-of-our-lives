@@ -442,21 +442,23 @@ export class Kit {
     if (leaves) this.leaves(lobes, paint, leaves, shadeAt);
     for (const [x, y, z, r, detail] of lobes) {
       const positions = sphereOf(detail);
+      // Pod větvičkami stačí menší tmavé jádro, aby korunou neprosvítalo nebe.
+      const core = leaves ? r * 0.86 : r;
       for (let i = 0; i < positions.length; i += 3) {
         const [dx, dy, dz] = [positions[i] ?? 0, positions[i + 1] ?? 0, positions[i + 2] ?? 0];
         if (i % 9 === 0) this.face(this.next, this.next + 1, this.next + 2);
         // Povrch se zvlní podle směru, sousední trojúhelníky proto zůstanou spojené.
         const bump = 1 + 0.09 * Math.sin(dx * 7 + x * 5) * Math.sin(dy * 6 + 1) * Math.sin(dz * 7);
-        const at: Vec = [x + dx * r * bump, y + dy * r * bump * 0.94, z + dz * r * bump];
+        const at: Vec = [x + dx * core * bump, y + dy * core * bump * 0.94, z + dz * core * bump];
         const shade = shadeAt(at);
         // Pod listím je koruna tmavší, trsy z ní proto vystoupí.
-        if (leaves) shade.multiplyScalar(0.72);
+        if (leaves) shade.multiplyScalar(0.62);
         this.vertex(at, [dx + at[0] * 0.35, dy + 0.15, dz + at[2] * 0.35], shade, paint);
       }
     }
   }
 
-  /** Trsy listí na povrchu shluků: rozbijí hladký obrys koule. */
+  /** Větvičky na povrchu shluků: rozbijí hladký obrys koule. */
   private leaves(
     lobes: readonly Lobe[],
     paint: Paint,
@@ -466,45 +468,34 @@ export class Kit {
     const random = seeded(count * 7 + lobes.length);
     for (const [x, y, z, r] of lobes) {
       for (let i = 0; i < count; i++) {
-        // Rovnoměrně po kouli, každý trs trochu vychýlený.
-        const lift = 1 - ((i + random()) / count) * 1.75;
-        const turn = i * 2.39996 + random() * 0.6;
+        // Rovnoměrně po kouli, zespodu jen tam, kam je vidět.
+        const lift = 1 - ((i + random()) / count) * 1.7;
+        const turn = i * 2.39996 + random() * 0.8;
         const flat = Math.sqrt(Math.max(0, 1 - lift * lift));
-        const out = new Vector3(Math.sin(turn) * flat, lift, Math.cos(turn) * flat);
-        const face = new Vector3(random() - 0.5, random() * 0.7, random() - 0.5)
-          .multiplyScalar(1.3)
-          .add(out)
-          .normalize();
-        const side = new Vector3(random() - 0.5, random() - 0.5, random() - 0.5)
-          .cross(face)
-          .normalize();
-        const up = face.clone().cross(side);
-        const [long, wide] = [size * (0.75 + random() * 0.6), size * (0.45 + random() * 0.3)];
-        const reach = r * (0.93 + random() * 0.17);
-        const middle: Vec = [x + out.x * reach, y + out.y * reach * 0.94, z + out.z * reach];
-        const shade = shadeAt(middle)
+        const out: Vec = [Math.sin(turn) * flat, lift, Math.cos(turn) * flat];
+        const reach = r * (0.68 + random() * 0.2);
+        const at: Vec = [x + out[0] * reach, y + out[1] * reach * 0.94, z + out[2] * reach];
+        const outside: Vec = [x + out[0] * r, y + out[1] * r, z + out[2] * r];
+        const shade = shadeAt(outside)
           .clone()
-          .multiplyScalar(0.9 + random() * 0.32);
-        const start = this.next;
-        this.face(start, start + 1, start + 2, start, start + 2, start + 3);
-        for (const [a, b] of [
-          [-wide, 0],
-          [0, -long],
-          [wide, 0],
-          [0, long],
-        ] as const) {
-          this.vertex(
-            [
-              middle[0] + side.x * a + up.x * b,
-              middle[1] + side.y * a + up.y * b,
-              middle[2] + side.z * a + up.z * b,
-            ],
-            [out.x + middle[0] * 0.35, out.y + 0.25, out.z + middle[2] * 0.35],
-            shade,
-            paint,
-          );
-        }
+          .multiplyScalar(0.94 + random() * 0.24);
+        const normal: Vec = [out[0] + at[0] * 0.35, out[1] + 0.3, out[2] + at[2] * 0.35];
+        this.sprig('leaves', at, normal, r * size * (0.85 + random() * 0.35), shade, paint);
       }
+    }
+  }
+
+  /**
+   * Větvička nebo trs trávy: čtyři vrcholy ve společném středu. Teprve shader je rozevře
+   * do čtverce natočeného ke kameře, proto je koruna listnatá ze všech stran a levná.
+   * Kreslí ji jen `leafMaterial`.
+   */
+  sprig(sheet: Sprig, at: Vec, normal: Vec, half: number, tone: Color | string, paint: Paint) {
+    const color = typeof tone === 'string' ? linear(tone) : tone;
+    const i = this.next;
+    this.face(i, i + 1, i + 2, i, i + 2, i + 3);
+    for (let corner = 0; corner < 4; corner++) {
+      this.vertex(at, normal, color, paint, [1 + SPRIGS.indexOf(sheet) * 4 + corner, half]);
     }
   }
 
@@ -647,7 +638,12 @@ function normalOf(a: Vec, b: Vec, c: Vec): Vec {
 export type Lobe = readonly [x: number, y: number, z: number, r: number, detail: 0 | 1];
 
 /** Trsy listí: počet na jeden shluk a velikost. */
+/** Kresby větviček ve stejném pořadí jako poslední vrstvy v `surfaces.ts`. */
+export const SPRIGS = ['leaves', 'needles', 'blades'] as const;
+type Sprig = (typeof SPRIGS)[number];
+
 export interface Leaves {
+  /** Kolik větviček má každý shluk a jak jsou velké proti jeho poloměru. */
   count: number;
   size: number;
 }

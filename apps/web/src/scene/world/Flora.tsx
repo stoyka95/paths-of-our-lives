@@ -11,13 +11,15 @@ import {
   Sphere,
   Vector3,
 } from 'three';
-import { solidMaterial } from '../kit/materials.ts';
+import { leafMaterial, solidMaterial } from '../kit/materials.ts';
 import type { Plant } from './city.ts';
 
 /** Tvar rostliny až do dané vzdálenosti od kamery. */
 export interface Level {
   build: () => BufferGeometry;
   until: number;
+  /** Tvar s větvičkami nebo stébly, které potřebují vlastní materiál. */
+  isLeafy?: boolean;
 }
 
 interface FloraProps {
@@ -126,7 +128,7 @@ export const Flora = memo(function Flora({ plants, levels, tint, flat = false }:
       ref={(mesh) => {
         meshes.current[level] = mesh;
       }}
-      args={[shape, solidMaterial, plants.length]}
+      args={[shape, levels[level]?.isLeafy ? leafMaterial : solidMaterial, plants.length]}
       castShadow={!flat}
       receiveShadow
       // Záběr už hlídá výběr výše.

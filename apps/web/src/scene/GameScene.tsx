@@ -49,7 +49,7 @@ export function GameScene(props: GameSceneProps) {
     <Canvas
       shadows="percentage"
       dpr={dpr}
-      gl={{ antialias: true, powerPreference: 'high-performance' }}
+      gl={{ antialias: true, alpha: false, powerPreference: 'high-performance' }}
       onCreated={({ gl }) => {
         // Dotaz na chyby čeká u každého shaderu na grafickou kartu; hráči k ničemu není.
         gl.debug.checkShaderErrors = import.meta.env.DEV;

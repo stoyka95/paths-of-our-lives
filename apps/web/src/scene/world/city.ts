@@ -30,7 +30,7 @@ import { CORNERS, emptyLot } from './corners.ts';
 import { cabin, camp, jetty, party, researchStation, solarField, TURBINES } from './countryside.ts';
 import { GARDEN, terrace } from './facades.ts';
 import { MONUMENTS } from './monuments.ts';
-import { gapsBetweenTiles, PAVEMENT_END, type Street } from './streets.ts';
+import { gapsBetweenTiles, hasPavement, PAVEMENT_END, type Street } from './streets.ts';
 import {
   heightAt,
   pondEdge,
@@ -1052,11 +1052,13 @@ function meadow(city: CityBuilder, random: Random, plan: CityPlan): void {
     const region = REGION_OF[id];
     if (region === 'center' || region === 'finance') continue;
     const length = segmentLength(id);
-    for (let i = 0; i < length * 7; i++) {
+    for (let i = 0; i < length * 13; i++) {
       const point = roadPoint(id, random() * length);
       const offset = between(random, 3.9, 13) * (random() < 0.5 ? -1 : 1);
       const [x, z] = [point.x - point.dz * offset, point.z + point.dx * offset];
-      if (distanceToRoad(x, z, 12) < 3.8 || shore(x, z) < 9 || pondEdge(x, z) < 0.6) continue;
+      // Kde je chodník, roste tráva až za ním.
+      const clear = hasPavement(region) ? PAVEMENT_END + 0.3 : 3.8;
+      if (distanceToRoad(x, z, 12) < clear || shore(x, z) < 9 || pondEdge(x, z) < 0.6) continue;
       const thick = fractal(x * 0.13, z * 0.13 + 20, 2);
       if (thick < 0.4) continue;
       if (

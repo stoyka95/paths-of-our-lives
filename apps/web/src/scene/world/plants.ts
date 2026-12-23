@@ -8,11 +8,11 @@ const kitOf = (draw: (kit: Kit) => void): BufferGeometry => {
 };
 
 /** Bříza má světlejší listí a bílý kmen, topol je štíhlý a tmavší. */
-const BIRCH = { color: '#6d9a4c', top: '#cbe59a', sway: 1.2, leaf: true } as const;
-const POPLAR = { color: '#3f7348', top: '#93c67c', sway: 0.8, leaf: true } as const;
-const CROWN = { color: '#4f8145', top: '#b0d88c', sway: 1, leaf: true } as const;
-const NEEDLES = { color: '#3f7053', top: '#7fb184' } as const;
-const SHRUB = { color: '#558549', top: '#aed492', sway: 0.4, leaf: true } as const;
+const BIRCH = { color: '#5f8f3c', top: '#a9cc68', sway: 1.2, leaf: true } as const;
+const POPLAR = { color: '#3a6c38', top: '#7fb357', sway: 0.8, leaf: true } as const;
+const CROWN = { color: '#447a34', top: '#8fbf55', sway: 1, leaf: true } as const;
+const NEEDLES = { color: '#2f6145', top: '#69a06a' } as const;
+const SHRUB = { color: '#4a7d38', top: '#8dbb58', sway: 0.4, leaf: true } as const;
 
 /** Strom hned u silnice: rozvětvený kmen a koruna ze šesti shluků. */
 export const nearBroadleafGeometry = () =>
@@ -29,15 +29,15 @@ export const nearBroadleafGeometry = () =>
     }
     kit.crown(
       [
-        [0, 2.12, 0, 0.78, 1],
-        [0.55, 1.62, 0.22, 0.6, 1],
-        [-0.5, 1.7, 0.32, 0.58, 1],
-        [0.08, 1.52, -0.56, 0.6, 1],
+        [0, 2.12, 0, 0.78, 0],
+        [0.55, 1.62, 0.22, 0.6, 0],
+        [-0.5, 1.7, 0.32, 0.58, 0],
+        [0.08, 1.52, -0.56, 0.6, 0],
         [-0.36, 2.2, -0.34, 0.5, 0],
         [0.42, 2.24, -0.2, 0.48, 0],
       ],
       CROWN,
-      { count: 58, size: 0.17 },
+      { count: 11, size: 0.72 },
     );
   });
 
@@ -46,12 +46,12 @@ export const broadleafGeometry = () =>
     kit.cylinder(0, 0, 0, 0.14, 0.09, 1.1, 4, '#907660', null);
     kit.crown(
       [
-        [0, 1.95, 0, 0.9, 1],
+        [0, 1.95, 0, 0.9, 0],
         [0.5, 1.62, 0.24, 0.6, 0],
         [-0.48, 1.66, -0.12, 0.62, 0],
       ],
       CROWN,
-      { count: 16, size: 0.26 },
+      { count: 8, size: 0.8 },
     );
   });
 
@@ -80,13 +80,13 @@ export const nearBirchGeometry = () =>
         kit.quad([-0.05, 0, r], [0.05, 0, r], [0.04, 0.045, r], [-0.05, 0.03, r], '#4d4a48');
       });
     }
-    kit.crown(birchLobes, BIRCH, { count: 62, size: 0.13 });
+    kit.crown(birchLobes, BIRCH, { count: 10, size: 0.76 });
   });
 
 export const birchGeometry = () =>
   kitOf((kit) => {
     kit.cylinder(0, 0, 0, 0.08, 0.05, 1.4, 4, '#ece9e1', null);
-    kit.crown(birchLobes.slice(0, 3), BIRCH, { count: 15, size: 0.22 });
+    kit.crown(birchLobes.slice(0, 3), BIRCH, { count: 7, size: 0.84 });
   });
 
 export const farBirchGeometry = () => kitOf((kit) => kit.crown([[0, 1.95, 0, 0.76, 0]], BIRCH));
@@ -103,7 +103,7 @@ export const nearPoplarGeometry = () =>
         [0, 3.5, 0, 0.2, 0],
       ],
       POPLAR,
-      { count: 46, size: 0.17 },
+      { count: 10, size: 0.74 },
     );
   });
 
@@ -117,7 +117,7 @@ export const poplarGeometry = () =>
         [0, 3, 0, 0.34, 0],
       ],
       POPLAR,
-      { count: 12, size: 0.24 },
+      { count: 7, size: 0.84 },
     );
   });
 
@@ -131,13 +131,25 @@ interface Tier {
 }
 
 /** Patra větví: cípatý okraj dole, stín pod dalším patrem nahoře. */
-function needles(kit: Kit, tiers: readonly Tier[], points: number, sag: number): void {
+function needles(kit: Kit, tiers: readonly Tier[], points: number, sag: number, boughs = 0): void {
   tiers.forEach(({ y, h, r }, level) => {
     const paint = {
       color: mixHex(NEEDLES.color, NEEDLES.top, 0.15 + level * 0.12),
       top: mixHex(NEEDLES.color, NEEDLES.top, 0.35 + level * 0.14),
       sway: 0.3 + level * 0.2,
     };
+    for (let i = 0; i < boughs; i++) {
+      // Větve visí po obvodu patra ve dvou řadách, kužel pod nimi je jen tmavé jádro.
+      const angle = ((i + (level % 2) * 0.5) / boughs) * Math.PI * 2;
+      const row = i % 2 === 0 ? 0.72 : 0.42;
+      const at = [
+        Math.sin(angle) * r * row,
+        y + h * (1 - row) * 0.62,
+        Math.cos(angle) * r * row,
+      ] as const;
+      const tone = mixHex(NEEDLES.color, NEEDLES.top, 0.42 + level * 0.1 + (i % 3) * 0.08);
+      kit.sprig('needles', at, [at[0], r * 0.45, at[2]], r * 0.52, tone, paint);
+    }
     const rim = (i: number): readonly [number, number, number] => {
       const angle = (i / (points * 2)) * Math.PI * 2 + level * 0.7;
       const isTip = i % 2 === 0;
@@ -164,8 +176,9 @@ export const nearConiferGeometry = () =>
         { y: 1.74, h: 0.72, r: 0.48 },
         { y: 2.1, h: 0.72, r: 0.31 },
       ],
-      8,
-      0.13,
+      5,
+      0.08,
+      12,
     );
   });
 
@@ -179,8 +192,9 @@ export const coniferGeometry = () =>
         { y: 1.08, h: 1.05, r: 0.72 },
         { y: 1.68, h: 1.1, r: 0.46 },
       ],
-      5,
-      0.1,
+      4,
+      0.06,
+      9,
     );
   });
 
@@ -206,7 +220,7 @@ export const bushGeometry = () =>
         [-0.3, 0.2, 0.16, 0.27, 0],
       ],
       SHRUB,
-      { count: 34, size: 0.12 },
+      { count: 9, size: 0.72 },
     ),
   );
 
@@ -256,23 +270,19 @@ export const lampGeometry = () =>
   });
 
 const GRASS = [
-  { color: '#6f9f55', top: '#bfe08f', sway: 0.6 },
-  { color: '#7fae5f', top: '#d3e8a0', sway: 0.7 },
+  { color: '#7fa845', sway: 0.6 },
+  { color: '#93ae50', sway: 0.7 },
+  { color: '#6c943c', sway: 0.5 },
 ] as const;
 
-/** Trs trávy: ohnutá stébla různé výšky, z obou stran viditelná. */
+/** Trs trávy ze tří větviček stébel vedle sebe. */
 export const tuftGeometry = () =>
   kitOf((kit) => {
-    for (let i = 0; i < 11; i++) {
-      const angle = i * 2.4;
-      const reach = 0.05 + (i % 4) * 0.06;
-      const tall = 0.24 + ((i * 5) % 7) * 0.035;
-      const paint = GRASS[i % 2] ?? GRASS[0];
-      kit.at(Math.sin(angle) * reach, 0, Math.cos(angle) * reach, angle, () => {
-        kit.triangle([-0.035, 0, 0], [0.035, 0, 0], [0.01, tall, 0.1 + reach], paint);
-        kit.triangle([0.035, 0, 0], [-0.035, 0, 0], [0.01, tall, 0.1 + reach], paint);
-      });
-    }
+    GRASS.forEach((paint, i) => {
+      const [angle, half] = [i * 2.1, 0.24 - i * 0.03];
+      const at = [Math.sin(angle) * 0.2, half * 0.94, Math.cos(angle) * 0.2] as const;
+      kit.sprig('blades', at, [0, 1, 0], half, paint.color, paint);
+    });
   });
 
 /** Trs lučních květin; barvu mu dá odstín rostliny. */
@@ -304,32 +314,32 @@ const EVERYWHERE = Number.POSITIVE_INFINITY;
 /** Tvary podle vzdálenosti od kamery. */
 export const PLANTS = {
   broadleaf: [
-    { build: nearBroadleafGeometry, until: 32 },
-    { build: broadleafGeometry, until: 95 },
+    { build: nearBroadleafGeometry, until: 32, isLeafy: true },
+    { build: broadleafGeometry, until: 95, isLeafy: true },
     { build: farBroadleafGeometry, until: EVERYWHERE },
   ],
   conifer: [
-    { build: nearConiferGeometry, until: 42 },
-    { build: coniferGeometry, until: 95 },
+    { build: nearConiferGeometry, until: 42, isLeafy: true },
+    { build: coniferGeometry, until: 95, isLeafy: true },
     { build: farConiferGeometry, until: EVERYWHERE },
   ],
   birch: [
-    { build: nearBirchGeometry, until: 32 },
-    { build: birchGeometry, until: 95 },
+    { build: nearBirchGeometry, until: 32, isLeafy: true },
+    { build: birchGeometry, until: 95, isLeafy: true },
     { build: farBirchGeometry, until: EVERYWHERE },
   ],
   poplar: [
-    { build: nearPoplarGeometry, until: 32 },
-    { build: poplarGeometry, until: 95 },
+    { build: nearPoplarGeometry, until: 32, isLeafy: true },
+    { build: poplarGeometry, until: 95, isLeafy: true },
     { build: farPoplarGeometry, until: EVERYWHERE },
   ],
   bush: [
-    { build: bushGeometry, until: 60 },
+    { build: bushGeometry, until: 60, isLeafy: true },
     { build: farBushGeometry, until: EVERYWHERE },
   ],
   palm: [{ build: palmGeometry, until: EVERYWHERE }],
   lamp: [{ build: lampGeometry, until: EVERYWHERE }],
   // Dál od kamery je tráva menší než obrazový bod, kresbu země převezme shader.
-  tuft: [{ build: tuftGeometry, until: 46 }],
+  tuft: [{ build: tuftGeometry, until: 46, isLeafy: true }],
   flower: [{ build: flowerGeometry, until: 46 }],
 } as const;
