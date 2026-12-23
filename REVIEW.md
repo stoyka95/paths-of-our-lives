@@ -58,3 +58,15 @@ Po velké verzi je hra čistá a čitelná, ale plochá. Uživatel chce velmi bo
 | 20 | 2 | Cedule rozhodnutí mají ikonu, ale žádný obraz toho, o čem hráč rozhoduje. | T8.8 |
 
 **Rozpočet.** Přehled mapy je u hranice trojúhelníků (281 z 300 tisíc). Bohatost proto přijde hlavně z povrchů počítaných v shaderu, ze zapečeného zastínění ve vrcholech a z kreslení jen toho, co je v záběru, ne z další geometrie v přehledu.
+
+## Třetí revize (23. 12. 2026)
+
+Podklad: film partie čtyř hráčů v normální rychlosti po sekundách, celé partie přes server i na jednom zařízení, stavy místnosti v ukrajinštině. Auto na tahu je vidět prakticky na každém snímku, chybí jen krátce při přeletu kamery k dalšímu hráči.
+
+| # | P | Nález | Řeší |
+| :- | :- | :--- | :--- |
+| 21 | 1 | Loterie ukázala stejnou ceduli „Sázka v loterii“ každému hráči zvlášť a kamera mezi nimi přelétala, dohromady kolem deseti sekund. | T9.1, hotovo |
+| 22 | 2 | Centrum města má na integrované grafice 14,5 ms místo 14. Úpravy shaderů ani kratší dosah detailů už nepomohly, další krok by ubral z obrazu. | KB8, rozhodne uživatel |
+| 23 | 3 | První mapa v kvalitě `high` trvá 3,8 až 5,7 s. | P2 |
+
+Zvuk, plynulost na skutečném telefonu, čitelnost z gauče a zábavnost s lidmi se ze snímků poznat nedají. Další plán má vzniknout až z prvního skutečného hraní.

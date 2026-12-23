@@ -4,9 +4,9 @@ Slouží k návratu do práce po `/clear`. Drž ho krátký: část **Teď** se 
 
 ## Teď
 
-- **Fáze:** 8, bohatá grafika (větev `phase-8`); fáze 0 až 7 jsou v `main`
-- **Další úkol:** KB8, závěrečná kontrola fáze 8
-- **Stav `pnpm check`:** prochází, 472 testů; `pnpm balance` bez ukazatele mimo pásmo
+- **Fáze:** 9, tempo a dojem z hraní (větev `phase-9`); fáze 0 až 8 jsou v `main`
+- **Další úkol:** žádný bez uživatele. Z KB8 zbývá 0,5 ms v centru města (P3), další úkoly vzejdou z prvního hraní s lidmi
+- **Stav `pnpm check`:** prochází, 473 testů; `pnpm balance` bez ukazatele mimo pásmo
 - **Co potřebuje vědět další session:**
   1. Celé partie dohrají skripty `pnpm play`, `pnpm online map 2 1 80` a `pnpm online tv 2 6 80`; stavy místnosti fotí `pnpm rooms cs`.
   2. Návod pro hráče je v `README.md`.
@@ -89,6 +89,11 @@ Ověřeno: které testy a snímky, s výsledkem.
 Odchylky: co je jinak než v zadání a proč; jinak "žádné".
 Dál: co by měl vědět další úkol.
 ```
+
+### 2026-12-23  T9.1  Loterie bez opakování
+Hotovo: sázky se jen odečtou na tabulkách hráčů, ceduli má až výsledek losování. Dřív se stejná cedule ukázala až čtyřikrát a kamera mezi hráči přelétala.
+Ověřeno: 473 testů, z toho 1 nový; film partie v normální rychlosti. Sedm celých partií (`pnpm play`, `pnpm online`), `pnpm rooms` a `pnpm balance` prošlo na stavu KB8, před touto změnou.
+Odchylky: žádné.
 
 ### 2026-12-23  KB8  Skutečná rychlost scény
 Hotovo: `pnpm perf` měří časovačem grafické karty. Dřívější čísla kolem 12 ms byla špatně, scéna ve skutečnosti brala 16 až 21 ms a 60 snímků nestíhala. Teď bere 11 až 14,5 ms při stejném vzhledu: šum se čte z malé textury, mraky a opar se počítají ve vrcholech, stín má levnější filtr a obnovuje se řidčeji. Hra navíc umí ubrat jen rozlišení scény místo celé kvality.

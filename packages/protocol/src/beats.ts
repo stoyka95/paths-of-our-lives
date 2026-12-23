@@ -69,8 +69,16 @@ const BELONGS: Partial<Record<GameEvent['type'], readonly Reason[]>> = {
 
 /** Stejný důvod u víc hráčů po sobě je jedna událost (dary, setkání). */
 const SHARED: readonly Reason[] = ['gift', 'meeting'];
-/** Samy o sobě by hráče jen zdržovaly. */
-const QUIET: readonly Reason[] = ['token', 'loanRepay', 'tile', 'mentee', 'mentor', 'adventure'];
+/** Samy o sobě by hráče jen zdržovaly. Sázka v loterii je zajímavá až s výsledkem losování. */
+const QUIET: readonly Reason[] = [
+  'token',
+  'loanRepay',
+  'tile',
+  'mentee',
+  'mentor',
+  'adventure',
+  'lottery',
+];
 
 export function toBeats(events: readonly GameEvent[], { isSimultaneous }: BeatOptions): Beat[] {
   const beats: Beat[] = [];

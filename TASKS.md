@@ -276,3 +276,11 @@ Přání uživatele z 23. 12. 2026: velmi bohatá a krásná grafika. Větev `ph
 - [x] **T8.8 [A] Obrázky na cedulích.** Ilustrace v hlavičce rozhodnutí a velkých událostí, stejný styl na televizi i mobilu. Závisí: T8.1.
   - DoD: snímky všech druhů cedulí ve třech jazycích; ovladač do 200 KB.
 - [ ] **KB8.** Bohatá grafika. `pnpm perf medium` do 150 volání, 300 tisíc trojúhelníků a 14 ms na integrované grafice, první mapa do 3 s.
+  - Stav 23. 12. 2026, sloučeno do `main`: volání, trojúhelníky a první mapa v `medium` splněné. Nezaškrtnuto kvůli centru města, které má 14,5 ms (P3); ostatních pět scén je do 14 ms.
+
+## Fáze 9: Tempo a dojem z hraní
+
+Nálezy třetí revize v `REVIEW.md`.
+
+- [x] **T9.1 Loterie bez opakování.** Sázka se jen odečte u hráče, ceduli a záběr dostane až losování. Závisí: KB8.
+  - DoD: film v normální rychlosti; kamera během sázek stojí.

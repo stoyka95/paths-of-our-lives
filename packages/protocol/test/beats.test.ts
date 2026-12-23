@@ -111,6 +111,24 @@ describe('8 (design) převod událostí na scény', () => {
     expect(beats).toMatchObject([{ moves: [{}, {}] }, { items: [{}, {}] }]);
   });
 
+  test('sázka v loterii se jen odečte, ceduli dostane až losování s výhrou', () => {
+    const bet = (playerId: string): GameEvent => ({
+      type: 'CHANGED',
+      playerId,
+      effect: { cash: -10 },
+      reason: 'lottery',
+    });
+    expect(kinds(toBeats([bet('a')], ONE_BY_ONE))).toEqual(['quiet']);
+    const events: GameEvent[] = [
+      bet('b'),
+      { type: 'LOTTERY_DRAWN', numbers: [7], picks: { a: [7], b: [2] }, winners: [] },
+      { type: 'CHANGED', playerId: 'a', effect: { cash: 60 }, reason: 'lottery' },
+    ];
+    const beats = toBeats(events, ONE_BY_ONE);
+    expect(kinds(beats)).toEqual(['quiet', 'news']);
+    expect(beats.flatMap(changesOf).map(({ playerId }) => playerId)).toEqual(['b', 'a']);
+  });
+
   test.each([3, 6])('celá partie %i botů: scény obsahují každou změnu hodnot právě jednou', (n) => {
     const options = { isSimultaneous: n > 4 };
     const before = new Map<string, { cash: number; h: number; k: number; loans: number }>();
