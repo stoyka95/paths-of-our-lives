@@ -571,7 +571,8 @@ function lineRoads(city: CityBuilder, random: Random, plan: CityPlan): void {
                 terrace(plan.details, 0, building.d / 2 + 0.3, building.shop ?? ''),
               );
             }
-            if (level > 0) {
+            // Ve třetí řadě a dál je zakryjí domy vpředu.
+            if (level > 0 && row < 2) {
               plan.details.at(x, 0, z, rotation, () =>
                 emptyLot(plan.details, seededAt(x, z), building.w, building.d),
               );

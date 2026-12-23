@@ -47,6 +47,7 @@ export default function DevScene() {
       // ?young: město z prvního kola, kde řada parcel na dům teprve čeká.
       ...(params.has('young') ? { growth: FIRST_ROUND } : {}),
       quality: (params.get('quality') as Quality | null) ?? 'high',
+      sharpness: params.has('soft') ? 0.85 : 1,
       isQualityAuto: false,
       dice: diceFrom(params.get('dice')),
       celebrations: celebrationFrom(params.get('party')),

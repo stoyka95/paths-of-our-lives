@@ -275,7 +275,7 @@ Test projde celou partii a ověří, že se v `view` cizího hráče nikdy neobj
 | Starší telefon jako hlavní obrazovka                          | 30 snímků/s v nízké kvalitě                                                          |
 | Mobilní ovladač                                               | do 200 KB JavaScriptu po kompresi                                                    |
 
-Prostředky: instancované stavby a stromy, jedna směrová lampa se stínem, silnice jako jedna geometrie, úrovně kvality `low`, `medium`, `high`. Kvalita se volí automaticky podle naměřené rychlosti prvních 5 sekund a hráč ji může změnit. Výkon se hlídá od fáze 2: `pnpm perf` vypíše počet vykreslovacích volání a trojúhelníků pro povinné scénáře a skončí chybou při překročení limitu. Rychlost snímků se měří na skutečném zařízení.
+Prostředky: instancované stavby a stromy, jedna směrová lampa se stínem, silnice jako jedna geometrie, úrovně kvality `low`, `medium`, `high`. Kvalita se volí automaticky podle naměřené rychlosti prvních 5 sekund a hráč ji může změnit. Výkon se hlídá od fáze 2: `pnpm perf` vypíše počet vykreslovacích volání a trojúhelníků pro povinné scénáře a skončí chybou při překročení limitu. Práci grafické karty na jednom snímku měří jejím vlastním časovačem (`EXT_disjoint_timer_query_webgl2`); počítat čas mezi snímky nestačí, protože je prohlížeč zpočátku jen řadí do fronty. Na integrované kartě a v kvalitě `medium` je cíl 14 ms, příkaz skončí chybou nad 15 ms v plném rozlišení a nad 14 ms v rozlišení 85 %, na které hra sama přejde.
 
 ## 10. Nasazení
 

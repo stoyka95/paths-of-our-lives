@@ -13,7 +13,7 @@ import { tick } from './stage/clock.ts';
 import { Labels } from './stage/Labels.tsx';
 import { Picture } from './stage/Picture.tsx';
 import { QualityGuard } from './stage/QualityGuard.tsx';
-import { QUALITY } from './stage/quality.ts';
+import { densityOf, QUALITY } from './stage/quality.ts';
 import { Sky } from './stage/Sky.tsx';
 import { Sun } from './stage/Sun.tsx';
 import { obstaclesOf } from './stage/sight.ts';
@@ -38,7 +38,9 @@ interface GameSceneProps {
 export function GameScene(props: GameSceneProps) {
   const quality = useStage((stage) => stage.quality);
   const [isWarm, setWarm] = useState(false);
-  const { dpr, shadowSize, hasEffects } = QUALITY[quality];
+  const sharpness = useStage((stage) => stage.sharpness);
+  const { shadowSize, hasEffects } = QUALITY[quality];
+  const dpr = densityOf({ quality, sharpness }, window.devicePixelRatio);
   return (
     <Canvas
       shadows="percentage"

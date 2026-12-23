@@ -1,14 +1,14 @@
 import { useFrame } from '@react-three/fiber';
 import { useRef } from 'react';
 import { BackSide, type Mesh, ShaderMaterial, SphereGeometry } from 'three';
-import { shared } from '../kit/materials.ts';
+import { SPECKLE, shared } from '../kit/materials.ts';
 import { SKY_GLSL, skyUniforms } from '../kit/skyShader.ts';
 
 const geometry = new SphereGeometry(1, 24, 12);
 const RADIUS = 900;
 
 const material = new ShaderMaterial({
-  uniforms: { ...skyUniforms, uTime: shared.uTime, uNight: shared.uNight },
+  uniforms: { ...skyUniforms, uTime: shared.uTime, uNight: shared.uNight, uNoise: shared.uNoise },
   side: BackSide,
   depthWrite: false,
   fog: false,
@@ -25,21 +25,11 @@ const material = new ShaderMaterial({
     uniform float uTime;
     uniform float uNight;
     ${SKY_GLSL}
-    float grain(vec2 p) {
-      vec2 i = floor(p);
-      vec2 f = fract(p);
-      f = f * f * (3.0 - 2.0 * f);
-      vec4 h = fract(sin(vec4(
-        dot(i, vec2(127.1, 311.7)),
-        dot(i + vec2(1.0, 0.0), vec2(127.1, 311.7)),
-        dot(i + vec2(0.0, 1.0), vec2(127.1, 311.7)),
-        dot(i + vec2(1.0, 1.0), vec2(127.1, 311.7)))) * 43758.5453);
-      return mix(mix(h.x, h.y, f.x), mix(h.z, h.w, f.x), f.y);
-    }
+    ${SPECKLE}
     float puffs(vec2 p) {
       // Kupy: zaoblené vršky vzniknou z převráceného šumu, drobné chuchvalce lemují okraj.
-      float heap = 1.0 - abs(grain(p * 1.9 + 7.0) * 2.0 - 1.0);
-      return grain(p) * 0.56 + heap * 0.2 + grain(p * 4.3 + 3.0) * 0.15 + grain(p * 9.7) * 0.09;
+      float heap = 1.0 - abs(speckle(p * 1.9 + 7.0) * 2.0 - 1.0);
+      return speckle(p) * 0.56 + heap * 0.2 + speckle(p * 4.3 + 3.0) * 0.15 + speckle(p * 9.7) * 0.09;
     }
     float veilOf(float height) {
       return smoothstep(0.03, 0.3, height);
@@ -59,7 +49,7 @@ const material = new ShaderMaterial({
         // Okraj proti slunci prosvítá.
         cloud += uSunColor * pow(max(dot(way, uSunWay), 0.0), 12.0) * (1.0 - body) * 0.5;
         // Vysoko nad kupami táhnou tenké řasy.
-        float wisp = smoothstep(0.55, 0.85, grain(at * vec2(0.5, 2.6) + 20.0)) * 0.32;
+        float wisp = smoothstep(0.55, 0.85, speckle(at * vec2(0.5, 2.6) + 20.0)) * 0.32;
         sky = mix(sky, min(uSunColor, vec3(1.0)), wisp * veilOf(way.y));
         sky = mix(sky, cloud, body * veil * mix(0.94, 0.75, uNight));
       }

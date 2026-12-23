@@ -18,27 +18,10 @@ export const SKY_GLSL = /* glsl */ `
     float height = max(way.y, 0.0);
     vec3 sky = mix(uHaze, uZenith, 1.0 - exp(-height * 3.6));
     float toSun = max(dot(way, uSunWay), 0.0);
-    return sky + uSunColor * (pow(toSun, 9.0) * 0.12 + pow(toSun, 90.0) * 0.3);
+    // Mocniny násobením jsou levnější než pow(); počítají se pro každé okno a vrchol.
+    float two = toSun * toSun;
+    float eight = two * two * two * two;
+    float disc = eight * eight * eight;
+    return sky + uSunColor * (eight * toSun * 0.12 + disc * disc * disc * disc * 0.3);
   }
 `;
-
-/**
- * Opar se míchá do barvy oblohy za daným bodem, ne do jedné barvy. Vysoké hory tak
- * mizí v modré a u hladiny ve světlém obzoru. Nahrazuje mlhu z knihovny.
- */
-export const hazeInSky = (fragmentShader: string): string =>
-  fragmentShader
-    .replace(
-      '#include <opaque_fragment>',
-      `#include <opaque_fragment>
-      #ifdef USE_FOG
-        if (vFogDepth > fogNear) {
-          gl_FragColor.rgb = mix(
-            gl_FragColor.rgb,
-            skyAt(-inverseTransformDirection(normalize(vViewPosition), viewMatrix)),
-            smoothstep(fogNear, fogFar, vFogDepth)
-          );
-        }
-      #endif`,
-    )
-    .replace('#include <fog_fragment>', '');

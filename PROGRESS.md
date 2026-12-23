@@ -6,7 +6,7 @@ Slouží k návratu do práce po `/clear`. Drž ho krátký: část **Teď** se 
 
 - **Fáze:** 8, bohatá grafika (větev `phase-8`); fáze 0 až 7 jsou v `main`
 - **Další úkol:** KB8, závěrečná kontrola fáze 8
-- **Stav `pnpm check`:** prochází, 459 testů; `pnpm balance` bez ukazatele mimo pásmo
+- **Stav `pnpm check`:** prochází, 472 testů; `pnpm balance` bez ukazatele mimo pásmo
 - **Co potřebuje vědět další session:**
   1. Celé partie dohrají skripty `pnpm play`, `pnpm online map 2 1 80` a `pnpm online tv 2 6 80`; stavy místnosti fotí `pnpm rooms cs`.
   2. Návod pro hráče je v `README.md`.
@@ -34,7 +34,9 @@ Slouží k návratu do práce po `/clear`. Drž ho krátký: část **Teď** se 
 | Č.  | Popis       | Dopad | Úkol |
 | :-- | :---------- | :---- | :--- |
 | P1 | Node 24.15 na Windows občas sám spadne s kódem 3221226505 nebo 0xC0000409, i v testech (`Worker exited unexpectedly`) | test se pustí znovu; server má zálohy | T5.8 |
-| P2 | Úvodní mapa se v novém prohlížeči ukáže za 3,9 s (`medium`) a kolem 6 s (`high`), limit jsou 3 s. Z toho 0,75 s stavba města, 1 až 1,5 s probuzení výkonné karty, zbytek překlad shaderů | nabídka funguje hned, čeká jen obraz za ní | KB6 |
+| P2 | Úvodní mapa v kvalitě `high` se v novém prohlížeči ukáže za 3,8 s, úplně poprvé po probuzení výkonné karty za 5,6 s; limit jsou 3 s. V `medium` 2,4 až 2,7 s | nabídka funguje hned, čeká jen obraz za ní | KB8 |
+| P3 | Centrum města má na integrované grafice v plném rozlišení 14,5 ms, cíl je 14 ms | 60 snímků/s se vejde (16,7 ms); když ne, hra sama ubere rozlišení na 85 % (11,2 ms) | KB8 |
+| P4 | Časy snímků v záznamech do 2026-12-23 (T2.17, T5.4 až KB6) jsou nízké, `pnpm perf` měřil chybně. Skutečnost před opravou byla 15,6 až 20,9 ms | opraveno, platí jen tabulka níže od řádku „Časovač karty“ | KB8 |
 
 ## Technická rozhodnutí
 
@@ -73,6 +75,8 @@ Zásadní rozhodnutí z návrhu jsou v `ARCHITECTURE.md` kap. 11 a `RULES.md` ka
 | 2026-12-22 | T5.4 `high`, výkonná karta | 4,8 ms | RTX 5060 Laptop, `pnpm perf high silna` |
 | 2026-12-23 | KB6 scény v kvalitě `medium` | 9 až 14,6 ms, nejvýš 121 volání a 281 tisíc trojúhelníků | Intel UHD, 1920×1080; `same-tile-8` a `finish` 0,6 ms nad limitem |
 | 2026-12-23 | KB6 první zobrazení mapy, `medium` / `high` | 4,2 až 5,1 s / 5,5 až 7,7 s | nový profil prohlížeče, `vite build`; limit 3 s nesplněn, úkol KB8 |
+| 2026-12-23 | Časovač karty: šest scén v `medium`, před opravou a po ní | přehled 20,4 → 13,6 ms, osm aut 17,5 → 11,8, centrum 20,9 → 14,5, předměstí 15,6 → 10,9, křižovatka 18,1 → 12,8, cíl 17,7 → 12,4 | Intel UHD, 1920×1080; nejvýš 122 volání a 296 tisíc trojúhelníků |
+| 2026-12-23 | První mapa, `medium` / `high` | 2,4 až 2,7 s / 3,8 až 5,7 s | nový profil prohlížeče, `vite build` |
 
 ## Log
 
@@ -85,6 +89,11 @@ Ověřeno: které testy a snímky, s výsledkem.
 Odchylky: co je jinak než v zadání a proč; jinak "žádné".
 Dál: co by měl vědět další úkol.
 ```
+
+### 2026-12-23  KB8  Skutečná rychlost scény
+Hotovo: `pnpm perf` měří časovačem grafické karty. Dřívější čísla kolem 12 ms byla špatně, scéna ve skutečnosti brala 16 až 21 ms a 60 snímků nestíhala. Teď bere 11 až 14,5 ms při stejném vzhledu: šum se čte z malé textury, mraky a opar se počítají ve vrcholech, stín má levnější filtr a obnovuje se řidčeji. Hra navíc umí ubrat jen rozlišení scény místo celé kvality.
+Ověřeno: 472 testů, z toho 6 nových; snímky osmi scén v `medium` a porovnání před a po. Moře z přehledu už netvoří mřížku.
+Odchylky: centrum města je o 0,5 ms nad cílem 14 ms (P3), první mapa v `high` nad 3 s (P2).
 
 ### 2026-12-23  T8.8  Obrázky na cedulích
 Hotovo: 21 barevných obrázků místo jednobarevných siluet, na televizi i na mobilu. Dlouhé cedule obrázek samy schovají. Doplněk T8.5: parcely, na kterých dům teprve vyroste, mají zahrádku nebo staveniště. V prvních kolech tam byla holá dlažba; snímky to neukázaly, protože zkušební scény měly vždy dostavěné město. Nové scény `young-*` ukazují první kolo.

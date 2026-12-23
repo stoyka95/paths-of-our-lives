@@ -1,12 +1,32 @@
 import {
   Color,
+  DataTexture,
   FrontSide,
+  LinearFilter,
   MeshLambertMaterial,
+  RedFormat,
+  RepeatWrapping,
+  ShaderChunk,
   Vector2,
   type WebGLProgramParametersWithUniforms,
 } from 'three';
 import { FOLIAGE, WINDOW } from '../palette.ts';
-import { hazeInSky, SKY_GLSL, skyUniforms } from './skyShader.ts';
+import { seeded } from './random.ts';
+import { SKY_GLSL, skyUniforms } from './skyShader.ts';
+
+const NOISE_SIZE = 256;
+
+function noiseTexture(): DataTexture {
+  const random = seeded(NOISE_SIZE);
+  const cells = Uint8Array.from({ length: NOISE_SIZE ** 2 }, () => random() * 255);
+  const texture = new DataTexture(cells, NOISE_SIZE, NOISE_SIZE, RedFormat);
+  texture.wrapS = RepeatWrapping;
+  texture.wrapT = RepeatWrapping;
+  texture.magFilter = LinearFilter;
+  texture.minFilter = LinearFilter;
+  texture.needsUpdate = true;
+  return texture;
+}
 
 /** Společné hodnoty shaderů; mění je jen `SceneClock` a světlo dne. */
 export const shared = {
@@ -24,30 +44,27 @@ export const shared = {
   uGlow: { value: new Color(WINDOW.glow) },
   /** Síla přeháňky, 0 = sucho. */
   uRain: { value: 0 },
+  uNoise: { value: noiseTexture() },
 };
 
-/** Stíny mraků nad krajinou i mořem. */
-export const CLOUDS = /* glsl */ `
-  float cloudCover(vec2 p) {
-    vec2 q = p * 0.021 + vec2(uTime * 0.022, uTime * 0.009);
-    float a = sin(q.x + sin(q.y * 1.7)) * sin(q.y * 1.3 + sin(q.x * 0.9) * 1.4);
-    float b = sin(q.x * 2.3 + 1.7) * sin(q.y * 2.6 + 0.4) * 0.35;
-    return smoothstep(0.12, 0.6, a + b);
-  }
-`;
-
-/** Hladký šum 0 až 1. */
+/**
+ * Hladký šum 0 až 1. Mřížku náhodných hodnot čte z textury a prolnutí udělá grafická karta sama;
+ * počítat ji v každém bodě sinusy stálo integrovanou kartu několik milisekund na snímek.
+ */
 export const SPECKLE = /* glsl */ `
+  uniform sampler2D uNoise;
   float speckle(vec2 p) {
     vec2 i = floor(p);
     vec2 f = fract(p);
-    f = f * f * (3.0 - 2.0 * f);
-    vec4 h = fract(sin(vec4(
-      dot(i, vec2(127.1, 311.7)),
-      dot(i + vec2(1.0, 0.0), vec2(127.1, 311.7)),
-      dot(i + vec2(0.0, 1.0), vec2(127.1, 311.7)),
-      dot(i + vec2(1.0, 1.0), vec2(127.1, 311.7)))) * 43758.5453);
-    return mix(mix(h.x, h.y, f.x), mix(h.z, h.w, f.x), f.y);
+    return texture2D(uNoise, (i + f * f * (3.0 - 2.0 * f) + 0.5) / ${NOISE_SIZE}.0).r;
+  }
+`;
+
+/** Stíny mraků nad krajinou i mořem; potřebují `SPECKLE`. */
+export const CLOUDS = /* glsl */ `
+  float cloudCover(vec2 p) {
+    vec2 q = p * 0.0165 + vec2(uTime * 0.0175, uTime * 0.007);
+    return smoothstep(0.52, 0.74, speckle(q) * 0.72 + speckle(q * 2.3 + 11.0) * 0.28);
   }
 `;
 
@@ -80,14 +97,15 @@ const SURFACES: Readonly<Record<Surface, string>> = {
       float near = 1.0 - smoothstep(0.02, 0.12, fwidth(leaf.x) + fwidth(leaf.y));
       diffuseColor.rgb *= 1.0 + (speckle(leaf * 7.0) + speckle(leaf * 3.1) - 1.0) * 0.34 * near;
     }
+    if (vKind > 0.5 && vKind < 6.5) {
     vec3 facing_ = inverseTransformDirection(vNormal, viewMatrix);
     float slope = max(length(facing_.xz), 0.001);
     // Souřadnice na stěně: vodorovně podél ní a nahoru po sklonu.
     vec2 wall = vec2(dot(vGround, vec2(facing_.z, -facing_.x)) / slope, vHeight / slope);
     float pixel = max(fwidth(wall.x), fwidth(wall.y));
-    if (vKind > 0.5 && vKind < 6.5 && slope > 0.25 && pixel < 0.2) {
+    if (slope > 0.25 && pixel < 0.13) {
       float fine = 1.0 - smoothstep(0.012, 0.06, pixel);
-      float soft = 1.0 - smoothstep(0.05, 0.2, pixel);
+      float soft = 1.0 - smoothstep(0.045, 0.13, pixel);
       float worn = speckle(wall * vec2(1.3, 0.8) + facing_.xz * 9.0);
       float tone = 1.0 + (worn - 0.5) * 0.13 * soft;
       vec2 size = vKind < 2.5 ? vec2(0.25, 0.1) : vKind < 3.5 ? vec2(2.6, 0.15)
@@ -95,7 +113,7 @@ const SURFACES: Readonly<Record<Surface, string>> = {
       if (vKind < 1.5) {
         // Omítka: svislé stopy po dešti a jemné zrno.
         tone += (speckle(wall * vec2(6.0, 0.7)) - 0.5) * 0.07 * soft;
-        tone += (speckle(wall * 21.0) - 0.5) * 0.06 * fine;
+        if (fine > 0.0) tone += (speckle(wall * 21.0) - 0.5) * 0.06 * fine;
       } else {
         vec2 grid = wall / size;
         float row = floor(grid.y);
@@ -122,6 +140,7 @@ const SURFACES: Readonly<Record<Surface, string>> = {
       }
       diffuseColor.rgb *= tone;
     }
+    }
     }`,
   ground: /* glsl */ `
     float patches = speckle(vGround * 0.16) * 0.6 + speckle(vGround * 0.61) * 0.4;
@@ -131,10 +150,10 @@ const SURFACES: Readonly<Record<Surface, string>> = {
     float grass = smoothstep(0.1, 0.24, (max(tone.g, tone.r) - tone.b) / max(tone.g, 0.01));
     // Větve šetří grafiku: co na tuhle vzdálenost není vidět, se nepočítá.
     float lawn = 0.0;
-    if (grass > 0.0 && pixel < 0.4) {
+    if (grass > 0.0 && pixel < 0.24) {
       // Tráva: měkké trsy dvou odstínů a v nich krátká stébla.
       float clump = speckle(vGround * 0.95 + speckle(vGround * 2.1) * 0.9);
-      lawn = (smoothstep(0.5, 0.62, clump) - 0.45) * 0.085 * (1.0 - smoothstep(0.12, 0.4, pixel));
+      lawn = (smoothstep(0.5, 0.62, clump) - 0.45) * 0.085 * (1.0 - smoothstep(0.1, 0.24, pixel));
       if (pixel < 0.09) {
         float blades = speckle(vec2(vGround.x * 13.0 + clump * 5.0, vGround.y * 4.6));
         lawn += (smoothstep(0.56, 0.8, blades) - 0.3) * 0.13 * (1.0 - smoothstep(0.02, 0.09, pixel));
@@ -150,7 +169,7 @@ const SURFACES: Readonly<Record<Surface, string>> = {
       }
     }
     float paving = 0.0;
-    if (grass < 1.0 && pixel < 0.16) {
+    if (grass < 1.0 && pixel < 0.12) {
       // Dlažba: řady desek s posunutou spárou, každá deska má trochu jiný odstín.
       vec2 slab = vGround / vec2(1.3, 0.86);
       slab.x += 0.5 * mod(floor(slab.y), 2.0);
@@ -158,7 +177,7 @@ const SURFACES: Readonly<Record<Surface, string>> = {
       vec2 edge = min(fract(slab), 1.0 - fract(slab)) * vec2(1.3, 0.86);
       float joint = 1.0 - smoothstep(0.012, 0.03 + pixel, min(edge.x, edge.y));
       float shade = fract(sin(dot(cell, vec2(127.1, 311.7))) * 43758.5453);
-      paving = ((shade - 0.5) * 0.06 - joint * 0.13) * (1.0 - smoothstep(0.04, 0.16, pixel));
+      paving = ((shade - 0.5) * 0.06 - joint * 0.13) * (1.0 - smoothstep(0.04, 0.12, pixel));
     }
     diffuseColor.rgb *= 1.0 + mix(paving, lawn, grass);
     diffuseColor.rgb *= mix(vec3(1.0), vec3(1.14, 0.95, 0.74), grass * uSeason.y * 0.65);
@@ -171,6 +190,27 @@ const SURFACES: Readonly<Record<Surface, string>> = {
       + (gravel - 0.5) * 0.12 * (1.0 - smoothstep(0.015, 0.07, pixel));`,
 };
 
+const SOFT_TAPS = /shadow = \([^;]*\) \* 0\.2;/;
+
+/**
+ * Měkký okraj stínu z menšího počtu vzorků. Knihovna počítá pro každý z pěti vzorků sinus
+ * i kosinus; tady stačí jedno natočení. Z přehledu mapy je polostín užší než bod obrazu,
+ * proto tam stačí vzorek jediný.
+ */
+const SHADOW_FILTER = ShaderChunk.shadowmap_pars_fragment.replace(
+  SOFT_TAPS,
+  `if (uNear > 0.0) {
+    vec2 spin = vec2(cos(phi), sin(phi)) * radius;
+    vec2 side = vec2(-spin.y, spin.x);
+    shadow = (texture(shadowMap, vec3(shadowCoord.xy + spin * 0.9, shadowCoord.z))
+      + texture(shadowMap, vec3(shadowCoord.xy - spin * 0.6, shadowCoord.z))
+      + texture(shadowMap, vec3(shadowCoord.xy + side * 0.75, shadowCoord.z))
+      + texture(shadowMap, vec3(shadowCoord.xy - side * 0.35, shadowCoord.z))) * 0.25;
+  } else {
+    shadow = texture(shadowMap, vec3(shadowCoord.xy, shadowCoord.z));
+  }`,
+);
+
 function patchWorld(shader: WebGLProgramParametersWithUniforms, surface: Surface): void {
   Object.assign(shader.uniforms, shared, skyUniforms);
   shader.vertexShader = shader.vertexShader
@@ -182,8 +222,16 @@ function patchWorld(shader: WebGLProgramParametersWithUniforms, surface: Surface
       varying float vKind;
       varying float vHeight;
       varying vec2 vGround;
+      varying float vCloud;
+      varying vec4 vHaze;
       uniform float uTime;
       uniform float uWind;
+      uniform float uCloud;
+      uniform float fogNear;
+      uniform float fogFar;
+      ${SKY_GLSL}
+      ${SPECKLE}
+      ${CLOUDS}
       ${SEASONS}`,
     )
     .replace(
@@ -218,6 +266,14 @@ function patchWorld(shader: WebGLProgramParametersWithUniforms, surface: Surface
       #endif
       vGround = worldSpot.xz;
       vHeight = worldSpot.y;
+      // Mraky i opar se mění pozvolna. Ve vrcholech stojí zlomek toho, co v každém bodě obrazu.
+      vCloud = 1.0 - uCloud * cloudCover(vGround);
+      // Opar má barvu oblohy za daným místem: hory mizí v modré, hladina ve světlém obzoru.
+      vec3 sight = worldSpot.xyz - cameraPosition;
+      float along = -(viewMatrix * vec4(worldSpot.xyz, 1.0)).z;
+      vHaze = along > fogNear
+        ? vec4(skyAt(normalize(sight)), smoothstep(fogNear, fogFar, along))
+        : vec4(uHaze, 0.0);
       if (aEffect.x < 0.0) {
         #ifdef USE_INSTANCING
           vec2 root = instanceMatrix[3].xz;
@@ -227,7 +283,14 @@ function patchWorld(shader: WebGLProgramParametersWithUniforms, surface: Surface
         vColor.rgb = inSeason(vColor.rgb, fract(sin(dot(root, vec2(12.9898, 78.233))) * 43758.5453));
       }`,
     );
-  shader.fragmentShader = hazeInSky(shader.fragmentShader)
+  shader.fragmentShader = shader.fragmentShader
+    .replace(
+      '#include <opaque_fragment>',
+      `#include <opaque_fragment>
+      gl_FragColor.rgb = mix(gl_FragColor.rgb, vHaze.rgb, vHaze.a);`,
+    )
+    .replace('#include <fog_fragment>', '')
+    .replace('#include <shadowmap_pars_fragment>', SHADOW_FILTER)
     .replace(
       '#include <common>',
       `#include <common>
@@ -235,20 +298,19 @@ function patchWorld(shader: WebGLProgramParametersWithUniforms, surface: Surface
       varying float vKind;
       varying float vHeight;
       varying vec2 vGround;
-      uniform float uTime;
+      varying float vCloud;
+      varying vec4 vHaze;
       uniform float uNight;
-      uniform float uCloud;
       uniform vec3 uGlow;
       uniform float uNear;
       uniform vec2 uSeason;
       ${SKY_GLSL}
-      ${CLOUDS}
       ${SPECKLE}`,
     )
     .replace(
       '#include <color_fragment>',
       `#include <color_fragment>
-      diffuseColor.rgb *= 1.0 - uCloud * cloudCover(vGround);
+      diffuseColor.rgb *= vCloud;
       ${SURFACES[surface]}`,
     )
     .replace(

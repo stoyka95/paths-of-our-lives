@@ -6,7 +6,7 @@ Stav k 22. 12. 2026. Podklady: souvislý film skutečné partie po sekundách, s
 
 - Karty rozhodnutí, ikony, barvy a písmo jsou jednotné a čitelné z gauče i na mobilu.
 - Kostky, večerní světlo, domy hráčů a závěr hry působí jako hotový produkt.
-- Hra běží na integrované grafice do 12 ms na snímek, vyváženost je v pásmech.
+- Hra běží na integrované grafice do 12 ms na snímek (číslo se později ukázalo jako chybně změřené, viz `PROGRESS.md` P4), vyváženost je v pásmech.
 
 ## Nálezy
 

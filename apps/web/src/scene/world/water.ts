@@ -92,6 +92,7 @@ export const waterMaterial = new ShaderMaterial({
     uTime: shared.uTime,
     uNight: shared.uNight,
     uCloud: shared.uCloud,
+    uNoise: shared.uNoise,
     uShallow: { value: new Color(WATER.shallow) },
     uMiddle: { value: new Color(WATER.middle) },
     uDeep: { value: new Color(WATER.deep) },
@@ -121,8 +122,8 @@ export const waterMaterial = new ShaderMaterial({
     uniform float fogNear;
     uniform float fogFar;
     ${SKY_GLSL}
-    ${CLOUDS}
     ${SPECKLE}
+    ${CLOUDS}
     void main() {
       vec2 p = vSpot.xz;
       vec3 toEye = cameraPosition - vSpot;
@@ -139,7 +140,7 @@ export const waterMaterial = new ShaderMaterial({
       slope += smoothstep(1.1, 0.35, pixel) * vec2(-0.5, 0.87) * cos(dot(q, vec2(-0.5, 0.87)) * 0.93 + uTime * 1.3) * 0.7;
       slope += vec2(0.95, -0.3) * cos(dot(q, vec2(0.95, -0.3)) * 1.7 + uTime * 1.9) * 0.45
         * smoothstep(0.9, 0.3, pixel);
-      float fine = smoothstep(0.35, 0.05, pixel);
+      float fine = smoothstep(0.12, 0.04, pixel);
       if (fine > 0.0) {
         slope += (vec2(speckle(q * 2.3 + uTime * 0.8), speckle(q * 2.3 + 17.0 - uTime * 0.7)) - 0.5)
           * 1.6 * fine;

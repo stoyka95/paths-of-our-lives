@@ -128,9 +128,9 @@ Na hlavní obrazovce není nic menší než 24 px, na mobilu nic menší než 15
 - **Malá místa** (`corners.ts`) vyplňují prázdná místa mezi domy a silnicí: kavárna, zastávka, kašna, trh, park, slunečnice, úly, člun. Každá čtvrť má svůj seznam a místa se otáčejí čelem ke kameře. Kreslí se jen zblízka.
 - **Koruny stromů** mají zblízka trsy listí na povrchu shluků, dál jen hladké shluky. Listnáče jsou tři: dub, bříza a topol; topol roste jen daleko od silnice, protože by zakryl auta.
 - Stíny se obnovují v každém druhém snímku, z přehledu mapy v každém čtvrtém. Zem se kreslí až po stavbách, aby se nepočítalo, co je zakryté.
-- Stín: mapa 2048, měkký okraj, stínová kamera sleduje cíl hlavní kamery. V nízké kvalitě jen kruhový stín pod autem.
+- Stín: mapa 1536 (`high` 4096), měkký okraj zblízka a ostrý z přehledu mapy, obnova v každém třetím snímku (z přehledu v osmém), stínová kamera sleduje cíl hlavní kamery. V nízké kvalitě jen kruhový stín pod autem.
 - Obloha přechází od oparu na obzoru do modré nad hlavou a plují po ní mraky. Opar v krajině má barvu oblohy za daným místem, proto skryje okraj mapy a vzdálené hory zmodrají.
-- Kolem pat staveb leží měkký tmavší lem (`contact.ts`), protože zastínění koutů má jen kvalita `high`.
+- Kolem pat staveb leží zblízka měkký tmavší lem (`contact.ts`), protože zastínění koutů má jen kvalita `high`.
 - **Roční období jde s životem hráče:** do `t` 0,3 jaro s rozkvetlými korunami a okvětními lístky ve vzduchu, pak léto, od 0,55 podzim se zlatým listím. Mění se listnáče, keře a odstín trávy, jehličnany a palmy ne. Listí se v modelu značí `leaf: true`.
 - Rostliny kreslí `Flora.tsx`: jen ty v záběru a vzdálené jednodušším tvarem.
 
@@ -277,12 +277,12 @@ Pohyb v okolí je vždy pomalejší a méně sytý než auta hráčů. Okolní p
 
 ### Úrovně kvality
 
-Hra začne podle grafické karty na `medium` nebo `high`, 5 s měří rychlost a pod 45 snímků za sekundu přejde o stupeň níž. Volba hráče má přednost.
+Hra začne podle grafické karty na `medium` nebo `high`, 5 s měří rychlost a pod 45 snímků za sekundu přejde o stupeň níž. Je-li rychlost mezi 45 a 56 snímky, ubere jen rozlišení 3D scény na 85 %, nejvýš na 75 %; texty zůstanou ostré. Když to nepomůže, brzdí displej (televize s 50 Hz) a rozlišení se vrátí. Volba hráče má přednost.
 
 | Úroveň   | Pro koho                  | Vykreslení                                                                  |
 | :------- | :------------------------ | :-------------------------------------------------------------------------- |
 | `high`   | samostatná grafická karta | zastínění koutů N8AO, SMAA, vinětace, stíny 4096                            |
-| `medium` | integrovaná grafika       | přímé vykreslení s vyhlazením hran, stíny 2048, stejná scéna                |
+| `medium` | integrovaná grafika       | přímé vykreslení s vyhlazením hran, stíny 1536, stejná scéna                |
 | `low`    | starý telefon             | rozlišení 0,75, stíny 1024, bez chodců, ptáků, trávy a drobností u chodníku |
 
 Zastínění koutů stojí na integrované grafice přes 30 ms na snímek. Paty staveb jsou proto ztmavené přímo v barvách vrcholů a `medium` vypadá téměř stejně.

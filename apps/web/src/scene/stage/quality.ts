@@ -14,7 +14,7 @@ export interface QualitySettings {
 
 export const QUALITY: Readonly<Record<Quality, QualitySettings>> = {
   low: { dpr: [0.75, 0.75], shadowSize: 1024, hasEffects: false, hasDetail: false },
-  medium: { dpr: [1, 1.25], shadowSize: 2048, hasEffects: false, hasDetail: true },
+  medium: { dpr: [1, 1.25], shadowSize: 1536, hasEffects: false, hasDetail: true },
   high: { dpr: [1, 2], shadowSize: 4096, hasEffects: true, hasDetail: true },
 };
 
@@ -37,8 +37,46 @@ export function guessQuality(gl: WebGLRenderer): Quality {
 
 export const MEASURE_SECONDS = 5;
 const SLOW_FPS = 45;
+/** Displej s 60 Hz ukáže při plné rychlosti 59 až 60 snímků. */
+const SMOOTH_FPS = 56;
 
-/** Rozhodne po měření: pomalou scénu zjednoduší o stupeň. */
-export function judge(quality: Quality, frames: number, seconds: number): Quality {
-  return frames / seconds < SLOW_FPS ? (lower(quality) ?? quality) : quality;
+/** Podíl rozlišení 3D scény. Texty a tlačítka kreslí prohlížeč, ty zůstávají ostré vždy. */
+const SHARPNESS = [1, 0.85, 0.75] as const;
+export type Sharpness = (typeof SHARPNESS)[number];
+
+export interface Rendering {
+  quality: Quality;
+  sharpness: Sharpness;
+}
+
+/** Zrychlení, od kterého nižší rozlišení za něco stálo. */
+const GAIN_FPS = 3;
+
+export interface Verdict extends Rendering {
+  /** Dál už se neměří. */
+  isSettled: boolean;
+}
+
+/**
+ * Rozhodne po měření. Malé zpoždění dožene o něco nižší rozlišení, to skoro není vidět.
+ * Teprve velmi pomalá scéna přijde o detaily, a pak zkusí zase plné rozlišení.
+ *
+ * `before` je rychlost před posledním snížením rozlišení. Když snížení nepomohlo, brzdí displej
+ * (televize s 50 Hz, úsporný režim), ne karta, a obraz se vrátí k plné ostrosti.
+ */
+export function judge({ quality, sharpness }: Rendering, fps: number, before?: number): Verdict {
+  if (before !== undefined && fps < before + GAIN_FPS) {
+    return { quality, sharpness: 1, isSettled: true };
+  }
+  const worse = lower(quality);
+  if (fps < SLOW_FPS && worse) return { quality: worse, sharpness: 1, isSettled: false };
+  const softer = SHARPNESS[SHARPNESS.indexOf(sharpness) + 1];
+  if (fps >= SMOOTH_FPS || !softer) return { quality, sharpness, isSettled: true };
+  return { quality, sharpness: softer, isSettled: false };
+}
+
+/** Hustota bodů scény pro displej, který má `ratio` bodů na jeden bod stránky. */
+export function densityOf({ quality, sharpness }: Rendering, ratio: number): number {
+  const [least, most] = QUALITY[quality].dpr;
+  return Math.min(most, Math.max(least, ratio)) * sharpness;
 }

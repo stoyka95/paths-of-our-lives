@@ -23,10 +23,10 @@ const SPEED = 1 / 1.5;
 const TILT_REACH = 1.6;
 
 /**
- * Stíny se obnovují jen v každém druhém snímku, z výšky v každém čtvrtém. Zpoždění není vidět
+ * Stíny se obnovují jen v každém třetím snímku, z výšky v každém osmém. Zpoždění není vidět
  * a karta ušetří druhé kreslení celého kraje.
  */
-const SHADOW_EVERY = { near: 2, far: 4 };
+const SHADOW_EVERY = { near: 3, far: 8 };
 
 const right = new Vector3();
 const up = new Vector3();

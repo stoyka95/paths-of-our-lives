@@ -94,7 +94,10 @@ export function World({ board, seats, city }: WorldProps) {
       {/* Zem se kreslí až po domech a stromech: co zakryjí, to se už nepočítá. */}
       <mesh geometry={terrain} material={groundMaterial} receiveShadow renderOrder={4} />
       <mesh geometry={pavement} material={groundMaterial} receiveShadow renderOrder={3} />
-      <mesh geometry={contact} material={contactMaterial} />
+      {/* Z přehledu jsou lemy u pat domů užší než bod obrazu, a prolínání něco stojí. */}
+      <NearOnly>
+        <mesh geometry={contact} material={contactMaterial} />
+      </NearOnly>
       <mesh geometry={water} material={waterMaterial} renderOrder={-1} />
       <mesh geometry={road} material={roadMaterial} receiveShadow renderOrder={2} />
       {buildings.map(({ name, geometry }) => (

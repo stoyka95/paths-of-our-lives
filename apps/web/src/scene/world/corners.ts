@@ -484,30 +484,32 @@ const chargers: Corner = {
 };
 
 const PLANKS: Paint = { color: '#c9a06c', top: '#dcb988', surface: 'planks' };
+const BED: Paint = { color: '#b9824f', top: SOIL };
 const EARTH: Paint = { color: '#a98a68', top: '#c4a681' };
 
-/** Komunitní zahrádka: trávník, záhony a keře. */
+/** Komunitní zahrádka: trávník, záhony a keře. Parcel je hodně, proto co nejméně tvarů. */
 function lotGarden(kit: Kit, random: Random, w: number, d: number): void {
   kit.box(0, 0, 0, w, 0.12, d, KERB, FLAT);
   kit.box(0, 0.03, 0, w - 0.24, 0.12, d - 0.24, LAWN, FLAT);
   const beds = Math.max(1, Math.floor((w - 0.8) / 1.5));
   for (let i = 0; i < beds; i++) {
     const x = (i - (beds - 1) / 2) * 1.5;
-    kit.box(x, 0.1, -d * 0.18, 1.1, 0.2, d * 0.36, PLANKS, FLAT);
-    kit.box(x, 0.14, -d * 0.18, 0.96, 0.18, d * 0.36 - 0.14, SOIL, FLAT);
-    kit.at(x, 0, -d * 0.18, 0, () => blooms(kit, random, 0.9, d * 0.3, 0.32, 0.3));
+    kit.box(x, 0.1, -d * 0.18, 1.1, 0.22, d * 0.36, BED, FLAT);
+    kit.at(x, 0, -d * 0.18, 0, () => blooms(kit, random, 0.9, d * 0.3, 0.32, 0.36));
   }
-  bench(kit, 0, d * 0.28, Math.PI);
-  for (const side of [-1, 1]) kit.ball(side * (w / 2 - 0.5), 0.3, d * 0.3, 0.32, SHRUB);
+  kit.box(0, 0.3, d * 0.28, 1, 0.06, 0.3, TIMBER, FLAT);
+  kit.box(0, 0.15, d * 0.28, 0.8, 0.15, 0.1, IRON, FLAT);
+  for (const side of [-1, 1])
+    kit.cylinder(side * (w / 2 - 0.5), 0.12, d * 0.3, 0.36, 0.24, 0.44, 7, SHRUB);
 }
 
 /** Připravené staveniště: hlína, prkna, cihly a pytle pod plachtou. */
 function lotSite(kit: Kit, random: Random, w: number, d: number): void {
   kit.box(0, 0, 0, w, 0.06, d, EARTH, FLAT);
   const [x, z] = [w * 0.26, d * 0.2];
-  for (let i = 0; i < 4; i++) {
-    kit.at(-x, 0.06 + i * 0.09, -z, between(random, -0.06, 0.06), () =>
-      kit.box(0, 0, 0, Math.min(1.7, w * 0.42), 0.075, 0.6, PLANKS, FLAT),
+  for (let i = 0; i < 2; i++) {
+    kit.at(-x, 0.06 + i * 0.16, -z, between(random, -0.09, 0.09), () =>
+      kit.box(0, 0, 0, Math.min(1.7, w * 0.42), 0.14, 0.6, PLANKS, FLAT),
     );
   }
   kit.box(x, 0.06, -z, 0.8, 0.1, 0.8, TIMBER, FLAT);

@@ -25,7 +25,9 @@ export function MenuDialog(props: MenuDialogProps) {
   const quality = useStage((stage) => (stage.isQualityAuto ? 'auto' : stage.quality));
   const setQuality = (next: Quality | 'auto') =>
     useStage.setState(
-      next === 'auto' ? { isQualityAuto: true } : { quality: next, isQualityAuto: false },
+      next === 'auto'
+        ? { isQualityAuto: true }
+        : { quality: next, sharpness: 1, isQualityAuto: false },
     );
   return (
     <Dialog title={text('menu.title')} onClose={onClose}>

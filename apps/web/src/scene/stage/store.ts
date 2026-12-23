@@ -1,7 +1,7 @@
 import type { NodeId, NodeType, PlayerColor, Renovation, VehicleKind } from '@paths/engine';
 import { create } from 'zustand';
 import { FULLY_GROWN, type Growth } from './growth.ts';
-import type { Quality } from './quality.ts';
+import type { Quality, Sharpness } from './quality.ts';
 
 export type Passenger = 'PARTNER' | 'CHILD' | 'PET';
 
@@ -96,6 +96,8 @@ interface StageStore {
   celebrations: Celebrations | null;
   landings: readonly Landing[];
   quality: Quality;
+  /** Podíl rozlišení scény; mění ho jen automatická kvalita. */
+  sharpness: Sharpness;
   /** Kvalitu volí hra podle rychlosti, dokud ji hráč nezmění. */
   isQualityAuto: boolean;
   set: (patch: Partial<Omit<StageStore, 'set'>>) => void;
@@ -115,6 +117,7 @@ export const useStage = create<StageStore>((set) => ({
   celebrations: null,
   landings: [],
   quality: 'medium',
+  sharpness: 1,
   isQualityAuto: true,
   set,
 }));
