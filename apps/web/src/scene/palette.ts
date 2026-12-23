@@ -31,19 +31,19 @@ export const CAR_LIGHTS = { front: '#fff8e4', rear: '#d8322a' } as const;
 export const BONUS = { ring: '#ffffff', fill: '#6b46b8', text: '#ffffff' } as const;
 
 export const ROAD = {
-  asphalt: '#5e6770',
+  asphalt: '#5b5e63',
   /** Stání má světlou dlažbu, aby silnice nevypadala jako řada křížů. */
-  bay: '#abb4ba',
-  street: '#747d85',
+  bay: '#94989b',
+  street: '#6c6f73',
   line: '#ffffff',
-  kerb: '#e3e6e6',
+  kerb: '#c6c3ba',
 } as const;
 
 /** Dlažba chodníků podle čtvrti. */
 export const PAVEMENT = {
-  campus: '#dccfb6',
-  center: '#bcc3c2',
-  finance: '#b4bfc5',
+  campus: '#d9cebb',
+  center: '#cbc8c0',
+  finance: '#bcc0c2',
   suburb: '#d8cfbd',
   techpark: '#c9d2ce',
   outskirts: '#d3cab6',
@@ -52,21 +52,21 @@ export const PAVEMENT = {
 } as const;
 
 export const GROUND = {
-  campus: '#90c26f',
-  center: '#c1c9c5',
-  finance: '#bfc9cd',
-  suburb: '#8cc069',
-  techpark: '#a0cb90',
-  outskirts: '#9dc474',
-  country: '#bcc878',
-  coast: '#b8cd80',
-  forest: '#7fb266',
+  campus: '#84a95c',
+  center: '#cfccc4',
+  finance: '#c3c6c6',
+  suburb: '#7ea655',
+  techpark: '#8bb068',
+  outskirts: '#8dab5b',
+  country: '#a7b062',
+  coast: '#a2b56c',
+  forest: '#6c924a',
   /** Louka není jednolitá: šťavnatá místa a vyschlé pruhy. */
-  lush: '#8dbb68',
-  dry: '#d6c587',
+  lush: '#749f4e',
+  dry: '#cdb96a',
   rock: '#b9bdb6',
   snow: '#f4f7f8',
-  sand: '#f0e2bd',
+  sand: '#f3dfae',
   wetSand: '#d8c595',
 } as const;
 
@@ -79,9 +79,9 @@ export const FOLIAGE = {
 } as const;
 
 export const WATER = {
-  shallow: '#9fe6da',
-  middle: '#3db4c4',
-  deep: '#1c74a6',
+  shallow: '#7fe3d6',
+  middle: '#1fa9c4',
+  deep: '#0f649f',
   foam: '#ffffff',
 } as const;
 

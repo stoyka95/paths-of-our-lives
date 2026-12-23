@@ -90,16 +90,16 @@ Platné odstíny terénu a dlažby jsou v `palette.ts` (`GROUND`, `PAVEMENT`), f
 
 | Čtvrť              | Úseky                  | Terén     | Budovy                       | Poznávací znak              |
 | :----------------- | :--------------------- | :-------- | :--------------------------- | :-------------------------- |
-| Kampus             | `JOB`, `COURSE`, `UNI` | `#90C26F` | `#F1E4DC` cihlový nádech     | knihovna s věží, hřiště     |
-| Centrum            | `CITY1`                | `#C1C9C5` | `#F3F5F6`                    | radnice, tramvaj            |
-| Finanční čtvrť     | `CITY2`                | `#BFC9CD` | `#DCE7EE` sklo               | tři věže                    |
-| Předměstí          | `FAMILY`               | `#8CC069` | `#F6EFE3`, střechy `#D9A38F` | řadové domky, park          |
-| Technologický park | `URBAN`                | `#A0CB90` | `#E6EEF0`                    | nízké haly, solární střechy |
-| Příměstí           | `MID`, `STUDY`, `WORK` | `#9DC474` | `#EFEFEA`                    | škola, nádraží              |
-| Venkov             | `CROSS`, `LAKE`, `WIND`, `COUNTRY` | `#BCC878` | `#F4EBDD`                    | pole, stodola, větrník      |
-| Pobřeží            | `COAST`                | `#B8CD80` | `#FFFFFF`                    | maják, molo, voda `#9CCBD6` |
+| Kampus             | `JOB`, `COURSE`, `UNI` | `#84A95C` | `#F1E4DC` cihlový nádech     | knihovna s věží, hřiště     |
+| Centrum            | `CITY1`                | `#CFCCC4` | `#F3F5F6`                    | radnice, tramvaj            |
+| Finanční čtvrť     | `CITY2`                | `#C3C6C6` | `#DCE7EE` sklo               | tři věže                    |
+| Předměstí          | `FAMILY`               | `#7EA655` | `#F6EFE3`, střechy `#D9A38F` | řadové domky, park          |
+| Technologický park | `URBAN`                | `#8BB068` | `#E6EEF0`                    | nízké haly, solární střechy |
+| Příměstí           | `MID`, `STUDY`, `WORK` | `#8DAB5B` | `#EFEFEA`                    | škola, nádraží              |
+| Venkov             | `CROSS`, `LAKE`, `WIND`, `COUNTRY` | `#A7B062` | `#F4EBDD`                    | pole, stodola, větrník      |
+| Pobřeží            | `COAST`                | `#A2B56C` | `#FFFFFF`                    | maják, molo, voda `#1FA9C4` |
 
-Silnice `#5E6770`, čáry `#FFFFFF`, parkovací stání světlá dlažba `#ABB4BA`; tmavá stání dělala ze silnice řadu křížů.
+Silnice `#5B5E63`, čáry `#FFFFFF`, parkovací stání světlá dlažba `#94989B`; tmavá stání dělala ze silnice řadu křížů.
 
 Okolí silnice (`streets.ts`): ve městě sahá dlažba až k obrubníku, v ostatních čtvrtích je mezi silnicí a chodníkem pruh trávy, na venkově místo chodníku dřevěné ohrady. Mezi políčky odbočují vedlejší ulice se zaparkovanými auty obyvatel, ve čtvrtích s chodci jsou přechody. Od dveří první řady domů vede k chodníku cesta.
 
@@ -123,7 +123,10 @@ Na hlavní obrazovce není nic menší než 24 px, na mobilu nic menší než 15
 - Jedna směrová lampa (slunce) se stínem, jedna `hemisphereLight` jako výplň, žádná další světla.
 - Stavby, stromy a auta mají matný materiál. Okna nejsou průhledná, odrážejí oblohu spočítanou v `skyShader.ts`; stejnou oblohu odráží i hladina. Skutečné odrazy okolí by byly příliš drahé.
 - Obraz: vlastní převod jasu v `kit/grade.ts` (křivka Khronos Neutral, mírný kontrast, sytost, chladné stíny a teplá světla). Je součástí převodu barev, takže ho má i kvalita `medium` a nestojí další kreslení. Kvalita `high` přidává zastínění koutů, vyhlazení hran, jemnou záři světel a ztmavené okraje.
-- **Povrchy kreslí shader, ne trojúhelníky.** Ploše se v `Kit` dá `surface`: omítka, cihla, prkna, tašky, kámen, plech. Vzor se počítá z polohy ve světě, slábne dřív, než by zrnil, a z přehledu mapy (`uNear` 0) se nepočítá vůbec.
+- **Povrchy kreslí shader, ne trojúhelníky.** Ploše se v `Kit` dá `surface`: omítka, cihla, prkna, tašky, kámen, plech. Vzory jsou v textuře s deseti vrstvami, kterou si karta upeče při startu (`kit/surfaces.ts`): každá má reliéf, světlost a lesk. Nic se nestahuje. Reliéf sklání normálu, takže spáry a zrna vrhají stín podle slunce; odlesk slunce mají jen v kvalitě `high`. Z přehledu mapy (`uNear` 0) se povrch nečte.
+- **Silnice** má uprostřed každého pruhu dvě tmavší stopy kol, u krajnice světlý prach a čáry, kterými prosvítá zrno asfaltu.
+- **Okna** (`hasRoom`) mají za sklem pokoj, do kterého je vidět podle úhlu pohledu, záclony nebo žaluzie, rám a odraz oblohy. Všechno je jeden čtyřúhelník.
+- **Čtení textury ve shaderu:** uvnitř větve jen s pevnou úrovní (`textureLod`). Automatická úroveň překladači pro Direct3D zakáže větev přeskočit a integrovaná karta pak počítá všechny (stálo to 2 ms na snímek).
 - **Auta** mají lak (`surface: 'gloss'`): odraz oblohy, silnější po hranách, a odlesk slunce. Reflektory a koncová světla (`lamp`) se večer rozzáří. Modely ze souboru dostanou při načtení stejný materiál jako svět a barvu hráče ve vrcholech.
 - **Malá místa** (`corners.ts`) vyplňují prázdná místa mezi domy a silnicí: kavárna, zastávka, kašna, trh, park, slunečnice, úly, člun. Každá čtvrť má svůj seznam a místa se otáčejí čelem ke kameře. Kreslí se jen zblízka.
 - **Koruny stromů** mají zblízka trsy listí na povrchu shluků, dál jen hladké shluky. Listnáče jsou tři: dub, bříza a topol; topol roste jen daleko od silnice, protože by zakryl auta.
@@ -138,11 +141,11 @@ Na hlavní obrazovce není nic menší než 24 px, na mobilu nic menší než 15
 
 |  `t` | Hodina | Výška slunce | Barva slunce | Obloha    |
 | ---: | :----- | -----------: | :----------- | :-------- |
-| 0,00 | 7:00 | 34° | `#FFE0B8` | `#7FB2E6`, opar `#F4E2D2` |
-| 0,25 | 10:00 | 43° | `#FFF0D6` | `#58A3E8`, opar `#D5EAF6` |
-| 0,50 | 13:00 | 56° | `#FFF6E4` | `#4797E6`, opar `#CFE7F6` |
-| 0,75 | 16:30 | 34° | `#FFDCA4` | `#69A0DA`, opar `#F3E2CA` |
-| 1,00 | 19:30 | 15° | `#FFA56E` | `#6B6CB8`, opar `#F8B897` |
+| 0,00 | 7:00 | 34° | `#FFD9A6` | `#4F9BE8`, opar `#F8DFC6` |
+| 0,25 | 10:00 | 43° | `#FFF0D2` | `#2F8BEA`, opar `#CBE6FA` |
+| 0,50 | 13:00 | 56° | `#FFF5DE` | `#2380EA`, opar `#C3E3FB` |
+| 0,75 | 16:30 | 34° | `#FFD592` | `#4590E4`, opar `#F6E0BD` |
+| 1,00 | 19:30 | 15° | `#FF9A5C` | `#5470C8`, opar `#FFB084` |
 
 Přehled mapy má vždy světlo 13:00. V párty režimu se bere průměr `t` aktivních hráčů. Změna nikdy netrvá méně než 1,5 s. Slunce vychází na východě (+x) a zapadá na západě (-x) nad mořem.
 

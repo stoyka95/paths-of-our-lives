@@ -31,9 +31,9 @@ function disc(bottom: number, top: number, height: number, segments: number, tur
 }
 
 const plate = disc(RADIUS, RADIUS, HEIGHT, ROUND);
-const rim = disc(RADIUS + 0.2, RADIUS + 0.13, HEIGHT * 0.7, ROUND);
+const rim = disc(RADIUS + 0.13, RADIUS + 0.09, HEIGHT * 0.7, ROUND);
 const stopPlate = disc(RADIUS, RADIUS, HEIGHT, 8, Math.PI / 8);
-const stopRim = disc(RADIUS + 0.2, RADIUS + 0.13, HEIGHT * 0.7, 8, Math.PI / 8);
+const stopRim = disc(RADIUS + 0.13, RADIUS + 0.09, HEIGHT * 0.7, 8, Math.PI / 8);
 
 /** Materiál, který desku zvětšuje podle vzdálenosti kamery. */
 function plateLike(material: MeshLambertMaterial): MeshLambertMaterial {

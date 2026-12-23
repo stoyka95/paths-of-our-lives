@@ -4,9 +4,9 @@ Slouží k návratu do práce po `/clear`. Drž ho krátký: část **Teď** se 
 
 ## Teď
 
-- **Fáze:** 9, tempo a dojem z hraní (větev `phase-9`); fáze 0 až 8 jsou v `main`
-- **Další úkol:** žádný bez uživatele. Z KB8 zbývá 0,5 ms v centru města (P3), další úkoly vzejdou z prvního hraní s lidmi
-- **Stav `pnpm check`:** prochází, 473 testů; `pnpm balance` bez ukazatele mimo pásmo
+- **Fáze:** 10, skutečnější svět (větev `phase-10`); fáze 0 až 9 jsou v `main`
+- **Další úkol:** T10.4 stromy a tráva; z T10.2 zbývá 0,5 ms v centru města
+- **Stav `pnpm check`:** prochází, 477 testů; `pnpm balance` bez ukazatele mimo pásmo
 - **Co potřebuje vědět další session:**
   1. Celé partie dohrají skripty `pnpm play`, `pnpm online map 2 1 80` a `pnpm online tv 2 6 80`; stavy místnosti fotí `pnpm rooms cs`.
   2. Návod pro hráče je v `README.md`.
@@ -23,6 +23,8 @@ Slouží k návratu do práce po `/clear`. Drž ho krátký: část **Teď** se 
 - 2026-12-23: Jediná délka hry, dlouhá, na větší mapě; Turbo a volba délky ze hry zmizely.
 - 2026-12-23: Velmi bohatá a krásná grafika (fáze 8) a ukrajinština jako třetí jazyk (fáze 7); plán, fáze, úkoly a pokračovat.
 
+- 2026-12-23: 3D svět hezčí, modernější a bližší skutečnosti (GTA V, NFS Payback), realističtější hod kostkami, hezčí a veselejší barvy. Nic se nestahuje, vše vzniká kódem, a hra musí běžet na každém počítači i na mobilech (fáze 10).
+
 ## Otevřené otázky pro uživatele
 
 | Č.  | Otázka                                                                     | Výchozí, nerozhodne-li uživatel | Nejpozději |
@@ -35,7 +37,7 @@ Slouží k návratu do práce po `/clear`. Drž ho krátký: část **Teď** se 
 | :-- | :---------- | :---- | :--- |
 | P1 | Node 24.15 na Windows občas sám spadne s kódem 3221226505 nebo 0xC0000409, i v testech (`Worker exited unexpectedly`) | test se pustí znovu; server má zálohy | T5.8 |
 | P2 | Úvodní mapa v kvalitě `high` se v novém prohlížeči ukáže za 3,8 s, úplně poprvé po probuzení výkonné karty za 5,6 s; limit jsou 3 s. V `medium` 2,4 až 2,7 s | nabídka funguje hned, čeká jen obraz za ní | KB8 |
-| P3 | Centrum města má na integrované grafice v plném rozlišení 14,5 ms, cíl je 14 ms | 60 snímků/s se vejde (16,7 ms); když ne, hra sama ubere rozlišení na 85 % (11,2 ms) | KB8 |
+| P3 | Centrum města má na integrované grafice v plném rozlišení 15,0 ms, cíl je 14 ms (před T10.2 14,5 ms) | 60 snímků/s se vejde (16,7 ms); když ne, hra sama ubere rozlišení na 85 % (11,6 ms) | KB10 |
 | P4 | Časy snímků v záznamech do 2026-12-23 (T2.17, T5.4 až KB6) jsou nízké, `pnpm perf` měřil chybně. Skutečnost před opravou byla 15,6 až 20,9 ms | opraveno, platí jen tabulka níže od řádku „Časovač karty“ | KB8 |
 
 ## Technická rozhodnutí
@@ -89,6 +91,16 @@ Ověřeno: které testy a snímky, s výsledkem.
 Odchylky: co je jinak než v zadání a proč; jinak "žádné".
 Dál: co by měl vědět další úkol.
 ```
+
+### 2026-12-23  T10.2, T10.3  Povrchy s reliéfem, veselejší barvy
+Hotovo: asfalt, cihly, omítka, dlažba, tašky, tráva a další se při startu upečou na grafické kartě do deseti vrstev s reliéfem a hra z nich jen čte. Okna mají za sklem pokoj, záclony a rám. Silnice má stopy kol, užší obrubníky a neutrální barvu. Obloha je azurová, fasády živější a večer není fialový.
+Ověřeno: 477 testů, z toho 2 nové; snímky deseti míst ve všech denních dobách proti stavu před úkolem.
+Odchylky: centrum města je v `medium` o 0,5 ms pomalejší (15,0 proti 14,5 ms), proto T10.2 zůstává nezaškrtnutý. První verze stála 17,1 ms: čtení textury s automatickou úrovní zakázalo překladači přeskakovat větve. Odlesk slunce na površích (1,5 ms) má jen `high`.
+
+### 2026-12-23  T10.1  Skutečný hod kostkami
+Hotovo: kostky padají do dřevěného podnosu podle fyziky tuhých těles, narážejí do sebe i do okraje a doklepou se. Průběh je z 64 předpočítaných hodů, výsledek dál určuje engine. Zvuk nárazů vychází ze stejného výpočtu.
+Ověřeno: 475 testů; film hodu ve dvanácti okamžicích; celá partie `pnpm play 2 0`.
+Odchylky: žádné.
 
 ### 2026-12-23  T9.1  Loterie bez opakování
 Hotovo: sázky se jen odečtou na tabulkách hráčů, ceduli má až výsledek losování. Dřív se stejná cedule ukázala až čtyřikrát a kamera mezi hráči přelétala.

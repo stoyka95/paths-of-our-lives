@@ -16,7 +16,7 @@ import { STALL_DEPTH, STALL_WIDTH } from './planMoves.ts';
 
 const HALF_ROAD = 1.42;
 const BAY_OUTER = 1.5 + STALL_DEPTH + 0.08;
-const KERB = 0.34;
+const KERB = 0.2;
 const JUNCTION = 4.1;
 
 // Vrstvy nad sebou: napojené silnice se tak překryjí bez blikání.
@@ -57,6 +57,23 @@ function ribbon(
     const [a, b] = [points[i - 1], points[i]];
     if (!a || !b) continue;
     kit.quad(side(a, to, y), side(b, to, y), side(b, from, y), side(a, from, y), color);
+  }
+}
+
+/** Vozovka jako pás; stopy kol a prach u krajnice do ní kreslí shader. */
+function carriageway(kit: Kit, points: readonly RoadPoint[]) {
+  for (let i = 1; i < points.length; i++) {
+    const [a, b] = [points[i - 1], points[i]];
+    if (!a || !b) continue;
+    const [left, right, y] = [HALF_ROAD, -HALF_ROAD, Y.asphalt];
+    kit.lane(
+      side(a, left, y),
+      side(b, left, y),
+      side(b, right, y),
+      side(a, right, y),
+      ROAD.asphalt,
+      HALF_ROAD,
+    );
   }
 }
 
@@ -146,7 +163,7 @@ export function roadGeometry(
   for (const id of ROAD_IDS) {
     const points = sampleSegment(id, 1.2);
     ribbon(kit, points, -HALF_ROAD - KERB, HALF_ROAD + KERB, Y.kerb, ROAD.kerb);
-    ribbon(kit, points, -HALF_ROAD, HALF_ROAD, Y.asphalt, ROAD.asphalt);
+    carriageway(kit, points);
     const length = segmentLength(id);
     for (let s = 1; s + DASH < length; s += DASH + DASH_GAP) {
       const middle = roadPoint(id, s + DASH / 2);

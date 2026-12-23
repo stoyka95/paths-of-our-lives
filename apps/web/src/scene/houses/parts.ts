@@ -16,6 +16,7 @@ export const BLOOMS = ['#ef7d6b', '#f6c64f', '#ffffff', '#c58be0', '#f59bb5'] as
 export const glass = (random: Random): Paint => ({
   ...cityWindow(random),
   glow: 0.32 + random() * 0.68,
+  hasRoom: true,
 });
 
 export interface Body {

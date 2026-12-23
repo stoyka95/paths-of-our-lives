@@ -22,6 +22,8 @@ export interface Paint {
   top?: string;
   /** 0 = nesvítí, jinak náhodné číslo do 1: určuje, kdy se okno večer rozsvítí. */
   glow?: number;
+  /** Okno, za kterým je vidět do pokoje; umí ho jen čtyřúhelník. */
+  hasRoom?: boolean;
   /** Listí, které se přebarví podle ročního období. */
   leaf?: boolean;
   /** Jak moc se vrchol hýbe ve větru. */
@@ -65,6 +67,19 @@ function linear(hex: string): Color {
 }
 
 const paintOf = (paint: PaintLike): Paint => (typeof paint === 'string' ? { color: paint } : paint);
+
+/** Souřadnice, kterou plocha nese místo čísla povrchu a větru. */
+type Mark = readonly [across: number, up: number];
+/**
+ * Rohy skla v pořadí, ve kterém `quad` dostává body: zleva dole proti směru hodin.
+ * Vodorovná zůstává pod nejnižším číslem povrchu, svislá je o jednu výš, aby nebyla nula.
+ */
+const PANE_CORNERS: readonly Mark[] = [
+  [0, 1],
+  [0.4, 1],
+  [0.4, 2],
+  [0, 2],
+];
 
 /** Listí nikdy nesvítí, proto se do shaderu posílá jako záporná záře. */
 const LEAF = -1;
@@ -137,7 +152,7 @@ export class Kit {
     this.matrix = outer;
   }
 
-  private vertex(position: Vec, normal: Vec, color: Color, paint: Paint): void {
+  private vertex(position: Vec, normal: Vec, color: Color, paint: Paint, mark?: Mark): void {
     // Statisíce vrcholů, proto bez pomocných objektů.
     const m = this.matrix.elements;
     const [x, y, z] = position;
@@ -158,8 +173,8 @@ export class Kit {
     this.colors.push(color.r * shade, color.g * shade, color.b * shade);
     this.effects.push(
       paint.leaf ? LEAF : (paint.glow ?? 0),
-      paint.limb ? -paint.limb : (paint.sway ?? 0),
-      surfaceCode(paint.surface),
+      mark ? mark[1] : paint.limb ? -paint.limb : (paint.sway ?? 0),
+      mark ? mark[0] : surfaceCode(paint.surface),
     );
   }
 
@@ -186,10 +201,23 @@ export class Kit {
     const high = Math.max(a[1], b[1], c[1], d[1]);
     const i = this.next;
     this.face(i, i + 1, i + 2, i, i + 2, i + 3);
-    for (const position of [a, b, c, d]) {
+    for (const [corner, position] of [a, b, c, d].entries()) {
       const isTop = paint.top !== undefined && position[1] > high - 1e-4;
-      this.vertex(position, normal, isTop ? top : color, paint);
+      // Okno zná svůj okraj, aby do něj shader nakreslil rám a pokoj za sklem.
+      const pane = paint.hasRoom ? PANE_CORNERS[corner] : undefined;
+      this.vertex(position, normal, isTop ? top : color, paint, pane);
     }
+  }
+
+  /** Pruh vozovky: a a b leží na jedné krajnici, c a d na druhé. */
+  lane(a: Vec, b: Vec, c: Vec, d: Vec, color: string, half: number): void {
+    const normal = normalOf(a, b, c);
+    const tone = linear(color);
+    const i = this.next;
+    this.face(i, i + 1, i + 2, i, i + 2, i + 3);
+    // Vzdálenost od osy silnice; shader podle ní kreslí stopy kol a prach u krajnice.
+    for (const at of [a, b]) this.vertex(at, normal, tone, { color }, [half, 0]);
+    for (const at of [c, d]) this.vertex(at, normal, tone, { color }, [-half, 0]);
   }
 
   /** Kvádr se zkosenými hranami; (x, y, z) je střed spodní stěny. */

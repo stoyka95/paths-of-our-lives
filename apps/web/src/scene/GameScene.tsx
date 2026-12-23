@@ -4,6 +4,8 @@ import { type ReactNode, useMemo, useState } from 'react';
 import { Air } from './air/Air.tsx';
 import { Dice } from './dice/Dice.tsx';
 import { Houses } from './houses/Houses.tsx';
+import { setFine } from './kit/materials.ts';
+import { bakeSurfaces } from './kit/surfaces.ts';
 import { Life } from './life/Life.tsx';
 import { Fireworks } from './party/Fireworks.tsx';
 import { Landings } from './party/Landings.tsx';
@@ -40,6 +42,8 @@ export function GameScene(props: GameSceneProps) {
   const [isWarm, setWarm] = useState(false);
   const sharpness = useStage((stage) => stage.sharpness);
   const { shadowSize, hasEffects } = QUALITY[quality];
+  // Ještě před prvním překladem shaderů, jinak by se překládaly dvakrát.
+  useMemo(() => setFine(hasEffects), [hasEffects]);
   const dpr = densityOf({ quality, sharpness }, window.devicePixelRatio);
   return (
     <Canvas
@@ -49,6 +53,9 @@ export function GameScene(props: GameSceneProps) {
       onCreated={({ gl }) => {
         // Dotaz na chyby čeká u každého shaderu na grafickou kartu; hráči k ničemu není.
         gl.debug.checkShaderErrors = import.meta.env.DEV;
+        bakeSurfaces(gl);
+        // Telefon může grafickou paměť odebrat a vrátit prázdnou.
+        gl.domElement.addEventListener('webglcontextrestored', () => bakeSurfaces(gl));
       }}
     >
       <Clock />

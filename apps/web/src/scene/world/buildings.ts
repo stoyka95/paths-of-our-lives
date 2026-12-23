@@ -8,11 +8,11 @@ export const SKIN = 0.015;
 const FLOOR = 0.92;
 
 const WALLS = {
-  city: ['#f4e4c4', '#efc49c', '#cfdccb', '#e3ab93', '#c3d3de', '#f2d28f', '#f3ebe0', '#e6c9c4'],
-  brick: ['#bd6f55', '#a95f4a', '#c98463', '#9b6350'],
-  suburb: ['#fbf3e2', '#f6dfb4', '#cfe0dc', '#f3cdb8', '#c9d9e6', '#dfe6c8'],
+  city: ['#f6e3b8', '#f0b483', '#bfd8c6', '#e8967a', '#a9cbe2', '#f5cb6b', '#f7efe2', '#eeb9b4'],
+  brick: ['#c06a4c', '#a8553f', '#cc8058', '#96574a'],
+  suburb: ['#fdf4e0', '#f9dc9c', '#bfe0da', '#f6c0a2', '#b3d2ec', '#d9e6b2'],
   country: ['#f8ecd2', '#f0d5ac', '#e9e6d4'],
-  coast: ['#ffffff', '#cfe6ea', '#fbe3b8', '#f8cfc0'],
+  coast: ['#ffffff', '#bfe6ee', '#ffdf9e', '#fbc2ae'],
   tech: ['#eef3f4', '#dfe8ea', '#f5f6f3'],
 } as const;
 const ROOFS = {
@@ -35,6 +35,7 @@ export const window = (random: Random): Paint => ({
   color: WINDOW.bottom,
   top: WINDOW.top,
   glow: 0.02 + random() * 0.98,
+  hasRoom: true,
 });
 
 /** Nakreslí do roviny stěny; strana 0 je průčelí (+z), dál proti směru hodin. */

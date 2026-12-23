@@ -293,7 +293,8 @@ Zadání uživatele z 23. 12. 2026: svět hezčí, modernější a bližší sku
   - DoD: výsledek určuje dál engine; test, že každá dvojice hodnot skončí správnou stěnou nahoru, kostky leží naplocho a neprotínají se; film hodu.
 - [ ] **T10.2 Povrchy s reliéfem.** Asfalt, cihla, omítka, dlažba, tašky, tráva a další se při startu upečou na grafické kartě do textur s reliéfem. Závisí: T10.1.
   - DoD: snímky čtvrtí zblízka; `pnpm perf medium` není horší než před úkolem.
-- [ ] **T10.3 Veselejší barvy a světlo.** Azurová obloha, teplé slunce, čisté stíny, neutrální asfalt, živé fasády. Závisí: T10.2.
+  - Stav: hotovo a prohlédnuto, zbývá výkon. Centrum města kleslo ze 17,1 na 15,0 ms, před úkolem mělo 14,5 ms.
+- [x] **T10.3 Veselejší barvy a světlo.** Azurová obloha, teplé slunce, čisté stíny, neutrální asfalt, živé fasády. Závisí: T10.2.
   - DoD: porovnání před a po ve všech denních dobách; políčka a auta zůstanou nejvýraznější.
 - [ ] **T10.4 Stromy a tráva.** Koruny z listí místo koulí, stébla u silnice. Závisí: T10.2.
 - [ ] **T10.5 Domy.** Okna s hloubkou a pokojem za sklem, jemnější členění fasád. Závisí: T10.2.

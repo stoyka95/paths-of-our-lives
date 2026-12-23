@@ -13,6 +13,7 @@ import {
 import { FOLIAGE, WINDOW } from '../palette.ts';
 import { seeded } from './random.ts';
 import { SKY_GLSL, skyUniforms } from './skyShader.ts';
+import { layerOf, REPEAT, SURFACE_SIZE, type SurfaceLayer, surfaceTexture } from './surfaces.ts';
 
 const NOISE_SIZE = 256;
 
@@ -45,6 +46,7 @@ export const shared = {
   /** Síla přeháňky, 0 = sucho. */
   uRain: { value: 0 },
   uNoise: { value: noiseTexture() },
+  uSurfaces: { value: surfaceTexture },
 };
 
 /**
@@ -56,7 +58,8 @@ export const SPECKLE = /* glsl */ `
   float speckle(vec2 p) {
     vec2 i = floor(p);
     vec2 f = fract(p);
-    return texture2D(uNoise, (i + f * f * (3.0 - 2.0 * f) + 0.5) / ${NOISE_SIZE}.0).r;
+    // Pevná úroveň: čtení s automatickou by překladači zakázalo přeskočit nevyužitou větev.
+    return textureLod(uNoise, (i + f * f * (3.0 - 2.0 * f) + 0.5) / ${NOISE_SIZE}.0, 0.0).r;
   }
 `;
 
@@ -84,111 +87,120 @@ const SEASONS = /* glsl */ `
   }
 `;
 
-/**
- * Kresba povrchu z polohy ve světě. Každá vrstva slábne dřív, než by se její vzor
- * vešel pod jeden pixel; z přehledu mapy by jinak zrnila.
- */
+/** Kreslení z upečených povrchů: jedno čtení textury dá reliéf, světlost i lesk. */
+const SURFACE_READ = /* glsl */ `
+  uniform sampler2DArray uSurfaces;
+  vec4 surfaceAt(vec2 at, float repeat, float layer) {
+    return texture(uSurfaces, vec3(at / repeat, layer));
+  }
+  vec4 sharpSurfaceAt(vec2 at, float repeat, float layer, float sharp) {
+    return textureLod(uSurfaces, vec3(at / repeat, layer), sharp);
+  }
+  // Skloní normálu podle reliéfu; along a up jsou osy textury ve světě.
+  vec3 embossed(vec3 facing, vec3 along, vec3 up, vec2 bump, float strength) {
+    vec2 tilt = (bump * 2.0 - 1.0) * strength;
+    return normalize(facing + mat3(viewMatrix) * (along * tilt.x + up * tilt.y));
+  }
+  const vec3 EAST = vec3(1.0, 0.0, 0.0);
+  const vec3 SOUTH = vec3(0.0, 0.0, 1.0);
+`;
+
+const layer = (name: SurfaceLayer) => layerOf(name).toFixed(1);
+const repeat = (name: keyof typeof REPEAT) => REPEAT[name].toFixed(1);
+
+/** Kresba povrchů. Proměnná `gloss` určuje odlesk, `normal` se skloní podle reliéfu. */
 const SURFACES: Readonly<Record<Surface, string>> = {
   solid: /* glsl */ `
     if (uNear > 0.0) {
-    if (vGlow < 0.0) {
-      // Listí: drobná světla a stíny mezi lístky, zblízka místo hladké plochy.
-      vec2 leaf = vec2(vGround.x + vHeight * 0.8, vGround.y * 0.9 - vHeight);
-      float near = 1.0 - smoothstep(0.02, 0.12, fwidth(leaf.x) + fwidth(leaf.y));
-      diffuseColor.rgb *= 1.0 + (speckle(leaf * 7.0) + speckle(leaf * 3.1) - 1.0) * 0.34 * near;
-    }
-    if (vKind > 0.5 && vKind < 6.5) {
-    vec3 facing_ = inverseTransformDirection(vNormal, viewMatrix);
-    float slope = max(length(facing_.xz), 0.001);
-    // Souřadnice na stěně: vodorovně podél ní a nahoru po sklonu.
-    vec2 wall = vec2(dot(vGround, vec2(facing_.z, -facing_.x)) / slope, vHeight / slope);
-    float pixel = max(fwidth(wall.x), fwidth(wall.y));
-    if (slope > 0.25 && pixel < 0.13) {
-      float fine = 1.0 - smoothstep(0.012, 0.06, pixel);
-      float soft = 1.0 - smoothstep(0.045, 0.13, pixel);
-      float worn = speckle(wall * vec2(1.3, 0.8) + facing_.xz * 9.0);
-      float tone = 1.0 + (worn - 0.5) * 0.13 * soft;
-      vec2 size = vKind < 2.5 ? vec2(0.25, 0.1) : vKind < 3.5 ? vec2(2.6, 0.15)
-        : vKind < 4.5 ? vec2(0.19, 0.24) : vKind < 5.5 ? vec2(0.66, 0.34) : vec2(0.34, 40.0);
-      if (vKind < 1.5) {
-        // Omítka: svislé stopy po dešti a jemné zrno.
-        tone += (speckle(wall * vec2(6.0, 0.7)) - 0.5) * 0.07 * soft;
-        if (fine > 0.0) tone += (speckle(wall * 21.0) - 0.5) * 0.06 * fine;
-      } else {
-        vec2 grid = wall / size;
-        float row = floor(grid.y);
-        grid.x += vKind < 3.5 && vKind > 2.5 ? row * 0.37 : 0.5 * mod(row, 2.0);
-        vec2 inside = fract(grid);
-        vec2 edge = min(inside, 1.0 - inside) * size;
-        float dice = fract(sin(dot(vec2(floor(grid.x), row), vec2(127.1, 311.7))) * 43758.5453);
-        float joint = 1.0 - smoothstep(0.004, 0.014 + pixel * 0.7, min(edge.x, edge.y));
-        if (vKind < 2.5) {
-          tone += (dice - 0.5) * 0.24 * soft;
-          diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.62, 0.55, 0.48), joint * 0.5 * fine);
-        } else if (vKind < 3.5) {
-          tone += ((dice - 0.5) * 0.1 - (1.0 - smoothstep(0.0, 0.3, 1.0 - inside.y)) * 0.24) * soft;
-        } else if (vKind < 4.5) {
-          // Taška: oblá napříč a dole vrhá stín na další řadu.
-          float round_ = sin(inside.x * 3.14159);
-          tone += ((dice - 0.5) * 0.2 + (round_ - 0.64) * 0.22) * soft;
-          tone -= (1.0 - smoothstep(0.0, 0.22, inside.y)) * 0.34 * soft;
-        } else if (vKind < 5.5) {
-          tone += ((dice - 0.5) * 0.13 - joint * 0.24) * soft;
+      // Velikost bodu obrazu ve světě se musí spočítat mimo větev, čtení až v ní:
+      // okna, lišty a stromy povrch nemají a nic za něj neplatí.
+      vec3 spot = vec3(vGround, vHeight);
+      vec3 wide = dFdx(spot);
+      vec3 tall = dFdy(spot);
+      if (vGlow < 0.0) {
+        // Listí: drobná světla a stíny mezi lístky, zblízka místo hladké plochy.
+        vec2 leaf = vec2(vGround.x + vHeight * 0.8, vGround.y * 0.9 - vHeight);
+        diffuseColor.rgb *= 1.0 + (speckle(leaf * 7.0) + speckle(leaf * 3.1) - 1.0) * 0.3;
+      } else if (vKind > 0.5 && vKind < 6.5) {
+        float sharp = 0.25 * log2(dot(wide, wide) * dot(tall, tall)) + ${Math.log2(SURFACE_SIZE / REPEAT.wall).toFixed(1)};
+        vec3 facing_ = inverseTransformDirection(normal, viewMatrix);
+        float slope = length(facing_.xz);
+        if (slope > 0.2) {
+          // Souřadnice na stěně: vodorovně podél ní a nahoru po sklonu.
+          vec3 along = vec3(facing_.z, 0.0, -facing_.x) / slope;
+          vec4 seen = sharpSurfaceAt(vec2(dot(vGround, along.xz), vHeight / slope), ${repeat('wall')}, floor(vKind - 0.5), sharp);
+          // Spára mezi cihlami je z malty, ne ze světlejší cihly.
+          float mortar = vKind > 1.5 && vKind < 2.5 ? smoothstep(0.66, 0.76, seen.b) * 0.8 : 0.0;
+          diffuseColor.rgb = mix(diffuseColor.rgb * seen.b * 2.0, vec3(0.56, 0.5, 0.44), mortar);
+          normal = embossed(normal, along, cross(facing_, along), seen.rg, 1.1);
+          gloss = seen.a;
         } else {
-          tone -= (joint * 0.22 - smoothstep(0.86, 0.94, inside.x) * 0.14) * soft;
+          // Plochá střecha: štěrk nebo lepenka.
+          diffuseColor.rgb *= sharpSurfaceAt(vGround, ${repeat('wall')}, ${layer('soil')}, sharp).b * 2.0;
         }
       }
-      diffuseColor.rgb *= tone;
-    }
-    }
     }`,
   ground: /* glsl */ `
     float patches = speckle(vGround * 0.16) * 0.6 + speckle(vGround * 0.61) * 0.4;
-    diffuseColor.rgb *= 0.93 + patches * 0.12;
-    float pixel = max(fwidth(vGround.x), fwidth(vGround.y));
     vec3 tone = diffuseColor.rgb;
-    float grass = smoothstep(0.1, 0.24, (max(tone.g, tone.r) - tone.b) / max(tone.g, 0.01));
-    // Větve šetří grafiku: co na tuhle vzdálenost není vidět, se nepočítá.
-    float lawn = 0.0;
-    if (grass > 0.0 && pixel < 0.24) {
-      // Tráva: měkké trsy dvou odstínů a v nich krátká stébla.
-      float clump = speckle(vGround * 0.95 + speckle(vGround * 2.1) * 0.9);
-      lawn = (smoothstep(0.5, 0.62, clump) - 0.45) * 0.085 * (1.0 - smoothstep(0.1, 0.24, pixel));
-      if (pixel < 0.09) {
-        float blades = speckle(vec2(vGround.x * 13.0 + clump * 5.0, vGround.y * 4.6));
-        lawn += (smoothstep(0.56, 0.8, blades) - 0.3) * 0.13 * (1.0 - smoothstep(0.02, 0.09, pixel));
-        // Drobné kvítky v ostrůvcích; květiny z trojúhelníků rostou jen u silnice.
-        vec2 bed = floor(vGround * 2.6);
-        float dice = fract(sin(dot(bed, vec2(127.1, 311.7))) * 43758.5453);
-        vec2 off = fract(vGround * 2.6) - 0.25 - vec2(fract(dice * 57.0), fract(dice * 91.0)) * 0.5;
-        float petal = (1.0 - smoothstep(0.07, 0.1 + pixel, length(off))) * step(0.62, dice)
-          * smoothstep(0.52, 0.66, speckle(vGround * 0.13 + 31.0)) * grass
-          * (1.0 - smoothstep(0.03, 0.09, pixel)) * (1.0 - uSeason.y * 0.7);
-        vec3 bloom = dice < 0.76 ? vec3(0.95) : dice < 0.9 ? vec3(0.98, 0.72, 0.13) : vec3(0.75, 0.32, 0.6);
-        diffuseColor.rgb = mix(diffuseColor.rgb, bloom, petal * 0.9);
-      }
+    // Podle barvy: zelená je tráva, teplá hlína nebo písek, šedá dlažba.
+    float warm = smoothstep(0.36, 0.48, (max(tone.g, tone.r) - tone.b) / max(tone.g, 0.01));
+    float grass = warm * smoothstep(-0.12, 0.02, (tone.g - tone.r) / max(tone.g, 0.01));
+    diffuseColor.rgb *= 0.9 + patches * 0.18;
+    // Louka má teplejší a studenější místa, jednolitá zeleň vypadá jako koberec.
+    diffuseColor.rgb *= mix(vec3(1.0), mix(vec3(1.14, 1.03, 0.86), vec3(0.86, 0.99, 0.96), patches), grass * 0.7);
+    if (uNear > 0.0) {
+      bool isPaved = warm < 0.5;
+      float kind = isPaved ? ${layer('paving')} : grass > 0.5 ? ${layer('grass')} : ${layer('soil')};
+      vec4 seen = surfaceAt(vGround, isPaved ? ${repeat('paving')} : ${repeat('meadow')}, kind);
+      // Velké skvrny rozbijí opakování vzoru.
+      float far = isPaved ? 0.5 : speckle(vGround * 1.3 + 3.7) * 0.6 + 0.2;
+      diffuseColor.rgb *= (seen.b * 2.0) * (0.55 + far * 0.9);
+      normal = embossed(normal, EAST, SOUTH, seen.rg, 0.85);
+      gloss = seen.a;
     }
-    float paving = 0.0;
-    if (grass < 1.0 && pixel < 0.12) {
-      // Dlažba: řady desek s posunutou spárou, každá deska má trochu jiný odstín.
-      vec2 slab = vGround / vec2(1.3, 0.86);
-      slab.x += 0.5 * mod(floor(slab.y), 2.0);
-      vec2 cell = floor(slab);
-      vec2 edge = min(fract(slab), 1.0 - fract(slab)) * vec2(1.3, 0.86);
-      float joint = 1.0 - smoothstep(0.012, 0.03 + pixel, min(edge.x, edge.y));
-      float shade = fract(sin(dot(cell, vec2(127.1, 311.7))) * 43758.5453);
-      paving = ((shade - 0.5) * 0.06 - joint * 0.13) * (1.0 - smoothstep(0.04, 0.12, pixel));
-    }
-    diffuseColor.rgb *= 1.0 + mix(paving, lawn, grass);
     diffuseColor.rgb *= mix(vec3(1.0), vec3(1.14, 0.95, 0.74), grass * uSeason.y * 0.65);
     diffuseColor.rgb *= mix(vec3(1.0), vec3(0.95, 1.05, 0.9), grass * uSeason.x * 0.7);`,
   road: /* glsl */ `
-    float pixel = max(fwidth(vGround.x), fwidth(vGround.y));
     float wear = speckle(vGround * 0.42) * 0.6 + speckle(vGround * 1.7) * 0.4;
-    float gravel = pixel < 0.07 ? speckle(vGround * 17.0) : 0.5;
-    diffuseColor.rgb *= 0.95 + wear * 0.11
-      + (gravel - 0.5) * 0.12 * (1.0 - smoothstep(0.015, 0.07, pixel));`,
+    diffuseColor.rgb *= 0.88 + wear * 0.24;
+    // V každém pruhu vyjezdila kola dvě tmavší stopy, u krajnice leží světlý prach.
+    float across = abs(vKind);
+    float track = 1.0 - smoothstep(0.03, 0.24, abs(abs(across - 0.71) - 0.34));
+    diffuseColor.rgb *= 1.0 - track * step(0.01, across) * 0.26 + smoothstep(1.18, 1.42, across) * 0.32;
+    if (uNear > 0.0) {
+      vec4 seen = surfaceAt(vGround, ${repeat('asphalt')}, ${layer('asphalt')});
+      // Bílé čáry jsou nastříkané na asfaltu: zrno v nich prosvítá jen trochu.
+      float painted = smoothstep(0.45, 0.7, diffuseColor.g);
+      diffuseColor.rgb *= mix(seen.b * 2.0, 0.72 + seen.b * 0.5, painted);
+      normal = embossed(normal, EAST, SOUTH, seen.rg, 0.8);
+      gloss = seen.a * (0.7 + wear * 0.7);
+    }`,
 };
+
+/**
+ * Okno s hloubkou: za sklem je pokoj, do kterého je vidět podle úhlu pohledu, po stranách
+ * záclony nebo žaluzie a přes sklo rám. Všechno na jediném čtyřúhelníku.
+ */
+const PANE = /* glsl */ `
+  vec3 roomBehind(vec2 at, vec3 way, float id, float lit) {
+    // Paprsek do kvádru za oknem; okno je jeho přední stěna.
+    vec3 inside = vec3(at * 2.0 - 1.0, 0.0);
+    vec3 ray = vec3(way.xy, max(way.z, 0.12));
+    vec3 reach = (sign(ray) - inside) / (ray + vec3(1e-4));
+    float back = 1.9 / ray.z;
+    float side = min(reach.x, reach.y);
+    vec3 spot = inside + ray * min(back, side);
+    vec3 paper = mix(vec3(0.62, 0.5, 0.36), vec3(0.4, 0.5, 0.56), step(0.5, fract(id * 7.3)));
+    vec3 tone = back < side ? paper * 0.62 : reach.y < reach.x
+      ? (ray.y > 0.0 ? vec3(0.7) : vec3(0.34, 0.24, 0.16)) : paper * 0.45;
+    // Nábytek u zadní stěny.
+    if (back < side && spot.y < -0.25 && abs(spot.x - fract(id * 13.0) + 0.5) < 0.45) tone *= 0.45;
+    float deep = clamp(spot.z / 1.9, 0.0, 1.0);
+    vec3 shade = tone * mix(0.62, 0.2, deep);
+    return mix(shade, tone * uGlow * (1.7 - deep * 0.5) + uGlow * 0.35, lit);
+  }
+`;
 
 const SOFT_TAPS = /shadow = \([^;]*\) \* 0\.2;/;
 
@@ -202,12 +214,12 @@ const SHADOW_FILTER = ShaderChunk.shadowmap_pars_fragment.replace(
   `if (uNear > 0.0) {
     vec2 spin = vec2(cos(phi), sin(phi)) * radius;
     vec2 side = vec2(-spin.y, spin.x);
-    shadow = (texture(shadowMap, vec3(shadowCoord.xy + spin * 0.9, shadowCoord.z))
-      + texture(shadowMap, vec3(shadowCoord.xy - spin * 0.6, shadowCoord.z))
-      + texture(shadowMap, vec3(shadowCoord.xy + side * 0.75, shadowCoord.z))
-      + texture(shadowMap, vec3(shadowCoord.xy - side * 0.35, shadowCoord.z))) * 0.25;
+    shadow = (textureLod(shadowMap, vec3(shadowCoord.xy + spin * 0.9, shadowCoord.z), 0.0)
+      + textureLod(shadowMap, vec3(shadowCoord.xy - spin * 0.6, shadowCoord.z), 0.0)
+      + textureLod(shadowMap, vec3(shadowCoord.xy + side * 0.75, shadowCoord.z), 0.0)
+      + textureLod(shadowMap, vec3(shadowCoord.xy - side * 0.35, shadowCoord.z), 0.0)) * 0.25;
   } else {
-    shadow = texture(shadowMap, vec3(shadowCoord.xy, shadowCoord.z));
+    shadow = textureLod(shadowMap, vec3(shadowCoord.xy, shadowCoord.z), 0.0);
   }`,
 );
 
@@ -220,6 +232,7 @@ function patchWorld(shader: WebGLProgramParametersWithUniforms, surface: Surface
       attribute vec3 aEffect;
       varying float vGlow;
       varying float vKind;
+      varying float vPane;
       varying float vHeight;
       varying vec2 vGround;
       varying float vCloud;
@@ -239,6 +252,7 @@ function patchWorld(shader: WebGLProgramParametersWithUniforms, surface: Surface
       `#include <begin_vertex>
       vGlow = aEffect.x;
       vKind = aEffect.z;
+      vPane = aEffect.y;
       vec4 worldSpot = vec4(transformed, 1.0);
       #ifdef USE_INSTANCING
         // Strom těsně před kamerou by zakryl půl obrazu, proto se před ní složí k zemi.
@@ -247,7 +261,8 @@ function patchWorld(shader: WebGLProgramParametersWithUniforms, surface: Surface
         worldSpot = instanceMatrix * worldSpot;
       #endif
       worldSpot = modelMatrix * worldSpot;
-      if (aEffect.y > 0.0) {
+      // Okno se nevlní, místo toho nese svou svislou souřadnici zvětšenou o jednu.
+      if (aEffect.y > 0.0 && aEffect.x <= 0.0) {
         float phase = uTime * 1.4 + worldSpot.x * 0.35 + worldSpot.z * 0.22;
         transformed.x += (sin(phase) + 0.4 * sin(phase * 2.3)) * aEffect.y * uWind * 0.07;
         transformed.z += cos(phase * 0.8) * aEffect.y * uWind * 0.04;
@@ -296,6 +311,7 @@ function patchWorld(shader: WebGLProgramParametersWithUniforms, surface: Surface
       `#include <common>
       varying float vGlow;
       varying float vKind;
+      varying float vPane;
       varying float vHeight;
       varying vec2 vGround;
       varying float vCloud;
@@ -305,13 +321,36 @@ function patchWorld(shader: WebGLProgramParametersWithUniforms, surface: Surface
       uniform float uNear;
       uniform vec2 uSeason;
       ${SKY_GLSL}
-      ${SPECKLE}`,
+      ${SPECKLE}
+      ${SURFACE_READ}
+      ${PANE}`,
     )
     .replace(
       '#include <color_fragment>',
       `#include <color_fragment>
-      diffuseColor.rgb *= vCloud;
+      diffuseColor.rgb *= vCloud;`,
+    )
+    .replace(
+      '#include <normal_fragment_maps>',
+      `#include <normal_fragment_maps>
+      float gloss = 0.0;
       ${SURFACES[surface]}`,
+    )
+    .replace(
+      '#include <lights_fragment_begin>',
+      // Po výpočtu světel zůstane v `directLight` slunce i se stínem; odlesk ho jen využije.
+      `#include <lights_fragment_begin>
+      #if NUM_DIR_LIGHTS > 0
+        #ifdef FINE
+        if (gloss > 0.0) {
+          vec3 toEye = normalize(vViewPosition);
+          float peak = max(dot(normal, normalize(directLight.direction + toEye)), 0.0);
+          float tight = mix(10.0, 90.0, gloss);
+          float graze = 1.0 - max(dot(normal, toEye), 0.0);
+          totalEmissiveRadiance += directLight.color * pow(peak, tight) * gloss * (0.1 + graze * graze * 0.5);
+        }
+        #endif
+      #endif`,
     )
     .replace(
       '#include <emissivemap_fragment>',
@@ -339,10 +378,30 @@ function patchWorld(shader: WebGLProgramParametersWithUniforms, surface: Surface
         float facing = 1.0 - max(dot(eye, out_), 0.0);
         float shine = (0.3 + 0.6 * facing * facing * facing) * (1.0 - uNight * 0.6);
         vec3 seen = skyAt(normalize(mirrored)) * mix(0.42, 1.0, smoothstep(0.02, 0.16, mirrored.y));
-        diffuseColor.rgb *= 1.0 - shine * 0.6;
-        totalEmissiveRadiance += seen * shine * 0.62;
         float lit = smoothstep(1.0 - vGlow, 1.12 - vGlow, uNight * 0.85);
-        totalEmissiveRadiance += uGlow * lit * 1.15;
+        if (uNear > 0.0 && vPane > 0.5) {
+          vec2 at = vec2(vKind * 2.5, vPane - 1.0);
+          vec2 thin = fwidth(at);
+          vec3 along = normalize(vec3(out_.z, 0.0001, -out_.x));
+          vec3 in_ = -eye;
+          vec3 behind = roomBehind(at, vec3(dot(in_, along), in_.y, dot(in_, -out_)), vGlow, lit);
+          // Záclony: každé okno je má jinak zatažené.
+          float drawn = fract(vGlow * 31.7);
+          float cloth = smoothstep(0.0, 0.03, abs(at.x - 0.5) - 0.5 + 0.34 * drawn);
+          float blind = drawn < 0.24 ? step(1.0 - fract(vGlow * 91.0) * 0.8, at.y) : 0.0;
+          vec3 fabric = mix(vec3(0.86, 0.83, 0.76), vec3(0.62, 0.7, 0.74), step(0.6, fract(vGlow * 17.0)))
+            * (0.72 + 0.28 * sin(at.x * 62.0)) * (blind > 0.0 ? 0.8 + 0.2 * step(0.35, fract(at.y * 14.0)) : 1.0);
+          behind = mix(behind, fabric * mix(vec3(0.5), uGlow * 1.25, lit), max(cloth, blind) * 0.92);
+          // Rám a dělicí příčka.
+          vec2 rim = min(at, 1.0 - at);
+          float bars = max(1.0 - smoothstep(0.05, 0.05 + thin.x, rim.x), 1.0 - smoothstep(0.04, 0.04 + thin.y, rim.y));
+          bars = max(bars, 1.0 - smoothstep(0.022, 0.022 + thin.x, abs(at.x - 0.5)));
+          diffuseColor.rgb = mix(vec3(0.0), vec3(0.8, 0.79, 0.76), bars);
+          totalEmissiveRadiance += (behind * (1.0 - shine * 0.8) + seen * shine * 0.8) * (1.0 - bars);
+        } else {
+          diffuseColor.rgb *= 1.0 - shine * 0.6;
+          totalEmissiveRadiance += seen * shine * 0.62 + uGlow * lit * 1.15;
+        }
       }`,
     );
 }
@@ -354,6 +413,16 @@ export function worldMaterial(surface: Surface = 'solid') {
   material.onBeforeCompile = (shader) => patchWorld(shader, surface);
   material.customProgramCacheKey = () => `world-${surface}`;
   return material;
+}
+
+/** Odlesk slunce na površích; na slabé kartě by stál desetinu snímku, proto se tam nepřekládá. */
+export function setFine(isFine: boolean): void {
+  for (const material of [solidMaterial, groundMaterial, roadMaterial]) {
+    const { FINE, ...others } = material.defines ?? {};
+    if ((FINE !== undefined) === isFine) continue;
+    material.defines = isFine ? { ...others, FINE: '' } : others;
+    material.needsUpdate = true;
+  }
 }
 
 /** Jediný materiál staveb, stromů a aut: méně přepínání stavu a kratší kompilace. */

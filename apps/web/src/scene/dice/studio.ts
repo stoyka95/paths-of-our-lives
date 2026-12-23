@@ -140,11 +140,11 @@ const DIE = /* glsl */ `
     float open = openAt(vSpot, facing, uSelf) * mix(0.55 + 0.32 * height, 1.0, facing.y * 0.5 + 0.5);
     // Zespodu svítí teplý odraz plsti.
     vec3 around = mix(vec3(0.62, 0.5, 0.38) * 0.8, vec3(0.66, 0.74, 0.86), facing.y * 0.5 + 0.5);
-    vec3 color = paint * (around * open + vec3(1.0, 0.95, 0.86) * lit * 1.35);
+    vec3 color = paint * (around * open + vec3(1.0, 0.95, 0.86) * lit * 1.05);
     // Probarvený plast propouští na hranách trochu světla.
     float rim = 1.0 - max(dot(eye, facing), 0.0);
     color += uPaint * rim * rim * 0.22 * (1.0 - dot_);
-    float shine = 0.045 + 0.7 * pow(rim, 5.0);
+    float shine = 0.03 + 0.7 * pow(rim, 5.0);
     color += room(reflect(-eye, facing)) * shine * (1.0 - dot_ * 0.65) * open * 1.5;
     gl_FragColor = vec4(color, 1.0);
     ${FINISH}

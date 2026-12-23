@@ -20,7 +20,7 @@ export const GRADE_GLSL = /* glsl */ `
     seen = mix(seen, seen * seen * (3.0 - 2.0 * seen), 0.3);
     float tone = dot(seen, vec3(0.3, 0.59, 0.11));
     float most = max(seen.r, max(seen.g, seen.b)) - min(seen.r, min(seen.g, seen.b));
-    seen = mix(vec3(tone), seen, 1.16 - most * 0.16);
+    seen = mix(vec3(tone), seen, 1.12 - most * 0.14);
     seen += mix(vec3(-0.012, 0.0, 0.026), vec3(0.014, 0.005, -0.016), smoothstep(0.15, 0.75, tone));
     seen = clamp(seen, 0.0, 1.0);
     return seen * seen;
