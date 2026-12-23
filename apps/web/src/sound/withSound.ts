@@ -1,5 +1,5 @@
-import type { Board, GameView } from '@paths/engine';
-import { SECONDS } from '@paths/protocol';
+import { type Board, type GameView, isSimultaneous } from '@paths/engine';
+import { type Beat, secondsOf } from '@paths/protocol';
 import type { StageDriver } from '../client/EventPlayer.ts';
 import { useGame } from '../client/gameStore.ts';
 import { shownDecision, type Viewer } from '../client/shown.ts';
@@ -13,7 +13,15 @@ export interface SoundOutput {
   setRegion(region: Region | null): void;
 }
 
-const WHEEL_SECONDS = SECONDS.spin - 0.5;
+/** Jak dlouho kolo na konci scény stojí a ukazuje výsledek; stejně jako v `SidePanel.tsx`. */
+const WHEEL_REST = 0.5;
+const LOTTERY_REST = 0.9;
+
+type Spin = Extract<Beat, { kind: 'spin' }>;
+
+const wheelSeconds = (beat: Spin, view: GameView): number =>
+  secondsOf(beat, { isSimultaneous: isSimultaneous(view) }) -
+  (beat.purpose === 'LOTTERY' ? LOTTERY_REST : WHEEL_REST);
 
 /** Čtvrť, ve které se právě hraje: podle hráče na tahu, jinak podle toho vpředu. */
 export function regionOf(board: Board, view: GameView): Region {
@@ -39,10 +47,13 @@ export function withSound(
       output.setRegion(regionOf(board, view));
       if (beat) {
         const cue = cueOf(beat);
-        // Stejný hod vybere i 3D scéna, zvuk proto sedí na dopady.
-        const force = beat.kind === 'spin' ? beat.spins[0]?.force : undefined;
-        const { beatId } = useGame.getState();
-        if (cue) output.play(cue, WHEEL_SECONDS, force ? throwFor(beatId, force) : beatId);
+        if (beat.kind === 'spin') {
+          const [roll] = beat.spins;
+          // Stejný hod vybere i 3D scéna, zvuk proto sedí na dopady.
+          const thrown = throwFor(useGame.getState().beatId, roll?.force ?? 'NORMAL');
+          if (cue === 'dice') output.play(cue, 0, thrown);
+          else if (cue) output.play(cue, wheelSeconds(beat, view), roll?.value ?? 1);
+        } else if (cue) output.play(cue);
         return;
       }
       const decision = choice ? null : shownDecision(view, viewer);

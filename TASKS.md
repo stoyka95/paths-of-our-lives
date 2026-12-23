@@ -391,6 +391,6 @@ Přání uživatele z 23. 12. 2026: německy, francouzsky, slovensky, polsky, it
 - [x] **T15.8 [A] Španělština.** Závisí: T15.2.
 - [x] **T15.9 [A] Nezávislá kontrola překladů.** Závisí: T15.3 až T15.8.
   - DoD: každý jazyk přečetl někdo jiný než překladatel; prohlédnuté snímky karet, telefonu a výsledků ve všech jazycích; audit přístupnosti bez nálezu.
-- [ ] **T15.10 [A] Hudba a zvuky.** Hlavní motiv obměňovaný podle čtvrtí, teplejší nástroje, bohatší a rozlišitelné zvuky. Vše vzniká kódem.
+- [x] **T15.10 [A] Hudba a zvuky.** Hlavní motiv obměňovaný podle čtvrtí, teplejší nástroje, bohatší a rozlišitelné zvuky. Vše vzniká kódem.
   - DoD: `DESIGN.md` kap. 8; špička pod -1 dBFS; zvuky sedí s animacemi; telefon nestahuje zvukový pult; ukázka pro uživatele.
 - [ ] **KB15.** Celé partie na všech třech způsobech hraní, výkon a sloučení do `main`.

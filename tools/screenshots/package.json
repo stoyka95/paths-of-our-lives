@@ -10,6 +10,7 @@
     "portraits": "node src/portraits.ts",
     "rooms": "node src/rooms.ts",
     "shots": "node src/shots.ts",
+    "sounds": "node src/sounds.ts",
     "typecheck": "tsc -p ."
   },
   "dependencies": {

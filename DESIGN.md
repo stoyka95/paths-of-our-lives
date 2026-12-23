@@ -490,16 +490,22 @@ Výsledek kola určuje engine předem, animace k němu jen dojede. Slavnostní o
 
 I běžný tah má drobný efekt, a každý něco říká. Deska, na kterou auto dojelo, vyšle kruh v barvě políčka a vyskočí z ní drobnosti podle druhu: mince, karty, domky, šipky, srdíčka, hvězdy, účtenky (`Landings.tsx`). Výplata se ozve i při průjezdu. Za jedoucím autem se zvedá lehký prach. Ve vzduchu poletuje vždy jen to, co patří k době: na jaře květy, v létě motýli, na konci léta krátká přeháňka, na podzim listí, za šera světlušky a reflektory aut (`air/`). Efekty vznikají na políčku vedle auta, takže auto ani ceduli nezakryjí.
 
-**Zvuk.** Hraje společná obrazovka, mobil jen zazvoní, když je jeho majitel na řadě (`sound/chime.ts`). Všechny zvuky i hudba se skládají v prohlížeči (`apps/web/src/sound`), projekt proto neobsahuje žádné zvukové soubory ani cizí licence.
+**Zvuk.** Hraje společná obrazovka, mobil jen zazvoní hlavním motivem, když je jeho majitel na řadě (`sound/chime.ts`). Vše se skládá v prohlížeči (`apps/web/src/sound`), projekt proto neobsahuje zvukové soubory ani cizí licence.
 
 | Chvíle | Zvuk |
-| :-- | :-- |
-| hod, kolo, jízda | dopady kostek, zpomalující cvakání, motor po dobu jízdy |
-| zisk a ztráta | mince nahoru, dva tóny dolů |
-| povýšení a úspěchy, rodina, dům, trend | fanfára, stoupající zvonky, klepání kladiva, roh |
-| hra čeká na člověka | dva zvonky |
+| :----- | :--- |
+| tlačítko, volba, otázka, nové kolo | tiché ťuknutí, dva tóny kalimby, dva tóny vibrafonu, hlavička motivu |
+| hod, kolo štěstí, jízda | nárazy ze simulace, cvakání podle kolíků kola, motor laděný do hudby |
+| zisk, výplata, radost, znalost, ztráta | cinknutí, hrst mincí, vibrafon, jiskra, tři tóny dolů |
+| dům, oprava | kladivo a zvonek u dveří, kratší klepání a lesk |
+| dítě, svatba, mazlíček | hrací strojek, zvony a harfa, poskoky a hvízdnutí |
+| povýšení, diplom, cíl nebo rys | žestě, slavnostní průvod, medaile |
+| loterie, souboj, důchod | sprška mincí, dvě rány a žestě, zpomalený motiv |
+| trend, poslední kola, konec | znělka, věžní hodiny, celý motiv s ohňostrojem |
 
-Hudba má pro každou čtvrť vlastní motiv, mění se na konci taktu a po osmi taktech si melodie čtyři odpočine. Výchozí hlasitost je 80 % pro zvuky a 40 % pro hudbu. Ztlumení je jedno klepnutí v horní liště. Hraje-li víc zpráv najednou, ozve se jen nejdůležitější.
+Hudba má jeden hlavní motiv (mi re mi sol, do la sol) a každá čtvrť ho hraje po svém: vlastní tónina, tempo, nástroje a druhý díl (`themes.ts`). Po osmi taktech melodie následují čtyři takty oddechu, aby neunavila. Skladba se mění na konci dvojtaktí, nejdřív po čtyřech taktech, a po návratu pokračuje další frází. Zvuky ladí do tóniny hrající hudby a velkým chvílím hudba ustoupí. Hraje-li víc zpráv najednou, ozve se jen nejdůležitější.
+
+Takty míchá worker (`studio.worker.ts`), scénu proto nezdrží; bez něj hudba mlčí a zvuky hrají dál. Špička všeho dohromady zůstává pod -1 dBFS. Výchozí hlasitost je 80 % pro zvuky a 40 % pro hudbu, ztlumení je jedno klepnutí v horní liště. Ukázky k poslechu vyrobí `pnpm sounds`.
 
 ## 9. 3D modely a jejich výměna
 

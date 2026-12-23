@@ -94,6 +94,7 @@ Příkazy s uvedenou fází vzniknou až v ní. Po prvním `pnpm install` je pro
 | `pnpm rooms [jazyk]`     | snímky stavů místnosti a ovladače      |
 | `pnpm assets:check`   | kontrola modelů `.glb`; `assets:build` vyrobí naše |
 | `pnpm portraits`      | vyfotí auta a postavy pro rozhraní; spusť po každé změně modelu |
+| `pnpm sounds [cele]`  | vykreslí hudbu a zvuky do WAV ve `shots/` |
 | `pnpm balance`        | simulace vyvážení                     |
 | `pnpm host`           | hra na gauči v místní síti            |
 

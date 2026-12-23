@@ -3,8 +3,15 @@ import { useSound } from './store.ts';
 import { bell } from './synth.ts';
 
 const GESTURES = ['pointerdown', 'keydown'] as const;
-const NOTES = [72, 79, 84];
-const NOTE_GAP = 0.13;
+/** Hlavička hlavního motivu hry (`themes.ts`): mi re mi, sol s oktávou. */
+const NOTES = [
+  [0, 76, 0.24],
+  [0.11, 74, 0.2],
+  [0.22, 76, 0.26],
+  [0.36, 79, 0.3],
+  [0.36, 72, 0.16],
+  [0.5, 84, 0.24],
+] as const;
 
 let context: AudioContext | null = null;
 
@@ -15,16 +22,20 @@ function wake(): void {
   void context.resume();
 }
 
-/** Zazvoní na telefonu. Celý zvukový pult by s sebou přitáhl i 3D scénu, stačí tři tóny. */
+/** Tóny zvonění; samostatně, aby šly vykreslit i bez telefonu. */
+export function ring(target: BaseAudioContext, out: AudioNode, at: number): void {
+  for (const [delay, pitch, gain] of NOTES) {
+    bell({ context: target, out }, { at: at + delay, pitch, length: 1, gain });
+  }
+}
+
+/** Zazvoní na telefonu. Celý zvukový pult by s sebou přitáhl i 3D scénu, stačí pár tónů. */
 export function chime(): void {
   if (context?.state !== 'running') return;
   const out = context.createGain();
   out.gain.value = useSound.getState().effects;
   out.connect(context.destination);
-  for (const [i, pitch] of NOTES.entries()) {
-    const at = context.currentTime + 0.02 + i * NOTE_GAP;
-    bell({ context, out }, { at, pitch, length: 0.8, gain: 0.35 });
-  }
+  ring(context, out, context.currentTime + 0.02);
 }
 
 export function useChime(): void {

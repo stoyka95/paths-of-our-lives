@@ -23,7 +23,8 @@
     "play": "pnpm --filter @paths/screenshots run play",
     "portraits": "pnpm --filter @paths/screenshots run portraits",
     "rooms": "pnpm --filter @paths/screenshots run rooms",
-    "shots": "pnpm --filter @paths/screenshots run shots"
+    "shots": "pnpm --filter @paths/screenshots run shots",
+    "sounds": "pnpm --filter @paths/screenshots run sounds"
   },
   "devDependencies": {
     "@biomejs/biome": "~2.6.11",
