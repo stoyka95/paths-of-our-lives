@@ -5,7 +5,7 @@ import { Air } from './air/Air.tsx';
 import { Dice } from './dice/Dice.tsx';
 import { Houses } from './houses/Houses.tsx';
 import { setFine } from './kit/materials.ts';
-import { bakeSurfaces } from './kit/surfaces.ts';
+import { bakeSurfaces, heatSurfaces } from './kit/surfaces.ts';
 import { Life } from './life/Life.tsx';
 import { Fireworks } from './party/Fireworks.tsx';
 import { Landings } from './party/Landings.tsx';
@@ -53,9 +53,13 @@ export function GameScene(props: GameSceneProps) {
       onCreated={({ gl }) => {
         // Dotaz na chyby čeká u každého shaderu na grafickou kartu; hráči k ničemu není.
         gl.debug.checkShaderErrors = import.meta.env.DEV;
-        bakeSurfaces(gl);
+        // Upečou se těsně před prvním snímkem, až bude překlad hotový.
+        heatSurfaces(gl);
         // Telefon může grafickou paměť odebrat a vrátit prázdnou.
-        gl.domElement.addEventListener('webglcontextrestored', () => bakeSurfaces(gl));
+        gl.domElement.addEventListener('webglcontextrestored', () => {
+          heatSurfaces(gl);
+          bakeSurfaces(gl);
+        });
       }}
     >
       <Clock />

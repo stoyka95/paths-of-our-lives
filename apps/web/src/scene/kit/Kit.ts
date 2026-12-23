@@ -1,9 +1,9 @@
 import {
   Box3,
+  BufferAttribute,
   BufferGeometry,
   type Camera,
   Color,
-  Float32BufferAttribute,
   IcosahedronGeometry,
   Matrix4,
   Sphere,
@@ -87,15 +87,40 @@ const LEAF = -1;
 const GROUND_SHADE = 0.8;
 const GROUND_SHADE_HEIGHT = 1.1;
 
+/** Rostoucí pole čísel: miliony čísel se do něj zapíšou několikrát rychleji než do běžného. */
+class Numbers {
+  private data = new Float32Array(1536);
+  length = 0;
+
+  push3(a: number, b: number, c: number): void {
+    if (this.length + 3 > this.data.length) {
+      const wider = new Float32Array(this.data.length * 2);
+      wider.set(this.data);
+      this.data = wider;
+    }
+    this.data[this.length++] = a;
+    this.data[this.length++] = b;
+    this.data[this.length++] = c;
+  }
+
+  at(i: number): number {
+    return this.data[i] ?? 0;
+  }
+
+  attribute(): BufferAttribute {
+    return new BufferAttribute(this.data.slice(0, this.length), 3);
+  }
+}
+
 /**
  * Skládá jednoduché tvary do jedné geometrie s barvami ve vrcholech.
  * Celá čtvrť je tak jediné vykreslovací volání.
  */
 export class Kit {
-  private readonly positions: number[] = [];
-  private readonly normals: number[] = [];
-  private readonly colors: number[] = [];
-  private readonly effects: number[] = [];
+  private readonly positions = new Numbers();
+  private readonly normals = new Numbers();
+  private readonly colors = new Numbers();
+  private readonly effects = new Numbers();
   private readonly solid: number[] = [];
   private readonly decor: number[] = [];
   private isDecor = false;
@@ -168,10 +193,10 @@ export class Kit {
       this.shadeGround && py < GROUND_SHADE_HEIGHT
         ? GROUND_SHADE + (1 - GROUND_SHADE) * Math.max(0, py / GROUND_SHADE_HEIGHT)
         : 1;
-    this.positions.push(px, py, pz);
-    this.normals.push(nx / size, ny / size, nz / size);
-    this.colors.push(color.r * shade, color.g * shade, color.b * shade);
-    this.effects.push(
+    this.positions.push3(px, py, pz);
+    this.normals.push3(nx / size, ny / size, nz / size);
+    this.colors.push3(color.r * shade, color.g * shade, color.b * shade);
+    this.effects.push3(
       paint.leaf ? LEAF : (paint.glow ?? 0),
       mark ? mark[1] : paint.limb ? -paint.limb : (paint.sway ?? 0),
       mark ? mark[0] : surfaceCode(paint.surface),
@@ -519,13 +544,13 @@ export class Kit {
 
   /** Svislá plocha otočená k severu, tedy zády ke kameře, která stojí na jihu. */
   private facesNorth(a: number, b: number, c: number): boolean {
-    const at = (i: number): Vec => [
-      this.positions[i * 3] ?? 0,
-      this.positions[i * 3 + 1] ?? 0,
-      this.positions[i * 3 + 2] ?? 0,
-    ];
-    const [, y, z] = normalOf(at(a), at(b), at(c));
-    return z < -NORTH && y < 0.02;
+    const at = this.positions;
+    const [ax, ay, az] = [at.at(a * 3), at.at(a * 3 + 1), at.at(a * 3 + 2)];
+    const [ux, uy, uz] = [at.at(b * 3) - ax, at.at(b * 3 + 1) - ay, at.at(b * 3 + 2) - az];
+    const [vx, vy, vz] = [at.at(c * 3) - ax, at.at(c * 3 + 1) - ay, at.at(c * 3 + 2) - az];
+    const [x, y, z] = [uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx];
+    const size = Math.sqrt(x * x + y * y + z * z) || 1;
+    return z / size < -NORTH && y / size < 0.02;
   }
 
   /** Rozdělí trojúhelníky na severní a ostatní. */
@@ -544,10 +569,10 @@ export class Kit {
    */
   build({ isStill = false } = {}): BufferGeometry {
     const geometry = new BufferGeometry();
-    geometry.setAttribute('position', new Float32BufferAttribute(this.positions, 3));
-    geometry.setAttribute('normal', new Float32BufferAttribute(this.normals, 3));
-    geometry.setAttribute('color', new Float32BufferAttribute(this.colors, 3));
-    geometry.setAttribute('aEffect', new Float32BufferAttribute(this.effects, 3));
+    geometry.setAttribute('position', this.positions.attribute());
+    geometry.setAttribute('normal', this.normals.attribute());
+    geometry.setAttribute('color', this.colors.attribute());
+    geometry.setAttribute('aEffect', this.effects.attribute());
     const solid = isStill ? this.sortNorth(this.solid) : { north: [], rest: this.solid };
     const decor = isStill ? this.sortNorth(this.decor) : { north: [], rest: this.decor };
     const index = [solid.north, solid.rest, decor.rest, decor.north].flat();
@@ -574,14 +599,14 @@ export function splitByCell(whole: BufferGeometry, cell: number): BufferGeometry
   if (!index) return [whole];
   const cells = new Map<string, [number[], number[], number[], number[]]>();
   for (let i = 0; i < index.count; i += 3) {
-    const corners = [index.getX(i), index.getX(i + 1), index.getX(i + 2)];
-    const at = (axis: 'getX' | 'getZ') =>
-      Math.floor(corners.reduce((sum, corner) => sum + position[axis](corner), 0) / 3 / cell);
-    const key = `${at('getX')} ${at('getZ')}`;
+    const [a, b, c] = [index.getX(i), index.getX(i + 1), index.getX(i + 2)];
+    const x = position.getX(a) + position.getX(b) + position.getX(c);
+    const z = position.getZ(a) + position.getZ(b) + position.getZ(c);
+    const key = `${Math.floor(x / 3 / cell)} ${Math.floor(z / 3 / cell)}`;
     const parts = cells.get(key) ?? [[], [], [], []];
     cells.set(key, parts);
     // Pořadí částí odpovídá `Kit.build`: severní a ostatní plné, ostatní a severní ploché.
-    parts[ends.filter((end) => i >= end).length as 0 | 1 | 2 | 3].push(...corners);
+    parts[ends.filter((end) => i >= end).length as 0 | 1 | 2 | 3].push(a, b, c);
   }
   return [...cells.values()].map(([north, solid, decor, decorNorth]) => {
     const geometry = new BufferGeometry();
@@ -596,8 +621,8 @@ export function splitByCell(whole: BufferGeometry, cell: number): BufferGeometry
       southCount: solid.length + decor.length,
     };
     const box = new Box3();
-    for (const corner of all)
-      box.expandByPoint(new Vector3().fromBufferAttribute(position, corner));
+    const point = new Vector3();
+    for (const corner of all) box.expandByPoint(point.fromBufferAttribute(position, corner));
     geometry.boundingSphere = box.getBoundingSphere(new Sphere());
     return geometry;
   });

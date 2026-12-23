@@ -14,6 +14,7 @@ import {
   WebGLRenderTarget,
 } from 'three';
 import '../kit/grade.ts';
+import { bakeSurfaces } from '../kit/surfaces.ts';
 import { Grade } from './Grade.tsx';
 
 /** Do té doby se zvolí kvalita, připojí efekty a na místo se postaví auta. */
@@ -57,7 +58,10 @@ export function Picture({ hasEffects, hasTown, onWarm }: PictureProps) {
         prepare(gl, scene, camera, composer.current);
         if (isWarming.current) onWarm();
       } else if (isWarming.current) return;
-      else if (frames.current > FRAMES_NEXT && isCompiled(gl)) setReady(true);
+      else if (frames.current > FRAMES_NEXT && isCompiled(gl)) {
+        bakeSurfaces(gl);
+        setReady(true);
+      }
     },
     // Kladné pořadí přebírá kreslení od knihovny, takže se zatím nekreslí.
     isReady ? 0 : 1,

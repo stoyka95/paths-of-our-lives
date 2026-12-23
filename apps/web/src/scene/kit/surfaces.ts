@@ -3,6 +3,7 @@ import {
   LinearFilter,
   LinearMipmapLinearFilter,
   Mesh,
+  NearestFilter,
   NoToneMapping,
   OrthographicCamera,
   PlaneGeometry,
@@ -11,6 +12,7 @@ import {
   Scene,
   WebGLArrayRenderTarget,
   type WebGLRenderer,
+  WebGLRenderTarget,
 } from 'three';
 
 /**
@@ -54,7 +56,6 @@ const BAKE = /* glsl */ `
   precision highp float;
   in vec2 vUv;
   out vec4 outColor;
-  uniform int uLayer;
 
   float dice(vec2 cell) {
     vec3 p = fract(vec3(cell.xyx) * 0.1031);
@@ -107,19 +108,19 @@ const BAKE = /* glsl */ `
 
   // x = výška, y = světlost, z = lesk
   vec3 surfaceAt(vec2 uv) {
-    if (uLayer == 0) {
+    #if LAYER == 0
       float rough = fbm(uv, vec2(24.0));
       float trowel = fbm(uv + vec2(fbm(uv, vec2(4.0)) * 0.06, 0.0), vec2(7.0, 5.0));
       float stain = fbm(uv, vec2(9.0, 2.0));
       return vec3(rough * 0.35 + trowel * 0.4, 0.5 + (trowel - 0.5) * 0.12 + (stain - 0.5) * 0.12, 0.12);
-    }
-    if (uLayer == 1) {
+    #endif
+    #if LAYER == 1
       vec3 wall = bond(uv, vec2(10.0, 30.0), 0.09, 0.12);
       float rough = fbm(uv, vec2(40.0));
       float tone = 0.5 + (wall.y - 0.5) * 0.3 + (rough - 0.5) * 0.22;
       return vec3(wall.x * 0.75 + rough * 0.22, mix(tone, 0.8, wall.z * 0.72), 0.1);
-    }
-    if (uLayer == 2) {
+    #endif
+    #if LAYER == 2
       float row = floor(uv.y * 12.0);
       float inside = fract(uv.y * 12.0);
       float shift = dice(vec2(row, 3.0));
@@ -130,8 +131,8 @@ const BAKE = /* glsl */ `
       return vec3(lap * 0.9 * cut + grain * 0.12,
         0.5 + (dice(vec2(row, floor(uv.x + shift + 0.5))) - 0.5) * 0.09 + (grain - 0.5) * 0.18
           - smoothstep(0.8, 1.0, inside) * 0.3 - (1.0 - cut) * 0.2, 0.2);
-    }
-    if (uLayer == 3) {
+    #endif
+    #if LAYER == 3
       vec2 p = uv * 10.0;
       float row = floor(p.y);
       p.x += 0.5 * mod(row, 2.0);
@@ -142,21 +143,21 @@ const BAKE = /* glsl */ `
       float drop_ = smoothstep(0.0, 0.12, inside.y);
       return vec3((barrel * 0.8 + (1.0 - inside.y) * 0.6) * mix(0.4, 1.0, drop_) + rough * 0.08,
         0.52 + (each - 0.5) * 0.24 + (rough - 0.5) * 0.24 - (1.0 - drop_) * 0.26 - (1.0 - barrel) * 0.22, 0.22);
-    }
-    if (uLayer == 4) {
+    #endif
+    #if LAYER == 4
       vec3 wall = bond(uv, vec2(4.0, 6.0), 0.026, 0.06);
       float rough = fbm(uv, vec2(18.0));
       return vec3(wall.x * 0.8 + rough * 0.4,
         0.5 + (wall.y - 0.5) * 0.16 + (rough - 0.5) * 0.24 - wall.z * 0.2, 0.14);
-    }
-    if (uLayer == 5) {
+    #endif
+    #if LAYER == 5
       float inside = fract(uv.x * 5.0);
       float rib = smoothstep(0.07, 0.03, abs(inside - 0.5));
       float brushed = fbm(uv, vec2(90.0, 3.0));
       return vec3(rib, 0.5 + (brushed - 0.5) * 0.14 + rib * 0.06
         - smoothstep(0.03, 0.0, abs(abs(inside - 0.5) - 0.09)) * 0.12, 0.6);
-    }
-    if (uLayer == 6) {
+    #endif
+    #if LAYER == 6
       vec2 stone = grains(uv, 74.0);
       vec2 fine = grains(uv + 0.37, 128.0);
       float pebble = 1.0 - smoothstep(0.15, 0.55, stone.x);
@@ -166,14 +167,14 @@ const BAKE = /* glsl */ `
       float crack = (1.0 - smoothstep(0.0, 0.006, ridge)) * smoothstep(0.52, 0.6, fbm(uv + 0.31, vec2(4.0)));
       return vec3(pebble * 0.55 + (1.0 - fine.x) * 0.3 - crack * 0.9,
         0.5 + (stone.y - 0.5) * pebble * 0.42 + (fine.y - 0.5) * 0.16 + (worn - 0.5) * 0.2 - crack * 0.24, 0.24 + worn * 0.16);
-    }
-    if (uLayer == 7) {
+    #endif
+    #if LAYER == 7
       vec3 wall = bond(uv, vec2(5.0, 8.0), 0.026, 0.05);
       float rough = fbm(uv, vec2(30.0));
       return vec3(wall.x * 0.7 + rough * 0.24,
         0.5 + (wall.y - 0.5) * 0.17 + (rough - 0.5) * 0.18 - wall.z * 0.2, 0.2);
-    }
-    if (uLayer == 8) {
+    #endif
+    #if LAYER == 8
       // Stébla: hodně protažený šum, natočený podle trsu.
       float clump = fbm(uv, vec2(9.0));
       vec2 bent = uv + vec2(clump, wave(uv * 11.0, vec2(11.0))) * 0.045;
@@ -181,8 +182,8 @@ const BAKE = /* glsl */ `
       float tall = smoothstep(0.32, 0.7, blades);
       return vec3(tall * 0.9 + clump * 0.5,
         0.5 + (tall - 0.5) * 0.24 + (clump - 0.5) * 0.24, 0.1);
-    }
-    if (uLayer == 10) {
+    #endif
+    #if LAYER == 10
       // Trs listů od středu ven; vnitřní leží navrchu.
       vec3 best = vec3(0.0);
       for (int i = 27; i >= 0; i--) {
@@ -205,8 +206,8 @@ const BAKE = /* glsl */ `
         }
       }
       return best.z > 0.0 ? best : vec3(0.0, 0.42, 0.0);
-    }
-    if (uLayer == 11) {
+    #endif
+    #if LAYER == 11
       // Smrková větev: hlavní prut a postranní proutky s jehlicemi.
       vec3 best = vec3(0.0, 0.4, 0.0);
       for (int i = 0; i < 17; i++) {
@@ -229,8 +230,8 @@ const BAKE = /* glsl */ `
         }
       }
       return best;
-    }
-    if (uLayer == 12) {
+    #endif
+    #if LAYER == 12
       // Trs trávy: ohnutá stébla různé výšky.
       vec3 best = vec3(0.0, 0.42, 0.0);
       for (int i = 0; i < 26; i++) {
@@ -246,21 +247,42 @@ const BAKE = /* glsl */ `
         }
       }
       return best;
-    }
+    #endif
+    #if LAYER == 9
     vec2 clod = grains(uv, 34.0);
     float rough = fbm(uv, vec2(14.0));
     float lump = 1.0 - smoothstep(0.1, 0.7, clod.x);
     return vec3(lump * 0.4 + rough * 0.7,
       0.5 + (clod.y - 0.5) * lump * 0.18 + (rough - 0.5) * 0.36, 0.08);
+    #endif
   }
 
   void main() {
-    const float STEP = 1.0 / ${SURFACE_SIZE.toFixed(1)};
     vec3 here = surfaceAt(vUv);
-    float right = surfaceAt(fract(vUv + vec2(STEP, 0.0))).x;
-    float up = surfaceAt(fract(vUv + vec2(0.0, STEP))).x;
-    vec2 slope = clamp((here.x - vec2(right, up)) * 1.6, -1.0, 1.0);
-    outColor = vec4(slope * 0.5 + 0.5, clamp(here.y, 0.0, 1.0), here.z);
+    // Výška potřebuje šestnáct bitů, jinak by sklon tvořil schody.
+    float high = clamp((here.x + 1.0) / 4.0, 0.0, 1.0) * 255.0;
+    outColor = vec4(floor(high) / 255.0, fract(high), clamp(here.y, 0.0, 1.0), here.z);
+  }
+`;
+
+/**
+ * Sklon ze sousedních výšek. Kdyby ho počítal přímo předpis povrchu, vyhodnotil by se
+ * třikrát a Direct3D by ho při startu hry překládal devět sekund.
+ */
+const SLOPE = /* glsl */ `
+  precision highp float;
+  uniform sampler2D uHeights;
+  out vec4 outColor;
+  float heightAt(ivec2 at) {
+    vec2 parts = texelFetch(uHeights, at % ${SURFACE_SIZE}, 0).rg;
+    return (parts.x + parts.y / 255.0) * 4.0 - 1.0;
+  }
+  void main() {
+    ivec2 at = ivec2(gl_FragCoord.xy);
+    float here = heightAt(at);
+    vec2 aside = vec2(heightAt(at + ivec2(1, 0)), heightAt(at + ivec2(0, 1)));
+    vec2 slope = clamp((here - aside) * 1.6, -1.0, 1.0);
+    outColor = vec4(slope * 0.5 + 0.5, texelFetch(uHeights, at, 0).ba);
   }
 `;
 
@@ -282,38 +304,83 @@ const target = createTarget();
 /** Textura se všemi povrchy; prázdná, dokud neproběhne `bakeSurfaces`. */
 export const surfaceTexture = target.texture;
 
-/** Vykreslí povrchy na grafické kartě. Trvá zlomek snímku a nic se kvůli tomu nestahuje. */
-export function bakeSurfaces(gl: WebGLRenderer): void {
-  const material = new RawShaderMaterial({
-    glslVersion: GLSL3,
-    uniforms: { uLayer: { value: 0 } },
-    vertexShader: /* glsl */ `
-      in vec3 position;
-      in vec2 uv;
-      out vec2 vUv;
-      void main() {
-        vUv = uv;
-        gl_Position = vec4(position.xy, 0.0, 1.0);
-      }`,
-    fragmentShader: BAKE,
-    depthTest: false,
-    depthWrite: false,
+const FULL = /* glsl */ `
+  in vec3 position;
+  in vec2 uv;
+  out vec2 vUv;
+  void main() {
+    vUv = uv;
+    gl_Position = vec4(position.xy, 0.0, 1.0);
+  }`;
+
+interface Oven {
+  heights: WebGLRenderTarget;
+  slope: RawShaderMaterial;
+  recipes: readonly RawShaderMaterial[];
+  quad: Mesh;
+}
+
+let oven: Oven | null = null;
+const camera = new OrthographicCamera();
+
+/**
+ * Zadá překlad předpisů na povrchy. Ovladač je překládá souběžně, zatímco se skládá mapa;
+ * jeden po druhém by zdržely start o vteřinu.
+ */
+export function heatSurfaces(gl: WebGLRenderer): void {
+  oven = createOven();
+  const { quad, slope, recipes } = oven;
+  const scene = new Scene();
+  for (const material of [slope, ...recipes]) scene.add(new Mesh(quad.geometry, material));
+  gl.setRenderTarget(oven.heights);
+  gl.compile(scene, camera);
+  gl.setRenderTarget(null);
+}
+
+function createOven(): Oven {
+  const heights = new WebGLRenderTarget(SURFACE_SIZE, SURFACE_SIZE, {
+    depthBuffer: false,
+    magFilter: NearestFilter,
+    minFilter: NearestFilter,
   });
-  const quad = new Mesh(new PlaneGeometry(2, 2), material);
+  const drawing = { glslVersion: GLSL3, vertexShader: FULL, depthTest: false, depthWrite: false };
+  const slope = new RawShaderMaterial({
+    ...drawing,
+    uniforms: { uHeights: { value: heights.texture } },
+    fragmentShader: SLOPE,
+  });
+  const recipes = SURFACE_LAYERS.map(
+    (_, layer) =>
+      new RawShaderMaterial({ ...drawing, defines: { LAYER: layer }, fragmentShader: BAKE }),
+  );
+  const quad = new Mesh(new PlaneGeometry(2, 2), slope);
   quad.frustumCulled = false;
+  return { heights, slope, recipes, quad };
+}
+
+/**
+ * Vykreslí povrchy na grafické kartě a pec uklidí. Trvá zlomek snímku a nic se kvůli tomu
+ * nestahuje. Bez předchozího `heatSurfaces` nemá co dělat: povrchy už jsou hotové.
+ */
+export function bakeSurfaces(gl: WebGLRenderer): void {
+  if (!oven) return;
+  const { heights, slope, recipes, quad } = oven;
+  oven = null;
   const scene = new Scene().add(quad);
-  const camera = new OrthographicCamera();
   const { toneMapping } = gl;
   const before = gl.getRenderTarget();
   gl.toneMapping = NoToneMapping;
-  for (let layer = 0; layer < SURFACE_LAYERS.length; layer++) {
-    const uniform = material.uniforms.uLayer;
-    if (uniform) uniform.value = layer;
+  for (const [layer, recipe] of recipes.entries()) {
+    quad.material = recipe;
+    gl.setRenderTarget(heights);
+    gl.render(scene, camera);
+    quad.material = slope;
     gl.setRenderTarget(target, layer);
     gl.render(scene, camera);
   }
   gl.setRenderTarget(before);
   gl.toneMapping = toneMapping;
   quad.geometry.dispose();
-  material.dispose();
+  for (const material of [slope, ...recipes]) material.dispose();
+  heights.dispose();
 }

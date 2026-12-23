@@ -20,6 +20,8 @@ const FIXTURES = [
 ];
 const QUALITIES = ['low', 'medium', 'high'] as const;
 const MEASURE_MS = 3_000;
+/** Slovo `telefon`: displej na výšku s dvojnásobnou hustotou bodů. */
+const PHONE = { viewport: SIZES.phone, deviceScaleFactor: 2 };
 
 interface Result {
   fixture: string;
@@ -40,7 +42,7 @@ async function measure(
   fixture: string,
   size: Result['size'],
 ): Promise<Result> {
-  const page = await browser.newPage({ viewport: SIZES.table });
+  const page = await browser.newPage(isPhone ? PHONE : { viewport: SIZES.table });
   try {
     await page.goto(
       new URL(
@@ -128,6 +130,7 @@ const words = process.argv.slice(2);
 /** Výchozí je integrovaná grafika, pro kterou platí cíl 60 snímků za sekundu. */
 const card = words.includes('silna') ? '--force_high_performance_gpu' : '--force_low_power_gpu';
 const quality = QUALITIES.find((name) => words.includes(name)) ?? 'medium';
+const isPhone = words.includes('telefon');
 const requested = words.filter((word) => FIXTURES.includes(word));
 const stage = await openStage({
   extra: ['--disable-frame-rate-limit', '--disable-gpu-vsync', card],
@@ -146,7 +149,7 @@ try {
   await stage.close();
 }
 
-console.info(`Karta: ${graphics}, kvalita ${quality}`);
+console.info(`Karta: ${graphics}, kvalita ${quality}${isPhone ? ', telefon' : ''}`);
 console.table(results);
 // Nula by znamenala, že se neměřilo nic, a limit by prošel vždycky.
 const isTimed = quality === 'medium' && !words.includes('silna');

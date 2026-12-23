@@ -1085,8 +1085,22 @@ function lampRow(random: Random, plan: CityPlan): void {
   }
 }
 
+const NEAR = 12;
+
 /** Trsy trávy a květin tam, kde kamera projíždí blízko země. */
 function meadow(city: CityBuilder, random: Random, plan: CityPlan): void {
+  // Trsů jsou desetitisíce a staveb stovky, proto se hledá jen mezi sousedy.
+  const near = new Map<string, Placement[]>();
+  const keyOf = (x: number, z: number) => `${Math.floor(x / NEAR)} ${Math.floor(z / NEAR)}`;
+  for (const other of city.placements) {
+    const reach = Math.hypot(other.w, other.d) / 2;
+    for (let x = Math.floor((other.x - reach) / NEAR); x * NEAR <= other.x + reach; x++) {
+      for (let z = Math.floor((other.z - reach) / NEAR); z * NEAR <= other.z + reach; z++) {
+        const key = `${x} ${z}`;
+        near.set(key, [...(near.get(key) ?? []), other]);
+      }
+    }
+  }
   for (const id of ROAD_IDS) {
     const region = REGION_OF[id];
     if (region === 'center' || region === 'finance') continue;
@@ -1097,14 +1111,16 @@ function meadow(city: CityBuilder, random: Random, plan: CityPlan): void {
       const [x, z] = [point.x - point.dz * offset, point.z + point.dx * offset];
       // Kde je chodník, roste tráva až za ním.
       const clear = hasPavement(region) ? PAVEMENT_END + 0.3 : 3.8;
-      if (distanceToRoad(x, z, 12) < clear || shore(x, z) < 9 || pondEdge(x, z) < 0.6) continue;
-      const thick = fractal(x * 0.13, z * 0.13 + 20, 2);
-      if (thick < 0.4) continue;
+      if (distanceToRoad(x, z, clear) < clear) continue;
+      if (fractal(x * 0.13, z * 0.13 + 20, 2) < 0.4) continue;
+      if (shore(x, z) < 9 || pondEdge(x, z) < 0.6) continue;
       if (
-        city.placements.some(
-          (other) =>
-            4 * ((other.x - x) ** 2 + (other.z - z) ** 2) < other.w * other.w + other.d * other.d,
-        )
+        near
+          .get(keyOf(x, z))
+          ?.some(
+            (other) =>
+              4 * ((other.x - x) ** 2 + (other.z - z) ** 2) < other.w * other.w + other.d * other.d,
+          )
       )
         continue;
       const entry: Plant = {
