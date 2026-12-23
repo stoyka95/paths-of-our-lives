@@ -300,3 +300,4 @@ Zadání uživatele z 23. 12. 2026: svět hezčí, modernější a bližší sku
 - [x] **T10.5 Domy.** Okna s hloubkou a pokojem za sklem, jemnější členění fasád. Závisí: T10.2.
 - [x] **T10.6 Auta.** Skutečné proporce, lak s odrazem, světla, disky a skla. Závisí: T10.3.
 - [ ] **KB10.** Mapa `medium` do 150 volání, 300 tisíc trojúhelníků a 14 ms na integrované grafice; `low` na rozměru telefonu; celé partie.
+  - Stav 23. 12. 2026, sloučeno do `main`: volání, trojúhelníky, telefon (4 ms) i celé partie splněné. Nezaškrtnuto kvůli centru města, které má 14,9 ms (P3); ostatních pět scén je do 14 ms.

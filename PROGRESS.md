@@ -4,8 +4,8 @@ Slouží k návratu do práce po `/clear`. Drž ho krátký: část **Teď** se 
 
 ## Teď
 
-- **Fáze:** 10, skutečnější svět (větev `phase-10`); fáze 0 až 9 jsou v `main`
-- **Další úkol:** KB10; z T10.2 zbývá 0,5 ms v centru města
+- **Fáze:** 10, skutečnější svět, hotová a sloučená do `main`
+- **Další úkol:** žádný otevřený kromě výkonu v centru města (T10.2, KB8, KB10; P3) a ověření uživatelem
 - **Stav `pnpm check`:** prochází, 477 testů; `pnpm balance` bez ukazatele mimo pásmo
 - **Co potřebuje vědět další session:**
   1. Celé partie dohrají skripty `pnpm play`, `pnpm online map 2 1 80` a `pnpm online tv 2 6 80`; stavy místnosti fotí `pnpm rooms cs`.
@@ -36,8 +36,9 @@ Slouží k návratu do práce po `/clear`. Drž ho krátký: část **Teď** se 
 | Č.  | Popis       | Dopad | Úkol |
 | :-- | :---------- | :---- | :--- |
 | P1 | Node 24.15 na Windows občas sám spadne s kódem 3221226505 nebo 0xC0000409, i v testech (`Worker exited unexpectedly`) | test se pustí znovu; server má zálohy | T5.8 |
-| P2 | Úvodní mapa v kvalitě `high` se v novém prohlížeči ukáže za 3,8 s, úplně poprvé po probuzení výkonné karty za 5,6 s; limit jsou 3 s. V `medium` 2,4 až 2,7 s | nabídka funguje hned, čeká jen obraz za ní | KB8 |
-| P3 | Centrum města má na integrované grafice v plném rozlišení 15,0 ms, cíl je 14 ms (před T10.2 14,5 ms) | 60 snímků/s se vejde (16,7 ms); když ne, hra sama ubere rozlišení na 85 % (11,6 ms) | KB10 |
+| P2 | Úvodní mapa se v novém prohlížeči ukáže v `medium` za 2,4 až 4,8 s a v `high` za 3,8 až 8,4 s podle vytížení počítače; limit jsou 3 s | nabídka funguje hned, čeká jen obraz za ní | KB8 |
+| P3 | Centrum města má na integrované grafice v plném rozlišení 14,9 ms, cíl je 14 ms. Nepomohlo méně vzorků stínu ani nižší ostrost povrchů | 60 snímků/s se vejde (16,7 ms); když ne, hra sama ubere rozlišení na 85 % (11,6 ms) | KB10 |
+| P4 | `pnpm online map 2 6 80` jednou z pěti běhů skončil chybou; příčina se nezachytila a pád se už nezopakoval | celé partie se jinak dohrávají | KB10 |
 | P4 | Časy snímků v záznamech do 2026-12-23 (T2.17, T5.4 až KB6) jsou nízké, `pnpm perf` měřil chybně. Skutečnost před opravou byla 15,6 až 20,9 ms | opraveno, platí jen tabulka níže od řádku „Časovač karty“ | KB8 |
 
 ## Technická rozhodnutí
@@ -79,6 +80,9 @@ Zásadní rozhodnutí z návrhu jsou v `ARCHITECTURE.md` kap. 11 a `RULES.md` ka
 | 2026-12-23 | KB6 první zobrazení mapy, `medium` / `high` | 4,2 až 5,1 s / 5,5 až 7,7 s | nový profil prohlížeče, `vite build`; limit 3 s nesplněn, úkol KB8 |
 | 2026-12-23 | Časovač karty: šest scén v `medium`, před opravou a po ní | přehled 20,4 → 13,6 ms, osm aut 17,5 → 11,8, centrum 20,9 → 14,5, předměstí 15,6 → 10,9, křižovatka 18,1 → 12,8, cíl 17,7 → 12,4 | Intel UHD, 1920×1080; nejvýš 122 volání a 296 tisíc trojúhelníků |
 | 2026-12-23 | První mapa, `medium` / `high` | 2,4 až 2,7 s / 3,8 až 5,7 s | nový profil prohlížeče, `vite build` |
+| 2026-12-23 | KB10 první mapa, `medium` / `high` | fáze 9: 4,8 / 8,4 s; fáze 10 před opravou 14,2 / 18,7 s, po ní 4,8 / 7,3 s | stejné podmínky, počítač zároveň vytížený jinou prací |
+| 2026-12-23 | KB10 `medium`, šest scén | 12,3 až 14,9 ms, nejvýš 122 volání a 289 tisíc trojúhelníků | Intel UHD, 1920×1080 |
+| 2026-12-23 | KB10 `low` na displeji telefonu | 2,2 až 4,1 ms, nejvýš 89 volání a 221 tisíc trojúhelníků | Intel UHD, 390×844 s dvojnásobnou hustotou; skutečný telefon nezměřen |
 
 ## Log
 
@@ -91,6 +95,11 @@ Ověřeno: které testy a snímky, s výsledkem.
 Odchylky: co je jinak než v zadání a proč; jinak "žádné".
 Dál: co by měl vědět další úkol.
 ```
+
+### 2026-12-23  KB10  Skutečnější svět
+Hotovo: fáze 10 ověřená a sloučená. Při kontrole se našlo, že pečení povrchů zdrželo start o devět sekund; předpisy se teď překládají odděleně a souběžně a město se skládá o pětinu rychleji se stejným rozmístěním.
+Ověřeno: 477 testů; `pnpm play` 2+2 (dvakrát), 1+2 a 2+6; `pnpm online tv 2 1` a `map 2 6`; `pnpm rooms cs`; výkon a první mapa v části Naměřené hodnoty; kostky a centrum na výšku telefonu.
+Odchylky: centrum města je 0,9 ms nad cílem (P3) a jeden pád online partie zůstal nevysvětlený (P4).
 
 ### 2026-12-23  T10.6  Auta
 Hotovo: auta jsou užší a delší, mají větší kola s dvojitými paprsky a brzdou, úzké světlomety, spáry dveří, tmavé prahy a v laku odraz obzoru. Auta obyvatel jsou sedany z průřezů s kulatými koly místo kvádrů.
