@@ -134,6 +134,21 @@ export function lightAt(t: number, out?: Light): Light {
 
 const target = new Color();
 
+/** Letní přeháňka: přijde na konci léta a než se zabarví listí, je po ní. */
+export function rainAt(t: number): number {
+  return MathUtils.smoothstep(t, 0.58, 0.62) * (1 - MathUtils.smoothstep(t, 0.67, 0.71));
+}
+
+const RAIN_SKY = new Color('#aebccb');
+
+/** Za deště slunce zeslábne a obzor zešedne, scéna ale zůstane světlá. */
+export function dampen(light: Light, rain: number): void {
+  light.sunPower *= 1 - 0.42 * rain;
+  light.skyPower *= 1 + 0.18 * rain;
+  light.haze.lerp(RAIN_SKY, 0.6 * rain);
+  light.zenith.lerp(RAIN_SKY, 0.65 * rain);
+}
+
 /** Roční období jde s životem hráče: jaro v mládí, léto v půli, podzim před důchodem. */
 export function seasonAt(t: number): { spring: number; autumn: number } {
   return {

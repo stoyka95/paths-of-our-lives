@@ -1,3 +1,4 @@
+import type { Board, NodeType } from '@paths/engine';
 import { useMemo } from 'react';
 import { PLAYER_COLORS } from '../../ui/players.ts';
 import { GameScene } from '../GameScene.tsx';
@@ -5,7 +6,8 @@ import { HOUSE_IDS } from '../houses/model.ts';
 import { SceneReady } from '../SceneReady.tsx';
 import { sceneClock } from '../stage/clock.ts';
 import type { Quality } from '../stage/quality.ts';
-import { type Celebrations, type DiceView, useStage } from '../stage/store.ts';
+import { type Celebrations, type DiceView, type Landing, useStage } from '../stage/store.ts';
+import type { Traffic } from '../stage/traffic.ts';
 import { fixtures } from './fixtures.ts';
 import { HouseShowroom } from './HouseShowroom.tsx';
 import { Overload } from './Overload.tsx';
@@ -45,6 +47,7 @@ export default function DevScene() {
       isQualityAuto: false,
       dice: diceFrom(params.get('dice')),
       celebrations: celebrationFrom(params.get('party')),
+      landings: params.has('land') ? everyLanding(state) : [],
     });
     return state;
   }, []);
@@ -65,6 +68,28 @@ export default function DevScene() {
       </GameScene>
     </main>
   );
+}
+
+const LOUD: readonly NodeType[] = [
+  'PAYDAY',
+  'ACTION',
+  'HOUSE',
+  'CAREER',
+  'FAMILY',
+  'LOTTERY',
+  'EXPENSE',
+  'STOP',
+];
+
+/** `land` rozezní políčka před autem najednou, každé jiným druhem; stáří určuje `time`. */
+function everyLanding({ board, traffic }: { board: Board; traffic: Traffic }): Landing[] {
+  const from = traffic.poseOf('p0', 0);
+  if (!from) return [];
+  return board.order
+    .flatMap((id) => traffic.layout[id] ?? [])
+    .sort((a, b) => Math.hypot(a.x - from.x, a.z - from.z) - Math.hypot(b.x - from.x, b.z - from.z))
+    .slice(0, LOUD.length)
+    .map(({ x, z }, i) => ({ type: LOUD[i] ?? 'STOP', x, z, at: 0 }));
 }
 
 /** `party=hearts` nechá slavit prvního hráče; stáří oslavy určuje `time`. */

@@ -22,6 +22,7 @@ import { signed } from '../ui/format.ts';
 import { partiesOf } from './celebrate.ts';
 import type { StageDriver } from './EventPlayer.ts';
 import { growthOf } from './growth.ts';
+import { landingsOf } from './landings.ts';
 import { progressAt, shownDecision, type Viewer } from './shown.ts';
 
 const POPUP_MS = 1800;
@@ -134,6 +135,14 @@ export function createStageDriver(board: Board, traffic: Traffic, viewer: Viewer
         ...(target ? { progress: progressAt(board, target) } : {}),
       });
       const plans = traffic.drive(moves, sceneClock.time);
+      const trips = plans.map((plan, i) => ({
+        path: moves[i]?.path ?? [],
+        marks: plan.marks,
+        end: plan.end,
+      }));
+      useStage.setState({
+        landings: landingsOf(board, traffic.layout, trips, sceneClock.time),
+      });
       return {
         duration: Math.max(...plans.map((plan) => plan.end)),
         marks: plans.flatMap((plan, i) =>

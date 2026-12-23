@@ -11,7 +11,7 @@ import {
 import { shared } from '../kit/materials.ts';
 import { skyUniforms } from '../kit/skyShader.ts';
 import { sceneClock } from './clock.ts';
-import { lightAt, seasonAt } from './daylight.ts';
+import { dampen, lightAt, rainAt, seasonAt } from './daylight.ts';
 import { useStage } from './store.ts';
 import { NEAR_DETAIL, view } from './view.ts';
 
@@ -57,6 +57,8 @@ export function Sun({ shadowSize }: { shadowSize: number }) {
     current.current =
       sceneClock.frozen === null ? from + Math.max(-step, Math.min(step, wanted - from)) : wanted;
     lightAt(current.current, light);
+    shared.uRain.value = rainAt(current.current);
+    dampen(light, shared.uRain.value);
     shared.uTime.value = sceneClock.time;
     shared.uPlate.value = 1 + 0.5 * MathUtils.smoothstep(view.distance, 60, 170);
     shared.uNight.value = light.night;

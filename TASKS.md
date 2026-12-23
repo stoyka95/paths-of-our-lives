@@ -271,7 +271,7 @@ Přání uživatele z 23. 12. 2026: velmi bohatá a krásná grafika. Větev `ph
   - DoD: na žádném snímku jízdy není velká prázdná plocha.
 - [x] **T8.6 [A] Auta a postavy.** Lesklý lak s odrazem, světla, vnitřek, tváře a oblečení posádky. Závisí: T8.1.
   - DoD: detail auta obstojí na celé obrazovce.
-- [ ] **T8.7 [A] Efekty a okamžiky.** Prach, listí, déšť, paprsky, světlušky a vlastní malý efekt pro každý druh políčka. Závisí: T8.2, T8.3.
+- [x] **T8.7 [A] Efekty a okamžiky.** Prach, listí, déšť, paprsky, světlušky a vlastní malý efekt pro každý druh políčka. Závisí: T8.2, T8.3.
   - DoD: film partie; efekt nikdy nezakryje auto na tahu ani ceduli.
 - [ ] **T8.8 [A] Obrázky na cedulích.** Ilustrace v hlavičce rozhodnutí a velkých událostí, stejný styl na televizi i mobilu. Závisí: T8.1.
   - DoD: snímky všech druhů cedulí ve třech jazycích; ovladač do 200 KB.

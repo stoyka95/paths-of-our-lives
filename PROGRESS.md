@@ -5,7 +5,7 @@ Slouží k návratu do práce po `/clear`. Drž ho krátký: část **Teď** se 
 ## Teď
 
 - **Fáze:** 8, bohatá grafika (větev `phase-8`); fáze 0 až 7 jsou v `main`
-- **Další úkol:** T8.7 efekty a okamžiky
+- **Další úkol:** T8.8 obrázky na cedulích
 - **Stav `pnpm check`:** prochází, 459 testů; `pnpm balance` bez ukazatele mimo pásmo
 - **Co potřebuje vědět další session:**
   1. Celé partie dohrají skripty `pnpm play`, `pnpm online map 2 1 80` a `pnpm online tv 2 6 80`; stavy místnosti fotí `pnpm rooms cs`.

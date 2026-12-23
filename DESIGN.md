@@ -435,6 +435,8 @@ Rozhraní je česky, anglicky a ukrajinsky, jazyk se volí na úvodu a na mobilu
 
 Výsledek kola určuje engine předem, animace k němu jen dojede. Slavnostní okamžik oslaví i mapa: konfety nad autem (povýšení, diplom, výhoda, důchod), srdíčka (nový člen rodiny) a ohňostroj nad pobřežím v závěru. Karta má zlatou medaili. Při omezeném pohybu zůstane jen medaile.
 
+I běžný tah má drobný efekt, a každý něco říká. Deska, na kterou auto dojelo, vyšle kruh v barvě políčka a vyskočí z ní drobnosti podle druhu: mince, karty, domky, šipky, srdíčka, hvězdy, účtenky (`Landings.tsx`). Výplata se ozve i při průjezdu. Za jedoucím autem se zvedá lehký prach. Ve vzduchu poletuje vždy jen to, co patří k době: na jaře květy, v létě motýli, na konci léta krátká přeháňka, na podzim listí, za šera světlušky a reflektory aut (`air/`). Efekty vznikají na políčku vedle auta, takže auto ani ceduli nezakryjí.
+
 **Zvuk.** Hraje jen společná obrazovka, mobil mlčí. Všechny zvuky i hudba se skládají v prohlížeči (`apps/web/src/sound`), projekt proto neobsahuje žádné zvukové soubory ani cizí licence.
 
 | Chvíle | Zvuk |

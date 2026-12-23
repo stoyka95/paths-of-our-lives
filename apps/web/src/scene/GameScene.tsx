@@ -1,11 +1,12 @@
 import type { Board } from '@paths/engine';
 import { Canvas, useFrame } from '@react-three/fiber';
 import { type ReactNode, useMemo, useState } from 'react';
-import { Drift } from './air/Drift.tsx';
+import { Air } from './air/Air.tsx';
 import { Dice } from './dice/Dice.tsx';
 import { Houses } from './houses/Houses.tsx';
 import { Life } from './life/Life.tsx';
 import { Fireworks } from './party/Fireworks.tsx';
+import { Landings } from './party/Landings.tsx';
 import { Party } from './party/Party.tsx';
 import { CameraDirector } from './stage/CameraDirector.tsx';
 import { tick } from './stage/clock.ts';
@@ -21,6 +22,8 @@ import type { Traffic } from './stage/traffic.ts';
 import { Warmup } from './stage/Warmup.tsx';
 import { Tiles } from './tiles/Tiles.tsx';
 import { Cars } from './vehicles/Cars.tsx';
+import { Dust } from './vehicles/Dust.tsx';
+import { Headlights } from './vehicles/Headlights.tsx';
 import { Pins } from './vehicles/Pins.tsx';
 import { buildCity } from './world/city.ts';
 import { World } from './world/World.tsx';
@@ -74,11 +77,14 @@ function Town({ board, traffic, seats, children }: GameSceneProps) {
       <Houses />
       <Tiles board={board} />
       <Life streets={city.streets} />
-      {hasDetail && <Drift />}
+      {hasDetail && <Air />}
       <Cars traffic={traffic} />
+      {hasDetail && <Dust traffic={traffic} />}
+      <Headlights traffic={traffic} />
       <Pins traffic={traffic} />
       <Labels traffic={traffic} />
       <Dice />
+      <Landings />
       <Party traffic={traffic} />
       <Fireworks />
       {children}

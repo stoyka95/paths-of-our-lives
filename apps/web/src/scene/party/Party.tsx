@@ -1,45 +1,17 @@
 import { useFrame } from '@react-three/fiber';
 import { useMemo, useRef } from 'react';
-import {
-  Color,
-  InstancedBufferAttribute,
-  InstancedBufferGeometry,
-  type Mesh,
-  PlaneGeometry,
-  ShaderMaterial,
-  Vector3,
-} from 'three';
+import { type Mesh, ShaderMaterial, Vector3 } from 'three';
 import { prefersReducedMotion } from '../../ui/motion.ts';
-import { seeded } from '../kit/random.ts';
 import { PARTY, PLAYER_HEX } from '../palette.ts';
 import { sceneClock } from '../stage/clock.ts';
 import { type CelebrationKind, useStage } from '../stage/store.ts';
 import type { Traffic } from '../stage/traffic.ts';
+import { HEART_SHAPE, pieces } from './pieces.ts';
 
 const PIECES = 90;
 /** Místo pro osm hráčů, kteří slaví zároveň. */
 const PLACES = 8;
 const SECONDS: Readonly<Record<CelebrationKind, number>> = { confetti: 2.6, hearts: 2.4 };
-
-/** Obdélníčky pro všechny částice; pohyb počítá grafická karta ze stáří oslavy. */
-function pieces(count: number, colors: readonly string[], seed: number): InstancedBufferGeometry {
-  const plane = new PlaneGeometry(1, 1);
-  const geometry = new InstancedBufferGeometry();
-  geometry.index = plane.index;
-  geometry.setAttribute('position', plane.getAttribute('position'));
-  geometry.setAttribute('uv', plane.getAttribute('uv'));
-  geometry.instanceCount = count;
-  const random = seeded(seed);
-  const seeds = new Float32Array(count * 4).map(() => random());
-  const tints = new Float32Array(count * 3);
-  const color = new Color();
-  for (let i = 0; i < count; i++) {
-    color.set(colors[i % colors.length] ?? '#ffffff').toArray(tints, i * 3);
-  }
-  geometry.setAttribute('aSeed', new InstancedBufferAttribute(seeds, 4));
-  geometry.setAttribute('aTint', new InstancedBufferAttribute(tints, 3));
-  return geometry;
-}
 
 const CONFETTI_MOVE = /* glsl */ `
   // Výstřel vzhůru, odpor vzduchu a třepotavý pád.
@@ -69,11 +41,6 @@ const HEARTS_MOVE = /* glsl */ `
   vFade = 1.0 - smoothstep(0.65, 1.0, rise);`;
 
 const CONFETTI_SHAPE = 'float shape = 1.0;';
-const HEART_SHAPE = /* glsl */ `
-  vec2 p = vSpot * vec2(1.25, 1.2) + vec2(0.0, 0.18);
-  float a = p.x * p.x + p.y * p.y - 0.62;
-  float heart = a * a * a - p.x * p.x * p.y * p.y * p.y;
-  float shape = 1.0 - smoothstep(-0.015, 0.015, heart);`;
 
 function pieceMaterial(kind: CelebrationKind): ShaderMaterial {
   return new ShaderMaterial({

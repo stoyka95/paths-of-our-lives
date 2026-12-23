@@ -22,6 +22,8 @@ export const shared = {
   /** Podíl jara a podzimu; zbytek je léto. */
   uSeason: { value: new Vector2() },
   uGlow: { value: new Color(WINDOW.glow) },
+  /** Síla přeháňky, 0 = sucho. */
+  uRain: { value: 0 },
 };
 
 /** Stíny mraků nad krajinou i mořem. */

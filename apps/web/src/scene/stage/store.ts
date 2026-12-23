@@ -1,4 +1,4 @@
-import type { NodeId, PlayerColor, Renovation, VehicleKind } from '@paths/engine';
+import type { NodeId, NodeType, PlayerColor, Renovation, VehicleKind } from '@paths/engine';
 import { create } from 'zustand';
 import { FULLY_GROWN, type Growth } from './growth.ts';
 import type { Quality } from './quality.ts';
@@ -70,6 +70,15 @@ export interface Celebrations {
   parties: readonly { playerId: string; kind: CelebrationKind }[];
 }
 
+/** Políčko, které se ozve, až na něj auto dojede. */
+export interface Landing {
+  type: NodeType;
+  x: number;
+  z: number;
+  /** Čas scény. */
+  at: number;
+}
+
 interface StageStore {
   cars: readonly CarView[];
   houses: readonly HouseView[];
@@ -85,6 +94,7 @@ interface StageStore {
   popups: readonly Popup[];
   dice: DiceView | null;
   celebrations: Celebrations | null;
+  landings: readonly Landing[];
   quality: Quality;
   /** Kvalitu volí hra podle rychlosti, dokud ji hráč nezmění. */
   isQualityAuto: boolean;
@@ -103,6 +113,7 @@ export const useStage = create<StageStore>((set) => ({
   popups: [],
   dice: null,
   celebrations: null,
+  landings: [],
   quality: 'medium',
   isQualityAuto: true,
   set,

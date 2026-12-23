@@ -86,6 +86,25 @@ export const WATER = {
 } as const;
 
 /** Slavnostní okamžiky. */
+/** Co poletuje ve vzduchu. */
+export const AIR = {
+  firefly: '#e4ff8a',
+  butterflies: ['#ffb52e', '#5aa9f0', '#fff6e6'],
+  rain: '#dfeaf4',
+  dust: '#efe6d6',
+} as const;
+
+/** Drobnosti, které vyskočí z políčka, když na něj auto dojede. */
+export const LANDING: Readonly<Partial<Record<NodeType, readonly string[]>>> = {
+  PAYDAY: ['#ffc93c', '#ffdb70'],
+  ACTION: ['#ffffff', '#6fb4f2'],
+  HOUSE: ['#e0703c', '#c8552e'],
+  CAREER: ['#ffffff', '#ffc93c'],
+  FAMILY: ['#e8506a', '#ff96a8'],
+  LOTTERY: ['#ffd34d', '#b98cf2', '#7fd6ff'],
+  EXPENSE: ['#ffffff', '#f1e9d8'],
+};
+
 export const PARTY = {
   hearts: ['#e8506a', '#f0708f', '#ff96a8'],
   sparks: ['#ffc861', '#ff7d7d', '#7fd6ff', '#c9a0ff', '#8ff0b0'],

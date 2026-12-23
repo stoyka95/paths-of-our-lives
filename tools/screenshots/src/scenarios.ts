@@ -37,6 +37,12 @@ export const scenarios: Readonly<Record<string, Scenario>> = {
   home: { path: '/', sizes: ['table'], scene: true },
   'party-confetti': party('confetti', 'follow-center', 0.8),
   'party-hearts': party('hearts', 'follow-suburb', 1.1),
+  landings: {
+    path: '/dev/scene?fixture=follow-country&land&time=0.55&quality=high',
+    sizes: ['table'],
+    scene: true,
+    isMoving: true,
+  },
   fireworks: party('none', 'finish', 2.1),
   'home-phone': { path: '/', sizes: ['phone'], scene: false },
   'ui-parts': { path: '/dev/ui?part=parts', sizes: ['table'], scene: false },
