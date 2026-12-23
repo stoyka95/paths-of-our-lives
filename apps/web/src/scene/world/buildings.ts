@@ -98,7 +98,7 @@ export function windowGrid(
         for (let column = 0; column < columns; column++) {
           const x = (column - (columns - 1) / 2) * gap;
           const base = y + row * floor + (floor - height) / 2;
-          if (options.framed) pane(kit, x, base - 0.05, width + 0.11, height + 0.1, TRIM);
+          if (options.framed) pane(kit, x, base - 0.05, width + 0.11, height + 0.14, TRIM);
           pane(kit, x, base, width, height, window(random), options.framed ? SKIN * 2 : SKIN);
         }
       }

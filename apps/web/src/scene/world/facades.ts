@@ -174,7 +174,11 @@ export function blockFront(kit: Kit, random: Random, block: Block): void {
           ledge(kit, x, y + (floor - 0.52) / 2 - 0.09, 0.085, 0.5, 0.045, trim);
         }
       }
-      downspout(kit, span / 2 - 0.08, top);
+      // Nárožní pilíře a druhý stupeň římsy; bez nich je dům jen kvádr s okny.
+      for (const edge of [-1, 1])
+        ledge(kit, edge * (span / 2 - 0.07), base + 0.04, 0.035, 0.14, top - base - 0.04, trim);
+      ledge(kit, 0, top - 0.13, 0.075, span + 0.1, 0.13, trim, true);
+      downspout(kit, span / 2 - 0.2, top - 0.13);
       if (side !== 0) return;
       const spots = columns >= 5 ? [-1.5, 1.5] : [0];
       for (const spot of spots) {
