@@ -138,7 +138,7 @@ describe('11 perky: účinek', () => {
       for (const each of ctx.state.players) each.lastMeetingRound = ctx.state.round;
       ctx.state.phase = 'PREP';
       ctx.state.batch = [player.id];
-      ctx.state.spins = { [player.id]: { rolled: value, adjusted: value } };
+      ctx.state.spins = { [player.id]: { rolled: value, adjusted: value, force: 'NORMAL' } };
       advance(ctx);
       const bonus = ctx.events.filter(
         (event) =>

@@ -4,6 +4,7 @@ import {
   FINAL_STRETCH_ROUNDS,
   KEEP_HOBBY,
   PROJECT_DECLINED,
+  THROW_OPTIONS,
   TREND_LENGTH,
   TRENDS,
 } from './constants.ts';
@@ -182,7 +183,10 @@ function finish(ctx: Context): void {
 const WORK_MODES: readonly WorkMode[] = ['FULL', 'FLEX_HAPPINESS', 'FLEX_TOKEN'];
 
 function askPrep(ctx: Context, player: Player): void {
-  const options: DecisionOption[] = [{ id: 'spin' }];
+  const options: DecisionOption[] = Object.entries(THROW_OPTIONS).map(([id, force]) => ({
+    id,
+    params: { force },
+  }));
   if (player.career) {
     for (const mode of WORK_MODES) {
       if (mode !== player.workMode) options.push({ id: `mode:${mode}`, params: { mode } });
@@ -192,10 +196,14 @@ function askPrep(ctx: Context, player: Player): void {
   ask(ctx, player, 'PREP', options, 'spin');
 }
 
+const isThrow = (optionId: string): optionId is keyof typeof THROW_OPTIONS =>
+  Object.hasOwn(THROW_OPTIONS, optionId);
+
 function decidePrep(ctx: Context, player: Player, optionId: string): void {
-  if (optionId === 'spin') {
-    const rolled = rollDice(ctx, player);
-    ctx.state.spins[player.id] = { rolled, adjusted: rolled };
+  if (isThrow(optionId)) {
+    const force = THROW_OPTIONS[optionId];
+    const rolled = rollDice(ctx, player, force);
+    ctx.state.spins[player.id] = { rolled, adjusted: rolled, force };
     if (player.tokens > 0) askAdjust(ctx, player, rolled);
     return;
   }
@@ -223,7 +231,7 @@ function decideAdjust(ctx: Context, player: Player, optionId: string): void {
   if (!state || optionId === 'keep') return;
   change(ctx, player, { tokens: -1 }, 'token');
   if (optionId === 'reroll') {
-    state.rolled = rollDice(ctx, player);
+    state.rolled = rollDice(ctx, player, state.force);
     state.adjusted = state.rolled;
     return;
   }

@@ -189,6 +189,13 @@ export const en: Dictionary = {
   'dream.points': 'Worth {points} points',
 
   'dice.throw': 'Roll the dice',
+  'dice.hold': 'Hold the button, release for power',
+  'dice.force.SOFT': 'Gently',
+  'dice.force.SOFT.how': 'Mostly middle numbers, 5 to 9.',
+  'dice.force.NORMAL': 'Normally',
+  'dice.force.NORMAL.how': 'Pure chance.',
+  'dice.force.HARD': 'Full force',
+  'dice.force.HARD.how': 'Mostly extremes, up to 4 or from 10.',
   'dice.label': 'Two dice',
   'dice.result': '{name} moves {value}',
   'wheel.spin': 'Spin',

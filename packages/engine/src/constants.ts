@@ -1,4 +1,4 @@
-import type { StyleTag, TrendId } from './types.ts';
+import type { StyleTag, ThrowForce, TrendId } from './types.ts';
 
 // Čísla z RULES.md; v závorce kapitola.
 export const START_CASH = 50; // 2
@@ -48,3 +48,10 @@ export const TRENDS: readonly TrendId[] = [
 ];
 export const STYLES: readonly StyleTag[] = ['SAVER', 'WORK', 'ADVENTURE', 'SOCIAL'];
 export const UNIVERSITY_FIELDS = ['MED', 'TECH', 'ECON', 'ART', 'SCI'] as const;
+
+/** Volba hodu v přípravě tahu. Normální hod je výchozí a má nejkratší označení. */
+export const THROW_OPTIONS = {
+  spin: 'NORMAL',
+  'spin:SOFT': 'SOFT',
+  'spin:HARD': 'HARD',
+} as const satisfies Record<string, ThrowForce>;

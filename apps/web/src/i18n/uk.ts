@@ -189,6 +189,13 @@ export const uk: Dictionary = {
   'dream.points': 'Балів: {points}',
 
   'dice.throw': 'Кинути кубики',
+  'dice.hold': 'Тримай кнопку й відпусти на потрібній силі',
+  'dice.force.SOFT': 'Легенько',
+  'dice.force.SOFT.how': 'Частіше середні числа, від 5 до 9.',
+  'dice.force.NORMAL': 'Звичайно',
+  'dice.force.NORMAL.how': 'Вирішить випадок.',
+  'dice.force.HARD': 'Щосили',
+  'dice.force.HARD.how': 'Частіше крайні числа, до 4 або від 10.',
   'dice.label': 'Два кубики',
   'dice.result': '{name} їде на {value}',
   'wheel.spin': 'Крутити',

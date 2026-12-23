@@ -332,6 +332,7 @@ Pravidla:
 | `PlayerPlate`  | „registrační značka" hráče: tvar s číslem, jméno, hodnoty                                     |
 | `DayArc`       | oblouk slunce od rána do večera, na něm značky hráčů; ukazuje postup životem                  |
 | `Timer`        | ubývající linka na okraji cedule; posledních 5 s i číslo                                      |
+| `ThrowButton`  | podržením roste výplň zleva, puštění hodí: zlehka, normálně, vší silou; klepnutí je normální hod |
 | `FlatDice`     | dvě kostky v barvě hráče; na kartě letí velké, po dopadu se zmenší vedle součtu               |
 | `Wheel`        | kolo 1 až 10 v tmavém laku a mosazi; loterie, povýšení, dítě a důchod. Svítí jen dílky, na kterých záleží: v loterii barvou sázejícího hráče, jinde zlatě. Zhaslá čísla ztmavnou. Točí se tlačítkem uprostřed, mezerníkem i tažením |
 

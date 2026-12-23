@@ -262,9 +262,13 @@ export interface GameConfig extends GameOptions {
   mode: 'INTIMATE' | 'PARTY';
 }
 
+/** Síla hodu: zlehka padají spíš střední součty, naplno spíš krajní. */
+export type ThrowForce = 'SOFT' | 'NORMAL' | 'HARD';
+
 export interface SpinState {
   rolled: number;
   adjusted: number;
+  force: ThrowForce;
 }
 
 export type RngStream = 'world' | `seat:${number}`;
@@ -490,6 +494,7 @@ export type GameEvent =
       value: number;
       purpose: SpinPurpose;
       dice?: [number, number];
+      force?: ThrowForce;
       lottery?: LotteryTable;
     }
   | { type: 'SPIN_ADJUSTED'; playerId: PlayerId; value: number }

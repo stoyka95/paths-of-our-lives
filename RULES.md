@@ -7,7 +7,7 @@ Tento dokument je jediný zdroj pravdy pro herní logiku. Vychází z `paths_of_
 - Peníze jsou celá čísla v tisících (`50` znamená 50K). Štěstí (H), Znalosti (K) a žetony jsou celá čísla.
 - Procenta se počítají jedinou funkcí: `pct(x, p) = floor((x * p + 50) / 100)`. Více úprav se aplikuje postupně v uvedeném pořadí a po každé se zaokrouhlí.
 - `spin()` je kolo štěstí: celé číslo 1 až 10 s rovnoměrným rozdělením. Točí se jen ve zvláštních chvílích (povýšení, dítě, loterie, důchod, náhodné bonusy).
-- `dice()` je součet dvou šestistěnných kostek, tedy 2 až 12, nejčastěji 7. Určuje pohyb po mapě.
+- `dice()` je součet dvou šestistěnných kostek, tedy 2 až 12, nejčastěji 7. Určuje pohyb po mapě; jak jistý hod je, volí hráč silou (kap. 5).
 - **Kolo** (`round`) je úsek, ve kterém každý hráč odehraje právě jeden tah.
 - **Komorní režim** platí pro 2 až 4 hráče, **párty režim** pro 5 až 8. `n` je počet hráčů, boti se počítají.
 - „Zisk K" vždy prochází funkcí `gainK`, která ho při trendu Technologický skok zdvojnásobí. H se nikdy nenásobí.
@@ -126,7 +126,15 @@ Limity platí jen na serveru, na jednom zařízení se hraje bez nich. Opakovan�
 
 ## 5. Pohyb
 
-1. `krok = dice()`.
+1. `krok = dice()`. Hráč si volí sílu hodu; mění jistotu, ne průměr, ten je vždy 7:
+
+   | Síla              | Jak se hází                                                  | Součet 5 až 9 |
+   | :---------------- | :----------------------------------------------------------- | ------------: |
+   | Zlehka `SOFT`     | losují se dvě dvojice kostek, platí ta blíž k součtu 7       |          89 % |
+   | Normálně (výchozí) | jedna dvojice                                               |          67 % |
+   | Vší silou `HARD`  | losují se dvě dvojice, platí ta dál od součtu 7              |          44 % |
+
+   Při stejné vzdálenosti platí první dvojice. Vidět je jen platný hod. Nový hod za žeton má stejnou sílu.
 2. Za 1 žeton může hráč výsledek změnit o +1 nebo -1 (na 1 až 13), nebo jednou hodit znovu. V jednom tahu lze utratit nejvýš 1 žeton. Po novém hodu už výsledek upravit nejde. Výchozí: beze změny.
 3. V Závěrečné rovince (kap. 13) se výsledek po úpravě násobí dvěma.
 4. Vozidlo jede po jednom políčku. Průjezd i zastavení na `PAYDAY` vyplatí výplatu (kap. 6).
@@ -617,6 +625,7 @@ Dopady jednotlivých voleb v duelu, kde je 50 % ideál:
 | Téma                                    | Rozhodnutí                               | Důvod                                    |
 | :-------------------------------------- | :--------------------------------------- | :--------------------------------------- |
 | Souběžná nabídka domu                   | nerozhoduje rychlost, ale nejnižší jmění | latence sítě by jinak vybírala vítěze    |
+| Síla hodu mění jen rozptyl              | průměr 7 zůstává, hráč volí jistotu, nebo risk | přání uživatele 23. 12. 2026; rychlejší pohyb by jinak byl vždy výhodnější nebo nevýhodný |
 | Pohyb dvěma kostkami místo kola         | hod je zajímavější, kolo zůstává na zvláštní chvíle | přání uživatele 22. 12. 2026; kvůli rychlejšímu pohybu má plán o 16 políček víc |
 | 1 bod Bohatství stojí 25K               | původně 20K                              | s delší cestou je výplat víc a peníze by převážily |
 | `JOB` začíná na úrovni 1                | náskok jen v penězích a tempu            | s delším plánem by přímá práce vyhrávala nejčastěji |

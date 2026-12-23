@@ -188,6 +188,13 @@ export const cs = {
   'dream.points': 'Za {points} bodů',
 
   'dice.throw': 'Hodit kostkami',
+  'dice.hold': 'Podrž tlačítko a pusť podle síly',
+  'dice.force.SOFT': 'Zlehka',
+  'dice.force.SOFT.how': 'Spíš střední čísla, 5 až 9.',
+  'dice.force.NORMAL': 'Normálně',
+  'dice.force.NORMAL.how': 'Rozhodne náhoda.',
+  'dice.force.HARD': 'Vší silou',
+  'dice.force.HARD.how': 'Spíš krajní čísla, do 4 nebo od 10.',
   'dice.label': 'Dvě kostky',
   'dice.result': '{name} jede o {value}',
   'wheel.spin': 'Roztočit',

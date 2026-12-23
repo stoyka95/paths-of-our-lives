@@ -8,7 +8,7 @@ import { DieFace } from '../../ui/DieFace.tsx';
 import { FlatDice } from '../../ui/FlatDice.tsx';
 import { PlayerBadge } from '../../ui/PlayerBadge.tsx';
 import { Sign } from '../../ui/Sign.tsx';
-import { useHotkeys } from '../../ui/useHotkeys.ts';
+import { ThrowButton } from '../../ui/ThrowButton.tsx';
 
 interface DicePanelProps {
   view: GameView;
@@ -29,11 +29,6 @@ export function DicePanel(props: DicePanelProps) {
   const text = useText();
   const player = view.players.find((candidate) => candidate.id === (roll ?? decision)?.playerId);
   const canThrow = decision !== null && onChoose !== undefined;
-  useHotkeys((key) => {
-    if (key !== ' ' && key !== 'Enter') return false;
-    onChoose?.('spin');
-    return true;
-  }, canThrow);
 
   if (!player) return null;
   const described = decision && describeDecision(text, view, decision);
@@ -49,7 +44,11 @@ export function DicePanel(props: DicePanelProps) {
       {hasOwnDice && (
         <FlatDice
           color={color}
-          roll={roll?.dice ? { key: roll.key, values: roll.dice, seconds: roll.seconds } : null}
+          roll={
+            roll?.dice
+              ? { key: roll.key, values: roll.dice, seconds: roll.seconds, force: roll.force }
+              : null
+          }
           onThrow={canThrow ? () => onChoose('spin') : undefined}
         />
       )}
@@ -69,13 +68,9 @@ export function DicePanel(props: DicePanelProps) {
             />
           )}
           {canThrow && (
-            <button
-              type="button"
-              onClick={() => onChoose('spin')}
-              className="key key-main min-h-20 rounded-button bg-sign-yellow px-6 pt-1 font-extrabold text-ink text-title"
-            >
-              {text('dice.throw')}
-            </button>
+            <ThrowButton
+              onThrow={(force) => onChoose(force === 'NORMAL' ? 'spin' : `spin:${force}`)}
+            />
           )}
         </>
       )}
@@ -125,6 +120,11 @@ function Sum({ roll, dice, color, name }: SumProps) {
           <DieFace value={dice[0]} color={color} />
           <DieFace value={dice[1]} color={color} />
         </span>
+        {roll.force && roll.force !== 'NORMAL' && (
+          <span className="font-semibold text-detail text-ink-soft">
+            {text(keyOf('dice', 'force', roll.force))}
+          </span>
+        )}
       </span>
       {isOpen && (
         <span className="sr-only">{text('dice.result', { name, value: roll.value })}</span>

@@ -175,6 +175,32 @@
   --edge: color-mix(in srgb, var(--color-sign-yellow) 62%, var(--color-ink));
 }
 
+/* Síla hodu: výplň roste zleva a dvě rysky dělí tlačítko na zlehka, normálně a vší silou. */
+.throw {
+  --power: 0;
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    transform: scaleX(var(--power));
+    transform-origin: left;
+    background: color-mix(in srgb, var(--color-sign-yellow) 60%, var(--color-player-6));
+  }
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 80% 33.33% 0;
+    border-inline: 2px solid color-mix(in srgb, var(--color-ink) 45%, transparent);
+    opacity: 0;
+  }
+
+  &[data-held="true"]::after {
+    opacity: 1;
+  }
+}
+
 .choice {
   &:enabled:hover {
     border-color: color-mix(in srgb, var(--tone, var(--color-sign-blue)) 45%, var(--color-paper));

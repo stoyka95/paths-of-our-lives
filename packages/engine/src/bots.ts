@@ -15,6 +15,7 @@ import type {
   NodeType,
   PlayerView,
   RngState,
+  ThrowForce,
 } from './types.ts';
 
 /** Kolik bodů zhruba přinese zastavení na políčku. */
@@ -194,7 +195,8 @@ function careerValue(mind: Mind, option: DecisionOption): number {
 
 function prepValue(mind: Mind, option: DecisionOption): number {
   const { me, dream, view } = mind;
-  if (option.id === 'spin') return 1.7;
+  const force = option.params?.force;
+  if (force) return 1.7 + aim(mind, force as ThrowForce) - aim(mind, 'NORMAL');
   if (option.id === 'repay') {
     const spare = me.cash - Number(option.params?.price ?? 0);
     const wants = view.config.houseRules.hardEconomy || dream === 'million';
@@ -203,6 +205,38 @@ function prepValue(mind: Mind, option: DecisionOption): number {
   const wantsFlex = dream === 'flexlife' && me.flexPaydays < 16;
   if (wantsFlex) return option.id === 'mode:FLEX_HAPPINESS' && me.workMode === 'FULL' ? 5 : -9;
   return option.id === 'mode:FULL' ? 5 : -9;
+}
+
+const SUMS = Array.from({ length: 36 }, (_, i) => Math.floor(i / 6) + (i % 6) + 2);
+
+/** Šance každého součtu při dané síle hodu. */
+const CHANCES: Readonly<Record<ThrowForce, ReadonlyMap<number, number>>> = {
+  SOFT: chancesOf((a, b) => (Math.abs(b - 7) < Math.abs(a - 7) ? b : a)),
+  NORMAL: chancesOf((a) => a),
+  HARD: chancesOf((a, b) => (Math.abs(b - 7) > Math.abs(a - 7) ? b : a)),
+};
+
+function chancesOf(pick: (first: number, second: number) => number): Map<number, number> {
+  const chances = new Map<number, number>();
+  for (const first of SUMS) {
+    for (const second of SUMS) {
+      const sum = pick(first, second);
+      chances.set(sum, (chances.get(sum) ?? 0) + 1 / SUMS.length ** 2);
+    }
+  }
+  return chances;
+}
+
+/** Co se dá čekat od políček, na která hod touto silou nejspíš dojede. */
+function aim(mind: Mind, force: ThrowForce): number {
+  const { content, view, me } = mind;
+  const board = boardFor(content);
+  let expected = 0;
+  for (const [sum, chance] of CHANCES[force]) {
+    const end = walk(board, me.position, me.nextNode, sum * (view.finalStretch ? 2 : 1)).at(-1);
+    expected += chance * TILE_VALUE[nodeOf(board, end ?? me.position).type];
+  }
+  return expected;
 }
 
 function adjustValue(mind: Mind, option: DecisionOption): number {

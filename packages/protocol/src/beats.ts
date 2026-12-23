@@ -6,6 +6,7 @@ import type {
   PlayerId,
   Reason,
   SpinPurpose,
+  ThrowForce,
 } from '@paths/engine';
 
 /** Změna hodnot hráče; `loans` jsou nové nebo splacené půjčky. */
@@ -38,6 +39,7 @@ export interface Roll {
   playerId: PlayerId;
   value: number;
   dice?: [number, number];
+  force?: ThrowForce;
   lottery?: LotteryTable;
 }
 
@@ -129,11 +131,12 @@ export function toBeats(events: readonly GameEvent[], { isSimultaneous }: BeatOp
         item = null;
         break;
       case 'SPUN': {
-        const { playerId, value, purpose, dice, lottery } = event;
+        const { playerId, value, purpose, dice, force, lottery } = event;
         const roll: Roll = {
           playerId,
           value,
           ...(dice ? { dice } : {}),
+          ...(force ? { force } : {}),
           ...(lottery ? { lottery } : {}),
         };
         // Hod o útratu je součástí škádlivé karty, výsledek ukáže její zpráva.

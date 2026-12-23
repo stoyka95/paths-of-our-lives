@@ -1,4 +1,4 @@
-import type { PlayerColor } from '@paths/engine';
+import type { PlayerColor, ThrowForce } from '@paths/engine';
 import { useEffect, useState } from 'react';
 import { useText } from '../i18n/index.ts';
 import { DieFace } from './DieFace.tsx';
@@ -7,7 +7,12 @@ import { PLAYER_LOOKS } from './players.ts';
 interface FlatDiceProps {
   color: PlayerColor;
   /** Bez hodu kostky čekají a pohupují se. */
-  roll: { key: string; values: readonly [number, number]; seconds: number } | null;
+  roll: {
+    key: string;
+    values: readonly [number, number];
+    seconds: number;
+    force?: ThrowForce | undefined;
+  } | null;
   onThrow?: (() => void) | undefined;
 }
 
@@ -20,6 +25,8 @@ const TURNS: Readonly<Record<number, { x: number; y: number }>> = {
   5: { x: 90, y: 0 },
   6: { x: 180, y: 0 },
 };
+/** Celé otáčky navíc podle síly hodu. */
+const TUMBLES: Readonly<Record<ThrowForce, number>> = { SOFT: 360, NORMAL: 720, HARD: 1440 };
 const SIDES = [
   [1, 'rotateY(0deg)'],
   [6, 'rotateX(180deg)'],
@@ -44,7 +51,7 @@ export function FlatDice({ color, roll, onThrow }: FlatDiceProps) {
   const dice = [0, 1].map((index) => {
     const value = roll?.values[index] ?? (index === 0 ? 5 : 3);
     const { x, y } = TURNS[value] ?? { x: 0, y: 0 };
-    const spin = isThrown ? 720 + index * 360 : 0;
+    const spin = isThrown ? TUMBLES[roll.force ?? 'NORMAL'] + index * 360 : 0;
     const start = index === 0 ? { x: -28, y: 32 } : { x: -24, y: -30 };
     const rest = roll ? { x: -24, y: index === 0 ? 16 : -16 } : start;
     return (

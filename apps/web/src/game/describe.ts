@@ -169,7 +169,13 @@ function faceOf(
       };
     }
     case 'PREP':
-      if (id === 'spin') return { title: text('dice.throw'), icon: 'dice' };
+      if (params.force) {
+        return {
+          title: text(keyOf('dice', 'force', String(params.force))),
+          detail: text(keyOf('dice', 'force', String(params.force), 'how')),
+          icon: 'dice',
+        };
+      }
       if (id === 'repay') {
         return {
           title: text('loan.repay'),

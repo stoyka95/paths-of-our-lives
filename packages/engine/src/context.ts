@@ -23,6 +23,7 @@ import type {
   RngStream,
   SpinPurpose,
   StyleTag,
+  ThrowForce,
 } from './types.ts';
 
 /** Rozpracovaný krok: kopie stavu, kterou smí engine měnit, a události, které přitom vznikly. */
@@ -85,12 +86,26 @@ export function spin(ctx: Context, player: Player, purpose: Exclude<SpinPurpose,
   return value;
 }
 
-/** Pohyb po mapě určí součet dvou kostek. */
-export function rollDice(ctx: Context, player: Player): number {
+/** Střed součtu dvou kostek; hod zlehka se ho drží, hod naplno od něj utíká. */
+const MIDDLE_ROLL = 7;
+
+/**
+ * Pohyb po mapě určí součet dvou kostek. Síla hodu vybírá ze dvou dvojic: zlehka tu blíž
+ * středu, naplno tu dál od něj. Průměr je vždy stejný, mění se jen to, jak je hod jistý.
+ */
+export function rollDice(ctx: Context, player: Player, force: ThrowForce): number {
   const die = () => nextInt(ctx.state.rng, seatStream(player), 6) + 1;
-  const dice: [number, number] = [die(), die()];
+  const pair = (): [number, number] => [die(), die()];
+  const distance = ([a, b]: [number, number]) => Math.abs(a + b - MIDDLE_ROLL);
+  let dice = pair();
+  if (force !== 'NORMAL') {
+    const other = pair();
+    const isCloser = distance(other) < distance(dice);
+    const isFarther = distance(other) > distance(dice);
+    if (force === 'SOFT' ? isCloser : isFarther) dice = other;
+  }
   const value = dice[0] + dice[1];
-  ctx.events.push({ type: 'SPUN', playerId: player.id, value, purpose: 'MOVE', dice });
+  ctx.events.push({ type: 'SPUN', playerId: player.id, value, purpose: 'MOVE', dice, force });
   return value;
 }
 

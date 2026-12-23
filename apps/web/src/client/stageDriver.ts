@@ -7,7 +7,7 @@ import {
   type PlayerView,
 } from '@paths/engine';
 import type { Beat, Change } from '@paths/protocol';
-import { THROW_SECONDS } from '../scene/dice/timing.ts';
+import { THROW_SECONDS, throwFor } from '../scene/dice/timing.ts';
 import { sceneClock } from '../scene/stage/clock.ts';
 import { FIRST_ROUND } from '../scene/stage/growth.ts';
 import {
@@ -80,7 +80,7 @@ export function createStageDriver(board: Board, traffic: Traffic, viewer: Viewer
       key: `throw:${beatId}`,
       color: colorOf(roll.playerId),
       values: roll.dice,
-      seed: beatId,
+      seed: throwFor(beatId, roll.force ?? 'NORMAL'),
     };
   };
 
