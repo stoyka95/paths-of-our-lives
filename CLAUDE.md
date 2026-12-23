@@ -22,7 +22,7 @@ Jdou-li krása a výkon proti sobě, najdi levnější způsob, jak dosáhnout t
 | [RULES.md](RULES.md)                           | herní logika, čísla, obsah             |
 | [ARCHITECTURE.md](ARCHITECTURE.md)             | složky, typy, protokol, testy          |
 | [DESIGN.md](DESIGN.md)                         | cokoli, co hráč vidí                   |
-| [REVIEW.md](REVIEW.md)                         | fáze 6: nálezy revize a pořadí prací    |
+| [REVIEW.md](REVIEW.md)                         | fáze 6 a 8: nálezy revizí a pořadí prací    |
 | [paths_of_our_lives.md](paths_of_our_lives.md) | původní zadání; needituje se           |
 
 Čti jen kapitoly, které úkol potřebuje. Při rozporu platí: pokyn uživatele, `RULES.md`, `ARCHITECTURE.md` a `DESIGN.md`, `TASKS.md`, původní zadání. Rozpor mezi dokumenty nahlas a oprav v dokumentu, neřeš ho potichu v kódu.
@@ -51,11 +51,11 @@ Jdou-li krása a výkon proti sobě, najdi levnější způsob, jak dosáhnout t
 - Stav hry se mění jen přes `apply()`. Stav je čistý JSON a vstup se nemutuje.
 - 3D scéna a UI nikdy nerozhodují o pravidlech, jen přehrávají události a nabízejí `Decision`.
 - Tajné údaje (sny, náhoda, balíček) opouštějí server jen přes `viewFor()`.
-- Čísla a obsah patří do `packages/content`, texty do `i18n/cs.ts` a `i18n/en.ts`, barvy a velikosti do tokenů. Žádné magické hodnoty v komponentách.
+- Čísla a obsah patří do `packages/content`, texty do `i18n/cs.ts`, `en.ts` a `uk.ts`, barvy a velikosti do tokenů. Žádné magické hodnoty v komponentách.
 - Modely se vkládají jen přes `<Model id>` a `manifest.ts`.
 - Poloha ve scéně se mění přes ref v `useFrame`, ne přes React stav.
 - TypeScript bez `any`, bez `@ts-ignore` a bez přetypování naslepo.
-- Názvy v kódu anglicky, texty pro hráče česky i anglicky, vždy oboje ve stejném úkolu. Komentář vysvětluje proč, ne co.
+- Názvy v kódu anglicky, texty pro hráče česky, anglicky a ukrajinsky, vždy všechny ve stejném úkolu. Komentář vysvětluje proč, ne co.
 
 ## Sub-agenti
 

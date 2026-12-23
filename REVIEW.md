@@ -41,3 +41,20 @@ Priorita 1 je vidět v každém tahu, 2 v každé partii, 3 občas.
 - Stejné scény před a po vedle sebe; rozdíl musí být zřejmý na první pohled.
 - `pnpm perf` v kvalitě `medium` drží 150 volání, 300 tisíc trojúhelníků a na integrované grafice nejvýš 14 ms.
 - Ovládání zůstává: v tahu jeden hod a jedna volba.
+
+## Druhá revize (23. 12. 2026)
+
+Po velké verzi je hra čistá a čitelná, ale plochá. Uživatel chce velmi bohatou grafiku, proto fáze 8.
+
+| # | P | Nález | Řeší |
+| :- | :- | :--- | :--- |
+| 13 | 1 | Světlo je rovnoměrné: osvětlené a stinné stěny mají skoro stejný odstín, předměty nesedí na zemi. | T8.1 |
+| 14 | 1 | Domy v centru jsou béžové kvádry se stejnou mřížkou oken a bez povrchu. | T8.4 |
+| 15 | 1 | Stromy jsou hladké koule na tyči a z dálky tečky v pravidelné síti. | T8.3 |
+| 16 | 1 | Chodníky a louky u silnice jsou velké jednolité plochy. | T8.3, T8.5 |
+| 17 | 2 | Moře je z výšky jedna modrá plocha bez vln a odlesku. | T8.2 |
+| 18 | 2 | Auto na tahu je v záběru malé a jeho lak nic neodráží. | T8.6 |
+| 19 | 2 | Zastávka na políčku se kromě karty ničím neprojeví ve světě. | T8.7 |
+| 20 | 2 | Cedule rozhodnutí mají ikonu, ale žádný obraz toho, o čem hráč rozhoduje. | T8.8 |
+
+**Rozpočet.** Přehled mapy je u hranice trojúhelníků (281 z 300 tisíc). Bohatost proto přijde hlavně z povrchů počítaných v shaderu, ze zapečeného zastínění ve vrcholech a z kreslení jen toho, co je v záběru, ne z další geometrie v přehledu.

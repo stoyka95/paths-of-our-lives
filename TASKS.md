@@ -242,3 +242,37 @@ Přání uživatele z 22. 12. 2026: po dokončení verze 1.0 špičková grafika
 - [x] **T6.5 [A] Delší hra.** Pravidla z T6.1 v enginu, obsah a boti. Závisí: T6.1.
   - DoD: `pnpm balance` v pásmech; hotové partie všech velikostí v prohlížeči.
 - [ ] **KB6.** Velká verze.
+
+## Fáze 7: Ukrajinština
+
+Přání uživatele z 23. 12. 2026. Větev `phase-7`. Čeština zůstává vzorem klíčů, ukrajinština se píše přirozeně, ne slovo od slova.
+
+- [ ] **T7.1 [A] Třetí jazyk v základu.** `uk` ve výběru jazyka, rozpoznání podle prohlížeče, pevné mezery u ukrajinských jednopísmenných slov, přepínač pro tři jazyky na úvodu, v nabídce hry i na mobilu. Závisí: KB6.
+  - DoD: chybějící ukrajinský text neprojde kontrolou typů; písmo má všechna písmena včetně ґ, є, і, ї; ovladač do 200 KB.
+- [ ] **T7.2 [A] Texty.** Rozhraní, pravidla, karty, povolání, domy, sny, cíle a životní příběhy v ukrajinštině. Závisí: T7.1.
+  - DoD: stejné klíče a parametry ve všech třech jazycích, žádné písmeno, které v ukrajinštině není, jednotné názvosloví.
+- [ ] **T7.3 [S] Kontrola na obrazovkách.** Nejdelší texty, cedule, mobil, výsledky a místnosti ukrajinsky. Závisí: T7.2.
+  - DoD: `pnpm rooms uk` a snímky nejdelších textů bez přetečení; návod v `README.md` zmiňuje tři jazyky.
+- [ ] **KB7.** Hra česky, anglicky a ukrajinsky.
+
+## Fáze 8: Bohatá grafika
+
+Přání uživatele z 23. 12. 2026: velmi bohatá a krásná grafika. Větev `phase-8`. Důvody a snímky jsou v `REVIEW.md`, část Druhá revize.
+
+- [ ] **T8.1 [A] Světlo a hloubka.** Teplé slunce proti chladným stínům, zastínění u země a pod římsami i v kvalitě `medium`, vzdušný opar, jemná záře světel v `high`. Závisí: KB7.
+  - DoD: snímky před a po ze stejné kamery; rozdíl je zřejmý na první pohled.
+- [ ] **T8.2 [A] Obloha a voda.** Plastické mraky, slunce na hladině, vlny, pěna u břehu, průhledná mělčina, odraz oblohy. Závisí: T8.1.
+  - DoD: snímky pobřeží, jezera a přehledu ve dne i večer.
+- [ ] **T8.3 [A] Krajina.** Plné koruny stromů s listím, víc druhů, hustá tráva a květiny u silnice, skály, remízky, pole s plodinami. Závisí: T8.1.
+  - DoD: snímky venkova, jezera a předměstí; strom nevypadá jako koule na tyči.
+- [ ] **T8.4 [A] Město.** Povrchy fasád (cihla, omítka, kámen, sklo), pestřejší barvy domů, výlohy, vývěsky, balkony a střechy; každá čtvrť má vlastní ráz. Závisí: T8.1.
+  - DoD: snímky všech čtvrtí; dva sousední domy nevypadají stejně.
+- [ ] **T8.5 [A] Ulice.** Obrubníky, stromořadí, zaparkovaná auta, kavárny, zastávky, značení a opotřebení silnice, propracovaná políčka. Závisí: T8.3, T8.4.
+  - DoD: na žádném snímku jízdy není velká prázdná plocha.
+- [ ] **T8.6 [A] Auta a postavy.** Lesklý lak s odrazem, světla, vnitřek, tváře a oblečení posádky. Závisí: T8.1.
+  - DoD: detail auta obstojí na celé obrazovce.
+- [ ] **T8.7 [A] Efekty a okamžiky.** Prach, listí, déšť, paprsky, světlušky a vlastní malý efekt pro každý druh políčka. Závisí: T8.2, T8.3.
+  - DoD: film partie; efekt nikdy nezakryje auto na tahu ani ceduli.
+- [ ] **T8.8 [A] Obrázky na cedulích.** Ilustrace v hlavičce rozhodnutí a velkých událostí, stejný styl na televizi i mobilu. Závisí: T8.1.
+  - DoD: snímky všech druhů cedulí ve třech jazycích; ovladač do 200 KB.
+- [ ] **KB8.** Bohatá grafika. `pnpm perf medium` do 150 volání, 300 tisíc trojúhelníků a 14 ms na integrované grafice, první mapa do 3 s.

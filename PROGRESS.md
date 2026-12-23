@@ -6,7 +6,7 @@ Slouží k návratu do práce po `/clear`. Drž ho krátký: část **Teď** se 
 
 - **Fáze:** 6, velká verze (větev `phase-6`); fáze 0 až 5 jsou v `main` jako verze 1.0
 - **Další úkol:** KB6: závěrečná kontrola, první načtení do 3 s, cílová scéna do 14 ms, sloučení do `main`
-- **Stav `pnpm check`:** prochází, 458 testů; `pnpm balance` bez ukazatele mimo pásmo
+- **Stav `pnpm check`:** prochází, 457 testů; `pnpm balance` bez ukazatele mimo pásmo
 - **Co potřebuje vědět další session:**
   1. Celé partie dohrají skripty `pnpm play`, `pnpm online map 2 1 80` a `pnpm online tv 2 6 80`; stavy místnosti fotí `pnpm rooms cs`.
   2. Návod pro hráče je v `README.md`.
@@ -21,6 +21,7 @@ Slouží k návratu do práce po `/clear`. Drž ho krátký: část **Teď** se 
 - 2026-12-22: Hlídat limit využití, kolem 95 až 99 % se zastavit a po obnovení pokračovat až do dokončení.
 - 2026-12-22: Po dokončení všeho projít grafiku, animace, přehlednost a zážitek, sepsat plán vylepšení na profesionální úroveň a pokračovat podle něj (T6.0).
 - 2026-12-23: Jediná délka hry, dlouhá, na větší mapě; Turbo a volba délky ze hry zmizely.
+- 2026-12-23: Velmi bohatá a krásná grafika (fáze 8) a ukrajinština jako třetí jazyk (fáze 7); plán, fáze, úkoly a pokračovat.
 
 ## Otevřené otázky pro uživatele
 
