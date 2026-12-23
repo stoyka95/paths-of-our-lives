@@ -31,8 +31,8 @@ export default function RoomStage({ room, lobby, viewer, children }: RoomStagePr
   const { players, bots } = lobby;
   const cars = useMemo(
     () => [
-      ...players.map(({ color, vehicle }) => ({ key: color, color, vehicle })),
-      ...bots.map(({ color, vehicle }) => ({ key: color, color, vehicle })),
+      ...players.map(({ color, vehicle, avatar }) => ({ key: color, color, vehicle, avatar })),
+      ...bots.map(({ color, vehicle, avatar }) => ({ key: color, color, vehicle, avatar })),
     ],
     [players, bots],
   );

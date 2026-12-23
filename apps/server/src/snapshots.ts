@@ -13,7 +13,7 @@ import { configSchema, type LobbyBot, type RoomConfig } from '@paths/protocol';
 import type { SeatData } from './room.ts';
 
 export interface RoomSnapshot {
-  version: 1;
+  version: 2;
   code: string;
   hostTokenHash: string;
   config: RoomConfig;
@@ -45,7 +45,7 @@ const isObject = (value: unknown): value is Record<string, unknown> =>
 
 /** Soubor píše jen tento server, kontrola proto hlídá jinou verzi a poškození, ne každé pole. */
 function isSnapshot(value: unknown, code: string): value is RoomSnapshot {
-  if (!isObject(value) || value.version !== 1 || value.code !== code) return false;
+  if (!isObject(value) || value.version !== 2 || value.code !== code) return false;
   const { game } = value;
   const isGame =
     game === null ||
@@ -53,7 +53,7 @@ function isSnapshot(value: unknown, code: string): value is RoomSnapshot {
       typeof game.seed === 'string' &&
       typeof game.seq === 'number' &&
       isObject(game.state) &&
-      game.state.schemaVersion === 5 &&
+      game.state.schemaVersion === 6 &&
       Array.isArray(game.state.players) &&
       Array.isArray(game.state.pending));
   return (

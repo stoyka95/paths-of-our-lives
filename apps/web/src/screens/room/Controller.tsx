@@ -9,9 +9,9 @@ import { usePlayer } from '../../client/usePlayer.ts';
 import { useText } from '../../i18n/index.ts';
 import { useChime } from '../../sound/chime.ts';
 import { useSound } from '../../sound/store.ts';
+import { PlayerFace } from '../../ui/AvatarArt.tsx';
 import { Icon } from '../../ui/Icon.tsx';
 import type { IconName } from '../../ui/icons.ts';
-import { PlayerBadge } from '../../ui/PlayerBadge.tsx';
 import { PLAYER_LOOKS } from '../../ui/players.ts';
 import { Stat } from '../../ui/Stat.tsx';
 import { Loading } from '../Loading.tsx';
@@ -138,7 +138,7 @@ function Header({ player }: { player: PlayerView }) {
       style={{ borderColor: PLAYER_LOOKS[player.color].color }}
     >
       <div className="flex items-center gap-3 text-title">
-        <PlayerBadge color={player.color} seat={player.seat} className="size-[1.4em]" />
+        <PlayerFace player={player} className="text-choice" />
         <h1 className="min-w-0 flex-1 truncate pt-1 font-extrabold">{player.name}</h1>
         <span className="flex items-center gap-1.5 font-bold text-choice tabular-nums">
           <Icon name="token" label={text('pillar.tokens')} className="size-[1.2em]" />

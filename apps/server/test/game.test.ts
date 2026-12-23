@@ -4,6 +4,7 @@ import { type RoomUpdate, secondsOf, toBeats } from '@paths/protocol';
 import { describe, expect, test } from 'vitest';
 import { LIMITS, limitMs } from '../src/limits.ts';
 import {
+  AVATAR,
   CONFIG,
   createRoom,
   joinRoom,
@@ -268,7 +269,13 @@ describe('tempo', () => {
     const phone = await joinRoom(world, code, 0);
     const colors = ['blue', 'yellow', 'green', 'purple', 'orange', 'teal', 'pink'] as const;
     await tv.send('lobby:configure', {
-      bots: colors.map((color) => ({ name: color, color, vehicle: 'ev', level: 'HARD' })),
+      bots: colors.map((color) => ({
+        name: color,
+        color,
+        vehicle: 'ev',
+        avatar: AVATAR,
+        level: 'HARD',
+      })),
     });
     await tv.send('game:start', {});
     await phone.flush();
@@ -286,7 +293,13 @@ describe('tempo', () => {
     const world = await startWorld();
     const { tv, code } = await createRoom(world);
     await joinRoom(world, code, 0);
-    const bot = { name: 'Bot', color: 'pink', vehicle: 'ev', level: 'EASY' } as const;
+    const bot = {
+      name: 'Bot',
+      color: 'pink',
+      vehicle: 'ev',
+      avatar: AVATAR,
+      level: 'EASY',
+    } as const;
     await tv.send('lobby:configure', { bots: [bot] });
     await tv.send('game:start', {});
     world.clock.advance(LIMITS.botDelayMs.min - 1);

@@ -23,6 +23,7 @@ export interface SeatData {
   name: string;
   color: LobbyBot['color'];
   vehicle: LobbyBot['vehicle'];
+  avatar: LobbyBot['avatar'];
   isReady: boolean;
   tokenHash: string;
   /** Hraje-li se bez televize, je hostitelem zakládající hráč. */
@@ -122,7 +123,7 @@ export class Room {
 
   join(
     connection: Connection,
-    { name, color, vehicle }: ClientPayload<'room:join'>,
+    { name, color, vehicle, avatar }: ClientPayload<'room:join'>,
   ): Reply<'room:join'> {
     if (this.game) return { ok: false, code: 'GAME_RUNNING' };
     // Jedno zařízení nesmí obsadit víc míst.
@@ -138,6 +139,7 @@ export class Room {
       name,
       color,
       vehicle,
+      avatar,
       isReady: false,
       tokenHash: hashToken(playerToken),
       isHost: false,
@@ -191,7 +193,7 @@ export class Room {
 
   updateSeat(
     { seat }: Connection,
-    { name, color, vehicle, ready }: ClientPayload<'lobby:update'>,
+    { name, color, vehicle, avatar, ready }: ClientPayload<'lobby:update'>,
   ): Failure {
     if (!seat) return 'NOT_PLAYER';
     if (this.game) return 'GAME_RUNNING';
@@ -201,6 +203,7 @@ export class Room {
     seat.name = name ?? seat.name;
     seat.color = color ?? seat.color;
     seat.vehicle = vehicle ?? seat.vehicle;
+    seat.avatar = avatar ?? seat.avatar;
     seat.isReady = ready ?? seat.isReady;
     this.sendLobby();
     return null;
@@ -255,10 +258,11 @@ export class Room {
       seat.playerId = `p${i}`;
     });
     const seats: SeatInput[] = [
-      ...this.seats.map(({ name, color, vehicle }) => ({
+      ...this.seats.map(({ name, color, vehicle, avatar }) => ({
         name,
         color,
         vehicle,
+        avatar,
         control: 'HUMAN' as const,
       })),
       ...this.bots.map(({ level, ...bot }) => ({
@@ -324,7 +328,7 @@ export class Room {
   save(): void {
     const { code, hostTokenHash, config, bots, needsScreen, isPaused } = this;
     this.deps.snapshots.save({
-      version: 1,
+      version: 2,
       code,
       hostTokenHash,
       config,
@@ -505,11 +509,12 @@ export class Room {
       code: this.code,
       phase: this.game === null ? 'LOBBY' : this.game.isFinished ? 'FINISHED' : 'PLAYING',
       config: this.config,
-      players: this.seats.map(({ playerId, name, color, vehicle, isReady, presence }) => ({
+      players: this.seats.map(({ playerId, name, color, vehicle, avatar, isReady, presence }) => ({
         playerId,
         name,
         color,
         vehicle,
+        avatar,
         isReady,
         presence,
       })),

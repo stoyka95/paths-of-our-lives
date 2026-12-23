@@ -8,10 +8,12 @@ import {
   type GameView,
   viewFor,
 } from '@paths/engine';
+import { MAX_PLAYERS, PLAYER_COLORS, VEHICLES } from '@paths/protocol';
 import { type ReactNode, useEffect, useMemo, useState } from 'react';
 import { isThrow } from '../client/shown.ts';
 import { describeDecision } from '../game/describe.ts';
 import { type Language, pickLanguage, translate, useLanguage } from '../i18n/index.ts';
+import { type Look, LookPicker } from '../screens/lobby/LookPicker.tsx';
 import { OwnResult } from '../screens/room/OwnResult.tsx';
 import { Watch } from '../screens/room/Watch.tsx';
 import { DecisionSign } from '../screens/table/DecisionSign.tsx';
@@ -20,11 +22,12 @@ import { GoalsDialog } from '../screens/table/Goals.tsx';
 import { Plates } from '../screens/table/Hud.tsx';
 import { LotteryPanel } from '../screens/table/LotteryPanel.tsx';
 import { Results } from '../screens/table/Results.tsx';
+import { PlayerFace } from '../ui/AvatarArt.tsx';
+import { starterAvatar } from '../ui/avatars.ts';
 import { ChoiceButton } from '../ui/ChoiceButton.tsx';
 import { DayArc } from '../ui/DayArc.tsx';
 import { FlatDice } from '../ui/FlatDice.tsx';
 import { PlayerPlate } from '../ui/PlayerPlate.tsx';
-import { PLAYER_COLORS } from '../ui/players.ts';
 import { Sign } from '../ui/Sign.tsx';
 import { Timer } from '../ui/Timer.tsx';
 import { Wheel } from '../ui/Wheel.tsx';
@@ -71,6 +74,7 @@ function visitDecisions(visit: (sample: Sample) => void): void {
       name: ['Ema', 'Bartoloměj', 'Kristýna', 'Jan', 'Žofie', 'Maxmilián'][i] ?? '',
       color,
       vehicle: 'ev' as const,
+      avatar: starterAvatar(i),
       control: 'BOT' as const,
     }));
     const houseRules = { hardEconomy: false, chaos: true, teasing: true };
@@ -104,6 +108,7 @@ export default function DevUi() {
   if (only === 'watch') return <Waiting />;
   if (only === 'lottery') return <Lottery />;
   if (only === 'goals') return <GoalsAndPlates />;
+  if (only === 'look') return <Looks isPhone={params.has('phone')} />;
   if (only === 'broken') return <Inaccessible />;
   return (
     <main data-screen="table" className="min-h-dvh bg-[#a9c79a] p-6">
@@ -130,6 +135,35 @@ export default function DevUi() {
           ))}
         </div>
       )}
+    </main>
+  );
+}
+
+/** Výběr vzhledu tak, jak ho vidí ten, kdo přijde do místnosti, kde už sedí dva hráči. */
+function Looks({ isPhone }: { isPhone: boolean }) {
+  const [look, setLook] = useState<Look>({
+    color: 'yellow',
+    vehicle: 'coupe',
+    avatar: { look: 'curls', skin: 'olive', hair: 'chestnut' },
+  });
+  return (
+    <main
+      data-screen={isPhone ? 'controller' : 'table'}
+      className={`flex h-dvh flex-col justify-center bg-[#a9c79a] ${isPhone ? 'p-3' : 'items-end p-6'}`}
+    >
+      <Sign
+        title="Žofie"
+        body="ABC23"
+        badge={<PlayerFace player={{ ...look, seat: 2 }} className="text-choice" />}
+        className={isPhone ? 'w-full' : 'max-h-full w-[46rem]'}
+      >
+        <LookPicker
+          look={look}
+          free={PLAYER_COLORS.filter((color) => color !== 'red' && color !== 'blue')}
+          onChange={(change) => setLook({ ...look, ...change })}
+          hasPreview={isPhone}
+        />
+      </Sign>
     </main>
   );
 }
@@ -288,7 +322,8 @@ function play(count: number, teams: boolean, until?: Until): GameView {
   const seats = PLAYER_COLORS.slice(0, count).map((color, i) => ({
     name: ['Ema', 'Bartoloměj', 'Kristýna', 'Jan', 'Žofie', 'Maxmilián', 'Eva', 'Tom'][i] ?? '',
     color,
-    vehicle: 'ev' as const,
+    vehicle: VEHICLES[i % VEHICLES.length] ?? 'ev',
+    avatar: starterAvatar(i),
     control: 'BOT' as const,
   }));
   const houseRules = { hardEconomy: false, chaos: false, teasing: true };
@@ -331,7 +366,7 @@ function Parts() {
     <div className="mb-8 flex flex-col gap-6">
       <div className="deck rounded-sign px-5 py-2">
         <DayArc
-          players={PLAYER_COLORS.map((color, seat) => ({
+          players={PLAYER_COLORS.slice(0, MAX_PLAYERS).map((color, seat) => ({
             id: color,
             color,
             seat,
@@ -345,6 +380,7 @@ function Parts() {
           name="Ema"
           color="red"
           seat={0}
+          avatar={starterAvatar(1)}
           cash={cash}
           isActive
           onOpen={() => setCash(cash - 160)}
@@ -352,18 +388,28 @@ function Parts() {
         <PlayerPlate
           {...plate}
           name="Bartoloměj"
-          color="green"
+          color="black"
           seat={3}
+          avatar={starterAvatar(6)}
           cash={1240}
           loans={2}
           isBot
         />
-        <PlayerPlate {...plate} name="Kristýna" color="purple" seat={4} cash={-20} isRetired />
+        <PlayerPlate
+          {...plate}
+          name="Kristýna"
+          color="white"
+          seat={4}
+          avatar={starterAvatar(5)}
+          cash={-20}
+          isRetired
+        />
         <PlayerPlate
           {...plate}
           name="Maxmiliánek Dl"
           color="pink"
           seat={7}
+          avatar={starterAvatar(7)}
           cash={960}
           isShort
           status="CHOOSING"

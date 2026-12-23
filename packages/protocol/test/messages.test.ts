@@ -15,8 +15,9 @@ const config = {
   teams: false,
   houseRules: { hardEconomy: false, chaos: false, teasing: false },
 };
-const bot = { name: 'Bot', color: 'red', vehicle: 'ev', level: 'EASY' } as const;
-const player = { v, code, name: 'Eva', color: 'blue', vehicle: 'van' } as const;
+const avatar = { look: 'bun', skin: 'olive', hair: 'silver' } as const;
+const bot = { name: 'Bot', color: 'red', vehicle: 'ev', avatar, level: 'EASY' } as const;
+const player = { v, code, name: 'Eva', color: 'blue', vehicle: 'van', avatar } as const;
 
 const VALID: { [K in ClientMessage]: ClientPayload<K>[] } = {
   'room:create': [{ v, config }],
@@ -58,8 +59,10 @@ const INVALID: { [K in ClientMessage]: unknown[] } = {
   'room:join': [
     { ...player, name: '   ' },
     { ...player, name: 'x'.repeat(MAX_NAME + 1) },
-    { ...player, color: 'black' },
+    { ...player, color: 'beige' },
     { ...player, vehicle: 'tank' },
+    { ...player, avatar: { ...avatar, look: 'ghost' } },
+    { ...player, avatar: { ...avatar, hat: 'big' } },
     { ...player, playerId: 'p3' },
   ],
   'room:resume': [

@@ -43,6 +43,7 @@ const carOf = (player: PlayerView): CarView => ({
   seat: player.seat,
   color: player.color,
   vehicle: player.vehicle,
+  avatar: player.avatar,
   passengers: passengersOf(player),
 });
 

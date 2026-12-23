@@ -10,6 +10,7 @@ const LocalScreen = lazy(() => import('./screens/local/LocalScreen.tsx'));
 const TableScreen = lazy(() => import('./screens/room/TableScreen.tsx'));
 const ControllerScreen = lazy(() => import('./screens/room/ControllerScreen.tsx'));
 const DevUi = lazy(() => import('./dev/DevUi.tsx'));
+const DevPortraits = lazy(() => import('./scene/dev/Portraits.tsx'));
 const DevScene = lazy(() => import('./scene/dev/DevScene.tsx'));
 
 export function App() {
@@ -44,6 +45,12 @@ export function App() {
       return (
         <Suspense>
           <DevScene />
+        </Suspense>
+      );
+    case 'devPortraits':
+      return (
+        <Suspense>
+          <DevPortraits />
         </Suspense>
       );
     case 'devUi':

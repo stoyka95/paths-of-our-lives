@@ -142,6 +142,23 @@ function frame(
         tilt: tilt * 0.6,
       };
     }
+    case 'SHOWCASE': {
+      const pose = traffic.poseOf(shot.playerId, time);
+      if (!pose) break;
+      const isWide = aspect > 1.2;
+      // Od přídě a trochu z boku; pomalé kývání ukáže tvar karoserie.
+      const front = (Math.atan2(pose.dx, pose.dz) * 180) / Math.PI;
+      const yaw = front + 36 + Math.sin(time * 0.3) * 12;
+      const turn = (yaw * Math.PI) / 180;
+      const shift = isWide ? 1.35 : 0;
+      return {
+        target: new Vector3(pose.x + Math.cos(turn) * shift, 0.45, pose.z - Math.sin(turn) * shift),
+        distance: isWide ? 7.2 : 9,
+        pitch: 17,
+        yaw,
+        tilt: 0,
+      };
+    }
     case 'GROUP': {
       const poses = shot.playerIds.flatMap((id) => traffic.poseOf(id, time) ?? []);
       const framing = around(poses, narrow, 0);

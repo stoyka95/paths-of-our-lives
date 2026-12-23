@@ -1,12 +1,12 @@
 import { content } from '@paths/content';
 import { boardFor, type PlayerColor, type Renovation } from '@paths/engine';
+import { MAX_PLAYERS } from '@paths/protocol';
 import { describe, expect, test } from 'vitest';
 import { DUST_SECONDS, POP_SECONDS, popAt, puffAt } from '../../src/scene/houses/animation.ts';
 import { EMBLEMS, flagGeometry } from '../../src/scene/houses/flag.ts';
 import { drawHouse, HOUSE_IDS, houseGeometry, houseModel } from '../../src/scene/houses/model.ts';
 import { drawLot, isOnPlot, onPlot, PLOTS } from '../../src/scene/houses/plots.ts';
 import { Kit } from '../../src/scene/kit/Kit.ts';
-import { PLAYER_HEX } from '../../src/scene/palette.ts';
 import { distanceToRoad, layoutOf } from '../../src/scene/road/layout.ts';
 import {
   buildCity,
@@ -21,7 +21,6 @@ const STATES: readonly (Renovation | null)[] = [null, 'SOLAR', 'GARDEN', 'LIBRAR
 /** Líc a rub plátna i okraje po sedmi dílech. */
 const CLOTH_INDICES = 2 * 2 * 7 * 6;
 const MAX_TRIANGLES = 1800;
-const COLORS = Object.keys(PLAYER_HEX) as PlayerColor[];
 const ids = content.houses.map((house) => house.id);
 const city = buildCity();
 
@@ -121,9 +120,13 @@ test('každá renovace změní vzhled každého domu', () => {
 });
 
 test('vlajky rozlišuje barva i tvar a víc majitelů má vlajky pod sebou', () => {
-  const shapes = COLORS.map((color) => JSON.stringify(EMBLEMS[color].points));
-  expect(new Set(shapes).size).toBe(COLORS.length);
-  const [one, two] = [flagGeometry(['red']), flagGeometry(['red', 'blue'])];
+  const shapes = EMBLEMS.map((points) => JSON.stringify(points));
+  expect(new Set(shapes).size).toBe(MAX_PLAYERS);
+  const [red, blue] = [
+    { color: 'red', seat: 0 },
+    { color: 'blue', seat: 1 },
+  ] as const;
+  const [one, two] = [flagGeometry([red]), flagGeometry([red, blue])];
   expect(two.index?.count ?? 0).toBeGreaterThan((one.index?.count ?? 0) + CLOTH_INDICES);
   expect((one.index?.count ?? 0) / 3).toBeLessThan(160);
 });

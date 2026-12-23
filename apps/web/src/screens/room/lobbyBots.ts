@@ -1,7 +1,6 @@
 import type { PlayerColor } from '@paths/engine';
-import { type LobbyBot, type LobbyState, MAX_PLAYERS } from '@paths/protocol';
-import { PLAYER_COLORS } from '../../ui/players.ts';
-import { VEHICLES } from '../local/setup.ts';
+import { type LobbyBot, type LobbyState, MAX_PLAYERS, PLAYER_COLORS } from '@paths/protocol';
+import { starterAvatar, starterVehicle } from '../../ui/avatars.ts';
 
 type Occupied = Pick<LobbyState, 'players' | 'bots'>;
 
@@ -19,8 +18,8 @@ export function withNewBot(lobby: Occupied, names: readonly string[]): LobbyBot[
   if (!color || count >= MAX_PLAYERS) return lobby.bots;
   const used = new Set([...lobby.players, ...lobby.bots].map((player) => player.name));
   const name = names.find((candidate) => !used.has(candidate)) ?? `Bot ${count + 1}`;
-  const vehicle = VEHICLES[count % VEHICLES.length] ?? 'ev';
-  return [...lobby.bots, { name, color, vehicle, level: 'NORMAL' }];
+  const vehicle = starterVehicle(count);
+  return [...lobby.bots, { name, color, vehicle, avatar: starterAvatar(count), level: 'NORMAL' }];
 }
 
 /** Hrát můžou nejméně dva a jeden z nich musí být člověk. */

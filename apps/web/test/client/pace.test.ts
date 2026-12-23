@@ -1,6 +1,7 @@
 import { content } from '@paths/content';
 import { boardFor } from '@paths/engine';
 import type { GameUpdate } from '@paths/protocol';
+import { PLAYER_COLORS } from '@paths/protocol';
 import { afterEach, expect, test } from 'vitest';
 import { EventPlayer, type Timing } from '../../src/client/EventPlayer.ts';
 import { EMPTY_GAME, useGame } from '../../src/client/gameStore.ts';
@@ -8,7 +9,6 @@ import { LocalClient } from '../../src/client/LocalClient.ts';
 import { createStageDriver } from '../../src/client/stageDriver.ts';
 import { layoutOf } from '../../src/scene/road/layout.ts';
 import { Traffic } from '../../src/scene/stage/traffic.ts';
-import { PLAYER_COLORS } from '../../src/ui/players.ts';
 
 const LIMIT_SECONDS = 45;
 

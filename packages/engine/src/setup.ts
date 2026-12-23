@@ -11,6 +11,7 @@ import { addStyle, ask, type Context, change } from './context.ts';
 import { dealGoals } from './goals.ts';
 import { createRng, shuffle } from './rng.ts';
 import type {
+  Avatar,
   Content,
   Decision,
   DecisionData,
@@ -36,7 +37,7 @@ export function createState(
   const dreams = dealDreams(rng, content, seats.length);
 
   return {
-    schemaVersion: 5,
+    schemaVersion: 6,
     config: { ...options, mode: seats.length >= PARTY_FROM ? 'PARTY' : 'INTIMATE' },
     phase: 'SETUP',
     setupCareers: false,
@@ -83,6 +84,8 @@ function dealDreams(rng: GameState['rng'], content: Content, players: number): D
   });
 }
 
+const PLAIN_AVATAR: Avatar = { look: 'crop', skin: 'light', hair: 'brown' };
+
 function createPlayer(seat: SeatInput, index: number, dreams: DreamId[]): Player {
   return {
     id: `p${index}`,
@@ -90,6 +93,7 @@ function createPlayer(seat: SeatInput, index: number, dreams: DreamId[]): Player
     name: seat.name,
     color: seat.color,
     vehicle: seat.vehicle,
+    avatar: seat.avatar ?? PLAIN_AVATAR,
     control: seat.control,
     botLevel: seat.botLevel ?? 'NORMAL',
     cash: START_CASH,

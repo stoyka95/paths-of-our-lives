@@ -72,7 +72,7 @@ paths-of-our-lives/
         game/                    popisy rozhodnutí a zpráv, konečné pořadí, uložená hra
         scene/                   vše pro R3F: road, world, tiles, houses, vehicles, dice, life, stage
         assets3d/                manifest a <Model>
-        screens/                 local, room, table a úvod
+        screens/                 local, room, table, lobby (výběr vzhledu) a úvod
         ui/                      sdílené komponenty a tokeny
         i18n/                    cs.ts, en.ts, uk.ts, výběr jazyka
       public/models/             modely .glb a LICENSES.md
@@ -183,9 +183,9 @@ Všechny zprávy validuje Zod a nesou `v: 1`. Klient s jinou verzí dostane `VER
 | :---------------- | :------------------------------------------------------------- | :---------------------- |
 | `room:create`     | `{ config }` → `{ code, hostToken }`                           | hlavní obrazovka        |
 | `room:watch`      | `{ code, hostToken? }`                                         | hlavní obrazovka, divák |
-| `room:join`       | `{ code, name, color, vehicle }` → `{ playerId, playerToken }` | hráč                    |
+| `room:join`       | `{ code, name, color, vehicle, avatar }` → `{ playerId, playerToken }` | hráč            |
 | `room:resume`     | `{ code, playerToken }` → `{ playerId }`                       | hráč po odpojení        |
-| `lobby:update`    | `{ color?, vehicle?, name?, ready? }`                          | hráč                    |
+| `lobby:update`    | `{ color?, vehicle?, avatar?, name?, ready? }`                 | hráč                    |
 | `lobby:configure` | `{ config?, bots? }`                                           | hostitel                |
 | `lobby:kick`      | `{ playerId }`                                                 | hostitel                |
 | `game:start`      | `{}`                                                           | hostitel                |

@@ -4,6 +4,7 @@ import { signalKey } from '../../game/turns.ts';
 import { useText } from '../../i18n/index.ts';
 import { chime } from '../../sound/chime.ts';
 import { useSound } from '../../sound/store.ts';
+import { AvatarArt } from '../../ui/AvatarArt.tsx';
 import { PlayerBadge } from '../../ui/PlayerBadge.tsx';
 import { PLAYER_LOOKS } from '../../ui/players.ts';
 import { buzz } from './device.ts';
@@ -55,10 +56,17 @@ export function TurnSignal({ view, waiting, player }: TurnSignalProps) {
     // Hrát jde hned, klepnutí projde skrz.
     <div
       aria-hidden="true"
-      className="turn-signal pointer-events-none fixed inset-0 z-30 flex flex-col items-center justify-center gap-6"
+      className="turn-signal pointer-events-none fixed inset-0 z-30 flex flex-col items-center justify-center gap-4"
       style={{ backgroundColor: color, color: ink }}
     >
-      <PlayerBadge color={player.color} seat={player.seat} className="size-36" />
+      <span className="relative">
+        <AvatarArt avatar={player.avatar} className="size-72" />
+        <PlayerBadge
+          color={player.color}
+          seat={player.seat}
+          className="absolute right-3 bottom-3 size-20"
+        />
+      </span>
       <strong className="px-6 text-center font-extrabold text-hero leading-tight">
         {text('turn.mine')}
       </strong>

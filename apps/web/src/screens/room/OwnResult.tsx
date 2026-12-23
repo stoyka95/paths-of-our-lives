@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { standings } from '../../game/standing.ts';
 import { tellStories } from '../../game/story.ts';
 import { useText } from '../../i18n/index.ts';
-import { PlayerBadge } from '../../ui/PlayerBadge.tsx';
+import { PlayerFace } from '../../ui/AvatarArt.tsx';
 import { Sign } from '../../ui/Sign.tsx';
 import { COLUMN_NAMES, COLUMNS, pointsIn, REVEAL_MS, winnersText } from '../table/Results.tsx';
 
@@ -36,7 +36,7 @@ export function OwnResult({ view, result, player }: OwnResultProps) {
       })}
       body={winnersText(text, all)}
       icon={standing?.isWinner ? 'crown' : 'sunset'}
-      badge={<PlayerBadge color={player.color} seat={player.seat} className="size-[1.6em]" />}
+      badge={<PlayerFace player={player} className="text-choice" />}
       className="big-news"
     >
       <dl className="rounded-button bg-paper px-5 py-2 tabular-nums">

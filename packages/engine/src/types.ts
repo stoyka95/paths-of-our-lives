@@ -72,9 +72,66 @@ export type FirmYear = 'CRISIS' | 'WEAK' | 'NORMAL' | 'GREAT';
 export type StyleTag = 'SAVER' | 'WORK' | 'ADVENTURE' | 'SOCIAL';
 export type WorkMode = 'FULL' | 'FLEX_REST' | 'FLEX_TOKEN';
 export type Renovation = 'SOLAR' | 'GARDEN' | 'LIBRARY';
-export type VehicleKind = 'ev' | 'wagon' | 'van' | 'coupe' | 'scooter';
+export type VehicleKind =
+  | 'ev'
+  | 'wagon'
+  | 'van'
+  | 'coupe'
+  | 'scooter'
+  | 'sport'
+  | 'muscle'
+  | 'offroad'
+  | 'pickup'
+  | 'mini'
+  | 'limo'
+  | 'classic';
 export type PlayerColor =
-  'red' | 'blue' | 'yellow' | 'green' | 'purple' | 'orange' | 'teal' | 'pink';
+  | 'red'
+  | 'blue'
+  | 'yellow'
+  | 'green'
+  | 'purple'
+  | 'orange'
+  | 'teal'
+  | 'pink'
+  | 'black'
+  | 'white'
+  | 'lime'
+  | 'navy'
+  | 'burgundy'
+  | 'sky'
+  | 'bronze'
+  | 'lavender';
+export type AvatarLook =
+  | 'crop'
+  | 'fringe'
+  | 'bun'
+  | 'curls'
+  | 'afro'
+  | 'ponytail'
+  | 'braids'
+  | 'mohawk'
+  | 'beard'
+  | 'glasses'
+  | 'moustache'
+  | 'cap'
+  | 'beanie'
+  | 'hat'
+  | 'headphones'
+  | 'scarf'
+  | 'chef'
+  | 'pirate'
+  | 'astronaut'
+  | 'robot';
+export type SkinTone = 'porcelain' | 'light' | 'honey' | 'olive' | 'brown' | 'deep';
+export type HairTone =
+  'black' | 'brown' | 'chestnut' | 'ginger' | 'blond' | 'silver' | 'rose' | 'azure';
+/** Postava hráče. Na hru nemá vliv, engine ji jen předává dál. */
+export interface Avatar {
+  look: AvatarLook;
+  skin: SkinTone;
+  hair: HairTone;
+}
 export type TrendId = 'HOUSING_BOOM' | 'TECH_LEAP' | 'WELLNESS_YEAR' | 'TAX_HOLIDAY' | 'INFLATION';
 export type BotLevel = 'EASY' | 'NORMAL' | 'HARD';
 export type Control = 'HUMAN' | 'BOT';
@@ -247,6 +304,7 @@ export interface Player {
   name: string;
   color: PlayerColor;
   vehicle: VehicleKind;
+  avatar: Avatar;
   control: Control;
   botLevel: BotLevel;
 
@@ -384,7 +442,7 @@ export interface Milestone {
 }
 
 export interface GameState {
-  schemaVersion: 5;
+  schemaVersion: 6;
   config: GameConfig;
   phase: Phase;
   /** V přípravě: false = sny a cesty, true = první profese. */
@@ -668,6 +726,8 @@ export interface SeatInput {
   name: string;
   color: PlayerColor;
   vehicle: VehicleKind;
+  /** Bez výběru dostane hráč obyčejnou postavu. */
+  avatar?: Avatar;
   control: Control;
   botLevel?: BotLevel;
 }

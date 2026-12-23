@@ -58,7 +58,8 @@ export default function ControllerScreen({ code }: { code: string }) {
     );
   }
   return (
-    <main className="mx-auto flex min-h-dvh max-w-xl flex-col justify-center gap-4 p-3">
+    // Na výšku je tlačítko pořád vidět; na šířku se nevejde a posouvá se celá stránka.
+    <main className="mx-auto flex h-dvh max-w-xl flex-col justify-center gap-4 p-3 [@media(max-height:34rem)]:h-auto">
       {player ? (
         <ControllerLobby room={room} lobby={lobby} player={player} />
       ) : (

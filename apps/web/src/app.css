@@ -51,6 +51,16 @@
   --color-player-6: #ee6c1a;
   --color-player-7: #0b9fa8;
   --color-player-8: #e560a8;
+  --color-player-9: #2c333c;
+  --color-player-10: #f4f6f8;
+  --color-player-11: #a3d133;
+  --color-player-12: #213f8c;
+  --color-player-13: #8c1d3f;
+  --color-player-14: #62bdf2;
+  --color-player-15: #94602f;
+  --color-player-16: #bca7f0;
+  /* Obrys bílého štítku na světlé kartě. */
+  --color-player-edge: #8b97a5;
 
   /* Nejmenší cíl pro prst: 44 px i tam, kde je základní písmo zmenšené. */
   --spacing-touch: max(3.25rem, 44px);
@@ -148,6 +158,36 @@
   background: var(--color-paper);
 }
 
+/* Portrét na barvě hráče: světlo shora, aby plocha nebyla mrtvá. */
+.face {
+  background-image: radial-gradient(circle at 50% 18%, rgb(255 255 255 / 34%), transparent 72%);
+}
+
+/* Vzorník barev; vybraný má kolem sebe mosazný kroužek. */
+.swatch {
+  border: 1px solid rgb(16 22 32 / 22%);
+  outline: 0.2rem solid transparent;
+  outline-offset: 0.12rem;
+
+  &:enabled {
+    cursor: pointer;
+  }
+
+  &[aria-pressed="true"] {
+    outline-color: var(--color-brass);
+  }
+
+  &:disabled {
+    opacity: 0.4;
+  }
+
+  /* Vlastní obrys by jinak přebil společné zaměření klávesnicí ze základní vrstvy. */
+  &:focus-visible {
+    outline: 3px solid var(--color-ink);
+    outline-offset: 3px;
+  }
+}
+
 .choice,
 .key {
   border: 1px solid var(--color-line);
@@ -238,6 +278,12 @@
 
   &[data-active="true"] {
     outline-color: var(--color-brass);
+  }
+
+  /* Vlastní obrys by jinak přebil společné zaměření klávesnicí ze základní vrstvy. */
+  &:focus-visible {
+    outline: 3px solid var(--color-ink);
+    outline-offset: 3px;
   }
 }
 

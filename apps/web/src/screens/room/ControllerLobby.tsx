@@ -1,11 +1,11 @@
 import type { LobbyPlayer, LobbyState } from '@paths/protocol';
 import type { Room } from '../../client/room.ts';
 import { useText } from '../../i18n/index.ts';
-import { PlayerBadge } from '../../ui/PlayerBadge.tsx';
+import { PlayerFace } from '../../ui/AvatarArt.tsx';
 import { Sign } from '../../ui/Sign.tsx';
+import { LookPicker } from '../lobby/LookPicker.tsx';
 import { ReadyButton } from './LobbyPanel.tsx';
 import { freeColors } from './lobbyBots.ts';
-import { PlayerFields } from './PlayerFields.tsx';
 
 interface ControllerLobbyProps {
   room: Room;
@@ -13,7 +13,7 @@ interface ControllerLobbyProps {
   player: LobbyPlayer;
 }
 
-/** Hráč už je uvnitř a čeká; barvu a vozidlo může ještě změnit. */
+/** Hráč už je uvnitř a čeká; vzhled může ještě změnit. */
 export function ControllerLobby({ room, lobby, player }: ControllerLobbyProps) {
   const text = useText();
   const seat = lobby.players.indexOf(player);
@@ -21,16 +21,14 @@ export function ControllerLobby({ room, lobby, player }: ControllerLobbyProps) {
     <Sign
       title={player.name}
       body={text(player.isReady ? 'join.wait' : 'room.notReady')}
-      icon="phone"
-      badge={<PlayerBadge color={player.color} seat={seat} className="size-[1.6em]" />}
+      badge={<PlayerFace player={{ ...player, seat }} className="text-choice" />}
       className="w-full"
     >
-      <PlayerFields
-        color={player.color}
-        vehicle={player.vehicle}
+      <LookPicker
+        look={player}
         free={freeColors(lobby)}
-        onColor={(color) => void room.ask('lobby:update', { color })}
-        onVehicle={(vehicle) => void room.ask('lobby:update', { vehicle })}
+        onChange={(change) => void room.ask('lobby:update', change)}
+        hasPreview
       />
       <ReadyButton room={room} isReady={player.isReady} />
     </Sign>
