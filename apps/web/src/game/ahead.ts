@@ -1,4 +1,4 @@
-import { type Board, type GameView, nodeOf, type PlayerView, walk } from '@paths/engine';
+import { type Board, nodeOf, type PlayerView, walk } from '@paths/engine';
 import { tileFace } from './tiles.ts';
 
 export interface Ahead {
@@ -23,10 +23,4 @@ export function aheadOf(board: Board, player: PlayerView): Ahead | null {
     tiles: path.length,
     payday: payday < 0 ? null : payday + 1,
   };
-}
-
-/** Kolik hráčů ještě hraje, než přijde hráč na tah; `null`, když už v tomto kole hrál. */
-export function playersBefore(view: GameView, playerId: string): number | null {
-  const index = view.batchQueue.findIndex((batch) => batch.includes(playerId));
-  return index < 0 ? null : index;
 }

@@ -164,12 +164,15 @@ try {
     clicks += played.filter(Boolean).length;
     if (played.some(Boolean)) lastMove = Date.now();
     else await host.waitForTimeout(30);
-    if (!isMap && round % 40 === 7 && round < 400) await shoot(host, `tv-${round}`, 0);
+    if (!isMap && round % 40 === 7 && round < 400) {
+      await shoot(host, `tv-${round}`, 0);
+      for (const [i, page] of phones.entries()) await shoot(page, `phone${i}-${round}`, 0);
+    }
     if (clicks === 25 && !isMap) {
       const [first] = phones;
       await first?.getByRole('button', { name: 'Můj život' }).click();
       if (first) await shoot(first, 'phone-life', 200);
-      await first?.getByRole('button', { name: 'Sen', exact: true }).click();
+      await first?.getByRole('button', { name: 'Cíle', exact: true }).click();
       if (first) await shoot(first, 'phone-dream', 200);
       await first?.getByRole('button', { name: 'Hra', exact: true }).click();
       clicks += 1;

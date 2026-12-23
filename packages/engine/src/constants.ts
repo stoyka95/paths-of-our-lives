@@ -5,7 +5,7 @@ export const START_CASH = 50; // 2
 export const START_TOKENS = 3; // 2
 /** Co si odnese ten, kdo jde rovnou pracovat, a ten, kdo rovnou podniká. */
 export const START_BONUS = {
-  JOB: { tokens: 1, love: 2, rest: 2 },
+  JOB: { tokens: 1, love: 3, rest: 3 },
   FIRM: { tokens: 1, knowledge: 5 },
 } as const; // 2
 export const MAX_TOKENS = 6; // 5

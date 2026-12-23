@@ -344,8 +344,8 @@ Přání uživatele z 23. 12. 2026: víc oborů a profesí, povýšení od zač�
   - DoD: hráč vidí šanci a z čeho se skládá; úroveň 6 dosáhne v simulaci 15 až 40 % hráčů; testy hranic.
 - [x] **T12.4 [A] Vlastní firma.** 14 firem se třemi druhy rizika; začít jde na startu, na políčku Kariéra a na zastávce Vzdělávání. Závisí: T12.2.
   - DoD: špatný i skvělý rok je ve hře vidět; `pnpm balance`: podnikání v duelu proti zaměstnání 43 až 57 %.
-- [ ] **T12.5 [A] Vyvážení.** Školné a platy podle simulace. Závisí: T12.2 až T12.4.
+- [x] **T12.5 [A] Vyvážení.** Školné a platy podle simulace. Závisí: T12.2 až T12.4.
   - DoD: `pnpm balance` v pásmech, i jednotlivé obory v duelu 40 až 60 %; čísla v `RULES.md` kap. 16.
-- [ ] **T12.6 Telefon při hře na televizi.** Stálá lišta s tím, kdo je na tahu, a výrazný signál, že má hrát majitel telefonu. Závisí: T11.4.
+- [x] **T12.6 Telefon při hře na televizi.** Stálá lišta s tím, kdo je na tahu, a výrazný signál, že má hrát majitel telefonu. Závisí: T11.4.
   - DoD: na telefonu je na první pohled jasné, kdo hraje a co se děje; signál obrazem, zvukem a vibrací, jde vypnout; tři jazyky; snímky z partie.
 - [ ] **KB12.** Celé partie na všech třech způsobech hraní, výkon a sloučení do `main`.

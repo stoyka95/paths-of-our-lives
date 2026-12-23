@@ -23,7 +23,7 @@ Tento dokument je jediný zdroj pravdy pro herní logiku. Vychází z `paths_of_
 
 | Cesta                 |               Školné | Trasa      | Co hráč získá                                                              |
 | :-------------------- | -------------------: | :--------- | :------------------------------------------------------------------------- |
-| Práce `JOB` (výchozí) | 0 | 10 políček | ihned profese z oboru `DIRECT` (výběr ze 2) na úrovni 1, +1 žeton, +2 L, +2 O |
+| Práce `JOB` (výchozí) | 0 | 10 políček | ihned profese z oboru `DIRECT` (výběr ze 2) na úrovni 1, +1 žeton, +3 L, +3 O |
 | Odborný kurz `COURSE` | podle oboru (kap. 9) | 10 políček | na konci +4 K a profese ze zvoleného oboru (výběr ze 2) na úrovni 2 |
 | Univerzita `UNI`      | podle oboru (kap. 9) | 14 políček | na konci +5 K, titul a profese ze zvoleného oboru (výběr ze 2) na úrovni 1 |
 | Podnikání `FIRM`      | založení firmy (kap. 10) | 10 políček (úsek `JOB`) | ihned vlastní firma z oboru `DIRECT` na úrovni 1, +1 žeton, +5 K |
@@ -760,37 +760,42 @@ Trendy se v závěru ignorují. Postup:
 
 ## 16. Vyvážení
 
-Čísla hlídá `pnpm balance`: 22 000 partií vyrovnaných botů, asi 100 sekund, stejné semínko dá stejný výsledek. Poslední měření na trase s ostrovem (23. 12. 2026):
+Čísla hlídá `pnpm balance`: asi 26 000 partií vyrovnaných botů, asi minuta, stejné semínko dá stejný výsledek. Poslední měření s obory, pohovory a firmami (23. 12. 2026):
 
 | Ukazatel                            | 2 hráči | 4 hráči | 8 hráčů |
 | :---------------------------------- | ------: | ------: | ------: |
-| Průměrný počet kol                  |    28,2 |    29,1 |    28,7 |
-| Průměr bodů Bohatství               |    74,2 |    73,5 |    74,7 |
-| Průměr bodů Štěstí                  |    43,9 |    47,8 |    47,9 |
-| Průměr bodů Znalostí                |    37,9 |    38,0 |    37,5 |
-| Průměrné skóre                      |   180,0 |   177,3 |   176,9 |
-| Náskok prvního před druhým          |    22,2 |    14,2 |    10,8 |
-| První dva dělí nejvýš 10 bodů (%)   |      29 |      47 |      60 |
-| Vítěz nevedl po 12. kole (%)        |      40 |      64 |      74 |
-| Hráči, kteří si někdy půjčili (%)   |      43 |      44 |      44 |
-| Výhry strategie „jen peníze" (%)    |      39 |      16 |       6 |
-| Výhry strategie „jen štěstí" (%)    |      54 |      35 |      22 |
-| Výhry strategie „jen znalosti" (%)  |      36 |      14 |       5 |
+| Průměrný počet kol                  |    28,0 |    29,0 |    28,5 |
+| Průměr bodů Bohatství               |    62,5 |    62,3 |    62,9 |
+| Průměr bodů Štěstí                  |    42,1 |    46,1 |    46,4 |
+| Průměr bodů Znalostí                |    40,6 |    40,3 |    39,9 |
+| Průměrné skóre                      |   168,7 |   166,0 |   165,4 |
+| Náskok prvního před druhým          |    25,7 |    16,9 |    12,7 |
+| První dva dělí nejvýš 10 bodů (%)   |      25 |      42 |      55 |
+| Vítěz nevedl po 12. kole (%)        |      37 |      59 |      69 |
+| Hráči, kteří si někdy půjčili (%)   |      58 |      58 |      58 |
+| Pozice, na které hráč skončí        |     4,7 |     4,7 |     4,7 |
+| Dostali se na 5. pozici (%)         |      70 |      70 |      68 |
+| Dostali se na vrchol, 6. pozici (%) |      22 |      23 |      21 |
+| Měli vlastní firmu (%)              |      44 |      44 |      44 |
+| Výhry strategie „jen peníze" (%)    |      34 |      14 |       4 |
+| Výhry strategie „jen štěstí" (%)    |      55 |      32 |      15 |
+| Výhry strategie „jen znalosti" (%)  |      34 |      13 |       5 |
 | Férový podíl výher (%)              |      50 |      25 |    12,5 |
 
 Dopady jednotlivých voleb v duelu, kde je 50 % ideál:
 
 | Volba              | Podíl výher                                        |
 | :----------------- | :------------------------------------------------- |
-| Start              | práce 49 %, kurz 47 %, univerzita 54 %             |
-| Obor na univerzitě | MED 50 %, TECH 46 %, ECON 48 %, ART 51 %, SCI 55 % |
-| Svatba             | ano 54 %, ne 46 %                                  |
-| Okruh              | předměstí 52 %, město 48 %                         |
-| Pozdní studium     | ano 51 %, ne 49 %                                  |
-| Druhá cesta        | jezero 49 %, větrná farma 51 %                     |
-| Oslava             | rodinná 53 %, kurzy 49 %, ušetřit 48 %             |
+| Start              | práce 45 %, kurz 51 %, univerzita 54 %, vlastní firma 51 % |
+| Obor kurzu         | CRAFT 40 %, GASTRO 55 %, RESCUE 55 % |
+| Obor na univerzitě | MED 48 %, TECH 47 %, ENG 55 %, ECON 44 %, LAW 56 %, ART 51 %, SCI 49 %, EDU 49 % |
+| Svatba             | ano 52 %, ne 48 %                                  |
+| Okruh              | předměstí 48 %, město 52 %                         |
+| Vzdělávání         | studium 55 %, práce 47 %, firma 48 %               |
+| Druhá cesta        | jezero 47 %, větrná farma 53 %                     |
+| Oslava             | rodinná 50 %, kurzy 52 %, ušetřit 48 %             |
 
-**Přijatelná pásma**, mimo která `pnpm balance` skončí chybou: v duelu každá startovní cesta 43 až 57 % výher, žádná strategie zaměřená na jeden pilíř nad 57 %, průměry pilířů se neliší víc než dvojnásobně, délka 22 až 33 kol. Napínavost: v duelu vítěz nevedl po 12. kole v 30 až 50 % partií, ve 4 hráčích v 50 až 75 %.
+**Přijatelná pásma**, mimo která `pnpm balance` skončí chybou: v duelu každá startovní cesta 43 až 57 % výher, každý obor a volba na zastávce Vzdělávání 40 až 60 %, žádná strategie zaměřená na jeden pilíř nad 57 %, průměry pilířů se neliší víc než dvojnásobně, délka 22 až 33 kol, na vrchol kariéry se dostane 15 až 40 % hráčů. Napínavost: v duelu vítěz nevedl po 12. kole v 30 až 50 % partií, ve 4 hráčích v 50 až 75 %.
 
 **Odhad délky** (nezměřený, předpokládá průměrný tah 25 s, v párty režimu 45 s na kolo): 2 hráči asi 24 minut, 3 hráči asi 36 minut, 4 hráči asi 49 minut, 5 až 8 hráčů asi 22 minut.
 
@@ -843,4 +848,4 @@ Na začátku se veřejně vylosuje jeden cíl z každého pilíře. Kontrolují 
 | `degrees`  | Dva obory             | Znalosti  | dokončil 2 studia (i kurz a doktorát)    |
 | `careers`  | Změna je život        | Znalosti  | měl během hry 2 různé profese nebo firmy |
 
-V simulaci cíl splní 23 % (`careers`) až 99 % (`toplevel`) hráčů, kteří o něj hrají.
+V simulaci cíl splní 22 % (`degrees`) až 77 % (`wisdom`) hráčů, kteří o něj hrají.

@@ -47,9 +47,9 @@ export function describeLife(text: Text, view: GameView, player: PlayerView): Li
           pay: text(firm ? 'life.revenue' : 'life.pay'),
           salary: money(salaryOf(content, player)),
         })}.`,
-        ...(odds ? [text('life.odds', { chance: odds.chance })] : []),
+        ...(odds ? [`${text('life.odds', { chance: odds.chance })}.`] : []),
         `${text(firm ? keyOf('risk', firm.risk) : keyOf('bonus', bonus))}.`,
-        `${text(keyOf('field', field, 'how'))}.`,
+        ...(field === 'DIRECT' ? [] : [`${text(keyOf('field', field, 'how'))}.`]),
       ].join(' '),
     });
   }

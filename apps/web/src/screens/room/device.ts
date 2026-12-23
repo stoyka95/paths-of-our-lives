@@ -1,10 +1,11 @@
 import { useEffect } from 'react';
 
-const BUZZ_MS = 60;
+/** Vibrace a pauzy v ms: na řadu upozorní dvě dlouhé, další otázku připomene jedna krátká. */
+const BUZZ_MS = { TURN: [180, 90, 180], ASK: [60] } as const;
 
-/** Krátké zavibrování; kde to zařízení neumí, nestane se nic. */
-export function buzz(): void {
-  if ('vibrate' in navigator) navigator.vibrate(BUZZ_MS);
+/** Zavibruje; kde to zařízení neumí, nestane se nic. */
+export function buzz(kind: keyof typeof BUZZ_MS): void {
+  if ('vibrate' in navigator) navigator.vibrate([...BUZZ_MS[kind]]);
 }
 
 /** Displej při hře nezhasne. Prohlížeče to dovolí jen na zabezpečené adrese, jinde se nic nestane. */

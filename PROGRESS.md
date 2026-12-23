@@ -93,6 +93,11 @@ Zásadní rozhodnutí z návrhu jsou v `ARCHITECTURE.md` kap. 11 a `RULES.md` ka
 
 ## Log
 
+### 2026-12-23  T12.5, T12.6  Vyvážení, telefon při hře na televizi
+
+Školné, platy a tržby doladěné simulací, 32 z 32 ukazatelů v pásmu; kontroluje se nově i každý obor a podíl hráčů, kteří se dostanou na vrchol. Telefon má stálou lištu s tím, kdo hraje a kdo přijde po něm, a signál přes celý displej se zvoněním a vibrací, když je na řadě jeho majitel. Čekající hráč vidí jednou větou, co se děje; cíle a ceny se přestěhovaly na záložku Cíle.
+Ověřeno: partie televize se dvěma telefony dohraná do konce, snímky telefonů ve všech stavech; ovladač zůstal bez Three.js (hlídá test). Vibraci a zvuk na skutečném telefonu ověří uživatel; iPhone webovým stránkám vibrovat nedovolí.
+
 ### 2026-12-23  T12.1 až T12.4  Obory, pohovory, vlastní firmy
 
 11 oborů (3 kurzy, 8 univerzitních), 78 profesí s vlastní platovou křivkou, 14 firem se třemi druhy rizika, doktorát. Povýšení je pohovor se šancí z praxe, znalostí a diplomu; vrcholu dosáhne v simulaci asi pětina hráčů, dřív skoro všichni. Platy vycházejí z Eurostatu, StepStone a Eurydice, zdroje jsou v `RULES.md` kap. 10. Rozehrané partie z dřívějška se neotevřou (`schemaVersion` 5).

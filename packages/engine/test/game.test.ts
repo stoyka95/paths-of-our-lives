@@ -30,8 +30,8 @@ describe('2 příprava hry', () => {
     expect([job.cash, job.tokens, job.love, job.rest, job.nextNode]).toEqual([
       50,
       4,
-      2,
-      2,
+      3,
+      3,
       'JOB:01',
     ]);
     const course = setup('COURSE', 'GASTRO').players[0] as Player;
