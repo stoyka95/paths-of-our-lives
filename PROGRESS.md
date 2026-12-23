@@ -4,9 +4,9 @@ Slouží k návratu do práce po `/clear`. Drž ho krátký: část **Teď** se 
 
 ## Teď
 
-- **Fáze:** 11, hra jako zážitek (větev `phase-11`)
-- **Další úkol:** první nezaškrtnutý z fáze 11 v `TASKS.md`
-- **Stav `pnpm check`:** prochází, 503 testů; `pnpm balance` 14 ze 14 ukazatelů v pásmu
+- **Fáze:** 11 je hotová a sloučená do `main`
+- **Další úkol:** žádný otevřený; rozhodnou poznámky uživatele ze hry
+- **Stav `pnpm check`:** prochází, 508 testů; `pnpm balance` 14 ze 14 ukazatelů v pásmu
 - **Co potřebuje vědět další session:**
   1. Celé partie dohrají skripty `pnpm play`, `pnpm online map 2 1 80` a `pnpm online tv 2 6 80`; stavy místnosti fotí `pnpm rooms cs`.
   2. Návod pro hráče je v `README.md`.
@@ -38,9 +38,9 @@ Slouží k návratu do práce po `/clear`. Drž ho krátký: část **Teď** se 
 | Č.  | Popis       | Dopad | Úkol |
 | :-- | :---------- | :---- | :--- |
 | P1 | Node 24.15 na Windows občas sám spadne s kódem 3221226505 nebo 0xC0000409, i v testech (`Worker exited unexpectedly`) | test se pustí znovu; server má zálohy | T5.8 |
-| P2 | Úvodní mapa se v novém prohlížeči ukáže v `medium` za 2,4 až 4,8 s a v `high` za 3,8 až 8,4 s podle vytížení počítače; limit jsou 3 s | nabídka funguje hned, čeká jen obraz za ní | KB8 |
-| P3 | Centrum města má na integrované grafice v plném rozlišení 14,9 ms, cíl je 14 ms. Nepomohlo méně vzorků stínu ani nižší ostrost povrchů | 60 snímků/s se vejde (16,7 ms); když ne, hra sama ubere rozlišení na 85 % (11,6 ms) | KB10 |
-| P4 | `pnpm online map 2 6 80` jednou z pěti běhů skončil chybou; příčina se nezachytila a pád se už nezopakoval | celé partie se jinak dohrávají | KB10 |
+| P2 | Úvodní mapa se v novém prohlížeči ukáže v `medium` za 2,5 až 2,7 s, v `high` za 4,3 až 6,2 s; limit jsou 3 s | `medium` limit plní; v `high` funguje nabídka hned, čeká jen obraz za ní | KB8, KB11 |
+| P3 | Na integrované grafice v plném rozlišení má předměstí 14,4 až 15,4 ms, aréna 14,5, cíl 14,4 a centrum 14,1 ms; cíl je 14 ms. Nepomohlo méně vzorků stínu ani nižší ostrost povrchů | 60 snímků/s se vejde (16,7 ms); když ne, hra sama ubere rozlišení na 85 % (9 až 12 ms) | KB10, KB11 |
+| P4 | `pnpm online map 2 6 80` jednou z pěti běhů skončil chybou; příčina se nezachytila a pád se už nezopakoval ani v KB11 | celé partie se jinak dohrávají | KB10 |
 | P4 | Časy snímků v záznamech do 2026-12-23 (T2.17, T5.4 až KB6) jsou nízké, `pnpm perf` měřil chybně. Skutečnost před opravou byla 15,6 až 20,9 ms | opraveno, platí jen tabulka níže od řádku „Časovač karty“ | KB8 |
 
 ## Technická rozhodnutí
@@ -85,6 +85,10 @@ Zásadní rozhodnutí z návrhu jsou v `ARCHITECTURE.md` kap. 11 a `RULES.md` ka
 | 2026-12-23 | KB10 první mapa, `medium` / `high` | fáze 9: 4,8 / 8,4 s; fáze 10 před opravou 14,2 / 18,7 s, po ní 4,8 / 7,3 s | stejné podmínky, počítač zároveň vytížený jinou prací |
 | 2026-12-23 | KB10 `medium`, šest scén | 12,3 až 14,9 ms, nejvýš 122 volání a 289 tisíc trojúhelníků | Intel UHD, 1920×1080 |
 | 2026-12-23 | KB10 `low` na displeji telefonu | 2,2 až 4,1 ms, nejvýš 89 volání a 221 tisíc trojúhelníků | Intel UHD, 390×844 s dvojnásobnou hustotou; skutečný telefon nezměřen |
+| 2026-12-23 | KB11 první mapa, `medium` / `high` | 2,5 až 2,7 s / 4,3 až 6,2 s | čtyři běhy, vždy nový prohlížeč |
+| 2026-12-23 | KB11 `medium`, sedm scén | 12,1 až 15,4 ms, nejvýš 128 volání a 299 516 trojúhelníků | Intel UHD, 1920×1080 |
+| 2026-12-23 | KB11 `low` na displeji telefonu | 1,6 až 2,5 ms, nejvýš 89 volání a 246 tisíc trojúhelníků | Intel UHD, 390×844 s dvojnásobnou hustotou; skutečný telefon nezměřen |
+| 2026-12-23 | KB11 celé partie | `play 2 2` 155 kliknutí, `online map 2 6 80` 157, `online tv 2 1 80` 143 | dohrané do výsledků |
 
 ## Log
 
@@ -97,6 +101,11 @@ Ověřeno: které testy a snímky, s výsledkem.
 Odchylky: co je jinak než v zadání a proč; jinak "žádné".
 Dál: co by měl vědět další úkol.
 ```
+
+### 2026-12-23  KB11  Hra jako zážitek
+
+Hotovo: celá fáze 11. Partie se dohrály na jednom zařízení, online s mapou i na televizi s telefony; vyvážení má 14 ze 14 ukazatelů v pásmu.
+Odchylky: čtyři scény jsou o 0,1 až 1,4 ms nad cílem 14 ms (P3), první mapa v `high` nad 3 s (P2). Skutečný telefon, zvuk a hru s lidmi ověří uživatel.
 
 ### 2026-12-23  T11.12  Nový návrh kostek
 

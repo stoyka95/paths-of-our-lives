@@ -330,4 +330,4 @@ Zadání uživatele z 23. 12. 2026: v loterii točí kolem ten, kdo na ni přije
   - DoD: `RULES.md` 8; žádný hráč neodejde s dluhem; vidět na televizi i mobilu; boti hrají.
 - [x] **T11.12 Nový návrh kostek.** Kostky na mobilu a na kartě jako jedno zaoblené těleso bez děr v rozích, se stejným lakem a důlky jako v aréně. Závisí: T11.7.
 
-- [ ] **KB11.** Celé partie na všech třech způsobech hraní, výkon, první mapa a sloučení do `main`.
+- [x] **KB11.** Celé partie na všech třech způsobech hraní, výkon, první mapa a sloučení do `main`.
