@@ -1,8 +1,9 @@
-import { BufferGeometry, Color, Mesh, MeshStandardMaterial, type Object3D } from 'three';
+import { BufferGeometry, Color, Mesh, type Object3D } from 'three';
 import { describe, expect, test, vi } from 'vitest';
 import { modelOrFallback } from '../../src/assets3d/Model.tsx';
 import { type AssetSpec, manifest } from '../../src/assets3d/manifest.ts';
-import { Kit, splitByCell } from '../../src/scene/kit/Kit.ts';
+import { Kit, splitByCell, surfaceCode } from '../../src/scene/kit/Kit.ts';
+import { solidMaterial } from '../../src/scene/kit/materials.ts';
 
 // Načítání souborů v Three.js hlásí postup třídou, kterou má jen prohlížeč.
 vi.stubGlobal('ProgressEvent', class extends Event {});
@@ -63,9 +64,16 @@ describe('D 9 načítání modelů', () => {
 
   test('záměna jednoho záznamu vymění model a obarví ho barvou hráče', async () => {
     const model = await modelOrFallback(withUrl(gltfUrl()), TINT);
-    const { material } = meshNamed(model, 'Hull');
-    if (!(material instanceof MeshStandardMaterial)) throw new Error('Nečekaný materiál');
-    expect(material.color.getHexString()).toBe(new Color(TINT).getHexString());
+    // Barva hráče je ve vrcholech, model totiž sdílí materiál se zbytkem světa.
+    const { geometry, material } = meshNamed(model, 'Hull');
+    expect(material).toBe(solidMaterial);
+    const [color, effect] = [geometry.getAttribute('color'), geometry.getAttribute('aEffect')];
+    expect(color.count).toBe(3);
+    for (let i = 0; i < color.count; i++) {
+      const seen = new Color(color.getX(i), color.getY(i), color.getZ(i));
+      expect(seen.getHexString()).toBe(new Color(TINT).getHexString());
+      expect(effect.getZ(i)).toBe(surfaceCode('gloss'));
+    }
     expect(model.getObjectByName('Wheel_FL')).toBeUndefined();
   });
 });

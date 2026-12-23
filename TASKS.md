@@ -261,15 +261,15 @@ Přání uživatele z 23. 12. 2026: velmi bohatá a krásná grafika. Větev `ph
 
 - [x] **T8.1 [A] Světlo a hloubka.** Teplé slunce proti chladným stínům, zastínění u země a pod římsami i v kvalitě `medium`, vzdušný opar, jemná záře světel v `high`. Závisí: KB7.
   - DoD: snímky před a po ze stejné kamery; rozdíl je zřejmý na první pohled.
-- [ ] **T8.2 [A] Obloha a voda.** Plastické mraky, slunce na hladině, vlny, pěna u břehu, průhledná mělčina, odraz oblohy. Závisí: T8.1.
+- [x] **T8.2 [A] Obloha a voda.** Plastické mraky, slunce na hladině, vlny, pěna u břehu, průhledná mělčina, odraz oblohy. Závisí: T8.1.
   - DoD: snímky pobřeží, jezera a přehledu ve dne i večer.
-- [ ] **T8.3 [A] Krajina.** Plné koruny stromů s listím, víc druhů, hustá tráva a květiny u silnice, skály, remízky, pole s plodinami. Závisí: T8.1.
+- [x] **T8.3 [A] Krajina.** Plné koruny stromů s listím, víc druhů, hustá tráva a květiny u silnice, skály, remízky, pole s plodinami. Závisí: T8.1.
   - DoD: snímky venkova, jezera a předměstí; strom nevypadá jako koule na tyči.
-- [ ] **T8.4 [A] Město.** Povrchy fasád (cihla, omítka, kámen, sklo), pestřejší barvy domů, výlohy, vývěsky, balkony a střechy; každá čtvrť má vlastní ráz. Závisí: T8.1.
+- [x] **T8.4 [A] Město.** Povrchy fasád (cihla, omítka, kámen, sklo), pestřejší barvy domů, výlohy, vývěsky, balkony a střechy; každá čtvrť má vlastní ráz. Závisí: T8.1.
   - DoD: snímky všech čtvrtí; dva sousední domy nevypadají stejně.
-- [ ] **T8.5 [A] Ulice.** Obrubníky, stromořadí, zaparkovaná auta, kavárny, zastávky, značení a opotřebení silnice, propracovaná políčka. Závisí: T8.3, T8.4.
+- [x] **T8.5 [A] Ulice.** Obrubníky, stromořadí, zaparkovaná auta, kavárny, zastávky, značení a opotřebení silnice, propracovaná políčka. Závisí: T8.3, T8.4.
   - DoD: na žádném snímku jízdy není velká prázdná plocha.
-- [ ] **T8.6 [A] Auta a postavy.** Lesklý lak s odrazem, světla, vnitřek, tváře a oblečení posádky. Závisí: T8.1.
+- [x] **T8.6 [A] Auta a postavy.** Lesklý lak s odrazem, světla, vnitřek, tváře a oblečení posádky. Závisí: T8.1.
   - DoD: detail auta obstojí na celé obrazovce.
 - [ ] **T8.7 [A] Efekty a okamžiky.** Prach, listí, déšť, paprsky, světlušky a vlastní malý efekt pro každý druh políčka. Závisí: T8.2, T8.3.
   - DoD: film partie; efekt nikdy nezakryje auto na tahu ani ceduli.

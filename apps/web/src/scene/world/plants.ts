@@ -304,7 +304,7 @@ const EVERYWHERE = Number.POSITIVE_INFINITY;
 /** Tvary podle vzdálenosti od kamery. */
 export const PLANTS = {
   broadleaf: [
-    { build: nearBroadleafGeometry, until: 42 },
+    { build: nearBroadleafGeometry, until: 32 },
     { build: broadleafGeometry, until: 95 },
     { build: farBroadleafGeometry, until: EVERYWHERE },
   ],
@@ -314,12 +314,12 @@ export const PLANTS = {
     { build: farConiferGeometry, until: EVERYWHERE },
   ],
   birch: [
-    { build: nearBirchGeometry, until: 42 },
+    { build: nearBirchGeometry, until: 32 },
     { build: birchGeometry, until: 95 },
     { build: farBirchGeometry, until: EVERYWHERE },
   ],
   poplar: [
-    { build: nearPoplarGeometry, until: 42 },
+    { build: nearPoplarGeometry, until: 32 },
     { build: poplarGeometry, until: 95 },
     { build: farPoplarGeometry, until: EVERYWHERE },
   ],

@@ -1,10 +1,10 @@
 import type { SegmentId } from '@paths/engine';
 import { isOnPlot, PLOTS } from '../houses/plots.ts';
-import { Kit } from '../kit/Kit.ts';
+import { Kit, type Paint } from '../kit/Kit.ts';
 import { between, fractal, pickOne, type Random, seeded, smoothstep } from '../kit/random.ts';
 import { railSamples, TRAM } from '../life/rail.ts';
 import { walks } from '../life/walks.ts';
-import { PAVEMENT } from '../palette.ts';
+import { CAR_LIGHTS, PAVEMENT } from '../palette.ts';
 import { ROAD_IDS, roadPoint, sampleSegment, segmentLength } from '../road/curves.ts';
 import { distanceToRoad } from '../road/layout.ts';
 import {
@@ -26,6 +26,7 @@ import {
   tower,
   townHall,
 } from './buildings.ts';
+import { CORNERS } from './corners.ts';
 import { cabin, camp, jetty, party, researchStation, solarField, TURBINES } from './countryside.ts';
 import { GARDEN, terrace } from './facades.ts';
 import { MONUMENTS } from './monuments.ts';
@@ -406,6 +407,93 @@ function gardens(city: CityBuilder, random: Random, kit: Kit): void {
   }
 }
 
+/** Rozestup pokusů o malé místo podél silnice a podíl těch, které zůstanou volné. */
+const CORNER_STEP = 2.6;
+const CORNER_REST: Readonly<Record<Region, number>> = {
+  campus: 0.3,
+  center: 0.05,
+  finance: 0.1,
+  suburb: 0.5,
+  techpark: 0.25,
+  outskirts: 0.45,
+  country: 0.6,
+  coast: 0.35,
+};
+/** Jak daleko za chodníkem místo leží. Dál od silnice už kamera drobnosti skoro nevidí. */
+const CORNER_ROWS = [0.3, 2.4, 5, 8] as const;
+const STREET_TREE = { height: 2.7, scale: 0.72 };
+
+/** Kavárny, zastávky, malé parky a venkovské drobnosti na místech, která po domech zbyla. */
+function fillCorners(city: CityBuilder, random: Random, plan: CityPlan): void {
+  for (const id of ROAD_IDS) {
+    const region = REGION_OF[id];
+    const kinds = CORNERS[region];
+    const length = segmentLength(id);
+    // Tentýž druh se vrátí, až když se vystřídají ostatní.
+    let turn = Math.floor(random() * kinds.length);
+    for (const side of [-1, 1]) {
+      for (const row of CORNER_ROWS) {
+        for (let s = 1.5; s < length; s += CORNER_STEP) {
+          if (random() < CORNER_REST[region]) continue;
+          const corner = kinds[turn % kinds.length];
+          if (!corner) continue;
+          const point = roadPoint(id, s);
+          const offset = MIN_ROAD_DISTANCE + 0.25 + row + corner.d / 2;
+          const x = point.x - point.dz * offset * side;
+          const z = point.z + point.dx * offset * side;
+          const toRoad = Math.atan2(point.dz * side, -point.dx * side);
+          // Kamera stojí na jihu, místo se k ní proto otočí čelem.
+          const rotation = Math.cos(toRoad) < 0 ? toRoad + Math.PI : toRoad;
+          if (Math.abs(heightAt(x, z)) > 0.02) continue;
+          if (allowedHeight(x, z, corner.d) < corner.h) continue;
+          if (!city.isFree(x, z, corner.w, corner.d, rotation, 0.35)) continue;
+          turn += 1;
+          city.reserve(x, z, corner.w, corner.d, rotation, region);
+          plan.details.at(x, 0, z, rotation, () => corner.draw(plan.details, random));
+          for (const [tx, tz] of corner.trees ?? []) {
+            const [cos, sin] = [Math.cos(rotation), Math.sin(rotation)];
+            const [px, pz] = [x + tx * cos + tz * sin, z - tx * sin + tz * cos];
+            if (allowedHeight(px, pz, 1) < STREET_TREE.height) continue;
+            plan.broadleaf.push({
+              x: px,
+              y: 0.1,
+              z: pz,
+              scale: STREET_TREE.scale * between(random, 0.9, 1.1),
+              rotation: random() * Math.PI * 2,
+              tint: random(),
+            });
+          }
+        }
+      }
+    }
+  }
+}
+
+/** Poklopy a vpusti mezi políčky: silnice pak nevypadá jako čistý pruh barvy. */
+function roadFittings(random: Random, kit: Kit): void {
+  const iron = { color: '#4a525a', surface: 'stone' } as const;
+  for (const gap of gapsBetweenTiles()) {
+    if (gap.region === 'country' || gap.index % 2 === 1) continue;
+    const at = (along: number, across: number) =>
+      [gap.x + gap.dx * along - gap.dz * across, gap.z + gap.dz * along + gap.dx * across] as const;
+    const heading = Math.atan2(gap.dx, gap.dz);
+    const [mx, mz] = at(between(random, 0.8, 1.2), between(random, 0.5, 0.9));
+    kit.cylinder(mx, ROAD_TOP - 0.02, mz, 0.26, 0.26, 0.028, 14, '#3d444b', '#58616a');
+    kit.cylinder(mx, ROAD_TOP, mz, 0.17, 0.17, 0.011, 12, '#3d444b', iron);
+    for (const side of [-1, 1]) {
+      const [x, z] = at(-1, side * 1.3);
+      kit.at(x, 0, z, heading, () => {
+        kit.box(0, ROAD_TOP - 0.02, 0, 0.18, 0.026, 0.44, '#59626a', { bevel: 0 });
+        for (let i = 0; i < 4; i++)
+          kit.box(0, ROAD_TOP, -0.15 + i * 0.1, 0.13, 0.01, 0.045, '#23292f', { bevel: 0 });
+      });
+    }
+  }
+}
+
+/** Výška asfaltu v `roadGeometry.ts`. */
+const ROAD_TOP = 0.09;
+
 const FENCE = 4.3;
 const POST_GAP = 1.5;
 const WOOD = '#b08a62';
@@ -566,7 +654,10 @@ function tramLine(city: CityBuilder): void {
   }
 }
 
-export const PAINTS = ['#e9ecec', '#c9d1d6', '#8d99a5', '#efe6d3', '#a8b7a2'] as const;
+export const PAINTS = ['#e9ecec', '#aebcc6', '#6f8294', '#d9c49a', '#8fae93', '#b98a7a'] as const;
+
+const HEADLIGHT: Paint = { color: CAR_LIGHTS.front, surface: 'lamp' };
+const TAILLIGHT: Paint = { color: CAR_LIGHTS.rear, surface: 'lamp' };
 
 /** Zaparkované auto obyvatel: schválně tlumené, aby se nepletlo s auty hráčů. */
 export function residentCar(kit: Kit, x: number, z: number, rotation: number, color: string): void {
@@ -575,7 +666,11 @@ export function residentCar(kit: Kit, x: number, z: number, rotation: number, co
       for (const wz of [-0.36, 0.36])
         kit.box(wx, 0, wz, 0.12, 0.22, 0.24, '#2b323b', { bevel: 0.03 });
     }
-    kit.box(0, 0.1, 0, 0.66, 0.24, 1.24, color, { bevel: 0.07 });
+    kit.box(0, 0.1, 0, 0.66, 0.24, 1.24, { color, surface: 'gloss' }, { bevel: 0.07 });
+    for (const wx of [-0.22, 0.22]) {
+      kit.box(wx, 0.2, -0.62, 0.13, 0.07, 0.02, HEADLIGHT, { bevel: 0 });
+      kit.box(wx, 0.2, 0.62, 0.13, 0.06, 0.02, TAILLIGHT, { bevel: 0 });
+    }
     kit.box(
       0,
       0.32,
@@ -583,8 +678,8 @@ export function residentCar(kit: Kit, x: number, z: number, rotation: number, co
       0.58,
       0.2,
       0.7,
-      { color: '#5d778c', top: '#9db8c9' },
-      { bevel: 0.07, roof: color },
+      { color: '#5d778c', top: '#9db8c9', glow: 0.01 },
+      { bevel: 0.07, roof: { color, surface: 'gloss' } },
     );
   });
 }
@@ -1017,7 +1112,10 @@ export function buildCity(): CityPlan {
   lineRoads(city, random, plan);
   gardens(city, seeded(SEED + 2), plan.details);
   fences(random, plan.details);
+  roadFittings(seeded(SEED + 4), plan.details);
   beach(city, random);
+  // Vlastní náhoda, aby přidané místo nezměnilo zbytek města.
+  fillCorners(city, seeded(SEED + 3), plan);
   furniture(city, random, plan.details);
   plant(city, random, plan);
   lampRow(random, plan);

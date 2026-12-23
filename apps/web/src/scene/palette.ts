@@ -24,6 +24,9 @@ export const TILE_HEX: Readonly<Record<NodeType, string>> = {
   STOP: '#c81e2b',
 };
 
+/** Světla aut; podle barvy je pozná i model načtený ze souboru. */
+export const CAR_LIGHTS = { front: '#fff8e4', rear: '#d8322a' } as const;
+
 /** Štítek s bonusem znalostí na desce políčka. */
 export const BONUS = { ring: '#ffffff', fill: '#6b46b8', text: '#ffffff' } as const;
 

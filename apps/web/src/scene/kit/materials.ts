@@ -83,7 +83,7 @@ const SURFACES: Readonly<Record<Surface, string>> = {
     // Souřadnice na stěně: vodorovně podél ní a nahoru po sklonu.
     vec2 wall = vec2(dot(vGround, vec2(facing_.z, -facing_.x)) / slope, vHeight / slope);
     float pixel = max(fwidth(wall.x), fwidth(wall.y));
-    if (vKind > 0.5 && slope > 0.25 && pixel < 0.2) {
+    if (vKind > 0.5 && vKind < 6.5 && slope > 0.25 && pixel < 0.2) {
       float fine = 1.0 - smoothstep(0.012, 0.06, pixel);
       float soft = 1.0 - smoothstep(0.05, 0.2, pixel);
       float worn = speckle(wall * vec2(1.3, 0.8) + facing_.xz * 9.0);
@@ -252,6 +252,20 @@ function patchWorld(shader: WebGLProgramParametersWithUniforms, surface: Surface
     .replace(
       '#include <emissivemap_fragment>',
       `#include <emissivemap_fragment>
+      if (vKind > 7.5) {
+        // Reflektory a koncová světla: ve dne jen jasná, večer září.
+        totalEmissiveRadiance += diffuseColor.rgb * (0.3 + uNight * 1.7);
+      } else if (vKind > 6.5) {
+        // Lak: odraz oblohy sílí po hranách a slunce v něm udělá odlesk.
+        vec3 face = inverseTransformDirection(normal, viewMatrix);
+        vec3 eye = inverseTransformDirection(normalize(vViewPosition), viewMatrix);
+        vec3 mirrored = reflect(-eye, face);
+        float edge = pow(1.0 - max(dot(eye, face), 0.0), 3.0);
+        float above = smoothstep(-0.05, 0.3, mirrored.y);
+        totalEmissiveRadiance += skyAt(mirrored) * above * (0.14 + 0.6 * edge) * (1.0 - uNight * 0.35);
+        float toSun = max(dot(mirrored, uSunWay), 0.0);
+        totalEmissiveRadiance += uSunColor * (pow(toSun, 260.0) * 1.6 + pow(toSun, 24.0) * 0.14);
+      }
       if (vGlow > 0.0) {
         // Sklo odráží oblohu, u obzoru siluetu okolí. Každá tabule je nepatrně nakloněná.
         vec3 out_ = inverseTransformDirection(normal, viewMatrix);

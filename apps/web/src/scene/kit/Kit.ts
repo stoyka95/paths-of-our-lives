@@ -32,10 +32,24 @@ export interface Paint {
   limb?: 1 | 2;
 }
 
-export type Surface = 'plaster' | 'brick' | 'planks' | 'tiles' | 'stone' | 'metal';
+export type Surface =
+  'plaster' | 'brick' | 'planks' | 'tiles' | 'stone' | 'metal' | 'gloss' | 'lamp';
 
 /** Pořadí odpovídá číslům v `materials.ts`; 0 je hladká plocha. */
-const SURFACES: readonly Surface[] = ['plaster', 'brick', 'planks', 'tiles', 'stone', 'metal'];
+const SURFACES: readonly Surface[] = [
+  'plaster',
+  'brick',
+  'planks',
+  'tiles',
+  'stone',
+  'metal',
+  'gloss',
+  'lamp',
+];
+
+/** Číslo povrchu pro atribut `aEffect`; potřebují ho i modely načtené ze souboru. */
+export const surfaceCode = (surface: Surface | undefined): number =>
+  surface ? SURFACES.indexOf(surface) + 1 : 0;
 
 type PaintLike = string | Paint;
 
@@ -145,7 +159,7 @@ export class Kit {
     this.effects.push(
       paint.leaf ? LEAF : (paint.glow ?? 0),
       paint.limb ? -paint.limb : (paint.sway ?? 0),
-      paint.surface ? SURFACES.indexOf(paint.surface) + 1 : 0,
+      surfaceCode(paint.surface),
     );
   }
 

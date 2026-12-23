@@ -251,6 +251,10 @@ const LOOKS: readonly Look[] = [
   { skin: '#8a5a3c', hair: '#2c2522', top: '#f2efe8', legs: '#5f7896', extra: 'bag' },
   { skin: '#e8b48c', hair: '#b9803f', top: '#6fa3a8', legs: '#e8b48c', extra: 'dress' },
   { skin: '#c98f68', hair: '#2c2522', top: '#d8b262', legs: '#39434f', extra: 'hat' },
+  { skin: '#f0c8a4', hair: '#d9b36a', top: '#4f7fc0', legs: '#6b5c4d' },
+  { skin: '#a8714b', hair: '#2c2522', top: '#c9486a', legs: '#a8714b', extra: 'dress' },
+  { skin: '#e8b48c', hair: '#7a4a2f', top: '#6f9a4e', legs: '#4b5563', extra: 'bag' },
+  { skin: '#f0c8a4', hair: '#8f8d8a', top: '#7b6aa8', legs: '#3b4652' },
 ];
 
 /** Dál už zaparkované a jedoucí auto nikdo nerozezná. */

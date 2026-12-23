@@ -1,9 +1,9 @@
 import type { Kit, Vec } from '../../../apps/web/src/scene/kit/Kit.ts';
+import { CAR_LIGHTS } from '../../../apps/web/src/scene/palette.ts';
 import { type Car, type CarSpec, CHROME, DARK, RUBBER } from './car.ts';
 
 const LEATHER = '#b9774a';
-const LAMP = '#fff8e4';
-const REAR = '#d8322a';
+const { front: LAMP, rear: REAR } = CAR_LIGHTS;
 const WHITE = '#ffffff';
 
 /** Bod těsně nad kapotou ve vzdálenosti `x` od středu vozu. */

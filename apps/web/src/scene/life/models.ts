@@ -169,6 +169,8 @@ export const walkerGeometry = ({ skin, hair, top, legs, extra }: Look) =>
     if (extra === 'dress') kit.cylinder(0, 0.14, 0, 0.125, 0.07, 0.34, 7, top);
     else kit.cylinder(0, 0.23, 0, 0.088, 0.078, 0.25, 7, top);
     kit.ball(0, 0.575, 0, 0.085, skin, { segments: 7, rings: 5 });
+    for (const x of [-0.032, 0.032])
+      kit.box(x, 0.57, -0.079, 0.016, 0.024, 0.01, '#2a2420', { bevel: 0 });
     kit.ball(0, 0.592, 0.014, 0.092, hair, { segments: 7, rings: 3, from: 0.46 });
     if (extra === 'dress') kit.ball(0, 0.56, 0.06, 0.06, hair, { segments: 6, rings: 3 });
     if (extra === 'hat') {

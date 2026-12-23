@@ -124,6 +124,8 @@ Na hlavní obrazovce není nic menší než 24 px, na mobilu nic menší než 15
 - Stavby, stromy a auta mají matný materiál. Okna nejsou průhledná, odrážejí oblohu spočítanou v `skyShader.ts`; stejnou oblohu odráží i hladina. Skutečné odrazy okolí by byly příliš drahé.
 - Obraz: vlastní převod jasu v `kit/grade.ts` (křivka Khronos Neutral, mírný kontrast, sytost, chladné stíny a teplá světla). Je součástí převodu barev, takže ho má i kvalita `medium` a nestojí další kreslení. Kvalita `high` přidává zastínění koutů, vyhlazení hran, jemnou záři světel a ztmavené okraje.
 - **Povrchy kreslí shader, ne trojúhelníky.** Ploše se v `Kit` dá `surface`: omítka, cihla, prkna, tašky, kámen, plech. Vzor se počítá z polohy ve světě, slábne dřív, než by zrnil, a z přehledu mapy (`uNear` 0) se nepočítá vůbec.
+- **Auta** mají lak (`surface: 'gloss'`): odraz oblohy, silnější po hranách, a odlesk slunce. Reflektory a koncová světla (`lamp`) se večer rozzáří. Modely ze souboru dostanou při načtení stejný materiál jako svět a barvu hráče ve vrcholech.
+- **Malá místa** (`corners.ts`) vyplňují prázdná místa mezi domy a silnicí: kavárna, zastávka, kašna, trh, park, slunečnice, úly, člun. Každá čtvrť má svůj seznam a místa se otáčejí čelem ke kameře. Kreslí se jen zblízka.
 - **Koruny stromů** mají zblízka trsy listí na povrchu shluků, dál jen hladké shluky. Listnáče jsou tři: dub, bříza a topol; topol roste jen daleko od silnice, protože by zakryl auta.
 - Stíny se obnovují v každém druhém snímku, z přehledu mapy v každém čtvrtém. Zem se kreslí až po stavbách, aby se nepočítalo, co je zakryté.
 - Stín: mapa 2048, měkký okraj, stínová kamera sleduje cíl hlavní kamery. V nízké kvalitě jen kruhový stín pod autem.
