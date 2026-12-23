@@ -52,17 +52,15 @@ export function Gantry({ roads, selectedId, hotkeys = false, onChoose }: GantryP
             </svg>
           </span>
           <span className="flex w-full flex-1 flex-col gap-1.5 p-4">
-            <span className="text-balance pt-[0.1em] font-bold text-choice leading-tight">
-              {road.title}
-            </span>
+            <span className="text-balance font-bold text-choice leading-tight">{road.title}</span>
             {road.detail && (
               <span className="text-detail text-ink-soft leading-snug">{road.detail}</span>
             )}
-            <span className="mt-auto flex items-end justify-between gap-3 pt-1">
+            <span className="mt-auto flex items-end justify-between gap-3">
               {road.effect && <Effects effect={road.effect} className="text-detail" />}
               {road.isLocked && <Icon name="lock" className="size-[1em] text-choice" />}
               {hotkeys && !road.isLocked && (
-                <kbd className="hotkey ml-auto flex size-[1.55em] shrink-0 items-center justify-center rounded-plate border border-line pt-[0.14em] font-bold font-sans text-detail text-ink-soft">
+                <kbd className="hotkey ml-auto flex size-[1.55em] shrink-0 items-center justify-center rounded-plate border border-line font-bold font-sans text-detail text-ink-soft">
                   {i + 1}
                 </kbd>
               )}

@@ -128,7 +128,13 @@ export function Wheel(props: WheelProps) {
           }}
         >
           <circle r="100" fill="var(--color-wheel-rim)" />
-          <circle r="92" fill="none" stroke="var(--color-brass)" strokeWidth="2" />
+          <circle
+            r="92"
+            fill="none"
+            stroke="var(--color-accent)"
+            strokeOpacity="0.28"
+            strokeWidth="2"
+          />
           {NUMBERS.map((number) => {
             const isDead = dead.includes(number);
             const owners = bets.filter((bet) => bet.value === number);
@@ -137,14 +143,14 @@ export function Wheel(props: WheelProps) {
             const onSector =
               first && owners.length === 1
                 ? PLAYER_LOOKS[first.color].text
-                : `var(--color-${isLucky ? 'ink' : 'paper'})`;
+                : `var(--color-${isLucky ? 'paper' : 'ink'})`;
             return (
               <g key={number} opacity={isDead ? 0.28 : 1}>
                 <path
                   d={sector(number)}
                   fill={
                     isLucky
-                      ? 'var(--color-brass)'
+                      ? 'var(--color-accent)'
                       : `var(--color-wheel-${number % 2 === 0 ? 'even' : 'odd'})`
                   }
                   stroke="var(--color-wheel-rim)"
@@ -178,19 +184,20 @@ export function Wheel(props: WheelProps) {
               key={number}
               r="2.600"
               transform={`rotate(${(number - 0.5) * SECTOR_ANGLE}) translate(0 -92)`}
-              fill="var(--color-paper)"
+              fill="var(--color-accent)"
+              fillOpacity="0.55"
             />
           ))}
         </g>
         <circle
           r={HUB + 2}
           fill="var(--color-wheel-rim)"
-          stroke="var(--color-brass)"
+          stroke="var(--color-line)"
           strokeWidth="2"
         />
         <path
           d="M-11 -103h22l-11 25Z"
-          fill="var(--color-brass)"
+          fill="var(--color-accent)"
           stroke="var(--color-wheel-rim)"
           strokeWidth="3"
           strokeLinejoin="round"
@@ -201,15 +208,15 @@ export function Wheel(props: WheelProps) {
           type="button"
           onClick={onSpin}
           onPointerDown={(event) => event.stopPropagation()}
-          className="key-main spin-button absolute inset-[33%] flex cursor-pointer items-center justify-center rounded-full bg-brass pt-[0.12em] font-extrabold text-choice text-ink"
+          className="key-main spin-button absolute inset-[33%] flex cursor-pointer items-center justify-center rounded-full font-bold text-choice"
         >
           {text('wheel.spin')}
         </button>
       )}
       {isDone && !onSpin && (
-        <div className="result-sign absolute inset-[29%] flex items-center justify-center rounded-full border-2 border-brass bg-wheel-rim">
+        <div className="result-sign absolute inset-[29%] flex items-center justify-center rounded-full bg-paper shadow-xl">
           <output
-            className="relative pt-[0.08em] font-extrabold text-paper text-result leading-none tabular-nums"
+            className="relative font-bold text-ink text-result leading-none tabular-nums"
             style={value === SECTORS ? { fontSize: 'calc(var(--text-result) * 0.8)' } : undefined}
           >
             <span className="sr-only">{text('wheel.result', { value: '' })}</span>

@@ -12,14 +12,14 @@ export function HomeScreen() {
   const [hasScene] = useState(isWide);
 
   return (
-    <main className="flex min-h-dvh flex-col justify-between gap-12 p-6 lg:p-12">
+    <main className="page flex min-h-dvh flex-col justify-between gap-12 p-6 lg:p-12">
       {hasScene && (
         <Suspense>
           <TitleScene />
         </Suspense>
       )}
-      <div className="deck relative rounded-sign p-7 lg:max-w-2xl lg:p-11">
-        <h1 className="font-extrabold text-balance text-5xl leading-none lg:text-7xl">
+      <div className="glass relative rounded-[2.25rem] p-7 lg:max-w-2xl lg:p-11">
+        <h1 className="font-bold text-balance text-5xl leading-[0.98] tracking-[-0.04em] lg:text-7xl">
           {text('app.name')}
         </h1>
         <p className="mt-6 max-w-[32ch] text-ink-soft text-xl leading-normal lg:text-2xl">
@@ -28,20 +28,22 @@ export function HomeScreen() {
         <HomeActions />
       </div>
 
-      <fieldset className="relative flex flex-wrap gap-2">
+      <fieldset className="glass relative w-fit rounded-full p-1.5">
         <legend className="sr-only">{text('home.language')}</legend>
-        {LANGUAGES.map(({ id, label }) => (
-          <button
-            key={id}
-            type="button"
-            lang={id}
-            aria-pressed={id === language}
-            onClick={() => setLanguage(id)}
-            className="min-h-12 cursor-pointer rounded-button border border-line bg-paper px-3 pt-0.5 font-semibold text-lg sm:px-5 lg:text-2xl aria-pressed:border-lacquer aria-pressed:bg-lacquer aria-pressed:text-on-color"
-          >
-            {label}
-          </button>
-        ))}
+        <div className="segments flex">
+          {LANGUAGES.map(({ id, label }) => (
+            <button
+              key={id}
+              type="button"
+              lang={id}
+              aria-pressed={id === language}
+              onClick={() => setLanguage(id)}
+              className="min-h-12 px-4 font-semibold text-lg sm:px-5 lg:text-xl"
+            >
+              {label}
+            </button>
+          ))}
+        </div>
       </fieldset>
     </main>
   );

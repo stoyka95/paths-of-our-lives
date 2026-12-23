@@ -3,6 +3,7 @@ import { useFrame } from '@react-three/fiber';
 import { useEffect, useMemo, useRef } from 'react';
 import { CanvasTexture, type Group, SpriteMaterial, SRGBColorSpace } from 'three';
 import { PLAYER_LOOKS } from '../../ui/players.ts';
+import { CANVAS_FONT } from '../kit/font.ts';
 import { PLAYER_HEX } from '../palette.ts';
 import { sceneClock } from '../stage/clock.ts';
 import { type CarView, useStage } from '../stage/store.ts';
@@ -37,7 +38,7 @@ function pinTexture(player: PlayerColor, label: string): CanvasTexture {
   context.fillStyle = color;
   drop(51, 144);
   context.fillStyle = hasLightText ? '#ffffff' : PIN_INK;
-  context.font = '800 66px "Overpass Variable", sans-serif';
+  context.font = `700 66px ${CANVAS_FONT}`;
   context.textAlign = 'center';
   context.fillText(label, 64, 86);
   const texture = new CanvasTexture(canvas);

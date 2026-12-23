@@ -88,7 +88,7 @@ export function Lobby(props: LobbyProps) {
             <button
               type="button"
               onClick={() => onSeats(addSeat(seats, 'NORMAL'))}
-              className="min-h-touch cursor-pointer rounded-button border-2 border-ink-soft/50 border-dashed pt-1 font-semibold text-body text-ink-soft hover:border-ink hover:text-ink"
+              className="min-h-touch cursor-pointer rounded-button border border-ink-soft/45 border-dashed font-semibold text-body text-ink-soft hover:border-ink hover:text-ink"
             >
               {text('lobby.add')}
             </button>
@@ -96,7 +96,7 @@ export function Lobby(props: LobbyProps) {
           <Rules seats={seats.length} rules={rules} onRules={onRules} />
           <button
             type="submit"
-            className="key key-main min-h-18 rounded-button bg-brass px-6 pt-1.5 font-extrabold text-choice text-ink"
+            className="key key-main min-h-18 rounded-button bg-accent px-6 font-bold text-choice text-ink"
           >
             {text('lobby.start')}
           </button>
@@ -128,12 +128,12 @@ function SeatRow({ seat, index, canRemove, onChange, onEdit, onRemove }: SeatRow
   const text = useText();
   const fallback = defaultName(text, seat, index);
   return (
-    <li className="flex flex-wrap items-center gap-2 rounded-button bg-paper p-2 text-ink">
+    <li className="flex flex-wrap items-center gap-2 rounded-[1.3rem] bg-pane p-2 text-ink">
       <button
         type="button"
         onClick={onEdit}
         aria-label={text('look.edit', { name: seat.name || fallback })}
-        className="flex h-[4.4rem] min-h-touch cursor-pointer items-center gap-1 rounded-plate bg-sky py-1 pr-2 pl-1.5 hover:bg-brass"
+        className="flex h-[4.4rem] min-h-touch cursor-pointer items-center gap-1 rounded-button bg-fill py-1 pr-2 pl-1.5 hover:bg-pane"
       >
         <PlayerFace player={{ ...seat, seat: index }} className="text-[1.6rem]" />
         <VehicleArt vehicle={seat.vehicle} color={seat.color} className="h-full" />
@@ -146,7 +146,7 @@ function SeatRow({ seat, index, canRemove, onChange, onEdit, onRemove }: SeatRow
         aria-label={text('lobby.name')}
         maxLength={MAX_NAME}
         autoComplete="off"
-        className="h-touch w-0 min-w-32 flex-1 rounded-plate border-2 border-sky bg-paper px-3 pt-1 font-semibold text-body placeholder:text-ink-soft"
+        className="field h-touch w-0 min-w-32 flex-1 px-4 font-semibold text-body placeholder:text-ink-soft"
       />
       <ControlSelect value={seat.control} onChange={(control) => onChange({ control })} />
       <button
@@ -154,7 +154,7 @@ function SeatRow({ seat, index, canRemove, onChange, onEdit, onRemove }: SeatRow
         onClick={onRemove}
         disabled={!canRemove}
         aria-label={text('lobby.remove', { name: seat.name || fallback })}
-        className="flex size-touch cursor-pointer items-center justify-center rounded-plate text-ink-soft hover:bg-sky disabled:invisible"
+        className="flex size-touch cursor-pointer items-center justify-center rounded-full text-ink-soft hover:bg-fill disabled:invisible"
       >
         <Icon name="close" className="size-5" />
       </button>
@@ -184,7 +184,7 @@ function ControlSelect({
         if (next) onChange(next);
       }}
       aria-label={text('lobby.control')}
-      className="h-touch w-[9.6em] cursor-pointer rounded-plate bg-sky px-2 pt-1 font-semibold text-detail hover:bg-brass"
+      className="field h-touch w-[9.6em] cursor-pointer px-3 font-semibold text-detail"
     >
       {CONTROLS.map((control) => (
         <option key={control} value={control}>

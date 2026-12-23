@@ -174,7 +174,7 @@ function Handoff({ view, playerId, children }: HandoffProps) {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="key key-main min-h-18 rounded-button bg-brass px-6 pt-1 font-extrabold text-choice text-ink"
+        className="key key-main min-h-18 rounded-button bg-accent px-6 font-bold text-choice text-ink"
       >
         {text('handoff.show')}
       </button>
@@ -198,10 +198,10 @@ function SpinBoard({ view, title, spins }: SpinBoardProps) {
           return (
             <li
               key={playerId}
-              className="flex items-center gap-3 rounded-button bg-paper px-3 py-1 text-ink"
+              className="flex items-center gap-3 rounded-button bg-pane px-3 py-1 text-ink"
             >
               {player && <PlayerBadge color={player.color} seat={player.seat} />}
-              <span className="min-w-0 flex-1 truncate pt-1 font-semibold text-body">
+              <span className="min-w-0 flex-1 truncate font-semibold text-body">
                 {player?.name}
               </span>
               {player && dice && (
@@ -210,7 +210,7 @@ function SpinBoard({ view, title, spins }: SpinBoardProps) {
                   <DieFace value={dice[1]} color={player.color} />
                 </span>
               )}
-              <span className="w-[1.3em] pt-1 text-right font-extrabold text-title tabular-nums">
+              <span className="w-[1.3em] text-right font-bold text-title tabular-nums">
                 {value}
               </span>
             </li>
@@ -232,16 +232,16 @@ function WaitingBoard({ view, timer }: { view: GameView; timer: ReactNode }) {
         {players.map(({ id, name, color, seat }) => (
           <li
             key={id}
-            className="flex items-center gap-3 rounded-button bg-paper px-3 py-1.5 text-body text-ink"
+            className="flex items-center gap-3 rounded-button bg-pane px-3 py-1.5 text-body text-ink"
           >
             <PlayerBadge color={color} seat={seat} />
-            <span className="min-w-0 flex-1 truncate pt-1 font-semibold">{name}</span>
-            <span className="pt-1 text-detail text-ink-soft">
+            <span className="min-w-0 flex-1 truncate font-semibold">{name}</span>
+            <span className="text-detail text-ink-soft">
               {text(waiting.has(id) ? 'hud.choosing' : 'hud.done')}
             </span>
             <Icon
               name={waiting.has(id) ? 'card' : 'check'}
-              className={`size-[1.1em] ${waiting.has(id) ? 'choosing text-brass-deep' : 'text-wealth'}`}
+              className={`size-[1.1em] ${waiting.has(id) ? 'choosing text-accent' : 'text-wealth'}`}
             />
           </li>
         ))}

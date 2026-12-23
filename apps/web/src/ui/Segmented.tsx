@@ -15,14 +15,14 @@ export function Segmented<T extends string>({
   return (
     <fieldset>
       <legend className="mb-2 font-semibold text-body">{label}</legend>
-      <div className="flex flex-wrap gap-2">
+      <div className="segments flex w-fit flex-wrap">
         {options.map((option) => (
           <button
             key={option.id}
             type="button"
             aria-pressed={option.id === value}
             onClick={() => onChange(option.id)}
-            className="min-h-12 cursor-pointer rounded-button border border-line bg-paper px-4 pt-0.5 font-semibold text-body hover:border-ink-soft aria-pressed:border-lacquer aria-pressed:bg-lacquer aria-pressed:text-on-color"
+            className="min-h-12 px-5 font-semibold text-body"
           >
             {option.label}
           </button>

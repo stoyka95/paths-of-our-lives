@@ -16,24 +16,24 @@ export function AssetPanel({ view, player, onOpen }: AssetPanelProps) {
   const text = useText();
   const { assets, worth } = describeAssets(text, view, player);
   const look =
-    'deck flex w-full flex-col rounded-button px-4 py-3 text-left text-detail tabular-nums';
+    'glass flex w-full flex-col rounded-[1.4rem] px-5 py-4 text-left text-detail tabular-nums';
   const rows = (
     <>
-      <span className="flex items-center gap-2.5 border-sky border-b pb-2 text-value">
+      <span className="flex items-center gap-2.5 border-line border-b pb-2 text-value">
         <PlayerBadge color={player.color} seat={player.seat} className="size-[1.2em]" />
-        <span className="min-w-0 flex-1 truncate pt-0.5 font-bold">{player.name}</span>
+        <span className="min-w-0 flex-1 truncate font-bold">{player.name}</span>
         {onOpen && <Icon name="chevron" className="size-[0.8em] text-ink-soft" />}
       </span>
       {assets.map(({ id, icon, title, value, isEmpty }) => (
         <span key={id} className="flex items-center gap-2.5 py-1.5 leading-tight">
-          <Icon name={icon} className="size-[1.1em] shrink-0 text-brass" />
-          <span className={`min-w-0 flex-1 pt-0.5 ${isEmpty ? 'text-ink-soft' : ''}`}>{title}</span>
-          {value && <span className="pt-0.5 font-bold">{value}</span>}
+          <Icon name={icon} className="size-[1.1em] shrink-0 text-accent" />
+          <span className={`min-w-0 flex-1 ${isEmpty ? 'text-ink-soft' : ''}`}>{title}</span>
+          {value && <span className="font-bold">{value}</span>}
         </span>
       ))}
-      <span className="mt-1 flex items-center justify-between border-sky border-t pt-2 font-bold">
-        <span className="pt-0.5">{text('assets.worth')}</span>
-        <span className="pt-0.5 text-brass text-value">{worth}</span>
+      <span className="mt-1 flex items-center justify-between border-line border-t pt-2 font-bold">
+        <span>{text('assets.worth')}</span>
+        <span className="text-accent text-value">{worth}</span>
       </span>
     </>
   );

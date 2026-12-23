@@ -29,7 +29,7 @@ export function GoalList({ view, player }: GoalsProps) {
           reached.some(({ playerId }) => playerId === candidate.id),
         );
         return (
-          <li key={id} className="flex items-center gap-3.5 rounded-button bg-paper px-4 py-2.5">
+          <li key={id} className="flex items-center gap-3.5 rounded-button bg-pane px-4 py-2.5">
             <Icon name={icon} className={`size-[1.4em] shrink-0 text-choice ${tone}`} />
             <div className="min-w-0 flex-1">
               <p className="font-semibold text-body leading-snug">{text(keyOf('goal', id))}</p>
@@ -70,11 +70,9 @@ export function PrizeList({ view }: { view: GameView }) {
         const leaders = view.players.filter(({ id }) => leads.get(id)?.has(prize));
         const amounts = PRIZE_CASH[prize][view.config.mode].map((cash) => money(cash)).join(' / ');
         return (
-          <li key={prize} className="flex items-center gap-3.5 rounded-button bg-paper px-4 py-2.5">
+          <li key={prize} className="flex items-center gap-3.5 rounded-button bg-pane px-4 py-2.5">
             <Icon name={icon} className={`size-[1.4em] shrink-0 text-choice ${tone}`} />
-            <p className="min-w-0 flex-1 pt-0.5 font-semibold text-body leading-snug">
-              {text(name)}
-            </p>
+            <p className="min-w-0 flex-1 font-semibold text-body leading-snug">{text(name)}</p>
             <span className="flex -space-x-2">
               {leaders.map(({ id, color, seat, name: who }) => (
                 <span key={id} title={who}>
@@ -82,7 +80,7 @@ export function PrizeList({ view }: { view: GameView }) {
                 </span>
               ))}
             </span>
-            <span className="pt-0.5 font-bold text-body tabular-nums">{amounts}</span>
+            <span className="font-bold text-body tabular-nums">{amounts}</span>
           </li>
         );
       })}

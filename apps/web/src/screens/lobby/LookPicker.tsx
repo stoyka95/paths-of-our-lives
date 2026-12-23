@@ -38,17 +38,17 @@ export function LookPicker({ look, free, onChange, hasPreview = false }: LookPic
   return (
     <div className="flex min-h-0 flex-col gap-3">
       {hasPreview && <Preview look={look} />}
-      <fieldset aria-label={text('look.tabs')} className="grid shrink-0 grid-cols-3 gap-2">
+      <fieldset aria-label={text('look.tabs')} className="segments grid shrink-0 grid-cols-3">
         {TABS.map(({ id, icon }) => (
           <button
             key={id}
             type="button"
             aria-pressed={tab === id}
             onClick={() => setTab(id)}
-            className="flex min-h-touch cursor-pointer items-center justify-center gap-[0.4em] rounded-button border border-line bg-paper px-1 font-semibold text-body hover:border-ink-soft aria-pressed:border-lacquer aria-pressed:bg-lacquer aria-pressed:text-on-color"
+            className="flex min-h-touch items-center justify-center gap-[0.4em] px-1 font-semibold text-body"
           >
             <Icon name={icon} className="size-[1.2em]" />
-            <span className="pt-0.5">{text(`look.${id}`)}</span>
+            <span>{text(`look.${id}`)}</span>
           </button>
         ))}
       </fieldset>
@@ -81,7 +81,7 @@ function Preview({ look: { color, vehicle, avatar } }: { look: Look }) {
   );
 }
 
-const TILE = 'choice flex flex-col items-center overflow-hidden rounded-button bg-paper';
+const TILE = 'choice flex flex-col items-center overflow-hidden rounded-button bg-pane';
 
 function People({ avatar, onChange }: { avatar: Avatar; onChange: (avatar: Avatar) => void }) {
   const text = useText();
@@ -109,7 +109,7 @@ function People({ avatar, onChange }: { avatar: Avatar; onChange: (avatar: Avata
           onClick={() => onChange(randomAvatar())}
           className={`${TILE} justify-center portrait:hidden`}
         >
-          <Icon name="dice" className="size-1/2 text-brass-deep" />
+          <Icon name="dice" className="size-1/2 text-accent" />
         </button>
       </div>
       {showsSkin(avatar) && (
@@ -222,8 +222,8 @@ function Swatch({ color, name, isSelected, isTaken = false, onChoose }: SwatchPr
       className="swatch flex min-h-touch items-center justify-center rounded-button"
       style={{ backgroundColor: color }}
     >
-      {isSelected && <Icon name="check" className="size-7 rounded-full bg-paper p-1 text-ink" />}
-      {isTaken && <Icon name="lock" className="size-7 rounded-full bg-paper p-1.5 text-ink-soft" />}
+      {isSelected && <Icon name="check" className="size-7 rounded-full bg-pane p-1 text-ink" />}
+      {isTaken && <Icon name="lock" className="size-7 rounded-full bg-pane p-1.5 text-ink-soft" />}
     </button>
   );
 }

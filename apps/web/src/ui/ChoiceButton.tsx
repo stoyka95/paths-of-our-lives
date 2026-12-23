@@ -53,7 +53,7 @@ export function ChoiceButton(props: ChoiceButtonProps) {
         ))}
       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
         <span
-          className={`pt-[0.1em] font-bold leading-tight ${isCompact || isTile ? 'text-body' : 'text-choice'}`}
+          className={` font-bold leading-tight ${isCompact || isTile ? 'text-body' : 'text-choice'}`}
         >
           {title}
         </span>
@@ -71,7 +71,7 @@ export function ChoiceButton(props: ChoiceButtonProps) {
       )}
       {hotkey && !isLocked && (
         <kbd
-          className={`hotkey flex size-[1.55em] shrink-0 items-center justify-center rounded-plate border border-line pt-[0.14em] font-bold font-sans text-detail text-ink-soft ${
+          className={`hotkey flex size-[1.55em] shrink-0 items-center justify-center rounded-plate border border-line font-bold font-sans text-detail text-ink-soft ${
             isTile ? 'absolute top-3 right-3' : ''
           }`}
         >

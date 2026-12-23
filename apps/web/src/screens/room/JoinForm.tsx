@@ -55,7 +55,7 @@ export function JoinForm({ room, lobby }: { room: Room; lobby: LobbyState }) {
               pattern=".*\S.*"
               autoComplete="nickname"
               enterKeyHint="done"
-              className="h-14 w-full rounded-button border-2 border-ink-soft/40 bg-paper px-4 pt-1 font-semibold text-choice"
+              className="field h-14 w-full px-4 font-semibold text-choice"
             />
           </label>
           <LookPicker
@@ -67,7 +67,7 @@ export function JoinForm({ room, lobby }: { room: Room; lobby: LobbyState }) {
           <button
             type="submit"
             disabled={isSending}
-            className="key key-main min-h-16 shrink-0 rounded-button bg-brass px-6 pt-1 font-extrabold text-choice text-ink disabled:opacity-60"
+            className="key key-main min-h-16 shrink-0 rounded-button bg-accent px-6 font-bold text-choice text-ink disabled:opacity-60"
           >
             {text('join.go')}
           </button>

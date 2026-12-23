@@ -63,7 +63,8 @@ export function Controller({ room, lobby, playerId }: ControllerProps) {
     <main
       data-screen="controller"
       data-waiting={waiting?.kind}
-      className="relative mx-auto flex h-dvh max-w-xl flex-col"
+      className="page relative mx-auto flex h-dvh max-w-xl flex-col"
+      style={{ '--aura': PLAYER_LOOKS[me.color].color }}
     >
       <Header player={me} />
       {!isOver && (
@@ -89,13 +90,13 @@ export function Controller({ room, lobby, playerId }: ControllerProps) {
             <div className="shrink-0">
               <AssetPanel view={view} player={me} />
             </div>
-            <div className="shrink-0 rounded-sign bg-paper p-5">
+            <div className="glass shrink-0 rounded-sign p-5">
               <LifeRows view={view} player={me} />
             </div>
           </div>
         )}
         {tab === 'dream' && (
-          <div className="flex min-h-0 flex-col gap-3 overflow-y-auto rounded-sign bg-paper p-4 *:shrink-0">
+          <div className="flex min-h-0 flex-col gap-3 glass overflow-y-auto rounded-sign p-5 *:shrink-0">
             {me.dream?.chosen ? (
               <SecretDream view={view} player={me} />
             ) : (
@@ -108,17 +109,17 @@ export function Controller({ room, lobby, playerId }: ControllerProps) {
           </div>
         )}
       </div>
-      <nav className="grid grid-cols-3 gap-1 bg-paper p-1.5 pb-[max(0.375rem,env(safe-area-inset-bottom))]">
+      <nav className="glass tab-bar mx-3 mb-[max(0.75rem,env(safe-area-inset-bottom))] grid grid-cols-3 gap-1 rounded-full p-1.5">
         {TABS.map(({ id, icon }) => (
           <button
             key={id}
             type="button"
             aria-pressed={tab === id}
             onClick={() => setTab(id)}
-            className="flex min-h-14 cursor-pointer flex-col items-center justify-center rounded-button font-semibold text-detail text-ink-soft leading-none aria-pressed:bg-lacquer aria-pressed:text-on-color"
+            className="flex min-h-14 flex-col items-center justify-center gap-1 font-semibold text-detail leading-none"
           >
             <Icon name={icon} className="size-6" />
-            <span className="pt-1.5">{text(`tab.${id}`)}</span>
+            <span>{text(`tab.${id}`)}</span>
           </button>
         ))}
       </nav>
@@ -133,28 +134,25 @@ function Header({ player }: { player: PlayerView }) {
   const text = useText();
   const isMuted = useSound((sound) => sound.isMuted);
   return (
-    <header
-      className="deck flex flex-col gap-2 border-t-8 px-4 pt-2 pb-3"
-      style={{ borderColor: PLAYER_LOOKS[player.color].color }}
-    >
+    <header className="glass mx-3 mt-3 flex flex-col gap-2.5 rounded-sign px-4 pt-3 pb-3.5">
       <div className="flex items-center gap-3 text-title">
         <PlayerFace player={player} className="text-choice" />
-        <h1 className="min-w-0 flex-1 truncate pt-1 font-extrabold">{player.name}</h1>
+        <h1 className="min-w-0 flex-1 truncate font-bold">{player.name}</h1>
         <span className="flex items-center gap-1.5 font-bold text-choice tabular-nums">
-          <Icon name="token" label={text('pillar.tokens')} className="size-[1.2em]" />
-          <span className="pt-1">{player.tokens}</span>
+          <Icon name="token" label={text('pillar.tokens')} className="size-[1.2em] text-token" />
+          <span>{player.tokens}</span>
         </span>
         <button
           type="button"
           onClick={() => useSound.setState({ isMuted: !isMuted })}
           aria-label={text('turn.signal')}
           aria-pressed={!isMuted}
-          className="-mr-2 flex size-12 cursor-pointer items-center justify-center rounded-button"
+          className="-mr-1 flex size-12 cursor-pointer items-center justify-center rounded-full bg-fill"
         >
           <Icon name={isMuted ? 'mute' : 'sound'} className="size-6" />
         </button>
       </div>
-      <div className="flex justify-around rounded-button bg-mist px-3 py-2 text-choice">
+      <div className="flex justify-around rounded-full bg-fill px-3 py-2 text-choice">
         <Stat pillar="cash" value={player.cash} isShort />
         <Stat pillar="love" value={player.love} isShort />
         <Stat pillar="rest" value={player.rest} isShort />
@@ -167,15 +165,13 @@ function Header({ player }: { player: PlayerView }) {
 function BotNotice({ onTake }: { onTake: () => void }) {
   const text = useText();
   return (
-    <div className="deck mx-3 mt-3 flex items-center gap-3 rounded-button py-2 pr-2 pl-4">
-      <Icon name="robot" className="size-7 shrink-0 text-brass-deep" />
-      <p className="min-w-0 flex-1 pt-1 font-semibold text-body leading-tight">
-        {text('bot.playing')}
-      </p>
+    <div className="glass mx-3 mt-3 flex items-center gap-3 rounded-full py-2 pr-2 pl-5">
+      <Icon name="robot" className="size-7 shrink-0 text-accent" />
+      <p className="min-w-0 flex-1 font-semibold text-body leading-tight">{text('bot.playing')}</p>
       <button
         type="button"
         onClick={onTake}
-        className="key min-h-12 rounded-button bg-mist px-4 pt-1 font-bold text-body"
+        className="key min-h-12 rounded-button bg-fill px-4 font-bold text-body"
       >
         {text('bot.take')}
       </button>

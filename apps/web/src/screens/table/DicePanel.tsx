@@ -145,11 +145,11 @@ function Versus({ view, throwerId }: { view: GameView; throwerId: string }) {
         return (
           <span
             key={id}
-            className={`flex items-center gap-2 rounded-button border-2 px-3 py-2 ${id === throwerId ? 'border-ink' : 'border-sky'}`}
+            className={`flex items-center gap-2 rounded-button bg-pane px-3 py-2 ${id === throwerId ? 'ring-2 ring-accent' : ''}`}
           >
             <PlayerBadge color={player.color} seat={player.seat} className="size-[1.5em]" />
             <span className="min-w-0 flex-1 truncate font-semibold text-body">{player.name}</span>
-            <span className="font-extrabold text-title tabular-nums">{duel.thrown[id] ?? '–'}</span>
+            <span className="font-bold text-title tabular-nums">{duel.thrown[id] ?? '–'}</span>
           </span>
         );
       })}
@@ -191,9 +191,7 @@ function Sum({ roll, dice, color, name, winners, pay, hasOwnDice }: SumProps) {
         </span>
       )}
       <span className={isOpen ? 'contents' : 'invisible contents'}>
-        <span className="pt-[0.08em] font-extrabold text-result leading-none tabular-nums">
-          {roll.value}
-        </span>
+        <span className="font-bold text-result leading-none tabular-nums">{roll.value}</span>
         <span className="flex items-center gap-3 font-bold text-title">
           <DieFace value={dice[0]} color={color} />
           <DieFace value={dice[1]} color={color} />
@@ -206,7 +204,7 @@ function Sum({ roll, dice, color, name, winners, pay, hasOwnDice }: SumProps) {
         {winners.map((owner) => (
           <span
             key={owner.id}
-            className="flex items-center gap-2 rounded-button bg-wealth px-3 py-1.5 font-bold text-body text-white"
+            className="flex items-center gap-2 rounded-full bg-wealth px-4 py-1.5 font-bold text-body text-on-color"
           >
             <PlayerBadge color={owner.color} seat={owner.seat} className="size-[1.4em]" />
             {text('number.earned', { name: owner.name, pay })}
@@ -230,7 +228,7 @@ function WorkPace({ current, onChoose }: WorkPaceProps) {
   return (
     <fieldset>
       <legend className="mb-2 font-bold text-body">{text('mode.title')}</legend>
-      <div className="grid grid-cols-3 gap-3">
+      <div className="segments grid grid-cols-3">
         {MODES.map((mode) => (
           <button
             key={mode}
@@ -238,7 +236,7 @@ function WorkPace({ current, onChoose }: WorkPaceProps) {
             disabled={!onChoose}
             aria-pressed={mode === current}
             onClick={() => mode !== current && onChoose?.(`mode:${mode}`)}
-            className="choice min-h-14 rounded-button px-2 pt-1 font-bold text-detail text-ink leading-tight"
+            className="min-h-13 px-1 font-semibold text-detail leading-tight"
           >
             {text(keyOf('mode', mode))}
           </button>

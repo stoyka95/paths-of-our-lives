@@ -20,7 +20,7 @@ interface TopBarProps {
 }
 
 const BAR_BUTTON =
-  'flex size-14 cursor-pointer items-center justify-center rounded-button bg-mist text-ink hover:bg-sky';
+  'flex size-14 cursor-pointer items-center justify-center rounded-full bg-fill text-ink hover:bg-pane';
 
 /** Tmavá lišta nad mapou: den jako cesta životem, číslo kola a nabídka. */
 export function TopBar({ view, board, onGoals, onMenu }: TopBarProps) {
@@ -33,7 +33,7 @@ export function TopBar({ view, board, onGoals, onMenu }: TopBarProps) {
     progress: progressAt(board, position),
   }));
   return (
-    <header className="deck flex w-full items-center gap-6 rounded-sign px-5 py-2">
+    <header className="glass flex w-full items-center gap-6 rounded-full py-2 pr-2.5 pl-7">
       <div className="min-w-0 flex-1">
         <DayArc players={players} />
       </div>
@@ -41,7 +41,7 @@ export function TopBar({ view, board, onGoals, onMenu }: TopBarProps) {
         type="button"
         onClick={onGoals}
         aria-label={text('goals.title')}
-        className="flex h-14 cursor-pointer items-center gap-2 rounded-button bg-mist px-3 hover:bg-sky"
+        className="flex h-14 cursor-pointer items-center gap-2 rounded-full bg-fill px-4 hover:bg-pane"
       >
         {view.goals.map(({ id, reached }) => {
           const goal = content.goals.find((candidate) => candidate.id === id);
@@ -53,14 +53,14 @@ export function TopBar({ view, board, onGoals, onMenu }: TopBarProps) {
               {reached.length > 0 && (
                 <Icon
                   name="check"
-                  className="absolute -right-1.5 -bottom-1.5 size-5 rounded-full bg-ink p-0.5 text-paper"
+                  className="absolute -right-1.5 -bottom-1.5 size-5 rounded-full bg-accent p-0.5 text-paper"
                 />
               )}
             </span>
           );
         })}
       </button>
-      <p className="pt-1 font-bold text-value tabular-nums">
+      <p className="font-bold text-value tabular-nums">
         {view.round === 0 ? text('hud.setup') : text('hud.round', { round: view.round })}
       </p>
       <div className="flex gap-3">
@@ -157,9 +157,9 @@ export function WorldNotice({ view }: { view: GameView }) {
   return (
     <aside className="flex w-[25rem] shrink-0 flex-col gap-2 portrait:w-full">
       {notices.map(({ icon, title, detail }) => (
-        <div key={title} className="deck flex items-start gap-3 rounded-button px-4 py-3">
-          <Icon name={icon} className="mt-1 size-7 text-brass-deep" />
-          <p className="min-w-0 pt-0.5 text-detail leading-snug">
+        <div key={title} className="glass flex items-start gap-3 rounded-[1.3rem] px-5 py-3.5">
+          <Icon name={icon} className="mt-1 size-7 text-accent" />
+          <p className="min-w-0 text-detail leading-snug">
             <strong className="block">{title}</strong>
             {detail}
           </p>

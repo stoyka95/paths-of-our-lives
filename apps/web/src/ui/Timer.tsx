@@ -23,14 +23,14 @@ export function Timer({ deadline, total }: TimerProps) {
   const isUrgent = seconds <= LAST_SECONDS;
   return (
     <div role="timer" className="relative mt-4 flex items-center gap-3">
-      <div className="h-2 flex-1 overflow-hidden rounded-full bg-paper/25">
+      <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-fill">
         <div
-          className="h-full origin-left rounded-full bg-brass transition-transform duration-200 ease-linear"
+          className={`h-full origin-left rounded-full transition-transform duration-200 ease-linear ${isUrgent ? 'bg-love' : 'bg-accent'}`}
           style={{ transform: `scaleX(${Math.min(1, left / total)})` }}
         />
       </div>
       {isUrgent && (
-        <span className="w-[1em] text-right font-extrabold text-paper text-value leading-none tabular-nums">
+        <span className="w-[1em] text-right font-bold text-love text-value leading-none tabular-nums">
           {seconds}
         </span>
       )}

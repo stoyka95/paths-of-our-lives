@@ -62,10 +62,10 @@ export function PlayerPlate(props: PlayerPlateProps) {
       onClick={onOpen}
       aria-label={text('hud.life', { name })}
       data-active={isActive}
-      className="plate deck flex min-w-0 items-stretch rounded-plate text-left text-value"
+      className="plate glass flex min-w-0 items-stretch rounded-[1.15rem] text-left text-value"
     >
       <span
-        className={`face relative flex shrink-0 items-end overflow-hidden rounded-l-plate ${isShort ? 'w-[2.5em]' : 'w-[3.3em]'}`}
+        className={`face relative flex shrink-0 items-end overflow-hidden rounded-l-[1.15rem] ${isShort ? 'w-[2.5em]' : 'w-[3.3em]'}`}
         style={{ backgroundColor: band, color: onBand }}
       >
         <AvatarArt avatar={props.avatar} className="w-full" />
@@ -83,7 +83,7 @@ export function PlayerPlate(props: PlayerPlateProps) {
       >
         <span className="flex items-center justify-between gap-[0.5em]">
           <span className="flex min-w-0 items-center gap-[0.3em]">
-            <span className="truncate pt-[0.12em] font-bold leading-tight">{name}</span>
+            <span className="truncate font-bold leading-tight">{name}</span>
             {props.partner && <Partner {...props.partner} />}
           </span>
           <Activity status={status} />
@@ -117,12 +117,12 @@ export function PlayerPlate(props: PlayerPlateProps) {
 function Possessions({ career, level, houses, family, cash }: Owned & { cash: ReactNode }) {
   const text = useText();
   return (
-    <span className="mt-[0.25em] flex items-center gap-[0.45em] border-sky border-t pt-[0.2em] text-detail text-ink-soft tabular-nums">
+    <span className="mt-[0.25em] flex items-center gap-[0.45em] border-line border-t pt-[0.2em] text-detail text-ink-soft tabular-nums">
       <span className={`${NARROW} flex-1`}>{cash}</span>
       <span className={`${WIDE} min-w-0 flex-1 items-center gap-[0.3em]`}>
         <Icon name="briefcase" label={text('life.career')} className="size-[1em]" />
-        <span className="truncate pt-[0.12em]">{career ?? text('hud.noCareer')}</span>
-        {level > 0 && <span className="shrink-0 pt-[0.12em] font-bold text-ink">{level}</span>}
+        <span className="truncate">{career ?? text('hud.noCareer')}</span>
+        {level > 0 && <span className="shrink-0 font-bold text-ink">{level}</span>}
       </span>
       <Count icon="house" label={text('life.houses')} value={houses} />
       <Count icon="family" label={text('life.family')} value={family} />
@@ -134,7 +134,7 @@ function Count({ icon, label, value }: { icon: IconName; label: string; value: n
   return (
     <span className={`flex shrink-0 items-center gap-[0.25em] ${value > 0 ? 'text-ink' : ''}`}>
       <Icon name={icon} label={label} className="size-[1em]" />
-      <span className="pt-[0.12em] font-bold">{value}</span>
+      <span className="font-bold">{value}</span>
     </span>
   );
 }
@@ -144,7 +144,7 @@ function Partner({ name, color, seat }: NonNullable<PlayerPlateProps['partner']>
   const label = text('hud.partner', { name });
   return (
     <span role="img" aria-label={label} title={label} className="flex shrink-0 items-center">
-      <span aria-hidden className="pt-[0.12em] font-semibold text-detail text-ink-soft">
+      <span aria-hidden className="font-semibold text-detail text-ink-soft">
         +
       </span>
       <PlayerBadge color={color} seat={seat} className="size-[0.95em]" />
@@ -158,11 +158,7 @@ function Activity({ status }: { status: PlayerPlateProps['status'] }) {
   return status === 'DONE' ? (
     <Icon name="check" label={text('hud.done')} className="size-[0.8em] text-wealth" />
   ) : (
-    <Icon
-      name="card"
-      label={text('hud.choosing')}
-      className="choosing size-[0.8em] text-brass-deep"
-    />
+    <Icon name="card" label={text('hud.choosing')} className="choosing size-[0.8em] text-accent" />
   );
 }
 
@@ -173,12 +169,12 @@ function Tokens({ count, loans }: { count: number; loans: number }) {
       {loans > 0 && (
         <span className="flex items-center gap-[0.2em]">
           <Icon name="loan" label={text('pillar.loans')} />
-          <span className="pt-[0.12em]">{loans}</span>
+          <span>{loans}</span>
         </span>
       )}
       <span className="flex items-center gap-[0.2em]">
-        <Icon name="token" label={text('pillar.tokens')} className="size-[1em] text-brass-deep" />
-        <span className="pt-[0.12em]">{count}</span>
+        <Icon name="token" label={text('pillar.tokens')} className="size-[1em] text-token" />
+        <span>{count}</span>
       </span>
     </span>
   );

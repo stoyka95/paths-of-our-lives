@@ -26,19 +26,28 @@ export function DayArc({ players }: { players: readonly ArcPlayer[] }) {
   }).join('L');
   return (
     <div role="img" aria-label={text('hud.progress')} className="flex items-end gap-5 text-value">
-      <Icon name="sun" className="size-[1.1em] text-brass" />
-      <div className="relative h-[2.6em] flex-1">
+      <Icon name="sun" className="size-[1.1em] text-gold" />
+      <div className="relative h-[2.3em] flex-1">
         <svg
           viewBox={`0 -1 ${WIDTH} ${RISE + 2}`}
           preserveAspectRatio="none"
           className="absolute inset-0 size-full overflow-visible"
           aria-hidden="true"
         >
+          <defs>
+            {/* Ráno, poledne a večer v jedné čáře. */}
+            <linearGradient id="day-arc" gradientUnits="userSpaceOnUse" x1="0" x2={WIDTH}>
+              <stop offset="0" stopColor="#f5a524" />
+              <stop offset="0.24" stopColor="#f27f9b" />
+              <stop offset="0.55" stopColor="#3d8dff" />
+              <stop offset="1" stopColor="#8b5cf6" />
+            </linearGradient>
+          </defs>
           <path
             d={`M${curve}`}
             fill="none"
-            stroke="var(--color-ink-soft)"
-            strokeWidth="2"
+            stroke="url(#day-arc)"
+            strokeWidth="4"
             strokeLinecap="round"
             vectorEffect="non-scaling-stroke"
           />
@@ -56,7 +65,7 @@ export function DayArc({ players }: { players: readonly ArcPlayer[] }) {
           </span>
         ))}
       </div>
-      <Icon name="sunset" className="size-[1.1em] text-brass" />
+      <Icon name="sunset" className="size-[1.1em] text-gold" />
     </div>
   );
 }

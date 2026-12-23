@@ -90,7 +90,7 @@ export function LobbyPanel({ room, lobby }: LobbyPanelProps) {
             <button
               type="button"
               onClick={() => setBots(withNewBot(lobby, text('lobby.botNames').split(', ')))}
-              className="min-h-16 flex-1 cursor-pointer rounded-button border-2 border-ink-soft/50 border-dashed pt-1 font-semibold text-body text-ink-soft hover:border-ink hover:text-ink"
+              className="min-h-16 flex-1 cursor-pointer rounded-button border border-ink-soft/45 border-dashed font-semibold text-body text-ink-soft hover:border-ink hover:text-ink"
             >
               {text('room.addBot')}
             </button>
@@ -109,7 +109,7 @@ export function LobbyPanel({ room, lobby }: LobbyPanelProps) {
           type="button"
           onClick={start}
           disabled={!canStart(lobby)}
-          className="key key-main min-h-18 rounded-button bg-brass px-6 pt-1.5 font-extrabold text-choice text-ink disabled:bg-paper disabled:font-semibold disabled:text-body disabled:text-ink-soft disabled:shadow-none"
+          className="key key-main min-h-18 rounded-button bg-accent px-6 font-bold text-choice text-ink disabled:text-body"
         >
           {text(canStart(lobby) ? 'join.start' : 'room.needPlayers')}
         </button>
@@ -127,7 +127,7 @@ function Invitation({ code }: { code: string }) {
   const origin = chosen ?? origins[0] ?? window.location.origin;
   const address = new URL(origin).host;
   return (
-    <div className="flex items-center gap-6 rounded-button bg-paper p-5">
+    <div className="flex items-center gap-6 rounded-[1.4rem] bg-pane p-5">
       <QRCodeSVG
         value={`${origin}/play/${code}`}
         title={text('room.code', { code })}
@@ -136,7 +136,7 @@ function Invitation({ code }: { code: string }) {
         className="size-[15rem] shrink-0"
       />
       <div className="flex min-w-0 flex-col gap-2">
-        <p data-testid="room-code" className="font-extrabold text-hero leading-none tracking-wide">
+        <p data-testid="room-code" className="font-bold text-hero leading-none tracking-wide">
           {code}
         </p>
         <p className="text-body leading-snug">{text('room.or', { address })}</p>
@@ -146,7 +146,7 @@ function Invitation({ code }: { code: string }) {
             value={origin}
             onChange={(event) => setChosen(event.target.value)}
             aria-label={text('room.address')}
-            className="min-h-12 cursor-pointer self-start rounded-plate bg-sky px-3 pt-1 font-semibold text-detail"
+            className="field min-h-12 cursor-pointer self-start px-3 font-semibold text-detail"
           >
             {origins.map((option) => (
               <option key={option} value={option}>
@@ -179,7 +179,7 @@ function PlayerRow({ player, seat, onEdit, onKick }: PlayerRowProps) {
         className={`flex items-center gap-1 text-detail ${isReady && presence !== 'AWAY' ? 'font-semibold text-wealth' : 'text-ink-soft'}`}
       >
         {isReady && presence !== 'AWAY' && <Icon name="check" className="size-[1em]" />}
-        <span className="pt-[0.12em]">{text(state)}</span>
+        <span>{text(state)}</span>
       </span>
     </Row>
   );
@@ -206,7 +206,7 @@ function BotRow({ bot, seat, onChange, onRemove }: BotRowProps) {
             if (next) onChange(next);
           }}
           aria-label={text('lobby.control')}
-          className="-ml-1 cursor-pointer rounded-plate bg-sky px-1 pt-0.5 text-detail"
+          className="field -ml-1 cursor-pointer px-2 text-detail"
         >
           {LEVELS.map((level) => (
             <option key={level} value={level}>
@@ -233,13 +233,13 @@ function Row({ player, seat, onEdit, onRemove, children }: RowProps) {
   const text = useText();
   const { name, color, vehicle, avatar } = player;
   return (
-    <li className="reveal flex min-h-16 items-center gap-3 rounded-button bg-paper py-1.5 pr-1.5 pl-3">
+    <li className="reveal flex min-h-16 items-center gap-3 rounded-button bg-pane py-1.5 pr-1.5 pl-3">
       {onEdit ? (
         <button
           type="button"
           onClick={onEdit}
           aria-label={text('look.edit', { name })}
-          className="flex min-h-touch cursor-pointer items-center rounded-button bg-sky p-1.5 hover:bg-brass"
+          className="flex min-h-touch cursor-pointer items-center rounded-button bg-fill p-1.5 hover:bg-pane"
         >
           <PlayerFace player={{ avatar, color, seat }} className="text-[1.35rem]" />
         </button>
@@ -247,7 +247,7 @@ function Row({ player, seat, onEdit, onRemove, children }: RowProps) {
         <PlayerFace player={{ avatar, color, seat }} className="text-[1.35rem]" />
       )}
       <div className="min-w-0 flex-1">
-        <p className="truncate pt-1 font-bold text-body leading-tight">{name}</p>
+        <p className="truncate font-bold text-body leading-tight">{name}</p>
         {children}
       </div>
       <VehicleArt vehicle={vehicle} color={color} className="h-14 shrink-0" />
@@ -256,7 +256,7 @@ function Row({ player, seat, onEdit, onRemove, children }: RowProps) {
           type="button"
           onClick={onRemove}
           aria-label={text('lobby.remove', { name })}
-          className="flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-plate text-ink-soft hover:bg-sky hover:text-ink"
+          className="flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full text-ink-soft hover:bg-fill hover:text-ink"
         >
           <Icon name="close" className="size-5" />
         </button>
@@ -271,7 +271,7 @@ export function ReadyButton({ room, isReady }: { room: Room; isReady: boolean })
     <button
       type="button"
       onClick={() => void room.ask('lobby:update', { ready: !isReady })}
-      className={`key min-h-18 shrink-0 rounded-button px-6 pt-1 font-extrabold text-choice text-ink ${isReady ? 'bg-paper' : 'key-main bg-brass'}`}
+      className={`key min-h-18 shrink-0 rounded-button px-6 font-bold text-choice text-ink ${isReady ? 'bg-pane' : 'key-main'}`}
     >
       {text(isReady ? 'join.unready' : 'join.ready')}
     </button>

@@ -35,15 +35,14 @@ export function OwnResult({ view, result, player }: OwnResultProps) {
         place: standing?.place ?? 0,
       })}
       body={winnersText(text, all)}
-      icon={standing?.isWinner ? 'crown' : 'sunset'}
       badge={<PlayerFace player={player} className="text-choice" />}
       className="big-news"
     >
-      <dl className="rounded-button bg-paper px-5 py-2 tabular-nums">
+      <dl className="rounded-button bg-pane px-5 py-2 tabular-nums">
         {COLUMNS.map((column) => (
           <div
             key={column}
-            className="flex justify-between border-sky border-t-2 py-2.5 text-body first:border-0 data-total:font-extrabold data-total:text-choice"
+            className="flex justify-between border-line border-t-2 py-2.5 text-body first:border-0 data-total:font-bold data-total:text-choice"
             data-total={column === 'total' || undefined}
           >
             <dt>{text(COLUMN_NAMES[column])}</dt>
@@ -51,14 +50,14 @@ export function OwnResult({ view, result, player }: OwnResultProps) {
           </div>
         ))}
         {isTeamGame && (
-          <div className="flex justify-between border-sky border-t-2 py-2.5 font-extrabold text-choice">
+          <div className="flex justify-between border-line border-t-2 py-2.5 font-bold text-choice">
             <dt>{text('result.team')}</dt>
             <dd>{standing?.total}</dd>
           </div>
         )}
       </dl>
       {story && (
-        <div className="rounded-button bg-paper px-5 py-4 leading-snug">
+        <div className="rounded-button bg-pane px-5 py-4 leading-snug">
           <p className="font-bold text-choice">{story.nickname}</p>
           <p className="mt-1.5 text-body">{story.lines.join(' ')}</p>
         </div>

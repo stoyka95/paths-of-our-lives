@@ -22,14 +22,28 @@ const contrast = (a: string, b: string): number => {
   return (bright + 0.05) / (dark + 0.05);
 };
 
-test('bílý znak je čitelný na každé barvě tématu a na laku', () => {
+test('bílý znak je čitelný na každé barvě tématu, pilíře i akcentu', () => {
   const tones = [...css.matchAll(/--color-(tone-[a-z]+):/g)].map((match) => match[1] ?? '');
   expect(tones).toHaveLength(11);
-  for (const name of [...tones, 'lacquer', 'brass-deep']) {
+  for (const name of [...tones, 'accent', 'token', 'wealth', 'love', 'rest', 'knowledge']) {
     expect(contrast(token(name), '#ffffff'), name).toBeGreaterThanOrEqual(4.5);
   }
-  expect(contrast(token('on-light'), token('brass'))).toBeGreaterThanOrEqual(4.5);
-  expect(contrast(token('ink-soft'), token('sky'))).toBeGreaterThanOrEqual(4.5);
+});
+
+/** Barva po překrytí průsvitnou bílou, jak ji na mapě vytvoří sklo. */
+const throughGlass = (hex: string, white: number): string =>
+  `#${[1, 3, 5]
+    .map((at) => Number.parseInt(hex.slice(at, at + 2), 16))
+    .map((part) => Math.round(255 * white + part * (1 - white)))
+    .map((part) => part.toString(16).padStart(2, '0'))
+    .join('')}`;
+
+test('text na skle je čitelný i nad nejtmavším místem mapy', () => {
+  // Nejprůsvitnější místo desky; krytí je v app.css u --glass.
+  const [, alpha = '0'] = /--glass:[^;]*rgb\(244 248 253 \/ (\d+)%\)/.exec(css) ?? [];
+  const worst = throughGlass('#20262d', Number(alpha) / 100);
+  expect(contrast(token('ink'), worst)).toBeGreaterThanOrEqual(7);
+  expect(contrast(token('ink-soft'), worst)).toBeGreaterThanOrEqual(4.5);
 });
 
 test('karta má barvu políčka, na kterém auto stojí', () => {

@@ -16,7 +16,7 @@ export function Stories({ view, result }: { view: GameView; result: FinalResult 
   const isCrowded = view.players.length >= CROWDED_FROM;
   const stories = tellStories(text, view, result, isCrowded ? 1 : 3);
   return (
-    <ul className="flex min-h-0 flex-col divide-y-2 divide-sky overflow-auto rounded-button bg-paper px-5 text-ink">
+    <ul className="flex min-h-0 flex-col divide-y-2 divide-line overflow-auto rounded-button bg-pane px-5 text-ink">
       {stories.map((story) => (
         <li
           key={story.player.id}

@@ -31,10 +31,10 @@ export function LifeDialog({ view, player, canSeeDream, onClose }: LifeDialogPro
 export function LifeRows({ view, player }: { view: GameView; player: PlayerView }) {
   const text = useText();
   return (
-    <dl className="flex flex-col divide-y-2 divide-sky">
+    <dl className="flex flex-col divide-y-2 divide-line">
       {describeLife(text, view, player).map(({ id, icon, label, lines, empty }) => (
         <div key={id} className="flex gap-4 py-3 first:pt-0">
-          <Icon name={icon} className="mt-0.5 size-[1.5em] text-choice text-brass-deep" />
+          <Icon name={icon} className="mt-0.5 size-[1.5em] text-choice text-accent" />
           <div className="min-w-0 flex-1">
             <dt className="font-semibold text-detail text-ink-soft">{label}</dt>
             {lines.map(({ title, detail }) => (
@@ -74,12 +74,12 @@ export function SecretDream({ view, player }: { view: GameView; player: PlayerVi
       onContextMenu={(event) => event.preventDefault()}
       className="mt-4 flex min-h-32 w-full cursor-pointer touch-none select-none items-center gap-4 rounded-button bg-ink p-5 text-left text-paper"
     >
-      <Icon name={isOpen ? 'star' : 'lock'} className="size-[1.6em] text-title text-brass" />
+      <Icon name={isOpen ? 'star' : 'lock'} className="size-[1.6em] text-title text-accent" />
       {isOpen ? (
         <span className="text-detail leading-snug">
           <strong className="block text-choice">{text(keyOf('dream', id))}</strong>
           {text(keyOf('dream', id, 'how'))}
-          <span className="mt-1 block font-semibold text-brass">
+          <span className="mt-1 block font-semibold text-accent">
             {text('dream.progress', { value, target })}
           </span>
         </span>
