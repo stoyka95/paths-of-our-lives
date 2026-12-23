@@ -29,6 +29,15 @@ const COOL = ['#ffffff', '#d5e8e0'] as const;
 const DRY = ['#ffffff', '#f4dfb4'] as const;
 const EXOTIC = ['#ffffff', '#f3f0c4'] as const;
 const MEADOW = ['#ffffff', '#fff2c8'] as const;
+/** Barvy lučních záhonů. */
+const PETALS = ['#ffffff', '#ffd23f', '#ff8fa3', '#b48cf2', '#ff6b4a'] as const;
+
+/** Podíl bříz a topolů mezi listnatými stromy; určí ho odstín stromu. */
+const BIRCH_SHARE = 0.17;
+const POPLAR_SHARE = 0.27;
+
+/** Šum se drží kolem poloviny, proto se roztáhne na všechny barvy. */
+const petalOf = (tint: number) => Math.max(0, (tint - 0.28) / 0.44) * PETALS.length;
 
 interface WorldProps {
   board: Board;
@@ -51,7 +60,29 @@ export function World({ board, seats, city }: WorldProps) {
   );
 
   const contact = useMemo(() => contactGeometry(city.placements), [city]);
-  const broadleaf = useMemo(() => [...city.broadleaf, ...city.farBroadleaf], [city]);
+  const { broadleaf, birch, poplar } = useMemo(() => {
+    const all = [...city.broadleaf, ...city.farBroadleaf];
+    // Topol je vysoký, u silnice by zakryl auta.
+    const poplar = city.farBroadleaf.filter(
+      ({ tint }) => tint >= BIRCH_SHARE && tint < POPLAR_SHARE,
+    );
+    const others = new Set(poplar);
+    return {
+      poplar,
+      birch: all.filter(({ tint }) => tint < BIRCH_SHARE),
+      broadleaf: all.filter((tree) => tree.tint >= BIRCH_SHARE && !others.has(tree)),
+    };
+  }, [city]);
+  const beds = useMemo(
+    () =>
+      PETALS.map((color, i) => ({
+        color,
+        plants: city.flowers.filter(
+          ({ tint }) => Math.min(PETALS.length - 1, Math.floor(petalOf(tint))) === i,
+        ),
+      })),
+    [city],
+  );
   const conifer = useMemo(() => [...city.conifer, ...city.farConifer], [city]);
   const details = useMemo(
     () => splitByCell(city.details.build({ isStill: true }), DETAIL_CELL),
@@ -60,11 +91,12 @@ export function World({ board, seats, city }: WorldProps) {
 
   return (
     <group>
-      <mesh geometry={terrain} material={groundMaterial} receiveShadow />
-      <mesh geometry={pavement} material={groundMaterial} receiveShadow />
+      {/* Zem se kreslí až po domech a stromech: co zakryjí, to se už nepočítá. */}
+      <mesh geometry={terrain} material={groundMaterial} receiveShadow renderOrder={4} />
+      <mesh geometry={pavement} material={groundMaterial} receiveShadow renderOrder={3} />
       <mesh geometry={contact} material={contactMaterial} />
       <mesh geometry={water} material={waterMaterial} renderOrder={-1} />
-      <mesh geometry={road} material={roadMaterial} receiveShadow />
+      <mesh geometry={road} material={roadMaterial} receiveShadow renderOrder={2} />
       {buildings.map(({ name, geometry }) => (
         <mesh
           key={name}
@@ -89,9 +121,14 @@ export function World({ board, seats, city }: WorldProps) {
           ))}
           <Facades kits={city.facades} />
           <Flora plants={city.tufts} levels={PLANTS.tuft} tint={MEADOW} flat />
+          {beds.map(({ color, plants }) => (
+            <Flora key={color} plants={plants} levels={PLANTS.flower} tint={[color, color]} flat />
+          ))}
         </NearOnly>
       )}
       <Flora plants={broadleaf} levels={PLANTS.broadleaf} tint={SUNNY} />
+      <Flora plants={birch} levels={PLANTS.birch} tint={SUNNY} />
+      <Flora plants={poplar} levels={PLANTS.poplar} tint={SUNNY} />
       <Flora plants={conifer} levels={PLANTS.conifer} tint={COOL} />
       <Flora plants={city.bush} levels={PLANTS.bush} tint={DRY} />
       <Flora plants={city.palm} levels={PLANTS.palm} tint={EXOTIC} />

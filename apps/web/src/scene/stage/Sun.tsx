@@ -1,5 +1,5 @@
 import { useFrame, useThree } from '@react-three/fiber';
-import { useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import {
   type DirectionalLight,
   Fog,
@@ -13,7 +13,7 @@ import { skyUniforms } from '../kit/skyShader.ts';
 import { sceneClock } from './clock.ts';
 import { lightAt, seasonAt } from './daylight.ts';
 import { useStage } from './store.ts';
-import { view } from './view.ts';
+import { NEAR_DETAIL, view } from './view.ts';
 
 const NOON = 0.5;
 /** Změna denní doby nikdy netrvá méně než 1,5 s. */
@@ -21,6 +21,12 @@ const SPEED = 1 / 1.5;
 
 /** O kolik dál sahají stíny za každý stupeň pohledu k obzoru. */
 const TILT_REACH = 1.6;
+
+/**
+ * Stíny se obnovují jen v každém druhém snímku, z výšky v každém čtvrtém. Zpoždění není vidět
+ * a karta ušetří druhé kreslení celého kraje.
+ */
+const SHADOW_EVERY = { near: 2, far: 4 };
 
 const right = new Vector3();
 const up = new Vector3();
@@ -31,7 +37,14 @@ export function Sun({ shadowSize }: { shadowSize: number }) {
   const sun = useRef<DirectionalLight>(null);
   const fill = useRef<HemisphereLight>(null);
   const target = useMemo(() => new Object3D(), []);
-  const { scene } = useThree();
+  const { gl, scene } = useThree();
+  const sinceShadow = useRef(Number.POSITIVE_INFINITY);
+  useEffect(() => {
+    gl.shadowMap.autoUpdate = false;
+    return () => {
+      gl.shadowMap.autoUpdate = true;
+    };
+  }, [gl]);
   const fog = useMemo(() => new Fog('#ffffff', 100, 500), []);
   const current = useRef<number | null>(null);
   const light = useMemo(() => lightAt(NOON), []);
@@ -47,6 +60,7 @@ export function Sun({ shadowSize }: { shadowSize: number }) {
     shared.uTime.value = sceneClock.time;
     shared.uPlate.value = 1 + 0.5 * MathUtils.smoothstep(view.distance, 60, 170);
     shared.uNight.value = light.night;
+    shared.uNear.value = view.distance < NEAR_DETAIL ? 1 : 0;
 
     fog.color.copy(light.haze);
     fog.near = view.distance * 1.1 + 25;
@@ -68,6 +82,13 @@ export function Sun({ shadowSize }: { shadowSize: number }) {
     if (!sun.current) return;
     sun.current.color.copy(light.sun);
     sun.current.intensity = light.sunPower;
+
+    // Mezi obnovami musí zůstat i poloha slunce, jinak by se stíny posouvaly s kamerou.
+    sinceShadow.current += 1;
+    const every = view.distance < NEAR_DETAIL ? SHADOW_EVERY.near : SHADOW_EVERY.far;
+    if (sinceShadow.current < every && !gl.shadowMap.needsUpdate) return;
+    sinceShadow.current = 0;
+    gl.shadowMap.needsUpdate = true;
 
     // Stín pokrývá jen to, co je v záběru; střed skáče po texelech, aby se okraje netřásly.
     const reach = Math.min(190, view.distance * 0.62 + 12 + view.tilt * TILT_REACH);

@@ -54,16 +54,17 @@ const rowhouse: HouseModel = {
       const isOwned = i === 1;
       const front = isOwned ? 0.12 : 0;
       const body: Body = { x, y: 0.24, z: -0.75 + front / 2, w: 1.52, h, d: 2.6 + front };
-      solid(kit, body, wall, 0.03);
+      const skin = { color: wall, surface: i === 1 ? 'plaster' : 'brick' } as const;
+      solid(kit, body, skin, 0.03);
       bar(kit, x, 0, -0.75 + front / 2, 1.54, 0.26, 2.66 + front, '#a9a49b');
       const top = 0.24 + h;
       if (isOwned) {
         kit.at(x, top, -0.75, Math.PI / 2, () =>
-          kit.gable(0, 0, 0, 2.7, 1.02, 1.52, roof, wall, { overhang: 0.1 }),
+          kit.gable(0, 0, 0, 2.7, 1.02, 1.52, roof, skin, { overhang: 0.1 }),
         );
       } else {
         kit.at(x, top, -0.85, Math.PI / 2, () =>
-          kit.gable(0, 0, 0, 2.3, 0.86, 1.5, roof, wall, { overhang: 0.02 }),
+          kit.gable(0, 0, 0, 2.3, 0.86, 1.5, roof, skin, { overhang: 0.02 }),
         );
         // Stupňovitý štít
         for (const [step, w] of [1.52, 1.1, 0.66, 0.3].entries()) {
@@ -124,7 +125,7 @@ const family: HouseModel = {
   flag: [-3.85, 3.1],
   annexWall: '#fae4a6',
   draw(kit, { random, accent }) {
-    const wall = '#f8dc93';
+    const wall = { color: '#f8d687', surface: 'planks' } as const;
     ground(kit, 8.4, 7, LAWN);
     // Garáž s příjezdem
     const garage = solid(kit, { x: -3.2, y: 0, z: -0.75, w: 1.5, h: 1.3, d: 2.6 }, wall);
@@ -248,7 +249,17 @@ const cottage: HouseModel = {
     const [y, h] = [1.56, 2.1];
     const roof = { color: '#6b5848', top: '#94806a' };
     kit.at(x, y, z, Math.PI / 2, () =>
-      kit.gable(0, 0, 0, d, h, w, roof, '#a87447', { overhang: 0.34, thickness: 0.15 }),
+      kit.gable(
+        0,
+        0,
+        0,
+        d,
+        h,
+        w,
+        roof,
+        { color: '#a87447', surface: 'planks' },
+        { overhang: 0.34, thickness: 0.15 },
+      ),
     );
     kit.at(x, y, z + d / 2, 0, () => {
       kit.flat(() => {

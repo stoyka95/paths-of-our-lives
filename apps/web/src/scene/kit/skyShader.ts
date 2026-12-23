@@ -32,11 +32,13 @@ export const hazeInSky = (fragmentShader: string): string =>
       '#include <opaque_fragment>',
       `#include <opaque_fragment>
       #ifdef USE_FOG
-        gl_FragColor.rgb = mix(
-          gl_FragColor.rgb,
-          skyAt(-inverseTransformDirection(normalize(vViewPosition), viewMatrix)),
-          smoothstep(fogNear, fogFar, vFogDepth)
-        );
+        if (vFogDepth > fogNear) {
+          gl_FragColor.rgb = mix(
+            gl_FragColor.rgb,
+            skyAt(-inverseTransformDirection(normalize(vViewPosition), viewMatrix)),
+            smoothstep(fogNear, fogFar, vFogDepth)
+          );
+        }
       #endif`,
     )
     .replace('#include <fog_fragment>', '');

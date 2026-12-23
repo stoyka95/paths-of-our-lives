@@ -134,7 +134,9 @@ export const waterMaterial = new ShaderMaterial({
       vec2 bend = vec2(speckle(p * 0.05 + uTime * 0.03), speckle(p * 0.05 + 40.0 - uTime * 0.025));
       vec2 q = p + bend * 9.0;
       vec2 slope = vec2(0.8, 0.6) * cos(dot(q, vec2(0.8, 0.6)) * 0.55 + uTime * 0.9);
-      slope += vec2(-0.5, 0.87) * cos(dot(q, vec2(-0.5, 0.87)) * 0.93 + uTime * 1.3) * 0.7;
+      // Pravidelné vlny by z výšky tvořily mřížku, proto tam zmizí a zůstanou pruhy větru.
+      slope *= smoothstep(1.1, 0.35, pixel);
+      slope += smoothstep(1.1, 0.35, pixel) * vec2(-0.5, 0.87) * cos(dot(q, vec2(-0.5, 0.87)) * 0.93 + uTime * 1.3) * 0.7;
       slope += vec2(0.95, -0.3) * cos(dot(q, vec2(0.95, -0.3)) * 1.7 + uTime * 1.9) * 0.45
         * smoothstep(0.9, 0.3, pixel);
       float fine = smoothstep(0.35, 0.05, pixel);
@@ -148,8 +150,12 @@ export const waterMaterial = new ShaderMaterial({
       float depth = vDepth + (bend.x - 0.5) * 9.0 * smoothstep(1.0, 12.0, vDepth);
       vec3 tone = mix(uShallow, uMiddle, smoothstep(0.4, 9.0, depth));
       tone = mix(tone, uDeep, smoothstep(7.0, 40.0, depth));
-      tone *= 0.94 + 0.12 * speckle(p * 0.021 + vec2(uTime * 0.02, 0.0));
       tone *= 1.0 - uCloud * cloudCover(p);
+      // Vítr kreslí na hladinu dlouhé světlé pruhy, ty dělají moře mořem i z výšky.
+      vec2 wind = vec2(dot(p, vec2(0.86, 0.5)), dot(p, vec2(-0.5, 0.86)));
+      float streak = speckle(vec2(wind.x * 0.035 + uTime * 0.03, wind.y * 0.16) + bend * 0.8);
+      float ripple = speckle(vec2(wind.x * 0.16 + uTime * 0.1, wind.y * 0.5) + bend * 2.0);
+      tone *= 0.9 + 0.22 * streak * smoothstep(1.0, 6.0, vDepth) + (ripple - 0.5) * 0.1;
       vec3 light = uSunColor * (0.25 + 0.85 * uSunWay.y) + mix(uHaze, uZenith, 0.35) * 0.32;
       vec3 color = tone * light;
 
@@ -159,16 +165,26 @@ export const waterMaterial = new ShaderMaterial({
       mirrored.y = abs(mirrored.y);
       color = mix(color, skyAt(mirrored), 0.05 + 0.6 * grazing);
       float glint = pow(max(dot(mirrored, uSunWay), 0.0), 220.0);
-      float sparkle = smoothstep(0.62, 0.8, speckle(q * 3.1 + uTime * 0.9));
-      color += uSunColor * (glint * 0.9 + sparkle * fine * 0.16 * (1.0 - uNight));
+      float sparkle = fine > 0.0 ? smoothstep(0.62, 0.8, speckle(q * 3.1 + uTime * 0.9)) * fine : 0.0;
+      color += uSunColor * (glint * 0.9 + sparkle * 0.16 * (1.0 - uNight));
 
-      // Dvě vlny běží k břehu a tříští se o okraj.
-      float ragged = speckle(p * 0.9 + uTime * 0.12) * 1.1 + speckle(p * 0.23) * 1.3;
-      float shoreline = 1.0 - smoothstep(0.15, 0.95, vDepth - 0.2 - ragged * 0.55);
-      float run = fract(vDepth * 0.16 + uTime * 0.07 + ragged * 0.07);
-      float crest = smoothstep(0.86, 0.97, run) * (1.0 - smoothstep(0.97, 1.0, run))
-        * (1.0 - smoothstep(5.0, 11.0, vDepth)) * smoothstep(0.35, 0.6, speckle(p * 0.5 + 9.0));
-      float foam = clamp(shoreline * 0.85 + crest * 0.75, 0.0, 0.92);
+      float foam = 0.0;
+      if (vDepth < 11.0) {
+        // Dvě vlny běží k břehu a tříští se o okraj.
+        float ragged = speckle(p * 0.9 + uTime * 0.12) * 1.1 + speckle(p * 0.23) * 1.3;
+        float shoreline = 1.0 - smoothstep(0.15, 0.95, vDepth - 0.2 - ragged * 0.55);
+        float run = fract(vDepth * 0.16 + uTime * 0.07 + ragged * 0.07);
+        float crest = smoothstep(0.86, 0.97, run) * (1.0 - smoothstep(0.97, 1.0, run))
+          * (1.0 - smoothstep(5.0, 11.0, vDepth)) * smoothstep(0.35, 0.6, speckle(p * 0.5 + 9.0));
+        foam = min(shoreline * 0.85 + crest * 0.75, 0.92);
+      } else {
+        // Bílé hřebínky na volném moři
+        float caps = smoothstep(0.74, 0.86, ripple * 0.62 + streak * 0.38);
+        if (caps > 0.0) {
+          foam = caps * 0.5 * smoothstep(0.5, 0.75, speckle(p * 0.55 - uTime * 0.25))
+            * smoothstep(11.0, 20.0, vDepth);
+        }
+      }
       color = mix(color, uFoam * light * 0.86, foam);
 
       color = mix(color, skyAt(-toEye), smoothstep(fogNear, fogFar, far));

@@ -1,25 +1,20 @@
 import { useFrame, useThree } from '@react-three/fiber';
-import {
-  EffectComposer,
-  HueSaturation,
-  N8AO,
-  SMAA,
-  ToneMapping,
-  Vignette,
-} from '@react-three/postprocessing';
-import { type EffectComposer as Composer, ToneMappingMode } from 'postprocessing';
+import { Bloom, EffectComposer, N8AO, SMAA, Vignette } from '@react-three/postprocessing';
+import type { EffectComposer as Composer } from 'postprocessing';
 import { useLayoutEffect, useRef, useState } from 'react';
 import {
   type Camera,
+  CustomToneMapping,
   Material,
   Mesh,
-  NeutralToneMapping,
   NoToneMapping,
   PlaneGeometry,
   Scene,
   type WebGLRenderer,
   WebGLRenderTarget,
 } from 'three';
+import '../kit/grade.ts';
+import { Grade } from './Grade.tsx';
 
 /** Do té doby se zvolí kvalita, připojí efekty a na místo se postaví auta. */
 const FRAMES_FIRST = 3;
@@ -47,7 +42,7 @@ export function Picture({ hasEffects, hasTown, onWarm }: PictureProps) {
   const [isReady, setReady] = useState(false);
 
   useLayoutEffect(() => {
-    gl.toneMapping = hasEffects ? NoToneMapping : NeutralToneMapping;
+    gl.toneMapping = hasEffects ? NoToneMapping : CustomToneMapping;
   }, [gl, hasEffects]);
 
   useFrame(
@@ -73,8 +68,8 @@ export function Picture({ hasEffects, hasTown, onWarm }: PictureProps) {
     <EffectComposer ref={composer} multisampling={0} enabled={isReady}>
       <N8AO aoRadius={2.2} distanceFalloff={0.6} intensity={2.4} quality="low" halfRes />
       <SMAA />
-      <ToneMapping mode={ToneMappingMode.NEUTRAL} />
-      <HueSaturation saturation={0.05} />
+      <Bloom mipmapBlur intensity={0.45} luminanceThreshold={0.95} luminanceSmoothing={0.35} />
+      <Grade />
       <Vignette offset={0.35} darkness={0.32} />
     </EffectComposer>
   );

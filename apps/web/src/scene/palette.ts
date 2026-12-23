@@ -28,10 +28,10 @@ export const TILE_HEX: Readonly<Record<NodeType, string>> = {
 export const BONUS = { ring: '#ffffff', fill: '#6b46b8', text: '#ffffff' } as const;
 
 export const ROAD = {
-  asphalt: '#46525f',
+  asphalt: '#5e6770',
   /** Stání má světlou dlažbu, aby silnice nevypadala jako řada křížů. */
-  bay: '#8f9ba4',
-  street: '#5b6672',
+  bay: '#abb4ba',
+  street: '#747d85',
   line: '#ffffff',
   kerb: '#e3e6e6',
 } as const;
@@ -49,15 +49,18 @@ export const PAVEMENT = {
 } as const;
 
 export const GROUND = {
-  campus: '#a9d08f',
-  center: '#cfd6d3',
-  finance: '#cdd5d8',
-  suburb: '#a4d087',
-  techpark: '#b9d8b4',
-  outskirts: '#b2d190',
-  country: '#d2d490',
-  coast: '#cfdb95',
-  forest: '#8dbb78',
+  campus: '#90c26f',
+  center: '#c1c9c5',
+  finance: '#bfc9cd',
+  suburb: '#8cc069',
+  techpark: '#a0cb90',
+  outskirts: '#9dc474',
+  country: '#bcc878',
+  coast: '#b8cd80',
+  forest: '#7fb266',
+  /** Louka není jednolitá: šťavnatá místa a vyschlé pruhy. */
+  lush: '#8dbb68',
+  dry: '#d6c587',
   rock: '#b9bdb6',
   snow: '#f4f7f8',
   sand: '#f0e2bd',

@@ -41,7 +41,7 @@ const studio: HouseModel = {
   flag: [-3.25, 2.75],
   annexWall: '#f6c3ab',
   draw(kit, { random, accent }) {
-    const wall = '#f4b39a';
+    const wall = { color: '#f0a98d', surface: 'plaster' } as const;
     ground(kit, 7.4, 6.4, '#dcd8cd');
     const shop = solid(kit, { x: -1.35, y: 0, z: -0.6, w: 2.4, h: 1.2, d: 2.5 }, '#5b6f78', 0.04);
     onWall(kit, shop, 0, () => {

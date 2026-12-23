@@ -131,6 +131,10 @@ function groundColor(x: number, z: number, height: number, slope: number): Color
     blended.g += color.g * weight;
     blended.b += color.b * weight;
   }
+  const green = 1 - (blended.b / Math.max(blended.g, 0.01)) ** 2;
+  const damp = fractal(x * 0.034 + 5, z * 0.034 + 11, 3);
+  blended.lerp(linear.lush, smoothstep(0.48, 0.68, damp) * 0.5 * green);
+  blended.lerp(linear.dry, smoothstep(0.46, 0.3, damp) * 0.45 * green);
   const road = distanceToRoad(x, z);
   blended.lerp(linear.forest, smoothstep(16, 44, road) * 0.85);
   blended.lerp(linear.rock, smoothstep(0.55, 1.05, slope) * smoothstep(7, 16, height));
@@ -203,7 +207,7 @@ export function terrainGeometry(step = 3): BufferGeometry {
   geometry.setAttribute('color', new BufferAttribute(colors, 3));
   geometry.setAttribute(
     'aEffect',
-    new BufferAttribute(new Float32Array(xs.length * zs.length * 2), 2),
+    new BufferAttribute(new Float32Array(xs.length * zs.length * 3), 3),
   );
   geometry.setIndex(index);
   geometry.computeVertexNormals();

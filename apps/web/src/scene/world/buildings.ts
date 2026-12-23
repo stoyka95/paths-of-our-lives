@@ -1,4 +1,4 @@
-import type { Kit, Paint } from '../kit/Kit.ts';
+import type { Kit, Paint, Surface } from '../kit/Kit.ts';
 import { mixHex } from '../kit/Kit.ts';
 import { between, pickOne, type Random } from '../kit/random.ts';
 import { WINDOW } from '../palette.ts';
@@ -8,19 +8,21 @@ export const SKIN = 0.015;
 const FLOOR = 0.92;
 
 const WALLS = {
-  city: ['#f2efe8', '#e9e2d6', '#efe3d3', '#dfe6ea', '#f0dccd', '#e6e8e0'],
-  brick: ['#dcb9a6', '#e3c6b4', '#d5ae9b', '#ecdccd'],
-  suburb: ['#f8f2e6', '#f3e7d6', '#eef0ea', '#f6e3d5', '#e8eef0'],
-  country: ['#f6eedd', '#f1e2ca', '#eee9dc'],
-  coast: ['#ffffff', '#fbf4e8', '#eef5f6', '#fdeee2'],
-  tech: ['#eef3f4', '#e3eaec', '#f5f6f3'],
+  city: ['#f4e4c4', '#efc49c', '#cfdccb', '#e3ab93', '#c3d3de', '#f2d28f', '#f3ebe0', '#e6c9c4'],
+  brick: ['#bd6f55', '#a95f4a', '#c98463', '#9b6350'],
+  suburb: ['#fbf3e2', '#f6dfb4', '#cfe0dc', '#f3cdb8', '#c9d9e6', '#dfe6c8'],
+  country: ['#f8ecd2', '#f0d5ac', '#e9e6d4'],
+  coast: ['#ffffff', '#cfe6ea', '#fbe3b8', '#f8cfc0'],
+  tech: ['#eef3f4', '#dfe8ea', '#f5f6f3'],
 } as const;
 const ROOFS = {
-  tile: ['#d08c74', '#c97f6a', '#d99c80', '#bf8674'],
-  slate: ['#7f8b98', '#8b95a0', '#737f8d'],
-  coast: ['#7fa9bb', '#d99c80', '#8fb5ae', '#e0b08a'],
+  tile: ['#cc7556', '#bd644c', '#d88a62', '#a9604f'],
+  slate: ['#6f7d8c', '#7e8a96', '#64717f'],
+  coast: ['#5f9bb3', '#d88a62', '#78aba2', '#e0a878'],
 } as const;
 const SHOPS = ['#d9826f', '#6fa3a8', '#d8b262', '#7f98b8', '#93a878'] as const;
+/** Povrch stěn; barva zůstává, kresbu přidá shader. */
+const clad = (color: string, surface: Surface): Paint => ({ color, surface });
 const WHITE = '#fbfbf8';
 const TRIM = '#ffffff';
 const HEDGE = { color: '#6f9a63', top: '#93b97e' } as const;
@@ -135,7 +137,7 @@ function windowBands(
 }
 
 export function chimney(kit: Kit, x: number, y: number, z: number, h: number): void {
-  kit.box(x, y, z, 0.26, h, 0.26, '#cfa896', { bevel: 0 });
+  kit.box(x, y, z, 0.26, h, 0.26, clad('#b26a52', 'brick'), { bevel: 0 });
   kit.box(x, y + h, z, 0.34, 0.07, 0.34, DARK, { bevel: 0 });
 }
 
@@ -178,6 +180,7 @@ export function familyHouse(
   const roof = pickOne(random, style === 'coast' ? ROOFS.coast : ROOFS.tile);
   const hasWing = random() < 0.6;
   const doorColor = pickOne(random, SHOPS);
+  const skin = clad(wall, style === 'coast' || random() < 0.45 ? 'planks' : 'plaster');
   return {
     w: w + 1.6,
     d: d + 1.8,
@@ -191,8 +194,8 @@ export function familyHouse(
         bevel: 0,
       });
       kit.box(0, 0, d / 2 + 0.4, 0.55, 0.07, 0.95, PAVING, { bevel: 0 });
-      kit.box(0, 0, 0, w + 0.12, 0.16, d + 0.12, '#cfcbc0', { bevel: 0.03 });
-      kit.box(0, 0.1, 0, w, wallHeight - 0.1, d, wall);
+      kit.box(0, 0, 0, w + 0.12, 0.16, d + 0.12, clad('#c3beb2', 'stone'), { bevel: 0.03 });
+      kit.box(0, 0.1, 0, w, wallHeight - 0.1, d, skin);
       kit.gable(
         0,
         wallHeight,
@@ -201,7 +204,7 @@ export function familyHouse(
         roofHeight,
         d,
         { color: roof, top: mixHex(roof, '#ffffff', 0.12) },
-        wall,
+        skin,
         { overhang: 0.22 },
       );
       chimney(kit, w * 0.28, wallHeight + roofHeight * 0.45, -d * 0.18, roofHeight * 0.75);
@@ -229,7 +232,7 @@ export function familyHouse(
       });
       if (hasWing) {
         kit.at(-w / 2 - 0.3, 0, -0.1, 0, () => {
-          kit.box(0, 0, 0, 1, 1, d * 0.66, wall);
+          kit.box(0, 0, 0, 1, 1, d * 0.66, skin);
           kit.box(0, 1, 0, 1.14, 0.1, d * 0.66 + 0.14, TRIM, { bevel: 0.03 });
           onSide(kit, 0, 1, d * 0.66, () => pane(kit, 0, 0.02, 0.76, 0.76, '#c4cbd0'));
         });
@@ -263,8 +266,9 @@ export function rowHouses(random: Random, count: number): Building {
       colors.forEach((color, i) => {
         const x = (i - (count - 1) / 2) * unit;
         kit.at(x, 0, 0, 0, () => {
-          kit.box(0, 0, 0, unit - 0.02, 2, d, color, { bevel: 0.03 });
-          kit.gable(0, 2, 0, unit, 1, d, roof, color, { overhang: 0.04 });
+          const skin = clad(color, i % 2 === 0 ? 'brick' : 'plaster');
+          kit.box(0, 0, 0, unit - 0.02, 2, d, skin, { bevel: 0.03 });
+          kit.gable(0, 2, 0, unit, 1, d, roof, skin, { overhang: 0.04 });
           if (i % 2 === 0) chimney(kit, unit / 2, 2.5, -0.3, 0.8);
           onSide(kit, 0, unit, d, () => {
             door(kit, -0.5, pickOne(r, SHOPS));
@@ -293,6 +297,7 @@ export function cityBlock(random: Random, floors: number, brick = false): Buildi
   const shop = pickOne(random, SHOPS);
   const top = 1.05 + floors * FLOOR;
   const kind = random();
+  const skin = clad(wall, brick ? 'brick' : 'plaster');
   return {
     w: w + 0.3,
     d: d + 0.6,
@@ -311,9 +316,9 @@ export function cityBlock(random: Random, floors: number, brick = false): Buildi
         isFlat: kind >= 0.4,
       }),
     draw: (kit, r) => {
-      kit.box(0, 0, 0, w, 1.05, d, mixHex(wall, DARK, 0.18), { bevel: 0.04 });
+      kit.box(0, 0, 0, w, 1.05, d, clad(mixHex(wall, DARK, 0.22), 'stone'), { bevel: 0.04 });
       kit.box(0, 1.05, 0, w + 0.12, 0.09, d + 0.12, TRIM, { bevel: 0.03 });
-      kit.box(0, 1.14, 0, w, top - 1.14, d, wall, { bevel: 0.05 });
+      kit.box(0, 1.14, 0, w, top - 1.14, d, skin, { bevel: 0.05 });
       windowGrid(kit, r, w, d, {
         y: 1.1,
         floors,
@@ -350,7 +355,7 @@ export function cityBlock(random: Random, floors: number, brick = false): Buildi
       kit.box(0, top, 0, w + 0.22, 0.14, d + 0.22, TRIM, { bevel: 0.04 });
       if (kind < 0.4) {
         const slate = pickOne(r, ROOFS.slate);
-        kit.frustum(0, top + 0.14, 0, [w, d], [w - 1, d - 1], 0.85, slate);
+        kit.frustum(0, top + 0.14, 0, [w, d], [w - 1, d - 1], 0.85, clad(slate, 'tiles'));
         for (const x of [-w * 0.28, 0, w * 0.28]) {
           kit.box(x, top + 0.16, d / 2 - 0.34, 0.44, 0.52, 0.42, TRIM, { bevel: 0.03 });
           kit.at(x, top + 0.24, d / 2 - 0.13, 0, () => pane(kit, 0, 0, 0.28, 0.34, window(r)));
@@ -363,7 +368,7 @@ export function cityBlock(random: Random, floors: number, brick = false): Buildi
           [w / 2, 0, 0.12, d],
           [-w / 2, 0, 0.12, d],
         ] as const) {
-          kit.box(x, top + 0.1, z, sw, 0.24, sd, wall, { bevel: 0 });
+          kit.box(x, top + 0.1, z, sw, 0.24, sd, skin, { bevel: 0 });
         }
         if (kind < 0.72) roofGarden(kit, w, d, top + 0.18, r);
         else roofMachines(kit, w, d, top + 0.18, r);
@@ -539,14 +544,15 @@ export function solarRows(kit: Kit, w: number, d: number, y: number, rows: numbe
 }
 
 export function barn(random: Random): Building {
-  const wall = pickOne(random, ['#c98a76', '#d6b08d', '#b98978'] as const);
+  const wall = pickOne(random, ['#b5553f', '#c99a68', '#9c5a48'] as const);
+  const skin = clad(wall, 'planks');
   return {
     w: 6.2,
     d: 4.4,
     h: 3.6,
     draw: (kit) => {
-      kit.box(0, 0, 0, 4.4, 1.7, 3.2, wall, { bevel: 0.04 });
-      kit.gable(0, 1.7, 0, 4.4, 1.5, 3.2, '#8d98a1', wall, { overhang: 0.25 });
+      kit.box(0, 0, 0, 4.4, 1.7, 3.2, skin, { bevel: 0.04 });
+      kit.gable(0, 1.7, 0, 4.4, 1.5, 3.2, clad('#7d8a94', 'metal'), skin, { overhang: 0.25 });
       onSide(kit, 0, 4.4, 3.2, () => {
         pane(kit, 0, 0, 1.4, 1.35, WHITE);
         pane(kit, 0, 0.05, 1.22, 1.22, mixHex(wall, '#3f3029', 0.25), SKIN * 2);
@@ -572,7 +578,7 @@ export const library: Building = {
   d: 7,
   h: 9.5,
   draw: (kit, r) => {
-    const brick = '#dcb6a2';
+    const brick = clad('#bb6f56', 'brick');
     kit.box(0, 0, 0, 12.4, 0.3, 6.6, PAVING, { bevel: 0.05 });
     kit.box(0, 0.3, 0, 11.2, 2.9, 4.8, brick, { bevel: 0.06 });
     kit.box(0, 3.2, 0, 11.5, 0.2, 5.1, TRIM, { bevel: 0.05 });
@@ -639,7 +645,7 @@ export const townHall: Building = {
   d: 7,
   h: 11,
   draw: (kit, r) => {
-    const stone = '#efe6d6';
+    const stone = clad('#eddcbd', 'stone');
     kit.box(0, 0, 0, 10.6, 0.35, 6.4, '#ddd8cb', { bevel: 0.05 });
     kit.box(0, 0.35, 0, 9.4, 3.4, 4.6, stone, { bevel: 0.06 });
     windowGrid(kit, r, 9.4, 4.6, {
@@ -652,7 +658,7 @@ export const townHall: Building = {
       framed: true,
     });
     kit.box(0, 3.75, 0, 9.8, 0.25, 5, TRIM, { bevel: 0.05 });
-    kit.frustum(0, 4, 0, [9.4, 4.6], [6.6, 1.8], 1.4, '#7f9d99');
+    kit.frustum(0, 4, 0, [9.4, 4.6], [6.6, 1.8], 1.4, clad('#6f9a92', 'metal'));
     kit.box(0, 0.35, 2.3, 3, 4.2, 0.9, stone, { bevel: 0.05 });
     onSide(kit, 0, 3, 5.52, () => {
       pane(kit, 0, 0.35, 1.1, 1.6, TRIM);
@@ -684,10 +690,10 @@ export const school: Building = {
   d: 8,
   h: 4,
   draw: (kit, r) => {
-    const wall = '#f3e4c8';
+    const wall = clad('#f5d99c', 'plaster');
     kit.box(0, 0, 0, 11.6, 0.05, 7.6, '#d9ddd2', { bevel: 0 });
     kit.box(-1.6, 0, -1.6, 7.6, 2.3, 3, wall, { bevel: 0.06 });
-    kit.box(3.6, 0, -0.4, 3, 2.9, 5.4, '#e8d3b0', { bevel: 0.06 });
+    kit.box(3.6, 0, -0.4, 3, 2.9, 5.4, clad('#c97f5f', 'brick'), { bevel: 0.06 });
     kit.at(-1.6, 0, -1.6, 0, () =>
       windowGrid(kit, r, 7.6, 3, {
         y: 0.15,
@@ -728,7 +734,7 @@ export const station: Building = {
   d: 12,
   h: 3.4,
   draw: (kit, r) => {
-    const wall = '#e9d3bf';
+    const wall = clad('#dba07c', 'brick');
     kit.box(0, 0, 0, 5.6, 0.22, 11.6, PAVING, { bevel: 0.04 });
     kit.box(-1, 0.22, 0, 2.6, 1.8, 6, wall, { bevel: 0.06 });
     kit.at(-1, 2.02, 0, Math.PI / 2, () =>

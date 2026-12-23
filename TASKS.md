@@ -259,7 +259,7 @@ Přání uživatele z 23. 12. 2026. Větev `phase-7`. Čeština zůstává vzore
 
 Přání uživatele z 23. 12. 2026: velmi bohatá a krásná grafika. Větev `phase-8`. Důvody a snímky jsou v `REVIEW.md`, část Druhá revize.
 
-- [ ] **T8.1 [A] Světlo a hloubka.** Teplé slunce proti chladným stínům, zastínění u země a pod římsami i v kvalitě `medium`, vzdušný opar, jemná záře světel v `high`. Závisí: KB7.
+- [x] **T8.1 [A] Světlo a hloubka.** Teplé slunce proti chladným stínům, zastínění u země a pod římsami i v kvalitě `medium`, vzdušný opar, jemná záře světel v `high`. Závisí: KB7.
   - DoD: snímky před a po ze stejné kamery; rozdíl je zřejmý na první pohled.
 - [ ] **T8.2 [A] Obloha a voda.** Plastické mraky, slunce na hladině, vlny, pěna u břehu, průhledná mělčina, odraz oblohy. Závisí: T8.1.
   - DoD: snímky pobřeží, jezera a přehledu ve dne i večer.

@@ -1,4 +1,4 @@
-import { type Kit, mixHex, type Vec } from '../kit/Kit.ts';
+import { type Kit, mixHex } from '../kit/Kit.ts';
 import { between, pickOne, type Random } from '../kit/random.ts';
 import { onSide, pane, SKIN } from './buildings.ts';
 
@@ -58,31 +58,14 @@ interface Roof {
   color: string;
 }
 
-/** Řady tašek, hřeben a okapy sedlové střechy. */
+/** Hřeben a okapy sedlové střechy; tašky kreslí shader. */
 export function roofDetail(kit: Kit, { w, d, y, h, overhang, color }: Roof): void {
   const half = d / 2;
   const [reach, drop] = [half + overhang, (overhang * h) / half];
   const [low, high] = [y - drop + 0.1, y + h + 0.1];
   const wide = w / 2 + overhang;
   const shade = mixHex(color, '#5a2f28', 0.3);
-  const courses = Math.max(4, Math.round(reach / 0.27));
   for (const side of [-1, 1]) {
-    const at = (x: number, share: number, lift: number): Vec => [
-      x,
-      low + (high - low) * share + lift,
-      side * reach * (1 - share),
-    ];
-    for (let i = 1; i < courses; i++) {
-      const share = i / courses;
-      const [a, b] = side > 0 ? [-wide, wide] : [wide, -wide];
-      kit.quad(
-        at(a, share, 0.012),
-        at(b, share, 0.012),
-        at(b, share + 0.022, 0.012),
-        at(a, share + 0.022, 0.012),
-        shade,
-      );
-    }
     kit.box(0, low - 0.09, side * (reach + 0.035), wide * 2, 0.07, 0.08, PIPE, { bevel: 0 });
   }
   kit.box(0, high - 0.03, 0, wide * 2 + 0.02, 0.07, 0.14, shade, { bevel: 0 });

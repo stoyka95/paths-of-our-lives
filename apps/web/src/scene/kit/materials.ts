@@ -14,6 +14,8 @@ export const shared = {
   /** 0 = den, 1 = svítí okna a lampy. */
   uNight: { value: 0 },
   uWind: { value: 1 },
+  /** 1 zblízka; z přehledu mapy je 0 a kresba povrchů se vůbec nepočítá. */
+  uNear: { value: 1 },
   uCloud: { value: 0.16 },
   /** Zvětšení desek políček, aby šly číst i z přehledu mapy. */
   uPlate: { value: 1 },
@@ -68,7 +70,57 @@ const SEASONS = /* glsl */ `
  * vešel pod jeden pixel; z přehledu mapy by jinak zrnila.
  */
 const SURFACES: Readonly<Record<Surface, string>> = {
-  solid: '',
+  solid: /* glsl */ `
+    if (uNear > 0.0) {
+    if (vGlow < 0.0) {
+      // Listí: drobná světla a stíny mezi lístky, zblízka místo hladké plochy.
+      vec2 leaf = vec2(vGround.x + vHeight * 0.8, vGround.y * 0.9 - vHeight);
+      float near = 1.0 - smoothstep(0.02, 0.12, fwidth(leaf.x) + fwidth(leaf.y));
+      diffuseColor.rgb *= 1.0 + (speckle(leaf * 7.0) + speckle(leaf * 3.1) - 1.0) * 0.34 * near;
+    }
+    vec3 facing_ = inverseTransformDirection(vNormal, viewMatrix);
+    float slope = max(length(facing_.xz), 0.001);
+    // Souřadnice na stěně: vodorovně podél ní a nahoru po sklonu.
+    vec2 wall = vec2(dot(vGround, vec2(facing_.z, -facing_.x)) / slope, vHeight / slope);
+    float pixel = max(fwidth(wall.x), fwidth(wall.y));
+    if (vKind > 0.5 && slope > 0.25 && pixel < 0.2) {
+      float fine = 1.0 - smoothstep(0.012, 0.06, pixel);
+      float soft = 1.0 - smoothstep(0.05, 0.2, pixel);
+      float worn = speckle(wall * vec2(1.3, 0.8) + facing_.xz * 9.0);
+      float tone = 1.0 + (worn - 0.5) * 0.13 * soft;
+      vec2 size = vKind < 2.5 ? vec2(0.25, 0.1) : vKind < 3.5 ? vec2(2.6, 0.15)
+        : vKind < 4.5 ? vec2(0.19, 0.24) : vKind < 5.5 ? vec2(0.66, 0.34) : vec2(0.34, 40.0);
+      if (vKind < 1.5) {
+        // Omítka: svislé stopy po dešti a jemné zrno.
+        tone += (speckle(wall * vec2(6.0, 0.7)) - 0.5) * 0.07 * soft;
+        tone += (speckle(wall * 21.0) - 0.5) * 0.06 * fine;
+      } else {
+        vec2 grid = wall / size;
+        float row = floor(grid.y);
+        grid.x += vKind < 3.5 && vKind > 2.5 ? row * 0.37 : 0.5 * mod(row, 2.0);
+        vec2 inside = fract(grid);
+        vec2 edge = min(inside, 1.0 - inside) * size;
+        float dice = fract(sin(dot(vec2(floor(grid.x), row), vec2(127.1, 311.7))) * 43758.5453);
+        float joint = 1.0 - smoothstep(0.004, 0.014 + pixel * 0.7, min(edge.x, edge.y));
+        if (vKind < 2.5) {
+          tone += (dice - 0.5) * 0.24 * soft;
+          diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.62, 0.55, 0.48), joint * 0.5 * fine);
+        } else if (vKind < 3.5) {
+          tone += ((dice - 0.5) * 0.1 - (1.0 - smoothstep(0.0, 0.3, 1.0 - inside.y)) * 0.24) * soft;
+        } else if (vKind < 4.5) {
+          // Taška: oblá napříč a dole vrhá stín na další řadu.
+          float round_ = sin(inside.x * 3.14159);
+          tone += ((dice - 0.5) * 0.2 + (round_ - 0.64) * 0.22) * soft;
+          tone -= (1.0 - smoothstep(0.0, 0.22, inside.y)) * 0.34 * soft;
+        } else if (vKind < 5.5) {
+          tone += ((dice - 0.5) * 0.13 - joint * 0.24) * soft;
+        } else {
+          tone -= (joint * 0.22 - smoothstep(0.86, 0.94, inside.x) * 0.14) * soft;
+        }
+      }
+      diffuseColor.rgb *= tone;
+    }
+    }`,
   ground: /* glsl */ `
     float patches = speckle(vGround * 0.16) * 0.6 + speckle(vGround * 0.61) * 0.4;
     diffuseColor.rgb *= 0.93 + patches * 0.12;
@@ -83,7 +135,16 @@ const SURFACES: Readonly<Record<Surface, string>> = {
       lawn = (smoothstep(0.5, 0.62, clump) - 0.45) * 0.085 * (1.0 - smoothstep(0.12, 0.4, pixel));
       if (pixel < 0.09) {
         float blades = speckle(vec2(vGround.x * 13.0 + clump * 5.0, vGround.y * 4.6));
-        lawn += (smoothstep(0.56, 0.8, blades) - 0.3) * 0.11 * (1.0 - smoothstep(0.02, 0.09, pixel));
+        lawn += (smoothstep(0.56, 0.8, blades) - 0.3) * 0.13 * (1.0 - smoothstep(0.02, 0.09, pixel));
+        // Drobné kvítky v ostrůvcích; květiny z trojúhelníků rostou jen u silnice.
+        vec2 bed = floor(vGround * 2.6);
+        float dice = fract(sin(dot(bed, vec2(127.1, 311.7))) * 43758.5453);
+        vec2 off = fract(vGround * 2.6) - 0.25 - vec2(fract(dice * 57.0), fract(dice * 91.0)) * 0.5;
+        float petal = (1.0 - smoothstep(0.07, 0.1 + pixel, length(off))) * step(0.62, dice)
+          * smoothstep(0.52, 0.66, speckle(vGround * 0.13 + 31.0)) * grass
+          * (1.0 - smoothstep(0.03, 0.09, pixel)) * (1.0 - uSeason.y * 0.7);
+        vec3 bloom = dice < 0.76 ? vec3(0.95) : dice < 0.9 ? vec3(0.98, 0.72, 0.13) : vec3(0.75, 0.32, 0.6);
+        diffuseColor.rgb = mix(diffuseColor.rgb, bloom, petal * 0.9);
       }
     }
     float paving = 0.0;
@@ -98,7 +159,7 @@ const SURFACES: Readonly<Record<Surface, string>> = {
       paving = ((shade - 0.5) * 0.06 - joint * 0.13) * (1.0 - smoothstep(0.04, 0.16, pixel));
     }
     diffuseColor.rgb *= 1.0 + mix(paving, lawn, grass);
-    diffuseColor.rgb *= mix(vec3(1.0), vec3(1.08, 0.97, 0.8), grass * uSeason.y * 0.55);
+    diffuseColor.rgb *= mix(vec3(1.0), vec3(1.14, 0.95, 0.74), grass * uSeason.y * 0.65);
     diffuseColor.rgb *= mix(vec3(1.0), vec3(0.95, 1.05, 0.9), grass * uSeason.x * 0.7);`,
   road: /* glsl */ `
     float pixel = max(fwidth(vGround.x), fwidth(vGround.y));
@@ -114,8 +175,10 @@ function patchWorld(shader: WebGLProgramParametersWithUniforms, surface: Surface
     .replace(
       '#include <common>',
       `#include <common>
-      attribute vec2 aEffect;
+      attribute vec3 aEffect;
       varying float vGlow;
+      varying float vKind;
+      varying float vHeight;
       varying vec2 vGround;
       uniform float uTime;
       uniform float uWind;
@@ -125,6 +188,7 @@ function patchWorld(shader: WebGLProgramParametersWithUniforms, surface: Surface
       '#include <begin_vertex>',
       `#include <begin_vertex>
       vGlow = aEffect.x;
+      vKind = aEffect.z;
       vec4 worldSpot = vec4(transformed, 1.0);
       #ifdef USE_INSTANCING
         // Strom těsně před kamerou by zakryl půl obrazu, proto se před ní složí k zemi.
@@ -151,6 +215,7 @@ function patchWorld(shader: WebGLProgramParametersWithUniforms, surface: Surface
         }
       #endif
       vGround = worldSpot.xz;
+      vHeight = worldSpot.y;
       if (aEffect.x < 0.0) {
         #ifdef USE_INSTANCING
           vec2 root = instanceMatrix[3].xz;
@@ -165,11 +230,14 @@ function patchWorld(shader: WebGLProgramParametersWithUniforms, surface: Surface
       '#include <common>',
       `#include <common>
       varying float vGlow;
+      varying float vKind;
+      varying float vHeight;
       varying vec2 vGround;
       uniform float uTime;
       uniform float uNight;
       uniform float uCloud;
       uniform vec3 uGlow;
+      uniform float uNear;
       uniform vec2 uSeason;
       ${SKY_GLSL}
       ${CLOUDS}

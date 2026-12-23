@@ -12,6 +12,7 @@ import {
 } from 'three';
 
 import { hidesNorth, NORTH } from './culling.ts';
+import { seeded } from './random.ts';
 
 export type Vec = readonly [number, number, number];
 
@@ -25,9 +26,16 @@ export interface Paint {
   leaf?: boolean;
   /** Jak moc se vrchol hýbe ve větru. */
   sway?: number;
+  /** Kresba povrchu stěn a střech; počítá ji shader, geometrie nepřibude. */
+  surface?: Surface;
   /** Končetina chodce: 1 a 2 se při chůzi střídají. */
   limb?: 1 | 2;
 }
+
+export type Surface = 'plaster' | 'brick' | 'planks' | 'tiles' | 'stone' | 'metal';
+
+/** Pořadí odpovídá číslům v `materials.ts`; 0 je hladká plocha. */
+const SURFACES: readonly Surface[] = ['plaster', 'brick', 'planks', 'tiles', 'stone', 'metal'];
 
 type PaintLike = string | Paint;
 
@@ -137,6 +145,7 @@ export class Kit {
     this.effects.push(
       paint.leaf ? LEAF : (paint.glow ?? 0),
       paint.limb ? -paint.limb : (paint.sway ?? 0),
+      paint.surface ? SURFACES.indexOf(paint.surface) + 1 : 0,
     );
   }
 
@@ -279,11 +288,12 @@ export class Kit {
     w: number,
     h: number,
     d: number,
-    roof: PaintLike,
+    cover: PaintLike,
     wall: PaintLike,
     { overhang = 0.15, thickness = 0.1 }: { overhang?: number; thickness?: number } = {},
   ): void {
     const half = d / 2;
+    const roof: Paint = { surface: 'tiles', ...paintOf(cover) };
     this.triangle([x + w / 2, y, z + half], [x + w / 2, y, z - half], [x + w / 2, y + h, z], wall);
     this.triangle([x - w / 2, y, z - half], [x - w / 2, y, z + half], [x - w / 2, y + h, z], wall);
     const x0 = x - w / 2 - overhang;
@@ -372,12 +382,22 @@ export class Kit {
    * Koruna z několika shluků listí. Stíní se jako jeden celek: dole a uvnitř tmavší,
    * nahoře světlejší, takže nevypadá jako hromada koulí.
    */
-  crown(lobes: readonly Lobe[], paint: Paint): void {
+  crown(lobes: readonly Lobe[], paint: Paint, leaves?: Leaves): void {
     const [low, high] = [linear(paint.color), linear(paint.top ?? paint.color)];
     const bottom = Math.min(...lobes.map(([, y, , r]) => y - r));
     const height = Math.max(...lobes.map(([, y, , r]) => y + r)) - bottom;
     const middle = lobes.reduce((sum, [, y]) => sum + y, 0) / lobes.length;
     const tone = new Color();
+    const shadeAt = (at: Vec) => {
+      const rise = (at[1] - bottom) / height;
+      const spread = Math.hypot(at[0], (at[1] - middle) * 1.1, at[2]) / (height * 0.55);
+      const light = Math.min(1, Math.max(0, rise * 0.78 + (spread - 0.7) * 0.5));
+      return tone
+        .copy(low)
+        .lerp(high, light)
+        .multiplyScalar(0.74 + 0.3 * Math.min(1, spread));
+    };
+    if (leaves) this.leaves(lobes, paint, leaves, shadeAt);
     for (const [x, y, z, r, detail] of lobes) {
       const positions = sphereOf(detail);
       for (let i = 0; i < positions.length; i += 3) {
@@ -386,14 +406,62 @@ export class Kit {
         // Povrch se zvlní podle směru, sousední trojúhelníky proto zůstanou spojené.
         const bump = 1 + 0.09 * Math.sin(dx * 7 + x * 5) * Math.sin(dy * 6 + 1) * Math.sin(dz * 7);
         const at: Vec = [x + dx * r * bump, y + dy * r * bump * 0.94, z + dz * r * bump];
-        const rise = (at[1] - bottom) / height;
-        const spread = Math.hypot(at[0], (at[1] - middle) * 1.1, at[2]) / (height * 0.55);
-        const light = Math.min(1, Math.max(0, rise * 0.78 + (spread - 0.7) * 0.5));
-        tone
-          .copy(low)
-          .lerp(high, light)
-          .multiplyScalar(0.74 + 0.3 * Math.min(1, spread));
-        this.vertex(at, [dx + at[0] * 0.35, dy + 0.15, dz + at[2] * 0.35], tone, paint);
+        const shade = shadeAt(at);
+        // Pod listím je koruna tmavší, trsy z ní proto vystoupí.
+        if (leaves) shade.multiplyScalar(0.72);
+        this.vertex(at, [dx + at[0] * 0.35, dy + 0.15, dz + at[2] * 0.35], shade, paint);
+      }
+    }
+  }
+
+  /** Trsy listí na povrchu shluků: rozbijí hladký obrys koule. */
+  private leaves(
+    lobes: readonly Lobe[],
+    paint: Paint,
+    { count, size }: Leaves,
+    shadeAt: (at: Vec) => Color,
+  ): void {
+    const random = seeded(count * 7 + lobes.length);
+    for (const [x, y, z, r] of lobes) {
+      for (let i = 0; i < count; i++) {
+        // Rovnoměrně po kouli, každý trs trochu vychýlený.
+        const lift = 1 - ((i + random()) / count) * 1.75;
+        const turn = i * 2.39996 + random() * 0.6;
+        const flat = Math.sqrt(Math.max(0, 1 - lift * lift));
+        const out = new Vector3(Math.sin(turn) * flat, lift, Math.cos(turn) * flat);
+        const face = new Vector3(random() - 0.5, random() * 0.7, random() - 0.5)
+          .multiplyScalar(1.3)
+          .add(out)
+          .normalize();
+        const side = new Vector3(random() - 0.5, random() - 0.5, random() - 0.5)
+          .cross(face)
+          .normalize();
+        const up = face.clone().cross(side);
+        const [long, wide] = [size * (0.75 + random() * 0.6), size * (0.45 + random() * 0.3)];
+        const reach = r * (0.93 + random() * 0.17);
+        const middle: Vec = [x + out.x * reach, y + out.y * reach * 0.94, z + out.z * reach];
+        const shade = shadeAt(middle)
+          .clone()
+          .multiplyScalar(0.9 + random() * 0.32);
+        const start = this.next;
+        this.face(start, start + 1, start + 2, start, start + 2, start + 3);
+        for (const [a, b] of [
+          [-wide, 0],
+          [0, -long],
+          [wide, 0],
+          [0, long],
+        ] as const) {
+          this.vertex(
+            [
+              middle[0] + side.x * a + up.x * b,
+              middle[1] + side.y * a + up.y * b,
+              middle[2] + side.z * a + up.z * b,
+            ],
+            [out.x + middle[0] * 0.35, out.y + 0.25, out.z + middle[2] * 0.35],
+            shade,
+            paint,
+          );
+        }
       }
     }
   }
@@ -446,7 +514,7 @@ export class Kit {
     geometry.setAttribute('position', new Float32BufferAttribute(this.positions, 3));
     geometry.setAttribute('normal', new Float32BufferAttribute(this.normals, 3));
     geometry.setAttribute('color', new Float32BufferAttribute(this.colors, 3));
-    geometry.setAttribute('aEffect', new Float32BufferAttribute(this.effects, 2));
+    geometry.setAttribute('aEffect', new Float32BufferAttribute(this.effects, 3));
     const solid = isStill ? this.sortNorth(this.solid) : { north: [], rest: this.solid };
     const decor = isStill ? this.sortNorth(this.decor) : { north: [], rest: this.decor };
     const index = [solid.north, solid.rest, decor.rest, decor.north].flat();
@@ -535,6 +603,12 @@ function normalOf(a: Vec, b: Vec, c: Vec): Vec {
 
 /** Shluk listí: střed, poloměr a jemnost (0 = 20 trojúhelníků, 1 = 80). */
 export type Lobe = readonly [x: number, y: number, z: number, r: number, detail: 0 | 1];
+
+/** Trsy listí: počet na jeden shluk a velikost. */
+export interface Leaves {
+  count: number;
+  size: number;
+}
 
 const spheres = new Map<number, ArrayLike<number>>();
 

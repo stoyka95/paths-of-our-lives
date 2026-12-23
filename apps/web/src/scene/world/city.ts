@@ -96,6 +96,8 @@ export interface CityPlan {
   palm: Plant[];
   lamps: Plant[];
   tufts: Plant[];
+  /** Luční květiny; odstín určí barvu celého záhonu. */
+  flowers: Plant[];
 }
 
 const SEED = 20261222;
@@ -949,12 +951,13 @@ function meadow(city: CityBuilder, random: Random, plan: CityPlan): void {
     const region = REGION_OF[id];
     if (region === 'center' || region === 'finance') continue;
     const length = segmentLength(id);
-    for (let i = 0; i < length * 2.1; i++) {
+    for (let i = 0; i < length * 7; i++) {
       const point = roadPoint(id, random() * length);
       const offset = between(random, 3.9, 13) * (random() < 0.5 ? -1 : 1);
       const [x, z] = [point.x - point.dz * offset, point.z + point.dx * offset];
       if (distanceToRoad(x, z, 12) < 3.8 || shore(x, z) < 9 || pondEdge(x, z) < 0.6) continue;
-      if (fractal(x * 0.13, z * 0.13 + 20, 2) < 0.46) continue;
+      const thick = fractal(x * 0.13, z * 0.13 + 20, 2);
+      if (thick < 0.4) continue;
       if (
         city.placements.some(
           (other) =>
@@ -962,14 +965,19 @@ function meadow(city: CityBuilder, random: Random, plan: CityPlan): void {
         )
       )
         continue;
-      plan.tufts.push({
+      const entry: Plant = {
         x,
         y: heightAt(x, z) - 0.02,
         z,
         scale: between(random, 0.7, 1.35),
         rotation: random() * Math.PI * 2,
         tint: random(),
-      });
+      };
+      // Květiny rostou ve skupinách jedné barvy, tráva mezi nimi.
+      const patch = fractal(x * 0.09 + 40, z * 0.09, 2);
+      if (patch > 0.52 && random() < 0.55) {
+        plan.flowers.push({ ...entry, tint: fractal(x * 0.05, z * 0.05 + 90, 1) });
+      } else plan.tufts.push(entry);
     }
   }
 }
@@ -996,6 +1004,7 @@ export function buildCity(): CityPlan {
     palm: [],
     lamps: [],
     tufts: [],
+    flowers: [],
   };
   rails(city);
   tramLine(city);
