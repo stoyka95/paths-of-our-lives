@@ -4,9 +4,9 @@ Slouží k návratu do práce po `/clear`. Drž ho krátký: část **Teď** se 
 
 ## Teď
 
-- **Fáze:** 14 (skleněné rozhraní) na větvi `phase-14`; fáze 13 (auta, barvy, postavy) je v `main`
-- **Další úkol:** KB14; potom rozhodne uživatel o nálezech auditu (`REVIEW.md`, čtvrtá revize)
-- **Stav `pnpm check`:** prochází, 524 testů; `pnpm balance` 32 z 32 ukazatelů v pásmu
+- **Fáze:** 14 (skleněné rozhraní) je hotová a sloučená do `main`, stejně jako fáze 13 (auta, barvy, postavy)
+- **Další úkol:** žádný otevřený; o nálezech auditu (`REVIEW.md`, čtvrtá revize) rozhodne uživatel
+- **Stav `pnpm check`:** prochází, 576 testů; `pnpm balance` 32 z 32 ukazatelů v pásmu
 - **Co potřebuje vědět další session:**
   1. Celé partie dohrají skripty `pnpm play`, `pnpm online map 2 1 80` a `pnpm online tv 2 6 80`; stavy místnosti fotí `pnpm rooms cs`.
   2. Návod pro hráče je v `README.md`.

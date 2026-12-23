@@ -372,4 +372,4 @@ Přání uživatele z 23. 12. 2026: design víc jako moderní webové aplikace a
   - DoD: text na skle čitelný i nad tmavou mapou (test); cena rozmazání změřená na integrované grafice; náhrada bez rozmazání.
 - [x] **T14.2 [A] Všechny obrazovky.** Úvod, lobby, lišty, karty, štítky, kolo, okna, telefon, výsledky a popisky ve scéně. Závisí: T14.1.
   - DoD: `pnpm shots` všech obrazovek ve třech jazycích bez nálezu přístupnosti; snímky z partie.
-- [ ] **KB14.** Celé partie na všech třech způsobech hraní a sloučení do `main`.
+- [x] **KB14.** Celé partie na všech třech způsobech hraní a sloučení do `main`.
