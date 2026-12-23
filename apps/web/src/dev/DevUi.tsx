@@ -10,7 +10,7 @@ import {
 } from '@paths/engine';
 import { type ReactNode, useEffect, useMemo, useState } from 'react';
 import { describeDecision } from '../game/describe.ts';
-import { type Language, translate, useLanguage } from '../i18n/index.ts';
+import { type Language, pickLanguage, translate, useLanguage } from '../i18n/index.ts';
 import { OwnResult } from '../screens/room/OwnResult.tsx';
 import { Watch } from '../screens/room/Watch.tsx';
 import { DecisionSign } from '../screens/table/DecisionSign.tsx';
@@ -134,7 +134,7 @@ function Inaccessible() {
 /** Nejdelší karta v místě, které na ni má televize nebo mobil: ?part=longest&lang=en&kind=HOUSE. */
 function Longest() {
   const params = new URLSearchParams(window.location.search);
-  const language = params.get('lang') === 'en' ? 'en' : 'cs';
+  const language = pickLanguage(params.get('lang'), []);
   const kinds = params.getAll('kind').join(',');
   const sample = useMemo(
     () => findLongest(language, kinds.split(',').filter(Boolean)),
@@ -156,13 +156,15 @@ function Longest() {
   );
 }
 
-/** Závěrečná tabulka: ?part=results&seats=8&teams. */
+/** Závěrečná tabulka: ?part=results&seats=8&teams&lang=uk. */
 function Finished() {
   const params = new URLSearchParams(window.location.search);
   const view = useMemo(
     () => play(Number(params.get('seats') ?? 4), params.has('teams')),
     [params.get, params.has],
   );
+  const language = pickLanguage(params.get('lang'), []);
+  useEffect(() => useLanguage.setState({ language }), [language]);
   if (!view.result) return null;
   const phone = params.get('phone');
   const player = view.players.find(({ id }) => id === phone);
@@ -186,7 +188,7 @@ function Finished() {
 /** Mobil hráče, který čeká na ostatní: ?part=watch&round=6&lang=en. */
 function Waiting() {
   const params = new URLSearchParams(window.location.search);
-  const language = params.get('lang') === 'en' ? 'en' : 'cs';
+  const language = pickLanguage(params.get('lang'), []);
   const round = Number(params.get('round') ?? 6);
   const view = useMemo(() => play(4, false, { viewer: 'p1', round }), [round]);
   useEffect(() => useLanguage.setState({ language }), [language]);

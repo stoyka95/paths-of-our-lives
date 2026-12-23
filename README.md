@@ -1,8 +1,8 @@
 # Paths of Our Lives
 
-3D desková hra o životě pro 2 až 8 hráčů, která běží v prohlížeči. Hraje se na jednom počítači, online v domácí síti, nebo na televizi s mobily jako ovladači. Vyhrává nejlepší součet Bohatství, Štěstí a Znalostí a každý má navíc tajný životní sen.
+3D desková hra o životě pro 2 až 8 hráčů, která běží v prohlížeči. Hraje se na jednom počítači, online v domácí síti, nebo na televizi s mobily jako ovladači. Vyhrává nejlepší součet Bohatství, Štěstí a Znalostí a každý má navíc tajný životní sen. Hra umí česky, anglicky a ukrajinsky.
 
-_[English below](#english)_
+_[English](#english) a [Українська](#українська)_
 
 ## Spuštění
 
@@ -48,7 +48,7 @@ Začni v [CLAUDE.md](CLAUDE.md), pravidla hry jsou v [RULES.md](RULES.md) a náv
 
 ## English
 
-A 3D board game about life for 2 to 8 players that runs in the browser. Play on one computer, over your home network, or on a TV with phones as controllers. The best total of Wealth, Happiness and Knowledge wins, and everyone also has a secret life dream.
+A 3D board game about life for 2 to 8 players that runs in the browser. Play on one computer, over your home network, or on a TV with phones as controllers. The best total of Wealth, Happiness and Knowledge wins, and everyone also has a secret life dream. The game speaks Czech, English and Ukrainian.
 
 ### Start
 
@@ -85,3 +85,40 @@ The game saves after every move. If you close the window or the computer restart
 4. To change a port that is taken: `$env:PORT = 3100; pnpm host`
 
 The phone screen turns off according to the phone's own settings. Browsers only allow keeping it on at a secure address, which a home network is not. When you turn it back on, the controller returns to where it was.
+
+---
+
+## Українська
+
+Настільна 3D-гра про життя для 2–8 гравців, що працює в браузері. Грати можна на одному комп’ютері, у домашній мережі або на телевізорі з телефонами замість пультів. Перемагає найкраща сума Статків, Щастя і Знань, а ще в кожного є таємна життєва мрія. Гра розмовляє чеською, англійською й українською.
+
+### Запуск
+
+Потрібні [Node.js 24](https://nodejs.org) і [pnpm 12](https://pnpm.io/installation).
+
+```powershell
+pnpm install
+pnpm host
+```
+
+У вікні з’являться дві адреси. Першу (`http://localhost:3000`) відкрий на комп’ютері, друга для інших пристроїв у тій самій мережі. Українську мову обери на початковому екрані.
+
+### Три способи грати
+
+| Спосіб | Як почати |
+| :----- | :-------- |
+| Один пристрій | «Грати на цьому пристрої». Гравці ходять по черзі й передають пристрій для таємного вибору. |
+| Телевізор і телефони | На комп’ютері, під’єднаному до телевізора, обери «Грати на телевізорі з телефонами». Гравці наводять телефони на QR-код. |
+| Кожен за своїм комп’ютером | «Грати онлайн без телевізора» і надішли іншим код кімнати. |
+
+Вільні місця займуть боти.
+
+### Керування і збереження
+
+На комп’ютері досить клавіатури: пробіл кидає кубики, цифри обирають варіант, а Tab з Enter відкривають усе інше. Гра зберігається після кожного ходу. Якщо вікно закрилося, знову запусти `pnpm host` і онови сторінку на телевізорі й телефонах.
+
+### Якщо телефон не під’єднується
+
+1. Телефон має бути в тій самій мережі Wi-Fi, що й комп’ютер, а не в мобільній чи гостьовій мережі.
+2. Під час першого запуску Windows запитає, чи може Node.js працювати в мережі. Дозволь це для приватних мереж.
+3. Якщо комп’ютер має кілька адрес, іншу можна обрати під QR-кодом.

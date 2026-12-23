@@ -41,6 +41,12 @@ export const scenarios: Readonly<Record<string, Scenario>> = {
   'home-phone': { path: '/', sizes: ['phone'], scene: false },
   'ui-parts': { path: '/dev/ui?part=parts', sizes: ['table'], scene: false },
   'ui-dice': { path: '/dev/ui?part=dice', sizes: ['table'], scene: false },
+  'results-uk': { path: '/dev/ui?part=results&seats=8&lang=uk', sizes: ['table'], scene: false },
+  'stories-uk': {
+    path: '/dev/ui?part=results&seats=4&stories&lang=uk',
+    sizes: ['table'],
+    scene: false,
+  },
   'results-4': { path: '/dev/ui?part=results&seats=4', sizes: ['table'], scene: false },
   'results-8': { path: '/dev/ui?part=results&seats=8', sizes: ['table'], scene: false },
   'stories-4': { path: '/dev/ui?part=results&seats=4&stories', sizes: ['table'], scene: false },
@@ -53,10 +59,12 @@ export const scenarios: Readonly<Record<string, Scenario>> = {
   },
   'watch-cs': { path: '/dev/ui?part=watch&lang=cs', sizes: ['phone'], scene: false },
   'watch-en': { path: '/dev/ui?part=watch&round=14&lang=en', sizes: ['phone'], scene: false },
+  'watch-uk': { path: '/dev/ui?part=watch&round=14&lang=uk', sizes: ['phone'], scene: false },
   'results-teams': { path: '/dev/ui?part=results&seats=8&teams', sizes: ['table'], scene: false },
   'results-teams-4': { path: '/dev/ui?part=results&seats=4&teams', sizes: ['table'], scene: false },
   'longest-cs': { path: '/dev/ui?part=longest&lang=cs', sizes: ['table'], scene: false },
   'longest-en': { path: '/dev/ui?part=longest&lang=en', sizes: ['table'], scene: false },
+  'longest-uk': { path: '/dev/ui?part=longest&lang=uk', sizes: ['table'], scene: false },
   'longest-card-cs': {
     path: '/dev/ui?part=longest&kind=CARD_CHOICE&lang=cs',
     sizes: ['table'],
@@ -72,6 +80,11 @@ export const scenarios: Readonly<Record<string, Scenario>> = {
     sizes: ['phone'],
     scene: false,
   },
+  'longest-phone-uk': {
+    path: '/dev/ui?part=longest&phone&lang=uk',
+    sizes: ['phone'],
+    scene: false,
+  },
   'longest-card-phone-cs': {
     path: '/dev/ui?part=longest&phone&kind=CARD_CHOICE&lang=cs',
     sizes: ['phone'],
@@ -79,6 +92,11 @@ export const scenarios: Readonly<Record<string, Scenario>> = {
   },
   'longest-card-phone-en': {
     path: '/dev/ui?part=longest&phone&kind=CARD_CHOICE&lang=en',
+    sizes: ['phone'],
+    scene: false,
+  },
+  'longest-card-phone-uk': {
+    path: '/dev/ui?part=longest&phone&kind=CARD_CHOICE&lang=uk',
     sizes: ['phone'],
     scene: false,
   },

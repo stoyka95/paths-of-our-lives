@@ -1,15 +1,10 @@
-import { type Language, type TextKey, useLanguage, useText } from '../../i18n/index.ts';
+import { LANGUAGES, type TextKey, useLanguage, useText } from '../../i18n/index.ts';
 import type { Quality } from '../../scene/stage/quality.ts';
 import { useStage } from '../../scene/stage/store.ts';
 import { useSound } from '../../sound/store.ts';
 import { Dialog } from '../../ui/Dialog.tsx';
 import { Segmented } from '../../ui/Segmented.tsx';
 import { Volume } from '../../ui/Volume.tsx';
-
-const LANGUAGES: readonly { id: Language; label: string }[] = [
-  { id: 'cs', label: 'Čeština' },
-  { id: 'en', label: 'English' },
-];
 
 interface MenuDialogProps {
   onClose: () => void;

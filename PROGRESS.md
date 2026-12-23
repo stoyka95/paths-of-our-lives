@@ -4,9 +4,9 @@ Slouží k návratu do práce po `/clear`. Drž ho krátký: část **Teď** se 
 
 ## Teď
 
-- **Fáze:** 7, ukrajinština (větev `phase-7`); fáze 0 až 6 jsou v `main`
-- **Další úkol:** T7.1 třetí jazyk v základu, po fázi 7 bohatá grafika (fáze 8)
-- **Stav `pnpm check`:** prochází, 457 testů; `pnpm balance` bez ukazatele mimo pásmo
+- **Fáze:** 8, bohatá grafika (větev `phase-8`); fáze 0 až 7 jsou v `main`
+- **Další úkol:** T8.1 světlo a hloubka
+- **Stav `pnpm check`:** prochází, 459 testů; `pnpm balance` bez ukazatele mimo pásmo
 - **Co potřebuje vědět další session:**
   1. Celé partie dohrají skripty `pnpm play`, `pnpm online map 2 1 80` a `pnpm online tv 2 6 80`; stavy místnosti fotí `pnpm rooms cs`.
   2. Návod pro hráče je v `README.md`.
@@ -33,7 +33,7 @@ Slouží k návratu do práce po `/clear`. Drž ho krátký: část **Teď** se 
 
 | Č.  | Popis       | Dopad | Úkol |
 | :-- | :---------- | :---- | :--- |
-| P1 | Node 24.15 na Windows občas sám spadne s kódem 3221226505, i v testech (`Worker exited unexpectedly`) | test se pustí znovu; server má zálohy | T5.8 |
+| P1 | Node 24.15 na Windows občas sám spadne s kódem 3221226505 nebo 0xC0000409, i v testech (`Worker exited unexpectedly`) | test se pustí znovu; server má zálohy | T5.8 |
 | P2 | Úvodní mapa se v novém prohlížeči ukáže za 3,9 s (`medium`) a kolem 6 s (`high`), limit jsou 3 s. Z toho 0,75 s stavba města, 1 až 1,5 s probuzení výkonné karty, zbytek překlad shaderů | nabídka funguje hned, čeká jen obraz za ní | KB6 |
 
 ## Technická rozhodnutí
@@ -85,6 +85,11 @@ Ověřeno: které testy a snímky, s výsledkem.
 Odchylky: co je jinak než v zadání a proč; jinak "žádné".
 Dál: co by měl vědět další úkol.
 ```
+
+### 2026-12-23  T7.1 až T7.3, KB7  Ukrajinština
+Hotovo: třetí jazyk v celé hře, výběr na úvodu i v nabídce, rozpoznání podle prohlížeče, ukrajinský návod v `README.md`. Seznam jazyků je jen v `i18n/index.ts`. Jména hráčů se neskloňují, proto ukrajinské věty vystačí s prvním pádem. Test hlídá cizí písmena a latinku zamíchanou do azbuky.
+Ověřeno: `pnpm rooms uk`, `longest-uk`, `longest-phone-uk`, `longest-card-phone-uk`, `watch-uk`, `results-uk`, `stories-uk`. Opraveno: tlačítko jazyka přetékalo na mobilu, název elektromobilu se nevešel na kartu.
+Zbývá: texty by měl přečíst rodilý mluvčí.
 
 ### 2026-12-23  KB6  Velká verze
 Hotovo: delší hra na větší mapě je v `main`. Hladina má vlastní shader s mělčinou, proudy a pěnou.

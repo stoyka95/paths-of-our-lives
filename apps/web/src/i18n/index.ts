@@ -2,21 +2,29 @@ import { useCallback } from 'react';
 import { create } from 'zustand';
 import { cs } from './cs.ts';
 import { en } from './en.ts';
+import { uk } from './uk.ts';
 
 export type TextKey = keyof typeof cs;
 export type Dictionary = Readonly<Record<TextKey, string>>;
-export type Language = 'cs' | 'en';
+
+/** Nabídka jazyků; každý se jmenuje sám sebou, aby ho našel i ten, kdo jinému nerozumí. */
+export const LANGUAGES = [
+  { id: 'cs', label: 'Čeština' },
+  { id: 'en', label: 'English' },
+  { id: 'uk', label: 'Українська' },
+] as const;
+export type Language = (typeof LANGUAGES)[number]['id'];
 
 export type TextParams = Readonly<Record<string, string | number>>;
 export type Text = (key: TextKey, params?: TextParams) => string;
 
 const STORAGE_KEY = 'paths.language';
-const dictionaries: Readonly<Record<Language, Dictionary>> = { cs, en };
+const dictionaries: Readonly<Record<Language, Dictionary>> = { cs, en, uk };
 
 /** Jednopísmenná předložka, číslo ani procento nesmí zůstat na konci řádku samy. */
 const glue = (text: string): string =>
   text
-    .replace(/(^|[\s(])([kvszouiaKVSZOUIA]) (?=\S)/g, '$1$2\u00a0')
+    .replace(/(^|[\s(])([kvszouiaKVSZOUIAівузойаяєжбІВУЗОЙАЯЄ]) (?=\S)/g, '$1$2\u00a0')
     .replace(/(\d\.?|\}) (?=%)|(\d\.?) (?=\p{Ll})/gu, '$1$2\u00a0');
 
 export function translate(language: Language, key: TextKey, params: TextParams = {}): string {
@@ -42,7 +50,8 @@ export const cardKey = (id: string): TextKey =>
 export function pickLanguage(stored: string | null, preferred: readonly string[]): Language {
   for (const candidate of [stored, ...preferred]) {
     const code = candidate?.slice(0, 2).toLowerCase();
-    if (code === 'cs' || code === 'en') return code;
+    const known = LANGUAGES.find(({ id }) => id === code);
+    if (known) return known.id;
   }
   return 'cs';
 }

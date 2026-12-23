@@ -247,13 +247,13 @@ Přání uživatele z 22. 12. 2026: po dokončení verze 1.0 špičková grafika
 
 Přání uživatele z 23. 12. 2026. Větev `phase-7`. Čeština zůstává vzorem klíčů, ukrajinština se píše přirozeně, ne slovo od slova.
 
-- [ ] **T7.1 [A] Třetí jazyk v základu.** `uk` ve výběru jazyka, rozpoznání podle prohlížeče, pevné mezery u ukrajinských jednopísmenných slov, přepínač pro tři jazyky na úvodu, v nabídce hry i na mobilu. Závisí: KB6.
+- [x] **T7.1 [A] Třetí jazyk v základu.** `uk` ve výběru jazyka, rozpoznání podle prohlížeče, pevné mezery u ukrajinských jednopísmenných slov, přepínač pro tři jazyky na úvodu, v nabídce hry i na mobilu. Závisí: KB6.
   - DoD: chybějící ukrajinský text neprojde kontrolou typů; písmo má všechna písmena včetně ґ, є, і, ї; ovladač do 200 KB.
-- [ ] **T7.2 [A] Texty.** Rozhraní, pravidla, karty, povolání, domy, sny, cíle a životní příběhy v ukrajinštině. Závisí: T7.1.
+- [x] **T7.2 [A] Texty.** Rozhraní, pravidla, karty, povolání, domy, sny, cíle a životní příběhy v ukrajinštině. Závisí: T7.1.
   - DoD: stejné klíče a parametry ve všech třech jazycích, žádné písmeno, které v ukrajinštině není, jednotné názvosloví.
-- [ ] **T7.3 [S] Kontrola na obrazovkách.** Nejdelší texty, cedule, mobil, výsledky a místnosti ukrajinsky. Závisí: T7.2.
+- [x] **T7.3 [S] Kontrola na obrazovkách.** Nejdelší texty, cedule, mobil, výsledky a místnosti ukrajinsky. Závisí: T7.2.
   - DoD: `pnpm rooms uk` a snímky nejdelších textů bez přetečení; návod v `README.md` zmiňuje tři jazyky.
-- [ ] **KB7.** Hra česky, anglicky a ukrajinsky.
+- [x] **KB7.** Hra česky, anglicky a ukrajinsky.
 
 ## Fáze 8: Bohatá grafika
 

@@ -74,7 +74,7 @@ paths-of-our-lives/
         assets3d/                manifest a <Model>
         screens/                 local, room, table a úvod
         ui/                      sdílené komponenty a tokeny
-        i18n/                    cs.ts, en.ts, výběr jazyka
+        i18n/                    cs.ts, en.ts, uk.ts, výběr jazyka
       public/models/             modely .glb a LICENSES.md
     server/
       src/                       main, server, room, game, messages, limits, snapshots, lan
@@ -105,7 +105,7 @@ Typy jsou na jednom místě v `packages/engine/src/types.ts` a tento dokument je
 - Rozhodnutí `PREP` a `HOUSE` se opakují: po dílčí volbě (splátka, renovace) přijde nové `Decision`, dokud hráč nezvolí „Roztočit" nebo „Hotovo".
 - Hotovost, body a žetony se mění jen funkcí `change` v `context.ts`; ta hlídá půjčky, strop žetonů a trendy.
 - Výplaty mezi hráči (dary) a fronta setkání se vyhodnotí až při uzavření fáze v pevném pořadí. Proto nezáleží na tom, kdo klikl dřív.
-- **Texty** nejsou v datech enginu, ale v `apps/web/src/i18n/cs.ts` a `en.ts`. Čeština je vzor, `en.ts` musí mít stejné klíče, jinak neprojde kontrola typů. Server posílá jen id a parametry, takže každý hráč může mít na mobilu jiný jazyk než televize.
+- **Texty** nejsou v datech enginu, ale v `apps/web/src/i18n/cs.ts`, `en.ts` a `uk.ts`. Čeština je vzor, ostatní musí mít stejné klíče, jinak neprojde kontrola typů. Server posílá jen id a parametry, takže každý hráč může mít na mobilu jiný jazyk než televize.
 
 ### Veřejné rozhraní enginu
 

@@ -8,11 +8,12 @@ import { SIZES } from './scenarios.ts';
 
 /**
  * Vyfotí stavy místnosti, do kterých se běžná partie nedostane: vyhození, výpadek, pauza.
- * Použití: pnpm rooms [cs|en]
+ * Použití: pnpm rooms [cs|en|uk]
  */
-const isEnglish = process.argv[2] !== 'cs';
-const say = (cs: string, en: string) => (isEnglish ? en : cs);
-const OUTPUT = join(import.meta.dirname, `../shots/rooms-${say('cs', 'en')}`);
+const language = process.argv[2] ?? 'en';
+const say = (cs: string, en: string, uk: string) =>
+  language === 'cs' ? cs : language === 'uk' ? uk : en;
+const OUTPUT = join(import.meta.dirname, `../shots/rooms-${say('cs', 'en', 'uk')}`);
 
 const server = await startServer(0);
 const stage = await openStage({ serverPort: server.port });
@@ -24,7 +25,7 @@ let isServerDown = false;
 async function openDevice(name: string, size: keyof typeof SIZES): Promise<Page> {
   const context = await stage.browser.newContext({
     viewport: SIZES[size],
-    locale: say('cs-CZ', 'en-GB'),
+    locale: say('cs-CZ', 'en-GB', 'uk-UA'),
     hasTouch: size === 'phone',
     isMobile: size === 'phone',
     deviceScaleFactor: size === 'phone' ? 2 : 1,
@@ -43,8 +44,8 @@ const shoot = async (page: Page, name: string, pause = 300) => {
   await page.screenshot({ path: join(OUTPUT, `${name}.jpg`), type: 'jpeg', quality: 85 });
   problems.push(...(await audit(page, name)));
 };
-const press = (page: Page, cs: string, en: string) =>
-  page.getByRole('button', { name: say(cs, en), exact: true }).click({ timeout: 8000 });
+const press = (page: Page, cs: string, en: string, uk: string) =>
+  page.getByRole('button', { name: say(cs, en, uk), exact: true }).click({ timeout: 8000 });
 
 try {
   const [tv, ema, jan, eva] = await Promise.all([
@@ -54,7 +55,12 @@ try {
     openDevice('Eva', 'phone'),
   ]);
   await tv.goto(stage.origin);
-  await press(tv, 'Hrát na televizi s mobily', 'Play on a TV with phones');
+  await press(
+    tv,
+    'Hrát na televizi s mobily',
+    'Play on a TV with phones',
+    'Грати на телевізорі з телефонами',
+  );
   await tv.waitForURL(/\/table\/[A-Z0-9]{5}/, { timeout: 8000 }).catch(async (error: unknown) => {
     await shoot(tv, 'stuck');
     throw error;
@@ -72,24 +78,24 @@ try {
     await page.goto(url);
     await page.getByRole('textbox').fill(name);
     if (page === jan) await shoot(page, 'join');
-    await press(page, 'Nasednout', 'Get in');
+    await press(page, 'Nasednout', 'Get in', 'Сісти в авто');
   }
   await shoot(ema, 'lobby-phone');
   await shoot(tv, 'lobby-tv', 1200);
   await tv.getByRole('button', { name: /Jan/ }).click();
   await shoot(jan, 'kicked');
 
-  await press(ema, 'Můžeme vyrazit', 'Ready to go');
-  await press(tv, 'Přidat bota', 'Add a bot');
-  await press(tv, 'Začít hru', 'Start the game');
+  await press(ema, 'Můžeme vyrazit', 'Ready to go', 'Можна рушати');
+  await press(tv, 'Přidat bota', 'Add a bot', 'Додати бота');
+  await press(tv, 'Začít hru', 'Start the game', 'Почати гру');
   await shoot(ema, 'game-phone', 1500);
   await eva.goto(url);
   await shoot(eva, 'late', 900);
   await shoot(tv, 'game-tv');
 
-  await tv.getByRole('button', { name: say('Nabídka', 'Menu') }).click();
+  await tv.getByRole('button', { name: say('Nabídka', 'Menu', 'Меню') }).click();
   await shoot(tv, 'menu');
-  await press(tv, 'Pozastavit hru', 'Pause the game');
+  await press(tv, 'Pozastavit hru', 'Pause the game', 'Поставити на паузу');
   await shoot(tv, 'paused-tv');
   await shoot(ema, 'paused-phone');
 

@@ -404,7 +404,7 @@ Dotykové plochy mají nejméně 48 × 48 px s mezerou 8. Kostky se hodí tahem 
 
 ### Texty
 
-Rozhraní je česky a anglicky, jazyk se volí na úvodu a na mobilu zvlášť pro každého hráče. Výchozí je jazyk prohlížeče, jinak čeština. Každá obrazovka se musí vejít v obou jazycích. Česky tyká, používá krátké věty a slovesa. Tlačítko říká, co se stane: „Koupit za 160K", ne „Potvrdit". Peníze se píší `160K`, záporné `-20K`. Texty se rodově vyhýbají minulému času („Povýšení: úroveň 3").
+Rozhraní je česky, anglicky a ukrajinsky, jazyk se volí na úvodu a na mobilu zvlášť pro každého hráče. Výchozí je jazyk prohlížeče, jinak čeština. Každá obrazovka se musí vejít v obou jazycích. Česky tyká, používá krátké věty a slovesa. Tlačítko říká, co se stane: „Koupit za 160K", ne „Potvrdit". Peníze se píší `160K`, záporné `-20K`. Texty se rodově vyhýbají minulému času („Povýšení: úroveň 3").
 
 ### Přístupnost
 

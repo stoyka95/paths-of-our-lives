@@ -1,11 +1,6 @@
 import { lazy, Suspense, useState } from 'react';
-import { type Language, useLanguage, useText } from '../i18n/index.ts';
+import { LANGUAGES, useLanguage, useText } from '../i18n/index.ts';
 import { HomeActions } from './HomeActions.tsx';
-
-const LANGUAGES: readonly { id: Language; label: string }[] = [
-  { id: 'cs', label: 'Čeština' },
-  { id: 'en', label: 'English' },
-];
 
 // Mapa se stahuje jen na velké obrazovce; mobil se tu většinou jen připojuje ke hře.
 const TitleScene = lazy(() => import('./TitleScene.tsx'));
@@ -35,7 +30,7 @@ export function HomeScreen() {
         </div>
       </div>
 
-      <fieldset className="relative flex gap-2">
+      <fieldset className="relative flex flex-wrap gap-2">
         <legend className="sr-only">{text('home.language')}</legend>
         {LANGUAGES.map(({ id, label }) => (
           <button
@@ -44,7 +39,7 @@ export function HomeScreen() {
             lang={id}
             aria-pressed={id === language}
             onClick={() => setLanguage(id)}
-            className="min-h-12 cursor-pointer rounded-button border-4 border-paper bg-paper px-5 pt-0.5 font-semibold text-lg lg:text-2xl aria-pressed:border-sign-yellow"
+            className="min-h-12 cursor-pointer rounded-button border-4 border-paper bg-paper px-3 pt-0.5 font-semibold text-lg sm:px-5 lg:text-2xl aria-pressed:border-sign-yellow"
           >
             {label}
           </button>
