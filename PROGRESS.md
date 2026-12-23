@@ -5,7 +5,7 @@ Slouží k návratu do práce po `/clear`. Drž ho krátký: část **Teď** se 
 ## Teď
 
 - **Fáze:** 15 (devět jazyků a nový zvuk), větev `phase-15`; fáze 14 je v `main`
-- **Další úkol:** T15.5 slovenština a T15.6 polština jsou rozpracované, potom T15.7 a T15.8; souběžně T15.10 (soubory `apps/web/src/sound` v pracovní kopii ještě nejsou uložené v gitu)
+- **Další úkol:** T15.10 hudba a zvuky (rozpracované v pracovní kopii, `apps/web/src/sound`), potom KB15; jazyky T15.1 až T15.9 jsou hotové
 - **Stav `pnpm check`:** celý naposledy prošel na konci fáze 14 (576 testů); ve fázi 15 zatím prošly jen testy jazyků, textů a mobilního balíčku. O nálezech auditu (`REVIEW.md`, čtvrtá revize) rozhodne uživatel.
 - **Co potřebuje vědět další session:**
   1. Celé partie dohrají skripty `pnpm play`, `pnpm online map 2 1 80` a `pnpm online tv 2 6 80`; stavy místnosti fotí `pnpm rooms cs`.
