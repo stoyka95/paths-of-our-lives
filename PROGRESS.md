@@ -96,6 +96,10 @@ Odchylky: co je jinak než v zadání a proč; jinak "žádné".
 Dál: co by měl vědět další úkol.
 ```
 
+### 2026-12-23  Oprava  Karta nemovitostí
+Hotovo: uživatel nerozuměl kartě po koupi domu. Věta teď říká jen to, co jde právě udělat (koupit, vylepšit, nebo že na vylepšení chybí peníze), vylepšení nového domu je první a „Jet dál“ zůstává viditelné dole.
+Ověřeno: 478 testů, z toho nový na texty karty; snímky karty na televizi a mobilu česky a ukrajinsky, před poslední úpravou i anglicky.
+
 ### 2026-12-23  KB10  Skutečnější svět
 Hotovo: fáze 10 ověřená a sloučená. Při kontrole se našlo, že pečení povrchů zdrželo start o devět sekund; předpisy se teď překládají odděleně a souběžně a město se skládá o pětinu rychleji se stejným rozmístěním.
 Ověřeno: 477 testů; `pnpm play` 2+2 (dvakrát), 1+2 a 2+6; `pnpm online tv 2 1` a `map 2 6`; `pnpm rooms cs`; výkon a první mapa v části Naměřené hodnoty; kostky a centrum na výšku telefonu.

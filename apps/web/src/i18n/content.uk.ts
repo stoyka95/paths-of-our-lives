@@ -90,7 +90,7 @@ export const contentUk: Readonly<Record<keyof typeof contentCs, string>> = {
 
   'renovation.SOLAR': 'Сонячні панелі',
   'renovation.GARDEN': 'Сад із басейном',
-  'renovation.LIBRARY': 'Кабінет із бібліотекою',
+  'renovation.LIBRARY': 'Кабінет із книгами',
 
   'hobby.podcast': 'Власний подкаст',
   'hobby.garden': 'Міське садівництво',

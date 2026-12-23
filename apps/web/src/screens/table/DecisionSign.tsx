@@ -140,6 +140,11 @@ export function DecisionSign({ view, decision, selectedId, timer, onChoose }: De
   const indexed = choices.map((choice, index) => ({ choice, index }));
   const people = indexed.filter(({ choice }) => choice.playerId);
   const plain = indexed.filter(({ choice }) => !choice.playerId && !choice.group);
+  // Volba za skupinami („Jet dál“) zůstává pod nimi a při posouvání seznamu nezmizí.
+  const lastGrouped = choices.findLastIndex((choice) => choice.group);
+  const isBelow = ({ index }: { index: number }) => lastGrouped >= 0 && index > lastGrouped;
+  const list = plain.filter((item) => !isBelow(item));
+  const below = plain.filter(isBelow);
   return (
     <Sign {...sign}>
       <div className="-m-2 flex min-h-0 flex-col gap-3.5 overflow-y-auto p-2 pb-3">
@@ -148,14 +153,16 @@ export function DecisionSign({ view, decision, selectedId, timer, onChoose }: De
             {people.map(({ choice, index }) => button(choice, index, 'compact'))}
           </div>
         )}
-        {plain.map(({ choice, index }) => button(choice, index, isDense ? 'compact' : 'full'))}
+        {list.map(({ choice, index }) => button(choice, index, isDense ? 'compact' : 'full'))}
         {groups.map((group) => {
           const own = indexed.filter(({ choice }) => choice.group === group);
+          // Široká volba si dům jmenuje sama, nadpis potřebují jen dlaždice.
+          const hasTiles = own.some(({ choice }) => !choice.isWide);
           return (
             <fieldset key={group}>
-              <legend className="pb-2 font-bold text-body">{group}</legend>
+              {hasTiles && <legend className="pb-2 font-bold text-body">{group}</legend>}
               <div className="flex flex-col gap-3.5">
-                {own.some(({ choice }) => !choice.isWide) && (
+                {hasTiles && (
                   <div className="grid grid-cols-3 gap-3">
                     {own
                       .filter(({ choice }) => !choice.isWide)
@@ -170,6 +177,7 @@ export function DecisionSign({ view, decision, selectedId, timer, onChoose }: De
           );
         })}
       </div>
+      {below.map(({ choice, index }) => button(choice, index, 'compact'))}
     </Sign>
   );
 }

@@ -93,7 +93,7 @@ export function describeDecision(text: Text, view: GameView, decision: Decision)
     ...bodyOf(text, decision, params),
     icon: ICONS[kind],
     layout: layoutOf(kind),
-    choices: decision.options.map((option) => {
+    choices: newHouseFirst(decision).map((option) => {
       const { id, preview, locked } = option;
       const face = faceOf(text, decision, option, nameOf);
       return {
@@ -114,10 +114,12 @@ function layoutOf(kind: DecisionKind): Layout {
 
 function bodyOf(
   text: Text,
-  { kind, data }: Decision,
+  decision: Decision,
   params: Record<string, string | number>,
 ): { body?: string } {
+  const { kind, data } = decision;
   if (kind === 'CARD_CHOICE' || kind === 'PREP') return {};
+  if (kind === 'HOUSE') return { body: text(houseBody(decision)) };
   if (kind === 'TEASE_TARGET') return { body: text(keyOf('card', data.cardId ?? '', 'how')) };
   if (kind === 'LOTTERY' && data.picks?.length) return { body: text('decision.LOTTERY.second') };
   return { body: text(keyOf('decision', kind, 'body'), params) };
@@ -125,7 +127,7 @@ function bodyOf(
 
 function faceOf(
   text: Text,
-  { kind, data }: Decision,
+  { kind, data, options }: Decision,
   { id, params = {}, locked, preview }: DecisionOption,
   nameOf: (id: string | number | undefined) => string,
 ): Face {
@@ -231,7 +233,7 @@ function faceOf(
         icon: 'leaf',
       };
     case 'HOUSE':
-      return houseFace(text, id, params, locked === true);
+      return houseFace(text, id, params, locked === true, options);
     case 'HOUSE_BID':
       if (id === 'no') return { title: text('bid.no'), icon: 'forward' };
       return { title: text('bid.yes', { price: amount('price') }), icon: 'house' };
@@ -319,11 +321,30 @@ const RENOVATION_ICONS: Readonly<Record<string, IconName>> = {
   LIBRARY: 'book',
 };
 
+/** Otázka se během zastavení opakuje, proto věta říká jen to, co ještě jde udělat. */
+function houseBody({ options, data }: Decision) {
+  const has = (start: string) => options.some(({ id }) => id.startsWith(start));
+  if (has('buy:')) {
+    return has('renovate:') || has('sell:') ? 'decision.HOUSE.more' : 'decision.HOUSE.body';
+  }
+  const upgrades = options.filter(({ id }) => id.startsWith(`renovate:${data.bought}:`));
+  if (upgrades.length === 0) return 'decision.HOUSE.own';
+  return upgrades.every(({ locked }) => locked) ? 'decision.HOUSE.broke' : 'decision.HOUSE.bought';
+}
+
+/** Karta se po koupi ptá na nový dům, proto nesmí jeho vylepšení ležet až pod ostatními domy. */
+function newHouseFirst({ options, data }: Decision): readonly DecisionOption[] {
+  const isNew = ({ params }: DecisionOption) => params?.houseId === data.bought;
+  if (!data.bought) return options;
+  return [...options.filter(isNew), ...options.filter((option) => !isNew(option))];
+}
+
 function houseFace(
   text: Text,
   id: string,
   params: Readonly<Record<string, string | number>>,
   isLocked: boolean,
+  options: readonly DecisionOption[],
 ): Face {
   if (id === 'done') return { title: text('house.done'), icon: 'forward' };
   const house = text(keyOf('house', String(params.houseId)));
@@ -336,11 +357,13 @@ function houseFace(
       icon: 'house',
     };
   }
+  const canRenovate = options.some((option) => option.id.startsWith(`renovate:${params.houseId}:`));
+  const group = canRenovate ? text('house.renovate', { house }) : house;
   if (id.startsWith('sell:')) {
     return {
       title: text('house.sell', { house }),
       detail: text('house.sell.how', { price }),
-      group: house,
+      group,
       isWide: true,
       icon: 'coin',
     };
@@ -351,7 +374,7 @@ function houseFace(
     ...(renovation === 'SOLAR'
       ? { detail: text('house.solar', { value: money(Number(params.value)) }) }
       : {}),
-    group: house,
+    group,
     icon: RENOVATION_ICONS[renovation] ?? 'house',
   };
 }

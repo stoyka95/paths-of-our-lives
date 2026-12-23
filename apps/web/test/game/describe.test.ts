@@ -110,6 +110,31 @@ test('každý druh rozhodnutí a každá zpráva mají v obou jazycích úplný 
   expect([...seen].sort()).toEqual(Object.keys(KINDS).sort());
 });
 
+test('karta nemovitostí slibuje jen to, co jde právě udělat', { timeout: 30_000 }, () => {
+  const [text] = TEXTS;
+  if (!text) throw new Error('Chybí jazyk');
+  const seen = new Set<string>();
+  for (let game = 0; game < 12; game++) {
+    play(4, `houses-${game}`, (view, decision) => {
+      if (decision?.kind !== 'HOUSE') return;
+      const { body, choices } = describeDecision(text, view, decision);
+      const can = (verb: string) => decision.options.some(({ id }) => id.startsWith(`${verb}:`));
+      const isMine = can('renovate') || can('sell');
+      const upgrades = decision.options.filter(({ id }) =>
+        id.startsWith(`renovate:${decision.data.bought}:`),
+      );
+      const afterBuying = upgrades.some(({ locked }) => !locked) ? 'bought' : 'broke';
+      const withoutOffer = upgrades.length > 0 ? afterBuying : 'own';
+      const state = can('buy') ? (isMine ? 'more' : 'body') : withoutOffer;
+      if (upgrades[0]) expect(choices[0]?.id).toBe(upgrades[0].id);
+      seen.add(state);
+      expect(body).toBe(text(`decision.HOUSE.${state}`));
+      expect(choices.at(-1)?.id).toBe('done');
+    });
+  }
+  expect([...seen].sort()).toEqual(['body', 'bought', 'broke', 'more', 'own']);
+});
+
 test('všechen obsah hry má název i popis', () => {
   const { careers, cards, teaseCards, expenses, houses, hobbies, dreams } = content;
   const keys = [
