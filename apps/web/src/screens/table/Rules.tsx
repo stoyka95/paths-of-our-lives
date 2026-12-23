@@ -1,5 +1,5 @@
 import { useId, useState } from 'react';
-import { keyOf, useText } from '../../i18n/index.ts';
+import { insideSentence, keyOf, useText } from '../../i18n/index.ts';
 import { Icon } from '../../ui/Icon.tsx';
 import { canPlayInTeams } from '../local/setup.ts';
 import type { LobbyRules } from './noRules.ts';
@@ -26,7 +26,7 @@ export function Rules({ seats, rules, onRules }: RulesProps) {
         <span className="min-w-0 flex-1">
           {text('lobby.rules')}
           {active.length > 0 &&
-            `: ${active.map((rule) => text(keyOf('rule', rule)).toLowerCase()).join(', ')}`}
+            `: ${active.map((rule) => insideSentence(text(keyOf('rule', rule)))).join(', ')}`}
         </span>
         <Icon
           name="chevron"

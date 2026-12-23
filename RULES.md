@@ -202,7 +202,7 @@ Pořadí na políčku: nejdřív výplata podle staré úrovně, potom pohovor.
 
 ### Tempo práce
 
-Přepíná se zdarma v `PREP`, tedy před každým hodem. Volí se `FULL` (výchozí po nástupu), `FLEX_HAPPINESS` nebo `FLEX_TOKEN`.
+Přepíná se zdarma v `PREP`, tedy před každým hodem. Volí se `FULL` (výchozí po nástupu), `FLEX_REST` nebo `FLEX_TOKEN`.
 
 ## 7. Půjčky
 
@@ -244,7 +244,7 @@ Připočte se bonus K políčka. Lízne se vrchní karta z balíčku akcí (kap.
 Hráč může v jednom zastavení provést v libovolném pořadí každou z těchto akcí: jeden nákup, jeden prodej, a renovaci každého vlastněného domu, který renovaný není. Dům koupený v tomto zastavení v něm nejde hned prodat. Výchozí: nic.
 
 - **Nákup:** nabídnou se 2 karty domů. Cena = cena z tabulky, bonus `HOUSE_10` `pct(cena, 90)`, trend Realitní boom `pct(cena, 125)`. Hráč ihned získá O a K uvedené u domu. Uloží se `paidPrice` a `boughtAtRound`.
-- **Renovace:** stojí `pct(cena z tabulky, 20)`, každý dům jednou. Solární panely: +`pct(cena z tabulky, 40)` k prodejní ceně (obor `SCI` platí za panely `pct(cena renovace, 50)`). Zahrada nebo bazén: +4 H. Pracovna nebo knihovna: +4 K.
+- **Renovace:** stojí `pct(cena z tabulky, 20)`, každý dům jednou. Solární panely: +`pct(cena z tabulky, 40)` k prodejní ceně (obor `ENG` platí za panely `pct(cena renovace, 50)`). Zahrada nebo bazén: +4 O. Pracovna nebo knihovna: +4 K.
 - **Tržní cena:** `pct(paidPrice, 100 + min(25, 2 * (round - boughtAtRound)))`, plus hodnota panelů, a při Realitním boomu nakonec `pct(cena, 125)`.
 - **Prodej:** dům se 5 sekund nabízí ostatním za tržní cenu. Zájemce musí mít celou částku v hotovosti. Přihlásí-li se jich víc, kupuje ten s nejnižším čistým jměním, při shodě dřívější v pořadí vyhodnocování. Rychlost klikání nerozhoduje. Bez zájemce kupuje banka; obor `ECON` dostane od banky `pct(cena, 110)`.
 - Kupující od hráče dostane O a K domu jako při běžném nákupu, `paidPrice` je zaplacená cena, renovace zůstává. Prodávající o body O a K nepřijde.
@@ -359,7 +359,7 @@ Tři obory se učí v odborném kurzu, osm na univerzitě. Kdo jde rovnou do pr�
 | Přírodní vědy | `SCI` | univerzita | 230K | +1 K při každé výplatě, kde `paydays` není dělitelné 3 |
 | Pedagogika a psychologie | `EDU` | univerzita | 130K | +1 O při každé sudé výplatě |
 
-Pozdní studium stojí vždy 140K. Vybírá se z univerzitních oborů, které hráč ještě nemá. Obor, který už vystudoval, může prohloubit **doktorátem**. Bonus oboru závisí na oboru **aktuální profese nebo firmy**, ne na počtu titulů.
+Pozdní studium stojí vždy 180K. Vybírá se z univerzitních oborů, které hráč ještě nemá. Obor, který už vystudoval, může prohloubit **doktorátem**. Bonus oboru závisí na oboru **aktuální profese nebo firmy**, ne na počtu titulů.
 
 ## 10. Profese a firmy
 
@@ -587,7 +587,7 @@ Každé označené rozhodnutí přidá 1 bod stylu. Jakmile má některý styl 3
 | :---------- | :------------------------------------------------ | :---------- | :------------------------------------------------------------------ |
 | `SAVER`     | volby na kartách                                  | Minimalista | výdaje na políčku `EXPENSE` -25 %                                   |
 | `WORK`      | volby na kartách, žádost o povýšení               | Workoholik  | bonus při povýšení +50 %                                            |
-| `ADVENTURE` | volby na kartách, změna profese, pozdní studium   | Dobrodruh   | +1 O na každé křižovatce (průjezd i zastavení)                      |
+| `ADVENTURE` | volby na kartách, změna profese, založení firmy během hry, pozdní studium, přijatý souboj   | Dobrodruh   | +1 O na každé křižovatce (průjezd i zastavení)                      |
 | `SOCIAL`    | volby na kartách, dokončený vlastní projekt, dítě nebo mazlíček | Srdcař      | hráčova odměna z projektu `pct(odměna, 150)`, u každé složky zvlášť |
 
 ### Globální trendy
@@ -610,7 +610,7 @@ První trend začne v kole 6, 7 nebo 8 (náhodně). Trvá 3 kola. Další začne
 | :----------- | :------------------------- | :--------------------------------------------------------------------------------------------- | ---: |
 | `magnate`    | Realitní srdce             | vlastní aspoň 3 zrenovované nemovitosti                                                        |   18 |
 | `threejobs`  | Tři životy v jednom        | měl během hry aspoň 3 různé profese nebo firmy                                                            |   18 |
-| `bigfamily`  | Velká rodina, žádný diplom | má aspoň 3 děti a žádný vysokoškolský titul                                                    |   16 |
+| `bigfamily`  | Velká rodina, žádný titul  | má aspoň 3 děti a žádný vysokoškolský titul                                                    |   16 |
 | `twodegrees` | Dvojí diplom               | dokončil 2 studia (počítá se i odborný kurz a doktorát)                                              |    8 |
 | `debtfree`   | Bez dluhů a s úsměvem      | `everLoan` je nepravda a má nejvyšší Štěstí (v párty režimu nejhůř druhé nejvyšší); shoda se uznává |   18 |
 | `top`        | Na vrcholu oboru           | na konci je na úrovni 6                                                                        |   16 |
@@ -642,7 +642,7 @@ V každém dalším kole hráč v důchodu:
 
 1. Vybere aktivního hráče, kterému dělá mentora. Ten dostane z banky 5K. Výchozí: poslední na trati.
 2. Zatočí: 1 až 4 +20K; 5 až 7 +1 O; 8 a 9 +1 K; 10 +20K a +1 O.
-3. Má-li svěřenec do dalšího tahu mentora aspoň jeden **úspěch**, mentor získá +1 L (nejvýš 1 za kolo). Úspěch je povýšení, promoce, koupě domu, nový člen rodiny nebo dokončený projekt.
+3. Má-li svěřenec do dalšího tahu mentora aspoň jeden **úspěch**, mentor získá +1 L (nejvýš 1 za kolo). Úspěch je povýšení, promoce, koupě domu, nový člen rodiny, dokončený projekt nebo vyhraný souboj.
 
 ### Konec v komorním režimu
 
@@ -845,7 +845,7 @@ Na začátku se veřejně vylosuje jeden cíl z každého pilíře. Kontrolují 
 | `joy`      | Dobrá nálada          | Štěstí    | má 38 Štěstí (Láska a Odpočinek dohromady) |
 | `balance`  | Život není jen práce  | Štěstí    | má partnera a koníček                    |
 | `wisdom`   | Chytrá hlava          | Znalosti  | má 32 Znalostí                           |
-| `degrees`  | Dva obory             | Znalosti  | dokončil 2 studia (i kurz a doktorát)    |
+| `degrees`  | Dva diplomy             | Znalosti  | dokončil 2 studia (i kurz a doktorát)    |
 | `careers`  | Změna je život        | Znalosti  | měl během hry 2 různé profese nebo firmy |
 
 V simulaci cíl splní 22 % (`degrees`) až 84 % (`wisdom`) hráčů, kteří o něj hrají.

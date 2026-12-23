@@ -10,7 +10,7 @@ import {
   type NodeId,
   type PlayerId,
 } from '@paths/engine';
-import { cardKey, keyOf, type Text } from '../i18n/index.ts';
+import { cardKey, insideSentence, keyOf, type Text } from '../i18n/index.ts';
 import { money } from '../ui/format.ts';
 import type { IconName } from '../ui/icons.ts';
 import { rankName } from './career.ts';
@@ -504,6 +504,6 @@ function tilesOn(text: Text, segment: string): string {
   return ROUTE_TILES.map((type) => ({ type, count: counts.get(type) ?? 0 }))
     .filter(({ count }) => count > 0)
     .sort((a, b) => b.count - a.count)
-    .map(({ type, count }) => `${count}×\u00a0${text(keyOf('tile', type)).toLowerCase()}`)
+    .map(({ type, count }) => `${count}×\u00a0${insideSentence(text(keyOf('tile', type)))}`)
     .join(', ');
 }

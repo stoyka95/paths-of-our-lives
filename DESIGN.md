@@ -459,6 +459,10 @@ Dotykové plochy mají nejméně 48 × 48 px s mezerou 8. Kostky se hodí tahem 
 
 Rozhraní je česky, anglicky a ukrajinsky, jazyk se volí na úvodu a na mobilu zvlášť pro každého hráče. Výchozí je jazyk prohlížeče, jinak čeština. Každá obrazovka se musí vejít v obou jazycích. Česky tyká, používá krátké věty a slovesa. Tlačítko říká, co se stane: „Koupit za 160K", ne „Potvrdit". Peníze se píší `160K`, záporné `-20K`. Texty se rodově vyhýbají minulému času („Povýšení: úroveň 3").
 
+**Jazyky:** čeština (vzor), angličtina, ukrajinština, němčina, francouzština, slovenština, polština, italština a španělština. Čeština je v balíčku vždy, ostatní se stahují až po zvolení; jazyk se vybírá v úvodu a v nabídce. Klíče, parametry, čísla a abecedu hlídá `i18n.test.ts`.
+
+**Názvosloví**, stejné ve všech jazycích: políčko (jedno pole) není zastávka (povinné zastavení). Výplata je událost, plat částka zaměstnance, tržby totéž u firmy. Pozice je stupeň v profesi, praxe počet výplat na ní. Obor je studijní směr, profese zaměstnání. Diplom dává kurz, univerzita i doktorát, titul jen univerzita. Bank je výhra v loterii, banka půjčuje. Jmění je hotovost a domy minus půjčky. Dvojice je tým, partner manžel nebo manželka. Kolo je tah všech, kolo štěstí se točí.
+
 ### Přístupnost
 
 - Kontrast textu nejméně 4,5 : 1, velkého 3 : 1.

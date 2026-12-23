@@ -119,3 +119,7 @@ export function useText(): Text {
   const language = useLanguage((store) => store.language);
   return useCallback((key, params) => translate(language, key, params), [language]);
 }
+
+/** Název uvnitř věty začíná malým písmenem, jen němčina píše podstatná jména velkým. */
+export const insideSentence = (name: string): string =>
+  useLanguage.getState().language === 'de' ? name : name.charAt(0).toLowerCase() + name.slice(1);
