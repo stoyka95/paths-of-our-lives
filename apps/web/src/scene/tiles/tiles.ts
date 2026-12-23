@@ -26,6 +26,7 @@ const SYMBOLS: readonly TileSymbol[] = [
   'bonus1',
   'bonus2',
   'balloons',
+  'dice',
 ];
 
 const STOP_SYMBOL = {
@@ -46,6 +47,7 @@ const TILE_SYMBOL = {
   CAREER: 'briefcase',
   CLINIC: 'child',
   SHELTER: 'pet',
+  DUEL: 'dice',
   LOTTERY: 'wheel',
   EXPENSE: 'receipt',
   STOP: 'flag',

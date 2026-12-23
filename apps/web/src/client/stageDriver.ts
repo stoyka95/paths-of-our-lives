@@ -26,7 +26,7 @@ import type { StageDriver } from './EventPlayer.ts';
 import { useGame } from './gameStore.ts';
 import { growthOf } from './growth.ts';
 import { landingsOf } from './landings.ts';
-import { progressAt, shownDecision, type Viewer } from './shown.ts';
+import { isThrow, progressAt, shownDecision, type Viewer } from './shown.ts';
 
 const POPUP_MS = 1800;
 /** Jak dlouho se dívat na výsledek hodu, než se kamera vrátí k autu. */
@@ -70,7 +70,7 @@ export function createStageDriver(board: Board, traffic: Traffic, viewer: Viewer
     decision: Decision | null,
   ): DiceView | null => {
     const colorOf = (id: string) => view.players.find((player) => player.id === id)?.color ?? 'red';
-    const waiting = beat ? throwerOf(view, beat) : decision?.kind === 'PREP' && decision.playerId;
+    const waiting = beat ? throwerOf(view, beat) : isThrow(decision) && decision.playerId;
     if (waiting) return { key: 'wait', color: colorOf(waiting), values: null, seed: 0 };
     if (beat?.kind !== 'spin' || beat.spins.length !== 1) return null;
     const [roll] = beat.spins;
@@ -276,9 +276,9 @@ function shotOf(
     if (event?.type === 'MET') return { mode: 'TILE', node: event.nodeId };
     return { mode: 'TILE', node: focus.position };
   }
-  if (beat?.kind === 'spin' && beat.purpose !== 'MOVE') return null;
+  if (beat?.kind === 'spin' && !beat.spins.some((roll) => roll.dice)) return null;
   if (beat?.kind === 'quiet') return null;
-  if (decision && decision.kind !== 'PREP' && decision.kind !== 'MENTEE') {
+  if (decision && !isThrow(decision) && decision.kind !== 'MENTEE') {
     return { mode: 'TILE', node: focus.position };
   }
   return { mode: 'FOLLOW', playerId: focus.id };

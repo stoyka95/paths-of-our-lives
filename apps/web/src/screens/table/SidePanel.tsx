@@ -3,7 +3,7 @@ import { isSimultaneous } from '@paths/engine';
 import { type Roll, SECONDS, secondsOf } from '@paths/protocol';
 import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { useGame } from '../../client/gameStore.ts';
-import { ownDecision, shownDecision, type Viewer } from '../../client/shown.ts';
+import { isThrow, ownDecision, shownDecision, type Viewer } from '../../client/shown.ts';
 import { keyOf, useText } from '../../i18n/index.ts';
 import { THROW_SECONDS } from '../../scene/dice/timing.ts';
 import { DieFace } from '../../ui/DieFace.tsx';
@@ -100,7 +100,7 @@ function PanelContent({ view, viewer, timer, hasOwnDice, onChoose }: SidePanelPr
       />
     );
   }
-  if (spin && spin.purpose !== 'MOVE') {
+  if (spin && !turn?.dice) {
     const seconds = secondsOf(spin, { isSimultaneous: isSimultaneous(view) }) - WHEEL_REST;
     return (
       <WheelPanel
@@ -112,7 +112,7 @@ function PanelContent({ view, viewer, timer, hasOwnDice, onChoose }: SidePanelPr
       />
     );
   }
-  if (spin || decision?.kind === 'PREP') {
+  if (spin || isThrow(decision)) {
     // Klíč podle hráče: karta zůstane na místě od čekání až po výsledek.
     const [roll] = spin?.spins ?? [];
     const seconds = spin ? secondsOf(spin, { isSimultaneous: isSimultaneous(view) }) : 0;
@@ -122,6 +122,7 @@ function PanelContent({ view, viewer, timer, hasOwnDice, onChoose }: SidePanelPr
         view={view}
         decision={decision}
         roll={roll ? { ...roll, key: String(beatId), seconds: seconds - DICE_REST } : null}
+        isDuel={spin?.purpose === 'DUEL' || decision?.kind === 'DUEL_THROW'}
         timer={timer}
         hasOwnDice={hasOwnDice}
         onChoose={choose}

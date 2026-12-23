@@ -74,6 +74,7 @@ const BELONGS: Partial<Record<GameEvent['type'], readonly Reason[]>> = {
   PROJECT_DECLINED: ['projectDeclined'],
   TEASED: ['tease'],
   LOTTERY_DRAWN: ['lottery'],
+  DUEL_WON: ['duel'],
   MET: ['meeting'],
   TREND_STARTED: ['techLeap'],
 };
@@ -95,9 +96,7 @@ export function toBeats(events: readonly GameEvent[], { isSimultaneous }: BeatOp
   const beats: Beat[] = [];
   const spinners = new Set(
     events.flatMap((event) =>
-      event.type === 'SPUN' && event.purpose !== 'MOVE' && event.purpose !== 'BILL'
-        ? [event.playerId]
-        : [],
+      event.type === 'SPUN' && !event.dice && event.purpose !== 'BILL' ? [event.playerId] : [],
     ),
   );
   /** Točí-li víc hráčů o různé věci, kolo by zdrželo všechny; číslo se ukáže u zprávy. */
@@ -141,7 +140,7 @@ export function toBeats(events: readonly GameEvent[], { isSimultaneous }: BeatOp
         };
         // Hod o útratu je součástí škádlivé karty, výsledek ukáže její zpráva.
         if (purpose === 'BILL') break;
-        if (purpose !== 'MOVE' && isCrowded) {
+        if (!dice && isCrowded) {
           rolls.set(playerId, value);
           break;
         }
@@ -217,6 +216,9 @@ export function toBeats(events: readonly GameEvent[], { isSimultaneous }: BeatOp
       case 'TEASED':
         news(event, event.ownerId);
         break;
+      case 'DUEL_WON':
+        news(event, event.winnerId);
+        break;
       case 'TREND_STARTED':
       case 'TREND_ENDED':
       case 'LOTTERY_DRAWN':
@@ -269,6 +271,7 @@ const BIG: readonly GameEvent['type'][] = [
   'PASSENGER_ADDED',
   'RETIRED',
   'LOTTERY_DRAWN',
+  'DUEL_WON',
   'TREND_STARTED',
   'FINAL_STRETCH_STARTED',
   'PERK_UNLOCKED',
@@ -297,6 +300,8 @@ export function secondsOf(beat: Beat, { isSimultaneous }: BeatOptions): number {
     }
     case 'spin':
       if (beat.purpose === 'LOTTERY') return SECONDS.spinLottery;
+      // V souboji hází jen jeden a dívají se všichni, proto se nespěchá ani v párty režimu.
+      if (beat.purpose === 'DUEL') return SECONDS.spin;
       return isSimultaneous ? SECONDS.spinParty : SECONDS.spin;
     case 'finish':
       return 0;

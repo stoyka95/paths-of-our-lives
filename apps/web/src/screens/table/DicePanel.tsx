@@ -15,6 +15,8 @@ interface DicePanelProps {
   /** Buď se čeká na hod (`decision`), nebo se kostky právě kutálejí (`roll`). */
   decision: Decision | null;
   roll: (Roll & { key: string; seconds: number }) | null;
+  /** Hází se v souboji: místo tempa práce je vidět, kdo proti komu stojí. */
+  isDuel?: boolean;
   timer?: ReactNode;
   /** Mobil nemá scénu, kostky proto kreslí přímo v panelu. */
   hasOwnDice?: boolean | undefined;
@@ -25,7 +27,7 @@ const MODES: readonly WorkMode[] = ['FULL', 'FLEX_REST', 'FLEX_TOKEN'];
 
 /** Tah začíná tady: jak rychle pracovat, jestli splácet, a hod kostkami. */
 export function DicePanel(props: DicePanelProps) {
-  const { view, decision, roll, timer, hasOwnDice = false, onChoose } = props;
+  const { view, decision, roll, isDuel = false, timer, hasOwnDice = false, onChoose } = props;
   const text = useText();
   const player = view.players.find((candidate) => candidate.id === (roll ?? decision)?.playerId);
   const canThrow = decision !== null && onChoose !== undefined;
@@ -36,11 +38,13 @@ export function DicePanel(props: DicePanelProps) {
   const { name, color, seat } = player;
   return (
     <Sign
-      title={described?.title ?? text(keyOf('decision', 'PREP'), { name })}
+      title={described?.title ?? text(keyOf('decision', isDuel ? 'DUEL_THROW' : 'PREP'), { name })}
+      body={described?.body}
       icon="dice"
       timer={roll ? undefined : timer}
       badge={<PlayerBadge color={color} seat={seat} className="size-[1.5em]" />}
     >
+      {isDuel && <Versus view={view} throwerId={player.id} />}
       {hasOwnDice && (
         <FlatDice
           color={color}
@@ -55,7 +59,7 @@ export function DicePanel(props: DicePanelProps) {
       {roll?.dice && <Sum key={roll.key} roll={roll} dice={roll.dice} color={color} name={name} />}
       {decision && (
         <>
-          {player.career && <WorkPace current={player.workMode} onChoose={onChoose} />}
+          {player.career && !isDuel && <WorkPace current={player.workMode} onChoose={onChoose} />}
           {repay && (
             <ChoiceButton
               isCompact
@@ -75,6 +79,30 @@ export function DicePanel(props: DicePanelProps) {
         </>
       )}
     </Sign>
+  );
+}
+
+/** Kdo proti komu hází a kolik už komu padlo. */
+function Versus({ view, throwerId }: { view: GameView; throwerId: string }) {
+  const duel = view.currentInteraction;
+  if (duel?.kind !== 'DUEL') return null;
+  return (
+    <div className="grid grid-cols-2 gap-3">
+      {[duel.ownerId, duel.rivalId].map((id) => {
+        const player = view.players.find((candidate) => candidate.id === id);
+        if (!player) return null;
+        return (
+          <span
+            key={id}
+            className={`flex items-center gap-2 rounded-button border-2 px-3 py-2 ${id === throwerId ? 'border-ink' : 'border-sky'}`}
+          >
+            <PlayerBadge color={player.color} seat={player.seat} className="size-[1.5em]" />
+            <span className="min-w-0 flex-1 truncate font-semibold text-body">{player.name}</span>
+            <span className="font-extrabold text-title tabular-nums">{duel.thrown[id] ?? '–'}</span>
+          </span>
+        );
+      })}
+    </div>
   );
 }
 

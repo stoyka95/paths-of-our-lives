@@ -21,6 +21,7 @@ import {
   playerById,
   rollDice,
 } from './context.ts';
+import { decideDuel, decideThrow } from './duel.ts';
 import { checkGoals } from './goals.ts';
 import { decideHouse } from './houses.ts';
 import {
@@ -384,6 +385,10 @@ export function decide(ctx: Context, player: Player, decision: Decision, optionI
       return decideClinic(ctx, player, optionId);
     case 'SHELTER':
       return decideShelter(ctx, player, optionId);
+    case 'DUEL':
+      return decideDuel(ctx, player, optionId);
+    case 'DUEL_THROW':
+      return decideThrow(ctx, player, optionId);
     case 'LOTTERY':
       return decideLottery(ctx, player, decision, optionId);
     case 'LOTTERY_SPIN':

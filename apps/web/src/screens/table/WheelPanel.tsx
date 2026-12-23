@@ -23,7 +23,7 @@ export function WheelPanel({ view, beat, beatId, seconds }: WheelPanelProps) {
   const text = useText();
   const [spin] = beat.spins;
   const player = view.players.find((candidate) => candidate.id === spin?.playerId);
-  if (!player || !spin || beat.purpose === 'MOVE') return null;
+  if (!player || !spin || beat.purpose === 'MOVE' || beat.purpose === 'DUEL') return null;
   return (
     <div className="flex min-h-0 flex-col items-center gap-5">
       <Sign

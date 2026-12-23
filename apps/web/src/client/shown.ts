@@ -39,3 +39,9 @@ export function shownDecision(view: GameView, viewer: Viewer): Decision | null {
   if (!only || only.hidden || view.pending.length > 1 || isSimultaneous(view)) return null;
   return only;
 }
+
+/** Čeká se na hod v aréně; takové rozhodnutí má vlastní panel s kostkami. */
+export const isThrow = (
+  decision: Decision | null,
+): decision is Decision & { kind: 'PREP' | 'DUEL_THROW' } =>
+  decision?.kind === 'PREP' || decision?.kind === 'DUEL_THROW';

@@ -273,6 +273,7 @@ export const contentCs = {
   'tile.CAREER': 'Kariéra',
   'tile.CLINIC': 'Porodnice',
   'tile.SHELTER': 'Útulek',
+  'tile.DUEL': 'Souboj',
   'pet.dog': 'Pes',
   'pet.dog.how': 'Věrný parťák, který chce hodně péče.',
   'pet.cat': 'Kočka',

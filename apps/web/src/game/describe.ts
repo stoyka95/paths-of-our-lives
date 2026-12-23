@@ -60,6 +60,8 @@ const ICONS: Readonly<Record<DecisionKind, IconName>> = {
   CAREER_TILE: 'briefcase',
   CLINIC: 'child',
   SHELTER: 'pet',
+  DUEL: 'dice',
+  DUEL_THROW: 'dice',
   LOTTERY: 'wheel',
   LOTTERY_SPIN: 'wheel',
   WEDDING: 'rings',
@@ -72,6 +74,9 @@ const ICONS: Readonly<Record<DecisionKind, IconName>> = {
   TEASE_TARGET: 'card',
 };
 
+/** Nadpis oslovuje toho, kdo má něco udělat, ne toho, od koho nabídka přišla. */
+const ON_TURN: readonly DecisionKind[] = ['PREP', 'LOTTERY_SPIN', 'DUEL_THROW'];
+
 type Face = Omit<Choice, 'id' | 'isLocked'>;
 
 /** Texty jednoho rozhodnutí. Stejné pro televizi i mobil, vzhled dodá obrazovka. */
@@ -80,7 +85,8 @@ export function describeDecision(text: Text, view: GameView, decision: Decision)
   const nameOf = (id: string | number | undefined) =>
     view.players.find((player) => player.id === id)?.name ?? '';
   const params = {
-    name: nameOf(kind === 'PREP' || kind === 'LOTTERY_SPIN' ? decision.playerId : data.fromId),
+    name: nameOf(ON_TURN.includes(kind) ? decision.playerId : data.fromId),
+    rival: nameOf(data.fromId),
     rolled: data.rolled ?? '',
     price: money(data.price ?? 0),
     card: data.cardId ? text(cardKey(data.cardId)) : '',
@@ -111,7 +117,7 @@ export function describeDecision(text: Text, view: GameView, decision: Decision)
 function layoutOf(kind: DecisionKind): Layout {
   if (kind === 'ROUTE' || kind === 'LEARNING' || kind === 'SECOND_ROUTE') return 'ROADS';
   if (kind === 'LOTTERY') return 'NUMBERS';
-  return kind === 'PREP' ? 'WHEEL' : 'LIST';
+  return kind === 'PREP' || kind === 'DUEL_THROW' ? 'WHEEL' : 'LIST';
 }
 
 function bodyOf(
@@ -126,6 +132,9 @@ function bodyOf(
   if (kind === 'CARD_CHOICE' || kind === 'PREP') return {};
   if (kind === 'HOUSE') return { body: text(houseBody(decision)) };
   if (kind === 'TEASE_TARGET') return { body: text(keyOf('card', data.cardId ?? '', 'how')) };
+  if (kind === 'DUEL_THROW') {
+    return { body: text(data.rolled ? 'duel.second' : 'duel.first', params) };
+  }
   if (kind === 'LOTTERY' && data.picks?.length) return { body: text('decision.LOTTERY.second') };
   return { body: text(keyOf('decision', kind, 'body'), params) };
 }
@@ -270,6 +279,15 @@ function faceOf(
     case 'SHELTER':
       if (id === 'help') return { title: text('shelter.help'), icon: 'handshake' };
       return { title: text(keyOf('pet', id)), detail: text(keyOf('pet', id, 'how')), icon: 'pet' };
+    case 'DUEL':
+      if (id === 'watch') return { title: text('duel.watch'), icon: 'forward' };
+      return {
+        title: nameOf(id),
+        detail: text('duel.gain', { gain: amount('gain') }),
+        playerId: id,
+      };
+    case 'DUEL_THROW':
+      return { title: text(keyOf('dice', 'force', String(params.force))), icon: 'dice' };
     case 'LOTTERY_SPIN':
       return { title: text('wheel.spin'), icon: 'wheel' };
     case 'LOTTERY':

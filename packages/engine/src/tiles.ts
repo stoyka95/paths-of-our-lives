@@ -40,6 +40,7 @@ import {
   spin,
   success,
 } from './context.ts';
+import { duelTile } from './duel.ts';
 import { startHouseTile } from './houses.ts';
 import { pct } from './money.ts';
 import { arrive } from './retirement.ts';
@@ -74,6 +75,8 @@ export function enterTile(ctx: Context, player: Player): void {
       return shelterTile(ctx, player);
     case 'EXPENSE':
       return expenseTile(ctx, player);
+    case 'DUEL':
+      return duelTile(ctx, player);
     case 'LOTTERY':
       return lotteryTile(ctx, player);
     case 'STOP':

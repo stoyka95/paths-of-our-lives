@@ -43,6 +43,7 @@ Plán je orientovaný graf. Trasa je zapsaná po úsecích, zleva doprava. Kódy
 | C   | `CAREER`         | Kariéra a rekvalifikace                                            |
 | B   | `CLINIC`         | Porodnice                                                          |
 | Z   | `SHELTER`        | Útulek                                                             |
+| D   | `DUEL`           | Souboj v aréně                                                     |
 | L   | `LOTTERY`        | Velká loterie                                                      |
 | E   | `EXPENSE`        | Výdaje a daně                                                      |
 | S   | `STOP`           | Povinná zastávka; druhé písmeno určuje druh                        |
@@ -53,17 +54,17 @@ Plán je orientovaný graf. Trasa je zapsaná po úsecích, zleva doprava. Kódy
 | `COURSE`  | Odborný kurz                       |    10 | `A1 P A1 E A1 H A1 P A1 Sg`           | CITY1             |
 | `UNI`     | Univerzita                         |    14 | `A1 A2 E A1 P A2 Z A1 L A2 P A1 E Sg` | CITY1             |
 | `CITY1`   | Centrum města                      |    20 | `A H P C A E A A P L B H C A E P A H C Sw` | CITY2             |
-| `CITY2`   | Finanční čtvrť                     |    11 | `P A E H A Z C P A L Sr`              | FAMILY nebo URBAN |
+| `CITY2`   | Finanční čtvrť                     |    11 | `P A E H D Z C P A L Sr`              | FAMILY nebo URBAN |
 | `FAMILY`  | Rodinné předměstí                  |    19 | `B A H P Z A E B A P H Z A L B A P H A` | MID               |
 | `URBAN`   | Městský okruh a technologický park |    19 | `C A P L A C E A P C A H E A C A P H A` | MID               |
-| `MID`     | Příměstí                           |     9 | `P A H E A C P A Sl`                  | STUDY nebo WORK   |
+| `MID`     | Příměstí                           |     9 | `P A H E D C P A Sl`                  | STUDY nebo WORK   |
 | `STUDY`   | Pozdní studium                     |     8 | `A1 A2 P A1 E A2 A1 Sg`               | CROSS             |
 | `WORK`    | Pokračování v práci                |     5 | `A P C A E`                           | CROSS             |
 | `CROSS`   | Rozcestí                           |     3 | `A C Sv`                              | LAKE nebo WIND    |
-| `LAKE`    | Jezerní kraj                       |    24 | `Z A H E A B P A A Z H A E A B L A P H A Z E A So` | COUNTRY |
-| `WIND`    | Větrná farma                       |    24 | `C A1 A H E A P A2 C A A A1 A L H A E P C A A2 A A So` | COUNTRY |
-| `COUNTRY` | Venkov                             |    21 | `A P Z H A E A C P L A H B A E A A E P H A` | COAST             |
-| `COAST`   | Pobřeží                            |    13 | `P A H Z A C P A L E A P Sx`          | konec             |
+| `LAKE`    | Jezerní kraj                       |    24 | `Z A H E A B P A D Z H A E A B L A P H A Z E A So` | COUNTRY |
+| `WIND`    | Větrná farma                       |    24 | `C A1 A H E A P A2 C D A A1 A L H A E P C A A2 A A So` | COUNTRY |
+| `COUNTRY` | Venkov                             |    21 | `A P Z H A E A C P L A H B A E A D E P H A` | COAST             |
+| `COAST`   | Pobřeží                            |    13 | `P A H Z A C P A L E D P Sx`          | konec             |
 
 Zastávky: `Sg` promoce (`GRADUATION`), `Sw` svatba (`WEDDING`), `Sr` volba okruhu (`ROUTE`), `Sl` celoživotní vzdělávání (`LEARNING`), `Sv` druhá cesta (`SECOND_ROUTE`), `So` oslava (`CELEBRATION`), `Sx` důchod (`RETIREMENT`).
 
@@ -97,7 +98,7 @@ SETUP                 tajný sen, startovní cesta, obor; pak první profese (v�
   -> PREP             tempo práce, splátka půjček, hod dvěma kostkami, volitelný žeton; hráč v důchodu volí svěřence
   -> pohyb            všechna auta dávky a efekty průjezdu (bez vstupu hráče)
   -> RESOLVE          rozhodnutí na políčku, u každého hráče v dávce nezávisle
-  -> INTERACT         fronta událostí mezi hráči: projekt, prodej domu, loterie, setkání
+  -> INTERACT         fronta událostí mezi hráči: projekt, prodej domu, loterie, souboj, setkání
   -> další dávka -> PREP, nebo konec kola
   -> konec kola       Závěrečná rovinka, kontrola konce -> nové kolo, FORCED_RETIREMENT, nebo FINISHED
 ```
@@ -123,6 +124,7 @@ Pravidla automatu:
 | Nabídka domu ostatním               |     5 s |           5 s |
 | Loterie, sázka                      |    15 s |          10 s |
 | Loterie, roztočení kola             |    10 s |           6 s |
+| Souboj, hod                         |    15 s |           8 s |
 
 Limity platí jen na serveru, na jednom zařízení se hraje bez nich. Opakovaná volba v `PREP` nebo u nemovitosti limit neprodlouží, platí původní konec.
 
@@ -296,6 +298,17 @@ Po vyhodnocení celé dávky: stojí-li na stejném políčku dva a více aktivn
 |   1 až 5 | Kafe u cesty: každý +1 L                                                                                                     |
 |   6 až 9 | Pracovní doporučení: každý +10K                                                                                              |
 |       10 | Výměna inspirace: jsou-li dva a oba mají koníček, mohou si ho po vzájemném souhlasu vyměnit; jinak platí Pracovní doporučení |
+
+### 8.10 Souboj v aréně
+
+Hráč vyzve soupeře, který ještě není v důchodu (v týmovém módu nikoho z vlastního týmu), nebo se jen dívá a má **+1 odpočinku**. Není-li koho vyzvat, dívá se vždy.
+
+1. Oba hodí v aréně dvěma kostkami, každý si volí sílu hodu (kap. 5). Vyzyvatel hází první, vyzvaný tedy ví, kolik musí přehodit.
+2. Vyšší součet vyhrává, remízu bere vyzyvatel. Hraje-li vyzvaný co nejlépe, má vyzyvatel šanci 48 %.
+3. Poražený zaplatí vítězi 40K, nejvýš však svou hotovost. Souboj nikoho nedostane do dluhů.
+4. Vyhraje-li vyzyvatel, přidá banka 60K.
+
+Přijatá výzva přidá vyzyvateli bod stylu Dobrodružství. Žetony osudu se v souboji nepoužívají. Výchozí volba je dívat se, výchozí hod je normální.
 
 ## 9. Studijní obory
 
@@ -644,6 +657,7 @@ Dopady jednotlivých voleb v duelu, kde je 50 % ideál:
 | Růst cen domů                           | 2 % za kolo, nejvýš 25 %                 | bez růstu by se brzký nákup nevyplatil   |
 | Kurz začíná na úrovni 2                 | náskok oproti univerzitě                 | bez toho vyhrávala univerzita 76 % duelů |
 | Děti stojí 5K při výplatě               | trvalý kompromis peníze a Štěstí         | jinak by rodina neměla nevýhodu          |
+| Souboj v aréně                          | výzva soupeři na hod kostkami o peníze   | hráči se mají víc potkávat; vyzvaný reaguje silou hodu, takže nejde jen o náhodu |
 | Štěstí tvoří Láska a Odpočinek, ceny na konci jsou v penězích | čtyři ceny po 150K místo tří ocenění po 8 bodech | přání uživatele 23. 12. 2026; součet cen zůstal 24 bodů, takže se poměr sil nezměnil |
 | Láska za rodinu se připíše hned         | dřív +1 za každého až v závěru           | čísla ve hře a ve výsledcích se nesmějí lišit |
 | Porodnice a útulek místo políčka Rodina | dvě políčka s vlastními stavbami na mapě | přání uživatele 23. 12. 2026: má být vidět, kde se rodí děti a berou mazlíčci |

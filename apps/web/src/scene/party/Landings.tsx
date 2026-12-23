@@ -48,6 +48,11 @@ const SHAPES: Readonly<Partial<Record<NodeType, string>>> = {
     float shape = 1.0 - smoothstep(0.42, 0.5, length((vSpot + vec2(0.0, 0.32)) * vec2(0.9, 1.0)));
     shape = max(shape, 1.0 - smoothstep(0.2, 0.26, length(q - vec2(0.26, 0.52))));
     shape = max(shape, 1.0 - smoothstep(0.19, 0.25, length(q - vec2(0.68, 0.16))));`,
+  DUEL: /* glsl */ `
+    vec2 q = abs(vSpot) - vec2(0.52);
+    float shape = 1.0 - smoothstep(0.16, 0.24, length(max(q, 0.0)));
+    float pip = min(length(vSpot), length(abs(vSpot) - vec2(0.38)));
+    tone *= mix(0.28, 1.0, smoothstep(0.12, 0.18, pip));`,
   LOTTERY: /* glsl */ `
     float turnOf = atan(vSpot.x, vSpot.y) / 1.25664;
     float toTip = abs(fract(turnOf + 0.5) - 0.5) * 2.0;

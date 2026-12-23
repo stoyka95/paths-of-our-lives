@@ -20,6 +20,7 @@ import {
   spin,
   success,
 } from './context.ts';
+import { askThrow, turnDuel } from './duel.ts';
 import { acquireHouse, bankPrice, marketPrice, netWorth } from './houses.ts';
 import { pct } from './money.ts';
 import { nextInt } from './rng.ts';
@@ -46,6 +47,8 @@ export function startInteraction(ctx: Context, interaction: Interaction): void {
     case 'LOTTERY':
       for (const player of ctx.state.players) askLottery(ctx, player, []);
       return;
+    case 'DUEL':
+      return askThrow(ctx, interaction, interaction.ownerId);
     case 'MEETING':
       return;
   }
@@ -64,6 +67,8 @@ export function finishInteraction(ctx: Context, interaction: Interaction): Inter
       return null;
     case 'LOTTERY':
       return turnLottery(ctx, interaction);
+    case 'DUEL':
+      return turnDuel(ctx, interaction);
     case 'MEETING':
       return meet(ctx, interaction);
   }

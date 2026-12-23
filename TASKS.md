@@ -326,6 +326,6 @@ Zadání uživatele z 23. 12. 2026: v loterii točí kolem ten, kdo na ni přije
   - DoD: každý zisk říká, do které oblasti patří; ceny vidět v průběhu hry i ve výsledcích; `pnpm balance` v pásmech.
 - [ ] **T11.10 Delší cesta a větší mapa.** Nová krajina a víc políček, aby hod dvěma kostkami nepřeskočil půl čtvrti. Závisí: T11.8.
   - DoD: `RULES.md` kap. 3; výkon v limitech kap. 9; nová část má vlastní dominantu; délka partie změřená `pnpm balance`.
-- [ ] **T11.11 Souboj v aréně.** Nové políčko: hráč vyzve soupeře, oba hodí v aréně a vyšší hod bere cenu. Závisí: T11.7.
+- [x] **T11.11 Souboj v aréně.** Nové políčko: hráč vyzve soupeře, oba hodí v aréně a vyšší hod bere cenu. Závisí: T11.7.
   - DoD: `RULES.md` 8; žádný hráč neodejde s dluhem; vidět na televizi i mobilu; boti hrají.
 - [ ] **KB11.** Celé partie na všech třech způsobech hraní, výkon, první mapa a sloučení do `main`.

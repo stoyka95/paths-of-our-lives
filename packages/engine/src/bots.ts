@@ -1,6 +1,6 @@
 import { boardFor, distanceToEnd, nodeOf, walk } from './board.ts';
 import { careerOf, salaryOf } from './careers.ts';
-import { CASH_PER_POINT } from './constants.ts';
+import { CASH_PER_POINT, DUEL } from './constants.ts';
 import { careerDef } from './context.ts';
 import { createRng, nextInt } from './rng.ts';
 import type {
@@ -24,6 +24,7 @@ const TILE_VALUE: Readonly<Record<NodeType, number>> = {
   PAYDAY: 4.5,
   CLINIC: 2.8,
   SHELTER: 2.6,
+  DUEL: 1.8,
   CAREER: 3,
   STOP: 3,
   ACTION: 2.2,
@@ -157,6 +158,10 @@ function optionValue(mind: Mind, option: DecisionOption): number {
     case 'CLINIC':
     case 'SHELTER':
       return familyValue(mind, option, base);
+    case 'DUEL':
+      return duelValue(mind, option, base);
+    case 'DUEL_THROW':
+      return beating(option.params?.force as ThrowForce, mind.decision.data.rolled);
     case 'LOTTERY':
       return option.id === 'skip' ? 0 : 0.8;
     case 'WEDDING':
@@ -210,6 +215,7 @@ function prepValue(mind: Mind, option: DecisionOption): number {
   return option.id === 'mode:FULL' ? 5 : -9;
 }
 
+const FORCES: readonly ThrowForce[] = ['SOFT', 'NORMAL', 'HARD'];
 const SUMS = Array.from({ length: 36 }, (_, i) => Math.floor(i / 6) + (i % 6) + 2);
 
 /** Šance každého součtu při dané síle hodu. */
@@ -240,6 +246,29 @@ function aim(mind: Mind, force: ThrowForce): number {
     expected += chance * TILE_VALUE[nodeOf(board, end ?? me.position).type];
   }
   return expected;
+}
+
+/** Naděje, že hod touto silou přehodí soupeře; `target` chybí tomu, kdo hází první. */
+function beating(force: ThrowForce, target: number | undefined): number {
+  let chance = 0;
+  for (const [sum, share] of CHANCES[force]) {
+    if (target === undefined) chance += share * (1 - answerTo(sum));
+    else if (sum > target) chance += share;
+  }
+  return chance;
+}
+
+/** Druhý si sílu vybírá podle toho, co má před sebou. */
+function answerTo(sum: number): number {
+  return Math.max(...FORCES.map((force) => beating(force, sum)));
+}
+
+function duelValue(mind: Mind, option: DecisionOption, base: number): number {
+  if (option.id === 'watch') return base;
+  const gain = Number(option.params?.gain ?? 0);
+  const loss = Math.min(DUEL.STAKE, mind.me.cash);
+  // Kdo je zrovna jak bohatý, záleží v párty režimu na pořadí kliknutí, proto stačí údaje z nabídky.
+  return (gain - loss) / 2 / CASH_PER_POINT + mind.random() * 0.5;
 }
 
 function adjustValue(mind: Mind, option: DecisionOption): number {

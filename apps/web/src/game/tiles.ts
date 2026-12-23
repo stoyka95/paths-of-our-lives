@@ -10,6 +10,7 @@ const TILE_ICONS: Readonly<Record<string, IconName>> = {
   CAREER: 'briefcase',
   CLINIC: 'child',
   SHELTER: 'pet',
+  DUEL: 'dice',
   LOTTERY: 'wheel',
   EXPENSE: 'receipt',
   GRADUATION: 'cap',

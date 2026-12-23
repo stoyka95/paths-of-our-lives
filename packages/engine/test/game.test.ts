@@ -107,7 +107,7 @@ describe('5 žetony', () => {
       state = result.state;
       for (const event of result.events) {
         if (event.type !== 'SPUN') continue;
-        if (event.purpose !== 'MOVE') {
+        if (event.purpose !== 'MOVE' && event.purpose !== 'DUEL') {
           expect(event.dice).toBeUndefined();
           continue;
         }

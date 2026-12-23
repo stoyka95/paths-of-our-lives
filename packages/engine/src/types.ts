@@ -11,6 +11,7 @@ export type NodeType =
   | 'CAREER'
   | 'CLINIC'
   | 'SHELTER'
+  | 'DUEL'
   | 'LOTTERY'
   | 'EXPENSE'
   | 'STOP';
@@ -313,6 +314,13 @@ export type Interaction =
       drawn: number[];
     }
   | {
+      kind: 'DUEL';
+      ownerId: PlayerId;
+      rivalId: PlayerId;
+      /** Součty, které už v aréně padly. */
+      thrown: Record<PlayerId, number>;
+    }
+  | {
       kind: 'MEETING';
       ownerId: PlayerId;
       nodeId: NodeId;
@@ -399,6 +407,8 @@ export type DecisionKind =
   | 'CAREER_TILE'
   | 'CLINIC'
   | 'SHELTER'
+  | 'DUEL'
+  | 'DUEL_THROW'
   | 'LOTTERY'
   | 'LOTTERY_SPIN'
   | 'WEDDING'
@@ -462,7 +472,10 @@ export type Action =
 
 // ---- Události ----
 
-export type SpinPurpose = 'MOVE' | 'PROMOTION' | 'CHILD' | 'RETIREMENT' | 'BILL' | 'LOTTERY';
+/** Hází se dvěma kostkami v aréně, o zbytku rozhoduje kolo štěstí. */
+export type DicePurpose = 'MOVE' | 'DUEL';
+export type WheelPurpose = 'PROMOTION' | 'CHILD' | 'RETIREMENT' | 'BILL' | 'LOTTERY';
+export type SpinPurpose = DicePurpose | WheelPurpose;
 export type Reason =
   | 'payday'
   | 'promotion'
@@ -503,14 +516,15 @@ export type Reason =
   | 'token'
   | 'adventure'
   | 'techLeap'
-  | 'tease';
+  | 'tease'
+  | 'duel';
 
 export type GameEvent =
   | { type: 'ROUND_STARTED'; round: number }
   | { type: 'TURN_STARTED'; playerIds: PlayerId[] }
   | { type: 'TREND_STARTED'; trend: TrendId }
   | { type: 'TREND_ENDED'; trend: TrendId }
-  /** `dice` jsou oka obou kostek; má je jen hod na pohyb, ostatní hody jsou kolo štěstí. */
+  /** `dice` jsou oka obou kostek; má je hod na pohyb a v souboji, ostatní hody jsou kolo štěstí. */
   | {
       type: 'SPUN';
       playerId: PlayerId;
@@ -545,6 +559,7 @@ export type GameEvent =
   | { type: 'PROJECT_DONE'; ownerId: PlayerId; guestId: PlayerId; cardId: string }
   | { type: 'PROJECT_DECLINED'; ownerId: PlayerId; guestId: PlayerId; cardId: string }
   | { type: 'TEASED'; ownerId: PlayerId; targetId: PlayerId; cardId: string }
+  | { type: 'DUEL_WON'; winnerId: PlayerId; loserId: PlayerId; high: number; low: number }
   | { type: 'PERK_UNLOCKED'; playerId: PlayerId; perk: StyleTag }
   | {
       type: 'LOTTERY_DRAWN';

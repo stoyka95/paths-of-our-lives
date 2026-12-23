@@ -20,6 +20,7 @@ export const TILE_HEX: Readonly<Record<NodeType, string>> = {
   CAREER: '#54657a',
   CLINIC: '#d2543f',
   SHELTER: '#0f7d86',
+  DUEL: '#8a6414',
   LOTTERY: '#6b46b8',
   EXPENSE: '#1f2a37',
   STOP: '#c81e2b',
@@ -103,6 +104,7 @@ export const LANDING: Readonly<Partial<Record<NodeType, readonly string[]>>> = {
   CAREER: ['#ffffff', '#ffc93c'],
   CLINIC: ['#e8506a', '#ff96a8'],
   SHELTER: ['#ffffff', '#5fd0cf'],
+  DUEL: ['#ffffff', '#f2c75c'],
   LOTTERY: ['#ffd34d', '#b98cf2', '#7fd6ff'],
   EXPENSE: ['#ffffff', '#f1e9d8'],
 };

@@ -148,6 +148,9 @@ function focused(
       if (me.hobbyId && HOBBIES[focus].includes(me.hobbyId)) return has(open, 'keep');
       return wanted?.id ?? has(open, 'keep');
     }
+    case 'DUEL':
+      // Riziko se vyplatí tomu, kdo sbírá peníze; odpočinek z hlediště tomu, kdo sbírá štěstí.
+      return focus === 'WEALTH' ? undefined : has(open, 'watch');
     case 'PREP': {
       const mode = focus === 'HAPPINESS' ? 'FLEX_REST' : 'FULL';
       return me.workMode !== mode && me.career ? has(open, `mode:${mode}`) : has(open, 'spin');

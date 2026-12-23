@@ -38,6 +38,7 @@ const BY_KIND: Partial<Record<DecisionKind, Pair>> = {
   HOUSE_BID: [5, 5],
   LOTTERY: [15, 10],
   LOTTERY_SPIN: [10, 6],
+  DUEL_THROW: [15, 8],
 };
 const SETUP: Pair = [60, 45];
 const PREP: Pair = [30, 10];

@@ -41,6 +41,8 @@ const KINDS: Readonly<Record<DecisionKind, true>> = {
   SHELTER: true,
   LOTTERY: true,
   LOTTERY_SPIN: true,
+  DUEL: true,
+  DUEL_THROW: true,
   WEDDING: true,
   ROUTE: true,
   LEARNING: true,

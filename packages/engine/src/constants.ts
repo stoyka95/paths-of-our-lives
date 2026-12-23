@@ -26,6 +26,7 @@ export const BABY_GIFT = { INTIMATE: 5, PARTY: 2 } as const; // 8.5
 export const LOTTERY_BET = 10; // 8.6
 export const LOTTERY_GROWTH = 10; // 8.6
 export const LOTTERY_BASE = { INTIMATE: 40, PARTY: 80 } as const; // 8.6
+export const DUEL = { STAKE: 40, PRIZE: 60, WATCHING_REST: 1 } as const; // 8.10
 export const WEDDING_PRICE = 20; // 8.8
 export const WEDDING_GIFT = { INTIMATE: 10, PARTY: 4 } as const; // 8.8
 export const LATE_TUITION = 100; // 8.8

@@ -9,6 +9,7 @@ import {
   viewFor,
 } from '@paths/engine';
 import { type ReactNode, useEffect, useMemo, useState } from 'react';
+import { isThrow } from '../client/shown.ts';
 import { describeDecision } from '../game/describe.ts';
 import { type Language, pickLanguage, translate, useLanguage } from '../i18n/index.ts';
 import { OwnResult } from '../screens/room/OwnResult.tsx';
@@ -114,8 +115,14 @@ export default function DevUi() {
         <div className="columns-3 gap-6">
           {samples.map(({ view, decision }) => (
             <div key={decision.kind} className="mb-6 break-inside-avoid">
-              {decision.kind === 'PREP' ? (
-                <DicePanel view={view} decision={decision} roll={null} onChoose={noop} />
+              {isThrow(decision) ? (
+                <DicePanel
+                  view={view}
+                  decision={decision}
+                  roll={null}
+                  isDuel={decision.kind === 'DUEL_THROW'}
+                  onChoose={noop}
+                />
               ) : (
                 <DecisionSign view={view} decision={decision} onChoose={noop} />
               )}

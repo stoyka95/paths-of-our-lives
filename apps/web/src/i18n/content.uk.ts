@@ -275,6 +275,7 @@ export const contentUk: Readonly<Record<keyof typeof contentCs, string>> = {
   'tile.CAREER': 'Кар’єра',
   'tile.CLINIC': 'Пологовий',
   'tile.SHELTER': 'Притулок',
+  'tile.DUEL': 'Двобій',
   'pet.dog': 'Собака',
   'pet.dog.how': 'Вірний друг, якому треба багато турботи.',
   'pet.cat': 'Кішка',

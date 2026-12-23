@@ -80,6 +80,7 @@ Barva je vždy doplněná číslem a tvarem, aby byla rozlišitelná i při poru
 | `CAREER`  | `#54657A`   | kufřík                               |
 | `CLINIC`  | `#D2543F`   | dítě                                 |
 | `SHELTER` | `#0F7D86`   | tlapka                               |
+| `DUEL`    | `#8A6414`   | kostky                               |
 | `LOTTERY` | `#6B46B8`   | kolo štěstí                          |
 | `EXPENSE` | `#1F2A37`   | účtenka                              |
 | `STOP`    | `#C81E2B`   | osmiúhelník přes celou šířku silnice |

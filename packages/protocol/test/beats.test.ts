@@ -129,6 +129,27 @@ describe('8 (design) převod událostí na scény', () => {
     expect(beats.flatMap(changesOf).map(({ playerId }) => playerId)).toEqual(['b', 'a']);
   });
 
+  test('v souboji se hází kostkami a výsledek je jedna zpráva pro oba', () => {
+    const roll = (playerId: string, value: number): GameEvent => ({
+      type: 'SPUN',
+      playerId,
+      value,
+      purpose: 'DUEL',
+      dice: [1, 1],
+    });
+    const events: GameEvent[] = [
+      roll('a', 9),
+      { type: 'DUEL_WON', winnerId: 'b', loserId: 'a', high: 9, low: 5 },
+      { type: 'CHANGED', playerId: 'b', effect: { cash: 40 }, reason: 'duel' },
+      { type: 'CHANGED', playerId: 'a', effect: { cash: -40 }, reason: 'duel' },
+    ];
+    for (const isSimultaneous of [false, true]) {
+      const beats = toBeats(events, { isSimultaneous });
+      expect(kinds(beats)).toEqual(['spin', 'news']);
+      expect(beats.flatMap(changesOf)).toHaveLength(2);
+    }
+  });
+
   test.each([3, 6])('celá partie %i botů: scény obsahují každou změnu hodnot právě jednou', (n) => {
     const options = { isSimultaneous: n > 4 };
     const before = new Map<

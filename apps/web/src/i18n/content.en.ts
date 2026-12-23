@@ -274,6 +274,7 @@ export const contentEn: Readonly<Record<keyof typeof contentCs, string>> = {
   'tile.CAREER': 'Career',
   'tile.CLINIC': 'Maternity clinic',
   'tile.SHELTER': 'Animal shelter',
+  'tile.DUEL': 'Duel',
   'pet.dog': 'Dog',
   'pet.dog.how': 'A loyal friend who needs a lot of care.',
   'pet.cat': 'Cat',

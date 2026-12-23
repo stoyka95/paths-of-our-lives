@@ -6,7 +6,7 @@ Slouží k návratu do práce po `/clear`. Drž ho krátký: část **Teď** se 
 
 - **Fáze:** 11, hra jako zážitek (větev `phase-11`)
 - **Další úkol:** první nezaškrtnutý z fáze 11 v `TASKS.md`
-- **Stav `pnpm check`:** prochází, 489 testů; `pnpm balance` bez ukazatele mimo pásmo
+- **Stav `pnpm check`:** prochází, 495 testů; `pnpm balance` bez ukazatele mimo pásmo
 - **Co potřebuje vědět další session:**
   1. Celé partie dohrají skripty `pnpm play`, `pnpm online map 2 1 80` a `pnpm online tv 2 6 80`; stavy místnosti fotí `pnpm rooms cs`.
   2. Návod pro hráče je v `README.md`.
@@ -97,6 +97,10 @@ Ověřeno: které testy a snímky, s výsledkem.
 Odchylky: co je jinak než v zadání a proč; jinak "žádné".
 Dál: co by měl vědět další úkol.
 ```
+
+### 2026-12-23  T11.11  Souboj v aréně
+
+Nové políčko `D`: hráč vyzve soupeře, oba hodí v aréně a vyšší součet bere 40K z hotovosti soupeře; vyhraje-li vyzyvatel, přidá banka 60K. Vyzvaný hází druhý a podle toho si volí sílu, vyzyvatel bere remízu, takže má šanci 48 %. Kdo nechce riskovat, dívá se a má +1 odpočinku. Zatím leží na šesti místech trasy, konečné rozložení udělá T11.10. `pnpm balance`: poměr Bohatství ke Znalostem 2,01 při mezi 2,00, dorovná se po T11.5 a T11.10.
 
 ### 2026-12-23  T11.9  Láska, odpočinek, vzdělání
 

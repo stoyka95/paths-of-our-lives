@@ -7,6 +7,7 @@ const EVENT_CUES: Partial<Record<GameEvent['type'], CueName>> = {
   GRADUATED: 'fanfare',
   PERK_UNLOCKED: 'fanfare',
   LOTTERY_DRAWN: 'fanfare',
+  DUEL_WON: 'fanfare',
   RETIRED: 'fanfare',
   PASSENGER_ADDED: 'love',
   HOUSE_BOUGHT: 'build',

@@ -11,6 +11,7 @@ import type {
   DecisionData,
   DecisionKind,
   DecisionOption,
+  DicePurpose,
   Effect,
   GameEvent,
   GameState,
@@ -21,9 +22,9 @@ import type {
   PlayerId,
   Reason,
   RngStream,
-  SpinPurpose,
   StyleTag,
   ThrowForce,
+  WheelPurpose,
 } from './types.ts';
 
 /** Rozpracovaný krok: kopie stavu, kterou smí engine měnit, a události, které přitom vznikly. */
@@ -80,7 +81,7 @@ export function evaluationOrder(state: GameState): Player[] {
 }
 
 /** Kolo štěstí 1 až 10 pro zvláštní chvíle; pohyb má `rollDice`. */
-export function spin(ctx: Context, player: Player, purpose: Exclude<SpinPurpose, 'MOVE'>): number {
+export function spin(ctx: Context, player: Player, purpose: WheelPurpose): number {
   const value = silentSpin(ctx, player);
   ctx.events.push({ type: 'SPUN', playerId: player.id, value, purpose });
   return value;
@@ -90,10 +91,15 @@ export function spin(ctx: Context, player: Player, purpose: Exclude<SpinPurpose,
 const MIDDLE_ROLL = 7;
 
 /**
- * Pohyb po mapě určí součet dvou kostek. Síla hodu vybírá ze dvou dvojic: zlehka tu blíž
+ * Pohyb po mapě i souboj určí součet dvou kostek. Síla hodu vybírá ze dvou dvojic: zlehka tu blíž
  * středu, naplno tu dál od něj. Průměr je vždy stejný, mění se jen to, jak je hod jistý.
  */
-export function rollDice(ctx: Context, player: Player, force: ThrowForce): number {
+export function rollDice(
+  ctx: Context,
+  player: Player,
+  force: ThrowForce,
+  purpose: DicePurpose = 'MOVE',
+): number {
   const die = () => nextInt(ctx.state.rng, seatStream(player), 6) + 1;
   const pair = (): [number, number] => [die(), die()];
   const distance = ([a, b]: [number, number]) => Math.abs(a + b - MIDDLE_ROLL);
@@ -105,7 +111,7 @@ export function rollDice(ctx: Context, player: Player, force: ThrowForce): numbe
     if (force === 'SOFT' ? isCloser : isFarther) dice = other;
   }
   const value = dice[0] + dice[1];
-  ctx.events.push({ type: 'SPUN', playerId: player.id, value, purpose: 'MOVE', dice, force });
+  ctx.events.push({ type: 'SPUN', playerId: player.id, value, purpose, dice, force });
   return value;
 }
 

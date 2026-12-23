@@ -81,6 +81,7 @@ const LOUD: readonly NodeType[] = [
   'CAREER',
   'CLINIC',
   'SHELTER',
+  'DUEL',
   'LOTTERY',
   'EXPENSE',
   'STOP',

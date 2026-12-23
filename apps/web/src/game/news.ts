@@ -120,6 +120,16 @@ export function describeNews(text: Text, view: GameView, { event, count }: NewsI
           names: named(event.winners.map((winner) => winner.playerId)),
         }),
       );
+    case 'DUEL_WON':
+      return say(
+        text('news.DUEL_WON', { name: nameOf(event.winnerId) }),
+        'dice',
+        text('news.DUEL_WON.how', {
+          high: event.high,
+          low: event.low,
+          name: nameOf(event.loserId),
+        }),
+      );
     case 'MET':
       return say(text(keyOf('news', event.outcome)), 'handshake', named(event.playerIds));
     case 'GOAL_REACHED':
