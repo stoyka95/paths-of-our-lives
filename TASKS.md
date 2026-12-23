@@ -373,3 +373,24 @@ Přání uživatele z 23. 12. 2026: design víc jako moderní webové aplikace a
 - [x] **T14.2 [A] Všechny obrazovky.** Úvod, lobby, lišty, karty, štítky, kolo, okna, telefon, výsledky a popisky ve scéně. Závisí: T14.1.
   - DoD: `pnpm shots` všech obrazovek ve třech jazycích bez nálezu přístupnosti; snímky z partie.
 - [x] **KB14.** Celé partie na všech třech způsobech hraní a sloučení do `main`.
+
+## Fáze 15: Devět jazyků a nový zvuk
+
+Přání uživatele z 23. 12. 2026: německy, francouzsky, slovensky, polsky, italsky a španělsky, všechny texty přesně podle skutečných pravidel, zajímavější a přitažlivější zvuky a melodie.
+
+- [x] **T15.1 [A] Jazyky na požádání.** Slovník se stahuje, až když ho hráč potřebuje; výběr devíti jazyků v úvodu a v nabídce.
+  - DoD: mobilní balíček do 200 KB (test); stránka neproblikne jiným jazykem.
+- [x] **T15.2 [A] Texty podle pravidel.** Čeština, angličtina a ukrajinština ověřené proti enginu; názvosloví v `DESIGN.md`. Závisí: T15.1.
+  - DoD: každý klíč porovnaný s kódem; rozpory v `RULES.md` opravené.
+- [x] **T15.3 [A] Francouzština.** Závisí: T15.2.
+  - DoD jednoho jazyka: `i18n.test.ts` (klíče, parametry, čísla, abeceda). Přirozenost a snímky kontroluje T15.9.
+- [x] **T15.4 [A] Němčina.** Závisí: T15.2.
+- [ ] **T15.5 [A] Slovenština.** Závisí: T15.2.
+- [ ] **T15.6 [A] Polština.** Závisí: T15.2.
+- [ ] **T15.7 [A] Italština.** Závisí: T15.2.
+- [ ] **T15.8 [A] Španělština.** Závisí: T15.2.
+- [ ] **T15.9 [A] Nezávislá kontrola překladů.** Závisí: T15.3 až T15.8.
+  - DoD: každý jazyk přečetl někdo jiný než překladatel; prohlédnuté snímky karet, telefonu a výsledků ve všech jazycích; audit přístupnosti bez nálezu.
+- [ ] **T15.10 [A] Hudba a zvuky.** Hlavní motiv obměňovaný podle čtvrtí, teplejší nástroje, bohatší a rozlišitelné zvuky. Vše vzniká kódem.
+  - DoD: `DESIGN.md` kap. 8; špička pod -1 dBFS; zvuky sedí s animacemi; telefon nestahuje zvukový pult; ukázka pro uživatele.
+- [ ] **KB15.** Celé partie na všech třech způsobech hraní, výkon a sloučení do `main`.

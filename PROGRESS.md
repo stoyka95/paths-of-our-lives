@@ -4,9 +4,9 @@ Slouží k návratu do práce po `/clear`. Drž ho krátký: část **Teď** se 
 
 ## Teď
 
-- **Fáze:** 14 (skleněné rozhraní) je hotová a sloučená do `main`, stejně jako fáze 13 (auta, barvy, postavy)
-- **Další úkol:** žádný otevřený; o nálezech auditu (`REVIEW.md`, čtvrtá revize) rozhodne uživatel
-- **Stav `pnpm check`:** prochází, 576 testů; `pnpm balance` 32 z 32 ukazatelů v pásmu
+- **Fáze:** 15 (devět jazyků a nový zvuk), větev `phase-15`; fáze 14 je v `main`
+- **Další úkol:** T15.5 slovenština a T15.6 polština jsou rozpracované, potom T15.7 a T15.8; souběžně T15.10 (soubory `apps/web/src/sound` v pracovní kopii ještě nejsou uložené v gitu)
+- **Stav `pnpm check`:** celý naposledy prošel na konci fáze 14 (576 testů); ve fázi 15 zatím prošly jen testy jazyků, textů a mobilního balíčku. O nálezech auditu (`REVIEW.md`, čtvrtá revize) rozhodne uživatel.
 - **Co potřebuje vědět další session:**
   1. Celé partie dohrají skripty `pnpm play`, `pnpm online map 2 1 80` a `pnpm online tv 2 6 80`; stavy místnosti fotí `pnpm rooms cs`.
   2. Návod pro hráče je v `README.md`.
@@ -29,6 +29,7 @@ Slouží k návratu do práce po `/clear`. Drž ho krátký: část **Teď** se 
 - 2026-12-23: Více studijních oborů a profesí; povýšení od začátečníka až po vysokou pozici, kam se nedostane každý; podnikání v různých oborech, někdy lepší než zaměstnání, někdy horší; platy podobné skutečným, z evropských zdrojů, ne jen českých, a zjednodušené pro hru. Televize s mobily přehlednější: lišta s tím, kdo je na tahu, a signál, že má hrát majitel telefonu (fáze 12).
 - 2026-12-23: Audit hry (čtvrtá revize v `REVIEW.md`) a po něm lepší a větší výběr aut, víc barev a figurek na výběr (fáze 13).
 - 2026-12-23: Design víc jako moderní webové aplikace a Apple, skleněný efekt, moderně technologicky (fáze 14); ruší dřívější tmavý lak a mosaz.
+- 2026-12-23: Další jazyky (němčina, francouzština, slovenština, polština, italština, španělština) a kontrola, že všechny texty odpovídají skutečným pravidlům; zajímavější a přitažlivější zvuky a melodie (fáze 15).
 
 ## Otevřené otázky pro uživatele
 
