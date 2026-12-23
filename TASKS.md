@@ -328,4 +328,6 @@ Zadání uživatele z 23. 12. 2026: v loterii točí kolem ten, kdo na ni přije
   - DoD: `RULES.md` kap. 3; výkon v limitech kap. 9; nová část má vlastní dominantu; délka partie změřená `pnpm balance`.
 - [x] **T11.11 Souboj v aréně.** Nové políčko: hráč vyzve soupeře, oba hodí v aréně a vyšší hod bere cenu. Závisí: T11.7.
   - DoD: `RULES.md` 8; žádný hráč neodejde s dluhem; vidět na televizi i mobilu; boti hrají.
+- [x] **T11.12 Nový návrh kostek.** Kostky na mobilu a na kartě jako jedno zaoblené těleso bez děr v rozích, se stejným lakem a důlky jako v aréně. Závisí: T11.7.
+
 - [ ] **KB11.** Celé partie na všech třech způsobech hraní, výkon, první mapa a sloučení do `main`.

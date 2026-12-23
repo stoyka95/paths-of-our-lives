@@ -98,6 +98,12 @@ Odchylky: co je jinak než v zadání a proč; jinak "žádné".
 Dál: co by měl vědět další úkol.
 ```
 
+### 2026-12-23  T11.12  Nový návrh kostek
+
+Uživateli vadily díry v rozích kostek na telefonu. Vznikaly ze šesti plochých stěn se zaoblenými rohy. Kostku teď kreslí malý shader jako jedno zaoblené těleso s důlky, lakem a stínem, bez Three.js; stejně vypadá i na kartě televize, kde se dřív střídaly ploché obrázky. Bez WebGL zůstávají ploché kostky.
+Ověřeno: test, že po hodu je k hráči stěna, která padla; snímky karet a arény.
+Oprava z téhož dne: tlačítko hodu bylo na telefonu pod okrajem karty, když bylo víc možností před hodem; teď je vždy vidět. `pnpm online` má delší limit, protože trasa je delší.
+
 ### 2026-12-23  T11.4  Vážnější a modernější vzhled
 
 Karty, lišty, okna, úvod i mobil mají tmavý lak, jeden mosazný akcent a klidné světlé plochy; stejné materiály má kolo a stůl na kostky. Zmizely kreslené obrázky na kartách (`ui/pictures/`, 850 řádků), barevná záhlaví, modrá lišta a tlačítka s hranou. Barvy témat jsou tlumenější a políčko na mapě má přesně tutéž barvu jako znak na kartě. Test `picture.test.ts` hlídal obrázky, které už nejsou; nahradil ho `tones.test.ts`, který hlídá kontrast a shodu barev s mapou. Tráva je méně křiklavá. Odhad délky partie v lobby počítá s delší trasou.

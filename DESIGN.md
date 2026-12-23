@@ -347,7 +347,7 @@ Pravidla:
 | `DayArc`       | oblouk slunce od rána do večera, na něm značky hráčů; ukazuje postup životem                  |
 | `Timer`        | ubývající linka na okraji cedule; posledních 5 s i číslo                                      |
 | `ThrowButton`  | podržením roste výplň zleva, puštění hodí: zlehka, normálně, vší silou; klepnutí je normální hod |
-| `FlatDice`     | dvě kostky v barvě hráče; na kartě letí velké, po dopadu se zmenší vedle součtu               |
+| `FlatDice`     | dvě zaoblené kostky v barvě hráče (`ui/dice/`, vlastní shader bez Three.js); po dopadu ploché vedle součtu |
 | `Wheel`        | kolo 1 až 10 v tmavém laku a mosazi; loterie, povýšení, dítě a důchod. Svítí jen dílky, na kterých záleží: v loterii barvou sázejícího hráče, jinde zlatě. Zhaslá čísla ztmavnou. Točí se tlačítkem uprostřed, mezerníkem i tažením |
 
 Karta má jeden měkký stín, který ji odlepí od mapy; tlačítka mají jen tenký okraj a při stisku se nepatrně zmenší. Mosazné tlačítko (`key-main`) je na obrazovce nejvýš jedno: hlavní krok. Poloměry: karta 16, tlačítko 10, štítek 7.

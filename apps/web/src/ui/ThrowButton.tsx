@@ -85,7 +85,7 @@ export function ThrowButton({ onThrow }: ThrowButtonProps) {
   }, [start, release, cancel]);
 
   return (
-    <div className="flex flex-col gap-2">
+    <div className="flex shrink-0 flex-col gap-2">
       <button
         ref={button}
         type="button"

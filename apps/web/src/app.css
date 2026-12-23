@@ -293,43 +293,6 @@
   animation: roll 1.6s linear infinite;
 }
 
-.die {
-  --die: 6.5rem;
-  width: var(--die);
-  height: var(--die);
-  perspective: 30rem;
-}
-
-.die-waiting {
-  animation: bob 2.4s ease-in-out infinite;
-
-  & + & {
-    animation-delay: -1.1s;
-  }
-}
-
-.die-cube {
-  position: relative;
-  display: block;
-  width: 100%;
-  height: 100%;
-  transform-style: preserve-3d;
-
-  /* Výplň pod zaoblenými rohy, aby hranami neprosvítalo pozadí. */
-  & .die-side::before {
-    content: "";
-    position: absolute;
-    inset: 4%;
-    background: var(--die-body);
-  }
-}
-
-.die-side {
-  position: absolute;
-  inset: 0;
-  backface-visibility: hidden;
-}
-
 .stat-change {
   animation: rise 1.2s ease-out both;
 }
@@ -381,12 +344,6 @@
 @keyframes roll {
   to {
     rotate: 360deg;
-  }
-}
-
-@keyframes bob {
-  50% {
-    translate: 0 -0.6rem;
   }
 }
 

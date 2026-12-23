@@ -53,56 +53,59 @@ export function DicePanel(props: DicePanelProps) {
       timer={roll ? undefined : timer}
       badge={<PlayerBadge color={color} seat={seat} className="size-[1.5em]" />}
     >
-      {isDuel && <Versus view={view} throwerId={player.id} />}
-      {hasOwnDice && (
-        <FlatDice
-          color={color}
-          roll={
-            roll?.dice
-              ? { key: roll.key, values: roll.dice, seconds: roll.seconds, force: roll.force }
-              : null
-          }
-          onThrow={canThrow ? () => onChoose('spin') : undefined}
-        />
-      )}
-      {roll?.dice && (
-        <Sum
-          key={roll.key}
-          roll={roll}
-          dice={roll.dice}
-          color={color}
-          name={name}
-          winners={view.players.filter((owner) => owner.number === roll.value)}
-          pay={money(numberPay(view.players.length, roll.value))}
-        />
-      )}
-      {decision && (
-        <>
-          {player.career && !isDuel && <WorkPace current={player.workMode} onChoose={onChoose} />}
-          {extras.length > 0 && (
-            <div className="grid grid-cols-2 gap-3 *:last:odd:col-span-2">
-              {extras.map((choice) => (
-                <ChoiceButton
-                  key={choice.id}
-                  isCompact
-                  title={choice.title}
-                  detail={choice.detail}
-                  effect={choice.effect}
-                  icon={choice.icon}
-                  isLocked={choice.isLocked}
-                  lockNote={choice.lockNote}
-                  onChoose={onChoose && (() => onChoose(choice.id))}
-                />
-              ))}
-            </div>
-          )}
-          <Numbers view={view} />
-          {canThrow && (
-            <ThrowButton
-              onThrow={(force) => onChoose(force === 'NORMAL' ? 'spin' : `spin:${force}`)}
-            />
-          )}
-        </>
+      <div className="-m-2 flex min-h-0 flex-col gap-4 overflow-y-auto p-2">
+        {isDuel && <Versus view={view} throwerId={player.id} />}
+        {hasOwnDice && (
+          <FlatDice
+            color={color}
+            isSmall={extras.length > 0}
+            roll={
+              roll?.dice
+                ? { key: roll.key, values: roll.dice, seconds: roll.seconds, force: roll.force }
+                : null
+            }
+            onThrow={canThrow ? () => onChoose('spin') : undefined}
+          />
+        )}
+        {roll?.dice && (
+          <Sum
+            key={roll.key}
+            roll={roll}
+            dice={roll.dice}
+            color={color}
+            name={name}
+            hasOwnDice={hasOwnDice}
+            winners={view.players.filter((owner) => owner.number === roll.value)}
+            pay={money(numberPay(view.players.length, roll.value))}
+          />
+        )}
+        {decision && (
+          <>
+            {player.career && !isDuel && <WorkPace current={player.workMode} onChoose={onChoose} />}
+            {extras.length > 0 && (
+              <div className="grid grid-cols-2 gap-3 *:last:odd:col-span-2">
+                {extras.map((choice) => (
+                  <ChoiceButton
+                    key={choice.id}
+                    isCompact
+                    title={choice.title}
+                    detail={choice.detail}
+                    effect={choice.effect}
+                    icon={choice.icon}
+                    isLocked={choice.isLocked}
+                    lockNote={choice.lockNote}
+                    onChoose={onChoose && (() => onChoose(choice.id))}
+                  />
+                ))}
+              </div>
+            )}
+            <Numbers view={view} />
+          </>
+        )}
+      </div>
+      {/* Mimo posuvnou část: hod musí být vidět, i když je před ním hodně možností. */}
+      {canThrow && (
+        <ThrowButton onThrow={(force) => onChoose(force === 'NORMAL' ? 'spin' : `spin:${force}`)} />
       )}
     </Sign>
   );
@@ -155,6 +158,8 @@ function Versus({ view, throwerId }: { view: GameView; throwerId: string }) {
 }
 
 interface SumProps {
+  /** Kostky už letí nad součtem, podruhé by se jen opakovaly. */
+  hasOwnDice: boolean;
   roll: Roll & { seconds: number };
   dice: readonly [number, number];
   color: Parameters<typeof DieFace>[0]['color'];
@@ -164,31 +169,25 @@ interface SumProps {
   pay: string;
 }
 
-const TUMBLE_MS = 110;
-
-/** Součet se ukáže, až kostky dojedou; do té doby se malé kostky převracejí. */
-function Sum({ roll, dice, color, name, winners, pay }: SumProps) {
+/** Součet se ukáže, až kostky dojedou; do té doby letí v panelu. */
+function Sum({ roll, dice, color, name, winners, pay, hasOwnDice }: SumProps) {
   const text = useText();
   const [isOpen, setOpen] = useState(false);
-  const [turn, setTurn] = useState(0);
   useEffect(() => {
     const timer = setTimeout(() => setOpen(true), roll.seconds * 1000);
-    const tumble = setInterval(() => setTurn((count) => count + 1), TUMBLE_MS);
-    return () => {
-      clearTimeout(timer);
-      clearInterval(tumble);
-    };
+    return () => clearTimeout(timer);
   }, [roll.seconds]);
-  const face = (index: 0 | 1) => ((turn * (index + 2) + index * 3) % 6) + 1;
   return (
     <output
       className={`relative flex flex-col items-center gap-2 py-2 ${isOpen ? 'result-sign' : ''}`}
     >
-      {/* Místo pro součet drží panel stejně vysoký; než dopadnou, vyplní ho velké kostky. */}
-      {!isOpen && (
-        <span className="absolute inset-0 flex items-center justify-center gap-4 text-result">
-          <DieFace value={face(0)} color={color} />
-          <DieFace value={face(1)} color={color} />
+      {/* Místo pro součet drží panel stejně vysoký; než kostky dopadnou, letí v něm. */}
+      {!isOpen && !hasOwnDice && (
+        <span className="absolute inset-0 flex items-center justify-center">
+          <FlatDice
+            color={color}
+            roll={{ key: dice.join('-'), values: dice, seconds: roll.seconds, force: roll.force }}
+          />
         </span>
       )}
       <span className={isOpen ? 'contents' : 'invisible contents'}>
