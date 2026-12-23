@@ -9,12 +9,16 @@ import {
   viewFor,
 } from '@paths/engine';
 import { type ReactNode, useEffect, useMemo, useState } from 'react';
+import { isThrow } from '../client/shown.ts';
 import { describeDecision } from '../game/describe.ts';
 import { type Language, pickLanguage, translate, useLanguage } from '../i18n/index.ts';
 import { OwnResult } from '../screens/room/OwnResult.tsx';
 import { Watch } from '../screens/room/Watch.tsx';
 import { DecisionSign } from '../screens/table/DecisionSign.tsx';
 import { DicePanel } from '../screens/table/DicePanel.tsx';
+import { GoalsDialog } from '../screens/table/Goals.tsx';
+import { Plates } from '../screens/table/Hud.tsx';
+import { LotteryPanel } from '../screens/table/LotteryPanel.tsx';
 import { Results } from '../screens/table/Results.tsx';
 import { ChoiceButton } from '../ui/ChoiceButton.tsx';
 import { DayArc } from '../ui/DayArc.tsx';
@@ -98,6 +102,8 @@ export default function DevUi() {
   if (only === 'results') return <Finished />;
   if (only === 'longest') return <Longest />;
   if (only === 'watch') return <Waiting />;
+  if (only === 'lottery') return <Lottery />;
+  if (only === 'goals') return <GoalsAndPlates />;
   if (only === 'broken') return <Inaccessible />;
   return (
     <main data-screen="table" className="min-h-dvh bg-[#a9c79a] p-6">
@@ -109,8 +115,14 @@ export default function DevUi() {
         <div className="columns-3 gap-6">
           {samples.map(({ view, decision }) => (
             <div key={decision.kind} className="mb-6 break-inside-avoid">
-              {decision.kind === 'PREP' ? (
-                <DicePanel view={view} decision={decision} roll={null} onChoose={noop} />
+              {isThrow(decision) ? (
+                <DicePanel
+                  view={view}
+                  decision={decision}
+                  roll={null}
+                  isDuel={decision.kind === 'DUEL_THROW'}
+                  onChoose={noop}
+                />
               ) : (
                 <DecisionSign view={view} decision={decision} onChoose={noop} />
               )}
@@ -126,7 +138,7 @@ export default function DevUi() {
 function Inaccessible() {
   return (
     <main className="bg-paper p-6">
-      <button type="button" className="size-12 bg-sign-blue" />
+      <button type="button" className="size-12 bg-tone-sky" />
       <button type="button" className="h-6 text-ink">
         Malé tlačítko
       </button>
@@ -186,6 +198,63 @@ function Finished() {
           startsWithStories={params.has('stories')}
         />
       )}
+    </main>
+  );
+}
+
+/** Loterie před prvním točením, po prázdném čísle a s výsledkem: ?part=lottery&lang=uk. */
+function Lottery() {
+  const params = new URLSearchParams(window.location.search);
+  const language = pickLanguage(params.get('lang'), []);
+  const view = useMemo(() => play(4, false, { viewer: 'p1', round: 3 }), []);
+  useEffect(() => useLanguage.setState({ language }), [language]);
+  const bets = { p1: [3, 8], p2: [8], p3: [5], p4: [10] };
+  const spin = { key: 'dev', value: 8, seconds: 0 };
+  const isPhone = params.has('phone');
+  return (
+    <main
+      data-screen={isPhone ? 'controller' : 'table'}
+      className="flex min-h-dvh items-start justify-center gap-6 bg-[#a9c79a] p-4 *:w-[38rem] *:max-w-full"
+    >
+      {!isPhone && (
+        <LotteryPanel
+          view={view}
+          spinnerId="p1"
+          table={{ bets, drawn: [], bank: 80 }}
+          spin={null}
+          onSpin={noop}
+        />
+      )}
+      <LotteryPanel
+        view={view}
+        spinnerId="p1"
+        table={{ bets, drawn: [1, 7], bank: 100 }}
+        spin={null}
+        onSpin={noop}
+      />
+      {!isPhone && (
+        <LotteryPanel
+          view={view}
+          spinnerId="p1"
+          table={{ bets, drawn: [1, 7], bank: 100 }}
+          spin={spin}
+        />
+      )}
+    </main>
+  );
+}
+
+/** Společné cíle a ceny s tím, kdo právě vede: ?part=goals&seats=8&lang=uk. */
+function GoalsAndPlates() {
+  const params = new URLSearchParams(window.location.search);
+  const language = pickLanguage(params.get('lang'), []);
+  const seats = Number(params.get('seats') ?? 4);
+  const view = useMemo(() => play(seats, false, { viewer: 'p1', round: 12 }), [seats]);
+  useEffect(() => useLanguage.setState({ language }), [language]);
+  return (
+    <main data-screen="table" className="min-h-dvh bg-[#a9c79a] p-6">
+      <Plates view={view} isPlaying onOpen={noop} />
+      <GoalsDialog view={view} onClose={noop} />
     </main>
   );
 }
@@ -257,10 +326,10 @@ function Parts() {
   const [spin, setSpin] = useState<{ key: string; value: number; seconds: number } | null>(null);
   const [cash, setCash] = useState(240);
   const [deadline] = useState(() => Date.now() + 20_000);
-  const plate = { happiness: 12, knowledge: 9, tokens: 3, loans: 0 };
+  const plate = { love: 7, rest: 5, knowledge: 9, tokens: 3, loans: 0 };
   return (
     <div className="mb-8 flex flex-col gap-6">
-      <div className="rounded-sign bg-sign-blue px-5 py-2 text-paper">
+      <div className="deck rounded-sign px-5 py-2">
         <DayArc
           players={PLAYER_COLORS.map((color, seat) => ({
             id: color,
@@ -314,7 +383,7 @@ function Parts() {
         >
           <ChoiceButton
             title="Vybraná volba"
-            effect={{ cash: -20, happiness: 3 }}
+            effect={{ cash: -20, rest: 3 }}
             isSelected
             onChoose={noop}
           />
@@ -324,7 +393,7 @@ function Parts() {
             hotkey="2"
             onChoose={noop}
           />
-          <ChoiceButton title="Nedostupná volba" detail="Chybí peníze" isLocked onChoose={noop} />
+          <ChoiceButton title="Nedostupná volba" isLocked lockNote="Chybí 20K" onChoose={noop} />
         </Sign>
         <Wheel
           className="w-[26rem]"

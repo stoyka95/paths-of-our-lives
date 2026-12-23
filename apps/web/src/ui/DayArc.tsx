@@ -25,8 +25,8 @@ export function DayArc({ players }: { players: readonly ArcPlayer[] }) {
     return `${(t * WIDTH).toFixed(2)} ${(RISE - heightAt(t)).toFixed(2)}`;
   }).join('L');
   return (
-    <div role="img" aria-label={text('hud.progress')} className="flex items-end gap-3 text-value">
-      <Icon name="sun" className="size-[1.1em] text-sign-yellow" />
+    <div role="img" aria-label={text('hud.progress')} className="flex items-end gap-5 text-value">
+      <Icon name="sun" className="size-[1.1em] text-brass" />
       <div className="relative h-[2.6em] flex-1">
         <svg
           viewBox={`0 -1 ${WIDTH} ${RISE + 2}`}
@@ -37,8 +37,8 @@ export function DayArc({ players }: { players: readonly ArcPlayer[] }) {
           <path
             d={`M${curve}`}
             fill="none"
-            stroke="var(--color-paper)"
-            strokeWidth="3"
+            stroke="var(--color-ink-soft)"
+            strokeWidth="2"
             strokeLinecap="round"
             vectorEffect="non-scaling-stroke"
           />
@@ -56,7 +56,7 @@ export function DayArc({ players }: { players: readonly ArcPlayer[] }) {
           </span>
         ))}
       </div>
-      <Icon name="sunset" className="size-[1.1em] text-sign-yellow" />
+      <Icon name="sunset" className="size-[1.1em] text-brass" />
     </div>
   );
 }

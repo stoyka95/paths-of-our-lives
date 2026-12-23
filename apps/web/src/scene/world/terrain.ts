@@ -7,7 +7,15 @@ import { ROAD_IDS, sampleSegment } from '../road/curves.ts';
 import { distanceToRoad } from '../road/layout.ts';
 
 export type Region =
-  'campus' | 'center' | 'finance' | 'suburb' | 'techpark' | 'outskirts' | 'country' | 'coast';
+  | 'campus'
+  | 'center'
+  | 'finance'
+  | 'suburb'
+  | 'techpark'
+  | 'outskirts'
+  | 'country'
+  | 'coast'
+  | 'island';
 
 export const REGION_OF: Readonly<Record<SegmentId | 'START', Region>> = {
   START: 'campus',
@@ -26,12 +34,26 @@ export const REGION_OF: Readonly<Record<SegmentId | 'START', Region>> = {
   WIND: 'country',
   COUNTRY: 'country',
   COAST: 'coast',
+  ISLAND: 'island',
 };
 
 export const WATER_LEVEL = -0.5;
 
-/** Vzdálenost od pobřeží: kladná na pevnině, záporná v moři. */
+/** Hřbet ostrova; pobřeží kolem něj je zvlněné. */
+const ISLAND = { left: 12, right: 82, z: 222, radius: 26 } as const;
+
+function islandShore(x: number, z: number): number {
+  const along = Math.min(ISLAND.right, Math.max(ISLAND.left, x));
+  const wobble = 2 * Math.sin(x * 0.16 + 1) + 1.4 * Math.sin(z * 0.21 + x * 0.05);
+  return ISLAND.radius + wobble - Math.hypot(x - along, z - ISLAND.z);
+}
+
+/** Vzdálenost od pobřeží: kladná na pevnině a na ostrově, záporná v moři. */
 export function shore(x: number, z: number): number {
+  return Math.max(mainlandShore(x, z), islandShore(x, z));
+}
+
+export function mainlandShore(x: number, z: number): number {
   const west = x + 26 + 4 * Math.sin(z * 0.071) + 2 * Math.sin(z * 0.19 + 1);
   const bay = 178 + 2.5 * Math.sin(x * 0.083 + 0.6) + 1.5 * Math.sin(x * 0.21);
   const south = bay + Math.max(0, x - 88) * 1.12 - z;

@@ -11,6 +11,7 @@ import type {
   DecisionData,
   DecisionKind,
   DecisionOption,
+  DicePurpose,
   Effect,
   GameEvent,
   GameState,
@@ -21,8 +22,9 @@ import type {
   PlayerId,
   Reason,
   RngStream,
-  SpinPurpose,
   StyleTag,
+  ThrowForce,
+  WheelPurpose,
 } from './types.ts';
 
 /** Rozpracovaný krok: kopie stavu, kterou smí engine měnit, a události, které přitom vznikly. */
@@ -79,18 +81,37 @@ export function evaluationOrder(state: GameState): Player[] {
 }
 
 /** Kolo štěstí 1 až 10 pro zvláštní chvíle; pohyb má `rollDice`. */
-export function spin(ctx: Context, player: Player, purpose: Exclude<SpinPurpose, 'MOVE'>): number {
+export function spin(ctx: Context, player: Player, purpose: WheelPurpose): number {
   const value = silentSpin(ctx, player);
   ctx.events.push({ type: 'SPUN', playerId: player.id, value, purpose });
   return value;
 }
 
-/** Pohyb po mapě určí součet dvou kostek. */
-export function rollDice(ctx: Context, player: Player): number {
+/** Střed součtu dvou kostek; hod zlehka se ho drží, hod naplno od něj utíká. */
+const MIDDLE_ROLL = 7;
+
+/**
+ * Pohyb po mapě i souboj určí součet dvou kostek. Síla hodu vybírá ze dvou dvojic: zlehka tu blíž
+ * středu, naplno tu dál od něj. Průměr je vždy stejný, mění se jen to, jak je hod jistý.
+ */
+export function rollDice(
+  ctx: Context,
+  player: Player,
+  force: ThrowForce,
+  purpose: DicePurpose = 'MOVE',
+): number {
   const die = () => nextInt(ctx.state.rng, seatStream(player), 6) + 1;
-  const dice: [number, number] = [die(), die()];
+  const pair = (): [number, number] => [die(), die()];
+  const distance = ([a, b]: [number, number]) => Math.abs(a + b - MIDDLE_ROLL);
+  let dice = pair();
+  if (force !== 'NORMAL') {
+    const other = pair();
+    const isCloser = distance(other) < distance(dice);
+    const isFarther = distance(other) > distance(dice);
+    if (force === 'SOFT' ? isCloser : isFarther) dice = other;
+  }
   const value = dice[0] + dice[1];
-  ctx.events.push({ type: 'SPUN', playerId: player.id, value, purpose: 'MOVE', dice });
+  ctx.events.push({ type: 'SPUN', playerId: player.id, value, purpose, dice, force });
   return value;
 }
 
@@ -113,19 +134,22 @@ export function change(
   atNode?: NodeId,
 ): void {
   const cash = effect.cash ?? 0;
-  const happiness = effect.happiness ?? 0;
+  const love = effect.love ?? 0;
+  const rest = effect.rest ?? 0;
   const techLeap = ctx.state.trend?.id === 'TECH_LEAP';
   const knowledge = (effect.knowledge ?? 0) * (techLeap ? 2 : 1);
   const tokens = Math.max(-player.tokens, Math.min(effect.tokens ?? 0, MAX_TOKENS - player.tokens));
 
   player.cash += cash;
-  player.happiness += happiness;
+  player.love += love;
+  player.rest += rest;
   player.knowledge += knowledge;
   player.tokens += tokens;
 
   const applied: Effect = {};
   if (cash !== 0) applied.cash = cash;
-  if (happiness !== 0) applied.happiness = happiness;
+  if (love !== 0) applied.love = love;
+  if (rest !== 0) applied.rest = rest;
   if (knowledge !== 0) applied.knowledge = knowledge;
   if (tokens !== 0) applied.tokens = tokens;
   if (Object.keys(applied).length > 0) {
@@ -150,6 +174,8 @@ export function change(
     ctx.events.push({ type: 'LOAN_TAKEN', playerId: player.id, count });
   }
 }
+
+export const happinessOf = ({ love, rest }: Pick<Player, 'love' | 'rest'>): number => love + rest;
 
 type LoanTerms = Pick<GameState, 'config' | 'round'>;
 type Borrower = Pick<Player, 'loans' | 'retirement'>;
@@ -185,13 +211,13 @@ export function milestone(
   ctx.state.milestones.push({ round: ctx.state.round, playerId: player.id, type, ref });
 }
 
-/** Úspěch svěřence: každý jeho mentor dostane jednou za kolo +1 H (RULES.md kap. 13). */
+/** Úspěch svěřence: každý jeho mentor dostane jednou za kolo +1 lásky (RULES.md kap. 13). */
 export function success(ctx: Context, player: Player): void {
   for (const mentor of ctx.state.players) {
     const retirement = mentor.retirement;
     if (retirement?.menteeId === player.id && !retirement.menteeRewarded) {
       retirement.menteeRewarded = true;
-      change(ctx, mentor, { happiness: 1 }, 'mentor');
+      change(ctx, mentor, { love: 1 }, 'mentor');
     }
   }
 }

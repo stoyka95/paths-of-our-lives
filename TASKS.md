@@ -301,3 +301,33 @@ Zadání uživatele z 23. 12. 2026: svět hezčí, modernější a bližší sku
 - [x] **T10.6 Auta.** Skutečné proporce, lak s odrazem, světla, disky a skla. Závisí: T10.3.
 - [ ] **KB10.** Mapa `medium` do 150 volání, 300 tisíc trojúhelníků a 14 ms na integrované grafice; `low` na rozměru telefonu; celé partie.
   - Stav 23. 12. 2026, sloučeno do `main`: volání, trojúhelníky, telefon (4 ms) i celé partie splněné. Nezaškrtnuto kvůli centru města, které má 14,9 ms (P3); ostatních pět scén je do 14 ms.
+
+## Fáze 11: Hra jako zážitek
+
+Zadání uživatele z 23. 12. 2026: v loterii točí kolem ten, kdo na ni přijel, dokud někdo nevyhraje; hra příjemnější a zážitkovější, vzor The Game of Life 2, ale s více možnostmi; na první pohled jasné, co mám a vlastním; logika všude; grafika a barvy vážnější a modernější, ne dětské; kostky mají stálé místo na mapě.
+
+- [x] **T11.1 Loterie s kolem.** Po sázkách točí majitel políčka. Číslo bez sázky zhasne, bank vzroste a točí se znovu, dokud někdo nevyhraje.
+  - DoD: `RULES.md` 8.6; testy, že loterie vždy skončí a bank se celý vyplatí; na kole je vidět, kdo na co vsadil; hra na jednom zařízení, na televizi i na mobilu.
+- [x] **T11.2 Aréna na kostky.** Stálá stavba na mapě, kam se při hodu přesune záběr. Závisí: T11.1.
+  - DoD: podnos už nezakrývá svět; hod čitelný ve dne i večer, na šířku i na výšku; záběr nezdrží tah o víc než vteřinu; `pnpm perf` v limitech.
+- [x] **T11.3 Co mám a co vlastním.** Štítky ukazují profesi, domy a rodinu; panel hráče na tahu má plat, domy s cenou, rodinu, dluhy, jmění a příští výplatu.
+  - DoD: bez klepnutí je vidět, co vlastním; stejný přehled na mobilu; tři jazyky.
+- [x] **T11.4 Vážnější a modernější vzhled.** Tmavá lišta, klidné plochy, jeden akcent, bez kreslených obrázků a bonbonových tlačítek; klidnější políčka a barvy krajiny. Závisí: T11.3.
+  - DoD: `DESIGN.md` kap. 2 a 7; kontrast podle `audit.ts`; snímky všech druhů karet na televizi i mobilu.
+- [x] **T11.5 Víc možností v tahu.** Před hodem jde koupit číslo (padne-li komukoli, majitel vydělá), žeton a vylepšení domu.
+  - DoD: `RULES.md`; test pravidel; `pnpm balance` bez ukazatele mimo pásmo; hráč vidí, komu hod vydělal.
+- [x] **T11.6 Průchod všemi kartami.** Každá karta říká, co jde právě udělat, proč je volba zamčená a co se stane.
+  - DoD: prohlédnuté všechny druhy rozhodnutí ve více stavech; nálezy opravené.
+- [x] **T11.7 Síla hodu.** Tlačítko hodu se podrží a pustí: zlehka, normálně, naplno. Síla mění let kostek i to, jak krajní čísla padají; průměr zůstává 7. Závisí: T11.2.
+  - DoD: `RULES.md` kap. 5; test rozdělení a průměru; ovládání myší, prstem i klávesou; prosté klepnutí je normální hod; na telefonu i televizi; boti sílu volí podle cíle.
+- [x] **T11.8 Porodnice a útulek.** Děti a mazlíčci mají vlastní políčka a stavby na mapě. V útulku se vybírá ze dvou mazlíčků s různou povahou. Závisí: T11.2.
+  - DoD: `RULES.md` 8.5; obě stavby poznat z pohledu za autem; přírůstek do rodiny je vidět na mapě; tři jazyky.
+- [x] **T11.9 Láska, odpočinek, vzdělání.** Štěstí se skládá z Lásky a Odpočinku. Na konci dostane nejlepší v každé oblasti peněžní cenu. Závisí: T11.8.
+  - DoD: každý zisk říká, do které oblasti patří; ceny vidět v průběhu hry i ve výsledcích; `pnpm balance` v pásmech.
+- [x] **T11.10 Delší cesta a větší mapa.** Nová krajina a víc políček, aby hod dvěma kostkami nepřeskočil půl čtvrti. Závisí: T11.8.
+  - DoD: `RULES.md` kap. 3; výkon v limitech kap. 9; nová část má vlastní dominantu; délka partie změřená `pnpm balance`.
+- [x] **T11.11 Souboj v aréně.** Nové políčko: hráč vyzve soupeře, oba hodí v aréně a vyšší hod bere cenu. Závisí: T11.7.
+  - DoD: `RULES.md` 8; žádný hráč neodejde s dluhem; vidět na televizi i mobilu; boti hrají.
+- [x] **T11.12 Nový návrh kostek.** Kostky na mobilu a na kartě jako jedno zaoblené těleso bez děr v rozích, se stejným lakem a důlky jako v aréně. Závisí: T11.7.
+
+- [x] **KB11.** Celé partie na všech třech způsobech hraní, výkon, první mapa a sloučení do `main`.

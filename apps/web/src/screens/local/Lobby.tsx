@@ -74,7 +74,7 @@ export function Lobby({ seats, rules, onSeats, onRules, onStart }: LobbyProps) {
           <Rules seats={seats.length} rules={rules} onRules={onRules} />
           <button
             type="submit"
-            className="key key-main min-h-18 rounded-button bg-sign-yellow px-6 pt-1.5 font-extrabold text-choice text-ink"
+            className="key key-main min-h-18 rounded-button bg-brass px-6 pt-1.5 font-extrabold text-choice text-ink"
           >
             {text('lobby.start')}
           </button>
@@ -103,7 +103,7 @@ function SeatRow({ seat, index, canRemove, onChange, onNextColor, onRemove }: Se
         type="button"
         onClick={onNextColor}
         aria-label={text('lobby.nextColor', { color: text(keyOf('color', seat.color)) })}
-        className="flex size-touch cursor-pointer items-center justify-center rounded-plate bg-sky hover:bg-sign-yellow"
+        className="flex size-touch cursor-pointer items-center justify-center rounded-plate bg-sky hover:bg-brass"
       >
         <PlayerBadge color={seat.color} seat={index} className="size-10" />
       </button>
@@ -120,7 +120,7 @@ function SeatRow({ seat, index, canRemove, onChange, onNextColor, onRemove }: Se
         type="button"
         onClick={() => onChange({ vehicle: nextVehicle(seat.vehicle) })}
         aria-label={text('lobby.nextVehicle', { vehicle })}
-        className="h-touch w-[9.6em] cursor-pointer rounded-plate bg-sky px-3 pt-1 text-left font-semibold text-detail hover:bg-sign-yellow"
+        className="h-touch w-[9.6em] cursor-pointer rounded-plate bg-sky px-3 pt-1 text-left font-semibold text-detail hover:bg-brass"
       >
         {vehicle}
       </button>
@@ -160,7 +160,7 @@ function ControlSelect({
         if (next) onChange(next);
       }}
       aria-label={text('lobby.control')}
-      className="h-touch w-[9.6em] cursor-pointer rounded-plate bg-sky px-2 pt-1 font-semibold text-detail hover:bg-sign-yellow"
+      className="h-touch w-[9.6em] cursor-pointer rounded-plate bg-sky px-2 pt-1 font-semibold text-detail hover:bg-brass"
     >
       {CONTROLS.map((control) => (
         <option key={control} value={control}>

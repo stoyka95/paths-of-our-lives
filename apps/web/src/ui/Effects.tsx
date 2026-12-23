@@ -16,13 +16,8 @@ export interface PillarLook {
 
 export const PILLARS = {
   cash: { icon: 'coin', name: 'pillar.cash', tone: 'text-wealth', pill: 'bg-wealth', unit: 'K' },
-  happiness: {
-    icon: 'heart',
-    name: 'pillar.happiness',
-    tone: 'text-happiness',
-    pill: 'bg-happiness',
-    unit: '',
-  },
+  love: { icon: 'heart', name: 'pillar.love', tone: 'text-love', pill: 'bg-love', unit: '' },
+  rest: { icon: 'parasol', name: 'pillar.rest', tone: 'text-rest', pill: 'bg-rest', unit: '' },
   knowledge: {
     icon: 'book',
     name: 'pillar.knowledge',
@@ -33,18 +28,18 @@ export const PILLARS = {
   tokens: {
     icon: 'token',
     name: 'pillar.tokens',
-    tone: 'text-sign-blue',
-    pill: 'bg-sign-blue',
+    tone: 'text-brass-deep',
+    pill: 'bg-brass-deep',
     unit: '',
   },
 } as const satisfies Record<string, PillarLook>;
 
 export type PillarKey = keyof typeof PILLARS;
 
-const ORDER: readonly PillarKey[] = ['cash', 'happiness', 'knowledge', 'tokens'];
+const ORDER: readonly PillarKey[] = ['cash', 'love', 'rest', 'knowledge', 'tokens'];
 
 const PILL =
-  'flex items-center gap-[0.35em] rounded-full border-2 px-[0.6em] py-[0.08em] font-bold leading-snug';
+  'flex items-center gap-[0.35em] rounded-plate border px-[0.5em] py-[0.08em] font-bold leading-snug';
 
 interface EffectsProps {
   effect: Effect;

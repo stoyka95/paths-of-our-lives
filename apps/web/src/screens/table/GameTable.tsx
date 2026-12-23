@@ -1,8 +1,8 @@
-import type { Board } from '@paths/engine';
+import { type Board, type GameView, isSimultaneous, type PlayerView } from '@paths/engine';
 import { type ReactNode, useMemo, useState } from 'react';
 import type { GameClient } from '../../client/GameClient.ts';
 import { useGame } from '../../client/gameStore.ts';
-import type { Viewer } from '../../client/shown.ts';
+import { shownDecision, type Viewer } from '../../client/shown.ts';
 import { createStageDriver } from '../../client/stageDriver.ts';
 import { usePlayer } from '../../client/usePlayer.ts';
 import type { TextKey } from '../../i18n/index.ts';
@@ -11,6 +11,7 @@ import { speaker } from '../../sound/speaker.ts';
 import { useSpeaker } from '../../sound/useSpeaker.ts';
 import { withSound } from '../../sound/withSound.ts';
 import { useHotkeys } from '../../ui/useHotkeys.ts';
+import { AssetPanel } from './AssetPanel.tsx';
 import { GoalsDialog } from './Goals.tsx';
 import { Plates, TopBar, WorldNotice } from './Hud.tsx';
 import { LifeDialog } from './LifeDialog.tsx';
@@ -62,6 +63,7 @@ export function GameTable({
 
   if (!view) return null;
   const inspected = view.players.find((candidate) => candidate.id === lifeOf);
+  const owner = ownerOf(view, viewer);
   const isOver = view.phase === 'FINISHED' && view.result !== null && !isPlaying;
   return (
     <>
@@ -84,7 +86,12 @@ export function GameTable({
             onGoals={() => setGoalsOpen(true)}
             onMenu={() => setMenuOpen(true)}
           />
-          <div className="pointer-events-none flex min-h-0 flex-1 items-center justify-end portrait:items-end portrait:justify-center">
+          <div className="pointer-events-none flex min-h-0 flex-1 items-center justify-between gap-4 portrait:items-end portrait:justify-center">
+            <div className="pointer-events-auto w-[21rem] self-start portrait:hidden">
+              {owner && (
+                <AssetPanel view={view} player={owner} onOpen={() => setLifeOf(owner.id)} />
+              )}
+            </div>
             <div
               data-testid="side"
               className="pointer-events-auto flex max-h-full w-[38rem] flex-col portrait:w-full"
@@ -132,4 +139,12 @@ export function GameTable({
       )}
     </>
   );
+}
+
+/** Čí majetek je na obrazovce vidět: vlastní na svém zařízení, jinak hráče na tahu. */
+function ownerOf(view: GameView, viewer: Viewer): PlayerView | undefined {
+  if (view.phase === 'SETUP') return undefined;
+  const onTurn = isSimultaneous(view) ? shownDecision(view, viewer)?.playerId : view.batch[0];
+  const id = viewer === 'LOCAL' || viewer === 'TABLE' ? onTurn : viewer;
+  return view.players.find((player) => player.id === id);
 }

@@ -1,6 +1,7 @@
 import type { GameEvent, GameView, Reason } from '@paths/engine';
 import type { NewsItem } from '@paths/protocol';
 import { cardKey, keyOf, type Text } from '../i18n/index.ts';
+import { money } from '../ui/format.ts';
 import type { IconName } from '../ui/icons.ts';
 
 export interface NewsText {
@@ -21,6 +22,8 @@ const REASON_ICONS: Partial<Record<Reason, IconName>> = {
   course: 'book',
   business: 'briefcase',
   fullCar: 'family',
+  babysitting: 'child',
+  volunteering: 'pet',
   gift: 'heart',
   lottery: 'wheel',
   single: 'star',
@@ -118,6 +121,22 @@ export function describeNews(text: Text, view: GameView, { event, count }: NewsI
           names: named(event.winners.map((winner) => winner.playerId)),
         }),
       );
+    case 'NUMBER_BOUGHT':
+      return say(
+        text('news.NUMBER_BOUGHT', { number: event.number }),
+        'dice',
+        text('news.NUMBER_BOUGHT.how', { pay: money(event.pay) }),
+      );
+    case 'DUEL_WON':
+      return say(
+        text('news.DUEL_WON', { name: nameOf(event.winnerId) }),
+        'dice',
+        text('news.DUEL_WON.how', {
+          high: event.high,
+          low: event.low,
+          name: nameOf(event.loserId),
+        }),
+      );
     case 'MET':
       return say(text(keyOf('news', event.outcome)), 'handshake', named(event.playerIds));
     case 'GOAL_REACHED':
@@ -160,7 +179,10 @@ export function describeNews(text: Text, view: GameView, { event, count }: NewsI
     howMany: number,
   ): NewsText {
     if (added.passenger === 'PARTNER') return say(text('news.PARTNER'), 'rings', undefined, true);
-    if (added.passenger === 'PET') return say(text('news.PET'), 'pet', undefined, true);
+    if (added.passenger !== 'CHILD') {
+      const pet = text(keyOf('pet', added.passenger));
+      return say(text('news.PET', { pet }), 'pet', undefined, true);
+    }
     return say(text(howMany > 1 ? 'news.TWINS' : 'news.CHILD'), 'child', undefined, true);
   }
 }

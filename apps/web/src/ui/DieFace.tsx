@@ -6,14 +6,16 @@ interface DieFaceProps {
   value: number;
   color: PlayerColor;
   className?: string;
+  /** Zaoblení rohů; prostorová kostka ho má malé, jinak v rozích prosvítá pozadí. */
+  corner?: number;
 }
 
 /** Jedna stěna kostky v barvě hráče. */
-export function DieFace({ value, color, className = 'size-[1.2em]' }: DieFaceProps) {
+export function DieFace({ value, color, className = 'size-[1.2em]', corner = 4.5 }: DieFaceProps) {
   const { color: body, text } = PLAYER_LOOKS[color];
   return (
     <svg viewBox="0 0 24 24" className={`shrink-0 ${className}`} aria-hidden="true">
-      <rect width="24" height="24" rx="4.500" fill={body} />
+      <rect width="24" height="24" rx={corner} fill={body} />
       {(PIPS[value] ?? []).map(([column, row]) => (
         <circle
           key={`${column}:${row}`}

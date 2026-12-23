@@ -7,6 +7,7 @@ const EVENT_CUES: Partial<Record<GameEvent['type'], CueName>> = {
   GRADUATED: 'fanfare',
   PERK_UNLOCKED: 'fanfare',
   LOTTERY_DRAWN: 'fanfare',
+  DUEL_WON: 'fanfare',
   RETIRED: 'fanfare',
   PASSENGER_ADDED: 'love',
   HOUSE_BOUGHT: 'build',
@@ -19,7 +20,7 @@ const EVENT_CUES: Partial<Record<GameEvent['type'], CueName>> = {
 const IMPORTANCE: readonly CueName[] = ['horn', 'fanfare', 'love', 'build', 'coin', 'loss', 'card'];
 
 export function cueOfChange({ effect }: Change): CueName | null {
-  const change = effect.cash || effect.happiness || effect.knowledge || 0;
+  const change = effect.cash || effect.love || effect.rest || effect.knowledge || 0;
   if (change === 0) return null;
   return change > 0 ? 'coin' : 'loss';
 }

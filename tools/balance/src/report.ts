@@ -108,16 +108,20 @@ export function report(records: readonly GameRecord[]): Check[] {
         avg((p) => p.wealth),
       ),
       metric(
-        'Body Štěstí',
-        avg((p) => p.happiness),
+        'Body Lásky',
+        avg((p) => p.love),
+      ),
+      metric(
+        'Body Odpočinku',
+        avg((p) => p.rest),
       ),
       metric(
         'Body Znalostí',
         avg((p) => p.knowledge),
       ),
       metric(
-        'Ocenění',
-        avg((p) => p.awards),
+        'Ceny',
+        avg((p) => p.prizes),
       ),
       metric(
         'Body za sen',
@@ -245,12 +249,12 @@ export function report(records: readonly GameRecord[]): Check[] {
     const all = players(games);
     const pillars = [
       mean(all.map((p) => p.wealth)),
-      mean(all.map((p) => p.happiness)),
+      mean(all.map((p) => p.love + p.rest)),
       mean(all.map((p) => p.knowledge)),
     ];
     const ratio = Math.max(...pillars) / Math.min(...pillars);
     check(`Poměr největšího a nejmenšího pilíře, ${n} hráči`, ratio, -Infinity, 2, 'ratio');
-    check(`Délka partie, ${n} hráči (kol)`, mean(games.map((g) => g.rounds)), 18, 27, 'num');
+    check(`Délka partie, ${n} hráči (kol)`, mean(games.map((g) => g.rounds)), 22, 33, 'num');
   }
   for (const [n, min, max] of [
     [2, 0.3, 0.5],

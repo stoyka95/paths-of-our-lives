@@ -44,7 +44,7 @@ export const PLAYER_COLORS = Object.keys(PLAYER_LOOKS) as readonly PlayerColor[]
 function look(token: number, shape: string, isDark = false, labelY = 12): PlayerLook {
   return {
     color: `var(--color-player-${token})`,
-    text: isDark ? 'var(--color-paper)' : 'var(--color-ink)',
+    text: isDark ? 'var(--color-on-color)' : 'var(--color-on-light)',
     shape,
     labelY,
   };

@@ -1,4 +1,13 @@
-import type { Effect, GameEvent, NodeId, PlayerId, Reason, SpinPurpose } from '@paths/engine';
+import type {
+  Effect,
+  GameEvent,
+  LotteryTable,
+  NodeId,
+  PlayerId,
+  Reason,
+  SpinPurpose,
+  ThrowForce,
+} from '@paths/engine';
 
 /** Změna hodnot hráče; `loans` jsou nové nebo splacené půjčky. */
 export interface Change {
@@ -30,6 +39,8 @@ export interface Roll {
   playerId: PlayerId;
   value: number;
   dice?: [number, number];
+  force?: ThrowForce;
+  lottery?: LotteryTable;
 }
 
 /** Scéna, kterou hlavní obrazovka přehraje v celku. */
@@ -63,6 +74,8 @@ const BELONGS: Partial<Record<GameEvent['type'], readonly Reason[]>> = {
   PROJECT_DECLINED: ['projectDeclined'],
   TEASED: ['tease'],
   LOTTERY_DRAWN: ['lottery'],
+  DUEL_WON: ['duel'],
+  NUMBER_BOUGHT: ['number'],
   MET: ['meeting'],
   TREND_STARTED: ['techLeap'],
 };
@@ -78,15 +91,14 @@ const QUIET: readonly Reason[] = [
   'mentor',
   'adventure',
   'lottery',
+  'number',
 ];
 
 export function toBeats(events: readonly GameEvent[], { isSimultaneous }: BeatOptions): Beat[] {
   const beats: Beat[] = [];
   const spinners = new Set(
     events.flatMap((event) =>
-      event.type === 'SPUN' && event.purpose !== 'MOVE' && event.purpose !== 'BILL'
-        ? [event.playerId]
-        : [],
+      event.type === 'SPUN' && !event.dice && event.purpose !== 'BILL' ? [event.playerId] : [],
     ),
   );
   /** Točí-li víc hráčů o různé věci, kolo by zdrželo všechny; číslo se ukáže u zprávy. */
@@ -120,11 +132,17 @@ export function toBeats(events: readonly GameEvent[], { isSimultaneous }: BeatOp
         item = null;
         break;
       case 'SPUN': {
-        const { playerId, value, purpose, dice } = event;
-        const roll: Roll = { playerId, value, ...(dice ? { dice } : {}) };
+        const { playerId, value, purpose, dice, force, lottery } = event;
+        const roll: Roll = {
+          playerId,
+          value,
+          ...(dice ? { dice } : {}),
+          ...(force ? { force } : {}),
+          ...(lottery ? { lottery } : {}),
+        };
         // Hod o útratu je součástí škádlivé karty, výsledek ukáže její zpráva.
         if (purpose === 'BILL') break;
-        if (purpose !== 'MOVE' && isCrowded) {
+        if (!dice && isCrowded) {
           rolls.set(playerId, value);
           break;
         }
@@ -170,8 +188,12 @@ export function toBeats(events: readonly GameEvent[], { isSimultaneous }: BeatOp
           owner.event.reason === event.reason &&
           SHARED.includes(event.reason);
         if (owner && (belongs || isShared)) owner.changes.push(change);
-        else if (QUIET.includes(event.reason)) beats.push({ kind: 'quiet', changes: [change] });
-        else news(event, event.playerId).changes.push(change);
+        else if (QUIET.includes(event.reason)) {
+          // V párty režimu vydělávají čísla po každém kole hodů, jedna chvilka stačí pro všechny.
+          const isMore = last?.kind === 'quiet' && last.changes[0]?.reason === event.reason;
+          if (isSimultaneous && isMore) last.changes.push(change);
+          else beats.push({ kind: 'quiet', changes: [change] });
+        } else news(event, event.playerId).changes.push(change);
         break;
       }
       case 'LOAN_TAKEN': {
@@ -199,6 +221,9 @@ export function toBeats(events: readonly GameEvent[], { isSimultaneous }: BeatOp
       case 'PROJECT_DECLINED':
       case 'TEASED':
         news(event, event.ownerId);
+        break;
+      case 'DUEL_WON':
+        news(event, event.winnerId);
         break;
       case 'TREND_STARTED':
       case 'TREND_ENDED':
@@ -231,7 +256,10 @@ function lastChange(
 export const SECONDS = {
   round: 0.5,
   turn: 0.7,
-  spin: 2.9,
+  /** Hod v aréně a návrat kamery k autu. */
+  spin: 3.2,
+  /** U loterie napínají poslední dílky, proto kolo dojíždí déle. */
+  spinLottery: 4,
   spinParty: 1.6,
   adjust: 0.6,
   quiet: 0.35,
@@ -249,6 +277,7 @@ const BIG: readonly GameEvent['type'][] = [
   'PASSENGER_ADDED',
   'RETIRED',
   'LOTTERY_DRAWN',
+  'DUEL_WON',
   'TREND_STARTED',
   'FINAL_STRETCH_STARTED',
   'PERK_UNLOCKED',
@@ -276,6 +305,9 @@ export function secondsOf(beat: Beat, { isSimultaneous }: BeatOptions): number {
       return Math.min(SECONDS.newsMax, base + SECONDS.newsRow * (beat.items.length - 1));
     }
     case 'spin':
+      if (beat.purpose === 'LOTTERY') return SECONDS.spinLottery;
+      // V souboji hází jen jeden a dívají se všichni, proto se nespěchá ani v párty režimu.
+      if (beat.purpose === 'DUEL') return SECONDS.spin;
       return isSimultaneous ? SECONDS.spinParty : SECONDS.spin;
     case 'finish':
       return 0;

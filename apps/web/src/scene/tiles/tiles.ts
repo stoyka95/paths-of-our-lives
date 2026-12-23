@@ -3,7 +3,7 @@ import { CanvasTexture, SRGBColorSpace } from 'three';
 import { ICONS, type IconName } from '../../ui/icons.ts';
 import { BONUS } from '../palette.ts';
 
-const COLUMNS = 4;
+const COLUMNS = 5;
 const CELL = 256;
 
 export type TileSymbol = IconName | 'bonus1' | 'bonus2';
@@ -13,7 +13,8 @@ const SYMBOLS: readonly TileSymbol[] = [
   'card',
   'house',
   'briefcase',
-  'family',
+  'child',
+  'pet',
   'wheel',
   'receipt',
   'cap',
@@ -25,6 +26,7 @@ const SYMBOLS: readonly TileSymbol[] = [
   'bonus1',
   'bonus2',
   'balloons',
+  'dice',
 ];
 
 const STOP_SYMBOL = {
@@ -43,7 +45,9 @@ const TILE_SYMBOL = {
   ACTION: 'card',
   HOUSE: 'house',
   CAREER: 'briefcase',
-  FAMILY: 'family',
+  CLINIC: 'child',
+  SHELTER: 'pet',
+  DUEL: 'dice',
   LOTTERY: 'wheel',
   EXPENSE: 'receipt',
   STOP: 'flag',

@@ -102,7 +102,7 @@ Typy jsou na jednom místě v `packages/engine/src/types.ts` a tento dokument je
 | `Milestone`         | významné okamžiky života; ze `state.milestones` vzniká časová osa v závěru                                                                                                   |
 | `GameView`          | stav bez `rng` a `actionDeck`; `dream` cizích hráčů je `null`, z cizího tajného rozhodnutí zbývá `HiddenDecision`                                                            |
 
-- Rozhodnutí `PREP` a `HOUSE` se opakují: po dílčí volbě (splátka, renovace) přijde nové `Decision`, dokud hráč nezvolí „Roztočit" nebo „Hotovo".
+- Rozhodnutí `PREP` a `HOUSE` se opakují: po dílčí volbě (splátka, žeton, renovace) přijde nové `Decision`, dokud hráč nehodí nebo nezvolí „Hotovo". `NUMBER` a `RENOVATE` jsou podotázky k `PREP` a vracejí se do něj.
 - Hotovost, body a žetony se mění jen funkcí `change` v `context.ts`; ta hlídá půjčky, strop žetonů a trendy.
 - Výplaty mezi hráči (dary) a fronta setkání se vyhodnotí až při uzavření fáze v pevném pořadí. Proto nezáleží na tom, kdo klikl dřív.
 - **Texty** nejsou v datech enginu, ale v `apps/web/src/i18n/cs.ts`, `en.ts` a `uk.ts`. Čeština je vzor, ostatní musí mít stejné klíče, jinak neprojde kontrola typů. Server posílá jen id a parametry, takže každý hráč může mít na mobilu jiný jazyk než televize.

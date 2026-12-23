@@ -26,14 +26,14 @@ export function Dialog({ title, badge, onClose, children }: DialogProps) {
       className="m-auto max-h-[92dvh] w-[min(46rem,94vw)] overflow-hidden rounded-sign bg-paper p-0 text-ink backdrop:bg-ink/55"
     >
       <div className="flex max-h-[92dvh] flex-col">
-        <header className="flex items-center gap-4 bg-sign-blue px-6 py-4 text-paper">
+        <header className="deck flex items-center gap-4 px-6 py-4">
           {badge}
           <h2 className="min-w-0 flex-1 truncate pt-1 font-bold text-title">{title}</h2>
           <button
             type="button"
             onClick={() => dialog.current?.close()}
             aria-label={text('life.close')}
-            className="flex size-12 shrink-0 cursor-pointer items-center justify-center rounded-button bg-paper text-ink hover:bg-sign-yellow"
+            className="flex size-touch shrink-0 cursor-pointer items-center justify-center rounded-button bg-mist text-ink hover:bg-sky"
           >
             <Icon name="close" className="size-6" />
           </button>

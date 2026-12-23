@@ -30,7 +30,14 @@ const MAX_DELAY = 6;
 /** Jak dlouho je vidět, z čeho a co vybral jiný hráč. */
 const CHOICE_SECONDS = 1.5;
 /** Volby bez zajímavého obsahu by jen zdržovaly. */
-const OBVIOUS: readonly Decision['kind'][] = ['PREP', 'ADJUST', 'LOTTERY', 'MENTEE', 'DREAM'];
+const OBVIOUS: readonly Decision['kind'][] = [
+  'PREP',
+  'ADJUST',
+  'DUEL_THROW',
+  'LOTTERY',
+  'MENTEE',
+  'DREAM',
+];
 
 export class EventPlayer {
   private readonly stage: StageDriver;

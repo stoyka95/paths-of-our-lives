@@ -1,5 +1,5 @@
 import { content } from '@paths/content';
-import { type Board, houseDef, type PlayerView } from '@paths/engine';
+import { type Board, happinessOf, houseDef, type PlayerView } from '@paths/engine';
 import type { DistrictLevel, Growth, PillarLevel } from '../scene/stage/growth.ts';
 import type { Region } from '../scene/world/terrain.ts';
 import { progressAt } from './shown.ts';
@@ -21,13 +21,14 @@ const DISTRICT_STEPS: Readonly<Record<Region, readonly [number, number]>> = {
   outskirts: [0.36, 0.68],
   country: [0.4, 0.7],
   coast: [0.45, 0.72],
+  island: [0.5, 0.75],
 };
 
 type Measure = (player: PlayerView) => number;
 
 const worth: Measure = ({ cash, houses }) =>
   cash + houses.reduce((sum, { houseId }) => sum + houseDef(content, houseId).price, 0);
-const family: Measure = ({ partner, children, pets }) => (partner ? 1 : 0) + children + pets;
+const family: Measure = ({ partner, children, pets }) => (partner ? 1 : 0) + children + pets.length;
 
 /** Co čtvrť popohání a kolik toho mívá jeden hráč na konci hry. */
 const DISTRICT_DRIVE: Readonly<Record<Region, readonly [measure: Measure, full: number]>> = {
@@ -38,7 +39,8 @@ const DISTRICT_DRIVE: Readonly<Record<Region, readonly [measure: Measure, full: 
   techpark: [({ projectsDone, hasBusiness }) => projectsDone + (hasBusiness ? 1 : 0), 1.4],
   outskirts: [({ houses }) => houses.length, 1.3],
   country: [family, 2.4],
-  coast: [({ happiness }) => happiness, 36],
+  coast: [happinessOf, 36],
+  island: [({ rest }) => rest, 20],
 };
 /** Čtvrť, které se nikdo nevěnuje, roste o čtvrtinu pomaleji, oblíbená o čtvrtinu rychleji. */
 const [SLOWEST, CHOICE] = [0.75, 0.5];
@@ -63,7 +65,7 @@ export function growthOf(board: Board, players: readonly PlayerView[], before: G
   return {
     pillars: {
       wealth: pillar('wealth', worth),
-      happiness: pillar('happiness', (player) => player.happiness),
+      happiness: pillar('happiness', happinessOf),
       knowledge: pillar('knowledge', (player) => player.knowledge),
     },
     districts: {
@@ -75,6 +77,7 @@ export function growthOf(board: Board, players: readonly PlayerView[], before: G
       outskirts: district('outskirts'),
       country: district('country'),
       coast: district('coast'),
+      island: district('island'),
     },
   };
 }

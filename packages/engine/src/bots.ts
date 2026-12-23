@@ -1,6 +1,6 @@
 import { boardFor, distanceToEnd, nodeOf, walk } from './board.ts';
 import { careerOf, salaryOf } from './careers.ts';
-import { CASH_PER_POINT } from './constants.ts';
+import { CASH_PER_POINT, DUEL } from './constants.ts';
 import { careerDef } from './context.ts';
 import { createRng, nextInt } from './rng.ts';
 import type {
@@ -15,13 +15,16 @@ import type {
   NodeType,
   PlayerView,
   RngState,
+  ThrowForce,
 } from './types.ts';
 
 /** Kolik bodů zhruba přinese zastavení na políčku. */
 const TILE_VALUE: Readonly<Record<NodeType, number>> = {
   START: 0,
   PAYDAY: 4.5,
-  FAMILY: 3,
+  CLINIC: 2.8,
+  SHELTER: 2.6,
+  DUEL: 1.8,
   CAREER: 3,
   STOP: 3,
   ACTION: 2.2,
@@ -31,9 +34,9 @@ const TILE_VALUE: Readonly<Record<NodeType, number>> = {
 };
 const BONUS_VALUE: Readonly<Record<CareerBonus, number>> = {
   NONE: 0,
-  PAYDAY_H: 0.5,
+  PAYDAY_REST: 0.5,
   PAYDAY_K: 0.5,
-  PROMO_H: 0.4,
+  PROMO_LOVE: 0.4,
   PROMO_K: 0.4,
   TOKEN_3: 0.2,
   VOLATILE: 0.8,
@@ -60,6 +63,8 @@ const DREAM_CHANCE: Readonly<Record<DreamId, number>> = {
 const NOISE: Readonly<Record<BotLevel, number>> = { EASY: 9, NORMAL: 1.6, HARD: 0.15 };
 const NODES_PER_PAYDAY = 6.5;
 const TOKEN_VALUE = 0.7;
+/** Do kterého kola se koupě čísla nejspíš stihne vrátit. */
+const NUMBER_ROUNDS = 10;
 
 interface Mind {
   content: Content;
@@ -76,7 +81,8 @@ function effectValue(effect: Effect | undefined): number {
   if (!effect) return 0;
   return (
     (effect.cash ?? 0) / CASH_PER_POINT +
-    (effect.happiness ?? 0) +
+    (effect.love ?? 0) +
+    (effect.rest ?? 0) +
     (effect.knowledge ?? 0) +
     (effect.tokens ?? 0) * TOKEN_VALUE
   );
@@ -135,6 +141,11 @@ function optionValue(mind: Mind, option: DecisionOption): number {
       return careerValue(mind, option);
     case 'PREP':
       return prepValue(mind, option);
+    case 'RENOVATE':
+      // Otevřel si ho, jen když na vylepšení má; návrat bez něj by se opakoval donekonečna.
+      return option.id === 'back' ? -99 : houseValue(mind, option);
+    case 'NUMBER':
+      return option.id === 'back' ? -1 : mind.random();
     case 'ADJUST':
       return adjustValue(mind, option);
     case 'PROJECT_INVITE':
@@ -151,8 +162,13 @@ function optionValue(mind: Mind, option: DecisionOption): number {
       return option.id === 'yes' ? 1.5 : 0;
     case 'CAREER_TILE':
       return careerTileValue(mind, option, base);
-    case 'FAMILY':
+    case 'CLINIC':
+    case 'SHELTER':
       return familyValue(mind, option, base);
+    case 'DUEL':
+      return duelValue(mind, option, base);
+    case 'DUEL_THROW':
+      return beating(option.params?.force as ThrowForce, mind.decision.data.rolled);
     case 'LOTTERY':
       return option.id === 'skip' ? 0 : 0.8;
     case 'WEDDING':
@@ -194,15 +210,76 @@ function careerValue(mind: Mind, option: DecisionOption): number {
 
 function prepValue(mind: Mind, option: DecisionOption): number {
   const { me, dream, view } = mind;
-  if (option.id === 'spin') return 1.7;
+  const force = option.params?.force;
+  if (force) return 1.7 + aim(mind, force as ThrowForce) - aim(mind, 'NORMAL');
   if (option.id === 'repay') {
     const spare = me.cash - Number(option.params?.price ?? 0);
     const wants = view.config.houseRules.hardEconomy || dream === 'million';
     return wants && spare > 60 ? 4 : -9;
   }
+  if (option.id === 'number') return view.round <= NUMBER_ROUNDS ? 6 : -9;
+  // Vylepšit se vyplatí skoro vždy, ale s rezervou na políčka před sebou.
+  if (option.id === 'renovate') return me.cash >= Number(option.params?.from ?? 0) + 60 ? 5 : -9;
+  if (option.id === 'token') return me.tokens === 0 && me.cash >= 100 ? 4 : -9;
   const wantsFlex = dream === 'flexlife' && me.flexPaydays < 16;
-  if (wantsFlex) return option.id === 'mode:FLEX_HAPPINESS' && me.workMode === 'FULL' ? 5 : -9;
+  if (wantsFlex) return option.id === 'mode:FLEX_REST' && me.workMode === 'FULL' ? 5 : -9;
   return option.id === 'mode:FULL' ? 5 : -9;
+}
+
+const FORCES: readonly ThrowForce[] = ['SOFT', 'NORMAL', 'HARD'];
+const SUMS = Array.from({ length: 36 }, (_, i) => Math.floor(i / 6) + (i % 6) + 2);
+
+/** Šance každého součtu při dané síle hodu. */
+const CHANCES: Readonly<Record<ThrowForce, ReadonlyMap<number, number>>> = {
+  SOFT: chancesOf((a, b) => (Math.abs(b - 7) < Math.abs(a - 7) ? b : a)),
+  NORMAL: chancesOf((a) => a),
+  HARD: chancesOf((a, b) => (Math.abs(b - 7) > Math.abs(a - 7) ? b : a)),
+};
+
+function chancesOf(pick: (first: number, second: number) => number): Map<number, number> {
+  const chances = new Map<number, number>();
+  for (const first of SUMS) {
+    for (const second of SUMS) {
+      const sum = pick(first, second);
+      chances.set(sum, (chances.get(sum) ?? 0) + 1 / SUMS.length ** 2);
+    }
+  }
+  return chances;
+}
+
+/** Co se dá čekat od políček, na která hod touto silou nejspíš dojede. */
+function aim(mind: Mind, force: ThrowForce): number {
+  const { content, view, me } = mind;
+  const board = boardFor(content);
+  let expected = 0;
+  for (const [sum, chance] of CHANCES[force]) {
+    const end = walk(board, me.position, me.nextNode, sum * (view.finalStretch ? 2 : 1)).at(-1);
+    expected += chance * TILE_VALUE[nodeOf(board, end ?? me.position).type];
+  }
+  return expected;
+}
+
+/** Naděje, že hod touto silou přehodí soupeře; `target` chybí tomu, kdo hází první. */
+function beating(force: ThrowForce, target: number | undefined): number {
+  let chance = 0;
+  for (const [sum, share] of CHANCES[force]) {
+    if (target === undefined) chance += share * (1 - answerTo(sum));
+    else if (sum > target) chance += share;
+  }
+  return chance;
+}
+
+/** Druhý si sílu vybírá podle toho, co má před sebou. */
+function answerTo(sum: number): number {
+  return Math.max(...FORCES.map((force) => beating(force, sum)));
+}
+
+function duelValue(mind: Mind, option: DecisionOption, base: number): number {
+  if (option.id === 'watch') return base;
+  const gain = Number(option.params?.gain ?? 0);
+  const loss = Math.min(DUEL.STAKE, mind.me.cash);
+  // Kdo je zrovna jak bohatý, záleží v párty režimu na pořadí kliknutí, proto stačí údaje z nabídky.
+  return (gain - loss) / 2 / CASH_PER_POINT + mind.random() * 0.5;
 }
 
 function adjustValue(mind: Mind, option: DecisionOption): number {
@@ -230,7 +307,7 @@ function houseValue(mind: Mind, option: DecisionOption): number {
   }
   const growth = Math.min(0.25, paydaysLeft * 0.03);
   const newLoans = Math.max(0, Math.ceil((price - me.cash) / 50));
-  const points = (option.preview?.happiness ?? 0) + (option.preview?.knowledge ?? 0);
+  const points = (option.preview?.rest ?? 0) + (option.preview?.knowledge ?? 0);
   return (
     points +
     (price * growth) / CASH_PER_POINT -
@@ -256,9 +333,9 @@ function careerTileValue(mind: Mind, option: DecisionOption, base: number): numb
 
 function familyValue(mind: Mind, option: DecisionOption, base: number): number {
   const { me, dream, paydaysLeft, view } = mind;
-  if (option.id === 'no') return 0;
-  if (option.id === 'pet') {
-    const wanted = dream === 'zoo' || (dream === 'fullhouse' && me.pets < 1);
+  if (option.id === 'help') return base;
+  if (option.id !== 'child') {
+    const wanted = dream === 'zoo' || (dream === 'fullhouse' && me.pets.length < 1);
     return base + 1 + (wanted ? 5 : 0);
   }
   const wanted =

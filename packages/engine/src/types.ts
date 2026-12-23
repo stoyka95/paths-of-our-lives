@@ -4,7 +4,17 @@ export type NodeId = string;
 export type Thousands = number;
 
 export type NodeType =
-  'START' | 'PAYDAY' | 'ACTION' | 'HOUSE' | 'CAREER' | 'FAMILY' | 'LOTTERY' | 'EXPENSE' | 'STOP';
+  | 'START'
+  | 'PAYDAY'
+  | 'ACTION'
+  | 'HOUSE'
+  | 'CAREER'
+  | 'CLINIC'
+  | 'SHELTER'
+  | 'DUEL'
+  | 'LOTTERY'
+  | 'EXPENSE'
+  | 'STOP';
 export type StopKind =
   'GRADUATION' | 'WEDDING' | 'ROUTE' | 'LEARNING' | 'SECOND_ROUTE' | 'CELEBRATION' | 'RETIREMENT';
 export type SegmentId =
@@ -20,6 +30,7 @@ export type SegmentId =
   | 'WORK'
   | 'COUNTRY'
   | 'COAST'
+  | 'ISLAND'
   | 'CROSS'
   | 'LAKE'
   | 'WIND';
@@ -41,9 +52,10 @@ export interface Board {
   start: NodeId;
 }
 
+export type PetId = 'dog' | 'cat' | 'parrot' | 'turtle';
 export type FieldId = 'DIRECT' | 'COURSE' | 'MED' | 'TECH' | 'ECON' | 'ART' | 'SCI';
 export type StyleTag = 'SAVER' | 'WORK' | 'ADVENTURE' | 'SOCIAL';
-export type WorkMode = 'FULL' | 'FLEX_HAPPINESS' | 'FLEX_TOKEN';
+export type WorkMode = 'FULL' | 'FLEX_REST' | 'FLEX_TOKEN';
 export type Renovation = 'SOLAR' | 'GARDEN' | 'LIBRARY';
 export type VehicleKind = 'ev' | 'wagon' | 'van' | 'coupe' | 'scooter';
 export type PlayerColor =
@@ -53,9 +65,9 @@ export type BotLevel = 'EASY' | 'NORMAL' | 'HARD';
 export type Control = 'HUMAN' | 'BOT';
 export type CareerBonus =
   | 'NONE'
-  | 'PAYDAY_H'
+  | 'PAYDAY_REST'
   | 'PAYDAY_K'
-  | 'PROMO_H'
+  | 'PROMO_LOVE'
   | 'PROMO_K'
   | 'TOKEN_3'
   | 'VOLATILE'
@@ -81,7 +93,8 @@ export type DreamId =
 
 export interface Effect {
   cash?: Thousands;
-  happiness?: number;
+  love?: number;
+  rest?: number;
   knowledge?: number;
   tokens?: number;
 }
@@ -119,7 +132,7 @@ export interface HouseDef {
   id: string;
   district: District;
   price: Thousands;
-  happiness: number;
+  rest: number;
   knowledge: number;
 }
 
@@ -159,6 +172,12 @@ export interface SegmentDef {
   next: readonly SegmentId[];
 }
 
+/** Mazlíček z útulku; povaha je to, co hráči přinese. */
+export interface PetDef {
+  id: PetId;
+  effect: Effect;
+}
+
 export interface Content {
   segments: readonly SegmentDef[];
   tuition: Readonly<Record<FieldId, Thousands>>;
@@ -168,6 +187,7 @@ export interface Content {
   expenses: readonly ExpenseDef[];
   houses: readonly HouseDef[];
   hobbies: readonly HobbyDef[];
+  pets: readonly PetDef[];
   dreams: readonly DreamDef[];
   goals: readonly GoalDef[];
 }
@@ -212,7 +232,9 @@ export interface Player {
   botLevel: BotLevel;
 
   cash: Thousands;
-  happiness: number;
+  /** Láska a Odpočinek dohromady tvoří Štěstí. */
+  love: number;
+  rest: number;
   knowledge: number;
   tokens: number;
   loans: Loan[];
@@ -231,10 +253,12 @@ export interface Player {
 
   partner: boolean;
   children: number;
-  pets: number;
+  pets: PetId[];
   houses: OwnedHouse[];
   hobbyId: string | null;
   hasBusiness: boolean;
+  /** Součet kostek, který hráči vydělává, ať padne komukoli. */
+  number: number | null;
   projectsDone: number;
 
   stylePoints: Record<StyleTag, number>;
@@ -262,9 +286,15 @@ export interface GameConfig extends GameOptions {
   mode: 'INTIMATE' | 'PARTY';
 }
 
+/** Síla hodu: zlehka padají spíš střední součty, naplno spíš krajní. */
+export type ThrowForce = 'SOFT' | 'NORMAL' | 'HARD';
+
 export interface SpinState {
   rolled: number;
   adjusted: number;
+  force: ThrowForce;
+  /** Všechny součty tahu včetně hodu, který hráč za žeton zahodil; každý někomu vydělá. */
+  sums: number[];
 }
 
 export type RngStream = 'world' | `seat:${number}`;
@@ -280,7 +310,21 @@ export type Interaction =
       price: Thousands;
       bidders: PlayerId[];
     }
-  | { kind: 'LOTTERY'; ownerId: PlayerId; landedIds: PlayerId[]; picks: Record<PlayerId, number[]> }
+  | {
+      kind: 'LOTTERY';
+      ownerId: PlayerId;
+      landedIds: PlayerId[];
+      picks: Record<PlayerId, number[]>;
+      /** Čísla, která už na kole padla a nikdo na ně nevsadil. */
+      drawn: number[];
+    }
+  | {
+      kind: 'DUEL';
+      ownerId: PlayerId;
+      rivalId: PlayerId;
+      /** Součty, které už v aréně padly. */
+      thrown: Record<PlayerId, number>;
+    }
   | {
       kind: 'MEETING';
       ownerId: PlayerId;
@@ -320,7 +364,7 @@ export interface Milestone {
 }
 
 export interface GameState {
-  schemaVersion: 2;
+  schemaVersion: 4;
   config: GameConfig;
   phase: Phase;
   /** V přípravě: false = sny a cesty, true = první profese. */
@@ -357,6 +401,8 @@ export type DecisionKind =
   | 'FIELD'
   | 'CAREER_OFFER'
   | 'PREP'
+  | 'NUMBER'
+  | 'RENOVATE'
   | 'ADJUST'
   | 'CARD_CHOICE'
   | 'PROJECT_INVITE'
@@ -366,8 +412,12 @@ export type DecisionKind =
   | 'HOUSE'
   | 'HOUSE_BID'
   | 'CAREER_TILE'
-  | 'FAMILY'
+  | 'CLINIC'
+  | 'SHELTER'
+  | 'DUEL'
+  | 'DUEL_THROW'
   | 'LOTTERY'
+  | 'LOTTERY_SPIN'
   | 'WEDDING'
   | 'ROUTE'
   | 'LEARNING'
@@ -392,6 +442,14 @@ export interface DecisionData {
   price?: Thousands;
   rolled?: number;
   picks?: number[];
+  lottery?: LotteryTable;
+}
+
+/** Co je na kole loterie vidět: kdo na co vsadil, co už zhaslo a o kolik se hraje. */
+export interface LotteryTable {
+  bets: Record<PlayerId, number[]>;
+  drawn: number[];
+  bank: Thousands;
 }
 
 export interface DecisionOption {
@@ -421,7 +479,10 @@ export type Action =
 
 // ---- Události ----
 
-export type SpinPurpose = 'MOVE' | 'PROMOTION' | 'CHILD' | 'RETIREMENT' | 'BILL';
+/** Hází se dvěma kostkami v aréně, o zbytku rozhoduje kolo štěstí. */
+export type DicePurpose = 'MOVE' | 'DUEL';
+export type WheelPurpose = 'PROMOTION' | 'CHILD' | 'RETIREMENT' | 'BILL' | 'LOTTERY';
+export type SpinPurpose = DicePurpose | WheelPurpose;
 export type Reason =
   | 'payday'
   | 'promotion'
@@ -443,6 +504,8 @@ export type Reason =
   | 'business'
   | 'family'
   | 'fullCar'
+  | 'babysitting'
+  | 'volunteering'
   | 'gift'
   | 'lottery'
   | 'lotteryExact'
@@ -460,20 +523,24 @@ export type Reason =
   | 'token'
   | 'adventure'
   | 'techLeap'
-  | 'tease';
+  | 'tease'
+  | 'duel'
+  | 'number';
 
 export type GameEvent =
   | { type: 'ROUND_STARTED'; round: number }
   | { type: 'TURN_STARTED'; playerIds: PlayerId[] }
   | { type: 'TREND_STARTED'; trend: TrendId }
   | { type: 'TREND_ENDED'; trend: TrendId }
-  /** `dice` jsou oka obou kostek; má je jen hod na pohyb, ostatní hody jsou kolo štěstí. */
+  /** `dice` jsou oka obou kostek; má je hod na pohyb a v souboji, ostatní hody jsou kolo štěstí. */
   | {
       type: 'SPUN';
       playerId: PlayerId;
       value: number;
       purpose: SpinPurpose;
       dice?: [number, number];
+      force?: ThrowForce;
+      lottery?: LotteryTable;
     }
   | { type: 'SPIN_ADJUSTED'; playerId: PlayerId; value: number }
   | { type: 'MOVED'; playerId: PlayerId; path: NodeId[] }
@@ -495,11 +562,13 @@ export type GameEvent =
       buyerId: PlayerId | null;
     }
   | { type: 'HOUSE_RENOVATED'; playerId: PlayerId; houseId: string; renovation: Renovation }
-  | { type: 'PASSENGER_ADDED'; playerId: PlayerId; passenger: 'PARTNER' | 'CHILD' | 'PET' }
+  | { type: 'PASSENGER_ADDED'; playerId: PlayerId; passenger: 'PARTNER' | 'CHILD' | PetId }
   | { type: 'HOBBY_SET'; playerId: PlayerId; hobbyId: string }
   | { type: 'PROJECT_DONE'; ownerId: PlayerId; guestId: PlayerId; cardId: string }
   | { type: 'PROJECT_DECLINED'; ownerId: PlayerId; guestId: PlayerId; cardId: string }
   | { type: 'TEASED'; ownerId: PlayerId; targetId: PlayerId; cardId: string }
+  | { type: 'NUMBER_BOUGHT'; playerId: PlayerId; number: number; pay: Thousands }
+  | { type: 'DUEL_WON'; winnerId: PlayerId; loserId: PlayerId; high: number; low: number }
   | { type: 'PERK_UNLOCKED'; playerId: PlayerId; perk: StyleTag }
   | {
       type: 'LOTTERY_DRAWN';
@@ -520,12 +589,18 @@ export type GameEvent =
 
 export type Pillar = 'WEALTH' | 'HAPPINESS' | 'KNOWLEDGE';
 
+/** V čem se na konci rozdávají peněžní ceny. */
+export type Prize = 'WEALTH' | 'LOVE' | 'REST' | 'EDUCATION';
+
 export interface PlayerResult {
   netWorth: Thousands;
   wealthPoints: number;
-  happiness: number;
+  love: number;
+  rest: number;
   knowledge: number;
-  awards: { pillar: Pillar; points: number }[];
+  prizes: { prize: Prize; cash: Thousands }[];
+  /** Ceny přepočtené na body. */
+  prizePoints: number;
   dreamId: DreamId;
   dreamDone: boolean;
   dreamPoints: number;

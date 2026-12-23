@@ -4,6 +4,7 @@ import {
   type Effect,
   type GameView,
   loansTotal,
+  marketPrice,
   type PlayerView,
   salaryOf,
 } from '@paths/engine';
@@ -19,6 +20,14 @@ export interface LifeRow {
   /** Co udělat, aby řádek nebyl prázdný. */
   empty: string;
 }
+
+/** Mazlíčci jménem; víc stejných se sečte. */
+export const petNames = (text: Text, { pets }: Pick<PlayerView, 'pets'>): string[] =>
+  [...new Set(pets)].map((id) => {
+    const pet = text(keyOf('pet', id));
+    const count = pets.filter((other) => other === id).length;
+    return count > 1 ? text('life.pets', { pet, count }) : pet;
+  });
 
 /** Celý život hráče na jednom místě; prázdné řádky říkají, jak je získat. */
 export function describeLife(text: Text, view: GameView, player: PlayerView): LifeRow[] {
@@ -38,12 +47,15 @@ export function describeLife(text: Text, view: GameView, player: PlayerView): Li
     careerLines.push({ title: text('hud.student', { field: text(keyOf('field', studying)) }) });
   }
   if (player.hasBusiness) careerLines.push({ title: text('life.business') });
+  if (player.number !== null) {
+    careerLines.push({ title: text('assets.number', { number: player.number }) });
+  }
 
   const family: LifeRow['lines'] = [];
   if (player.partner) family.push({ title: text('life.partner') });
   if (player.children > 0)
     family.push({ title: text('life.children', { count: player.children }) });
-  if (player.pets > 0) family.push({ title: text('life.pets', { count: player.pets }) });
+  for (const title of petNames(text, player)) family.push({ title });
 
   const rows: Omit<LifeRow, 'label' | 'empty'>[] = [
     { id: 'career', icon: 'briefcase', lines: careerLines },
@@ -55,10 +67,14 @@ export function describeLife(text: Text, view: GameView, player: PlayerView): Li
     {
       id: 'houses',
       icon: 'house',
-      lines: player.houses.map(({ houseId, renovation }) => ({
-        title: text(keyOf('house', houseId)),
-        ...(renovation ? { detail: text(keyOf('renovation', renovation)) } : {}),
-      })),
+      lines: player.houses.map((house) => {
+        const worth = text('life.worth', { amount: money(marketPrice(content, view, house)) });
+        const { houseId, renovation } = house;
+        return {
+          title: text(keyOf('house', houseId)),
+          detail: renovation ? `${worth}, ${text(keyOf('renovation', renovation))}` : worth,
+        };
+      }),
     },
     { id: 'family', icon: 'family', lines: family },
     {

@@ -7,6 +7,7 @@ import {
   type PlayerView,
 } from '@paths/engine';
 import type { Beat, Change } from '@paths/protocol';
+import { THROW_SECONDS, throwFor } from '../scene/dice/timing.ts';
 import { sceneClock } from '../scene/stage/clock.ts';
 import { FIRST_ROUND } from '../scene/stage/growth.ts';
 import {
@@ -19,19 +20,22 @@ import {
 } from '../scene/stage/store.ts';
 import type { Traffic } from '../scene/stage/traffic.ts';
 import { signed } from '../ui/format.ts';
+import { prefersReducedMotion } from '../ui/motion.ts';
 import { partiesOf } from './celebrate.ts';
 import type { StageDriver } from './EventPlayer.ts';
 import { useGame } from './gameStore.ts';
 import { growthOf } from './growth.ts';
 import { landingsOf } from './landings.ts';
-import { progressAt, shownDecision, type Viewer } from './shown.ts';
+import { isThrow, progressAt, shownDecision, type Viewer } from './shown.ts';
 
 const POPUP_MS = 1800;
+/** Jak dlouho se dívat na výsledek hodu, než se kamera vrátí k autu. */
+const DICE_LOOK = 0.45;
 
 const passengersOf = (player: PlayerView): Passenger[] => [
   ...(player.partner ? (['PARTNER'] as const) : []),
   ...Array.from({ length: player.children }, () => 'CHILD' as const),
-  ...Array.from({ length: player.pets }, () => 'PET' as const),
+  ...player.pets,
 ];
 
 const carOf = (player: PlayerView): CarView => ({
@@ -66,9 +70,8 @@ export function createStageDriver(board: Board, traffic: Traffic, viewer: Viewer
     decision: Decision | null,
   ): DiceView | null => {
     const colorOf = (id: string) => view.players.find((player) => player.id === id)?.color ?? 'red';
-    if (!beat && decision?.kind === 'PREP') {
-      return { key: 'wait', color: colorOf(decision.playerId), values: null, seed: 0 };
-    }
+    const waiting = beat ? throwerOf(view, beat) : isThrow(decision) && decision.playerId;
+    if (waiting) return { key: 'wait', color: colorOf(waiting), values: null, seed: 0 };
     if (beat?.kind !== 'spin' || beat.spins.length !== 1) return null;
     const [roll] = beat.spins;
     if (!roll?.dice) return null;
@@ -77,8 +80,18 @@ export function createStageDriver(board: Board, traffic: Traffic, viewer: Viewer
       key: `throw:${beatId}`,
       color: colorOf(roll.playerId),
       values: roll.dice,
-      seed: beatId,
+      seed: throwFor(beatId, roll.force ?? 'NORMAL'),
     };
+  };
+
+  let thrown = { key: '', until: 0 };
+  /** Hází se v aréně; po dopadu se kamera vrátí k autu dřív, než se rozjede. */
+  const diceShot = ({ key, values }: DiceView, playerId: string): Shot => {
+    if (!values || prefersReducedMotion()) return { mode: 'DICE', playerId };
+    if (thrown.key !== key) {
+      thrown = { key, until: sceneClock.time + THROW_SECONDS + DICE_LOOK };
+    }
+    return { mode: 'DICE', playerId, until: thrown.until };
   };
 
   const placeCars = (view: GameView) => {
@@ -110,9 +123,13 @@ export function createStageDriver(board: Board, traffic: Traffic, viewer: Viewer
       placeCars(view);
       const decision = choice ?? (beat ? null : shownDecision(view, viewer));
       const focusId = focusOf(view, beat, decision);
-      const shot = shotOf(view, beat, decision, focusId) ?? useStage.getState().shot;
+      const dice = diceOf(view, beat, decision);
+      const shot =
+        dice && focusId
+          ? diceShot(dice, focusId)
+          : (shotOf(view, beat, decision, focusId) ?? useStage.getState().shot);
       show(view, shot, focusId, activeOf(view, beat, decision));
-      useStage.setState({ targets: targetsOf(decision), dice: diceOf(view, beat, decision) });
+      useStage.setState({ targets: targetsOf(decision), dice });
       const parties = partiesOf(beat);
       if (parties.length > 0) {
         partyId += 1;
@@ -175,10 +192,17 @@ export function createStageDriver(board: Board, traffic: Traffic, viewer: Viewer
   };
 }
 
+/** Kdo bude hned po začátku tahu házet; kamera k aréně vyrazí už teď, ať hod nečeká na ni. */
+function throwerOf(view: GameView, beat: Beat): string | null {
+  if (beat.kind !== 'turn' || beat.playerIds.length !== 1) return null;
+  const player = view.players.find(({ id }) => id === beat.playerIds[0]);
+  return player && player.retirement === null ? player.id : null;
+}
+
 function labelOf({ effect }: Change): { text: string; isGain: boolean } {
-  const { cash = 0, happiness = 0 } = effect;
+  const { cash = 0, love = 0, rest = 0 } = effect;
   if (cash !== 0) return { text: signed(cash, 'K'), isGain: cash > 0 };
-  return { text: signed(happiness), isGain: happiness > 0 };
+  return { text: signed(love + rest), isGain: love + rest > 0 };
 }
 
 function targetsOf(decision: Decision | null) {
@@ -252,9 +276,9 @@ function shotOf(
     if (event?.type === 'MET') return { mode: 'TILE', node: event.nodeId };
     return { mode: 'TILE', node: focus.position };
   }
-  if (beat?.kind === 'spin' && beat.purpose !== 'MOVE') return null;
+  if (beat?.kind === 'spin' && !beat.spins.some((roll) => roll.dice)) return null;
   if (beat?.kind === 'quiet') return null;
-  if (decision && decision.kind !== 'PREP' && decision.kind !== 'MENTEE') {
+  if (decision && !isThrow(decision) && decision.kind !== 'MENTEE') {
     return { mode: 'TILE', node: focus.position };
   }
   return { mode: 'FOLLOW', playerId: focus.id };

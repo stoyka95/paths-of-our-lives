@@ -7,7 +7,9 @@ const TILE_TYPES: Readonly<Record<string, NodeType>> = {
   A2: 'ACTION',
   H: 'HOUSE',
   C: 'CAREER',
-  F: 'FAMILY',
+  B: 'CLINIC',
+  Z: 'SHELTER',
+  D: 'DUEL',
   L: 'LOTTERY',
   E: 'EXPENSE',
 };

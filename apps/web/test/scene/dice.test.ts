@@ -1,15 +1,8 @@
 import { Quaternion, Vector3 } from 'three';
 import { describe, expect, test } from 'vitest';
 import { TRAY } from '../../src/scene/dice/physics.ts';
-import {
-  type DiePose,
-  FACES,
-  poseAt,
-  recordingOf,
-  THROW_COUNT,
-  topFace,
-} from '../../src/scene/dice/throw.ts';
-import { THROW_SECONDS } from '../../src/scene/dice/timing.ts';
+import { type DiePose, FACES, poseAt, recordingOf, topFace } from '../../src/scene/dice/throw.ts';
+import { forceOfThrow, THROW_COUNT, THROW_SECONDS, throwFor } from '../../src/scene/dice/timing.ts';
 
 const pose = (): DiePose => ({ position: new Vector3(), rotation: new Quaternion() });
 const throws = Array.from({ length: THROW_COUNT }, (_, seed) => seed);
@@ -84,6 +77,25 @@ describe('hod kostkami', () => {
       expect(hits.length).toBeGreaterThanOrEqual(2);
       expect(hits.at(-1)?.at).toBeLessThan(THROW_SECONDS);
     }
+  });
+
+  test('síla vybere hod, který jí odpovídá, a naplno urazí kostky delší dráhu', () => {
+    const travelled = (variant: number) =>
+      recordingOf(variant).frames.reduce((total, track) => {
+        const steps = track
+          .slice(1)
+          .map((next, i) => next.position.distanceTo((track[i] as DiePose).position));
+        return total + steps.reduce((sum, step) => sum + step, 0);
+      }, 0);
+    const average = (['SOFT', 'NORMAL', 'HARD'] as const).map((force) => {
+      const variants = new Set(throws.map((id) => throwFor(id, force)));
+      expect([...variants].every((variant) => forceOfThrow(variant) === force)).toBe(true);
+      expect(variants.size).toBe(force === 'NORMAL' ? THROW_COUNT / 2 : THROW_COUNT / 4);
+      return [...variants].reduce((sum, variant) => sum + travelled(variant), 0) / variants.size;
+    });
+    const [soft = 0, normal = 0, hard = 0] = average;
+    expect(normal).toBeGreaterThan(soft * 1.15);
+    expect(hard).toBeGreaterThan(normal * 1.15);
   });
 
   test('protilehlé stěny dávají dohromady 7', () => {

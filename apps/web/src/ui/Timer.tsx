@@ -25,7 +25,7 @@ export function Timer({ deadline, total }: TimerProps) {
     <div role="timer" className="relative mt-4 flex items-center gap-3">
       <div className="h-2 flex-1 overflow-hidden rounded-full bg-paper/25">
         <div
-          className="h-full origin-left rounded-full bg-sign-yellow transition-transform duration-200 ease-linear"
+          className="h-full origin-left rounded-full bg-brass transition-transform duration-200 ease-linear"
           style={{ transform: `scaleX(${Math.min(1, left / total)})` }}
         />
       </div>

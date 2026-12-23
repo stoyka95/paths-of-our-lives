@@ -70,7 +70,7 @@ function NewsRow({ view, item }: { view: GameView; item: NewsItem }) {
         {own && <Effects effect={own.effect} loans={own.loans} className="text-detail" />}
       </span>
       {item.rolled !== undefined && (
-        <span className="rounded-plate bg-sign-yellow px-2 pt-1 font-extrabold text-body">
+        <span className="rounded-plate bg-brass px-2 pt-1 font-extrabold text-body">
           {item.rolled}
         </span>
       )}
@@ -99,7 +99,7 @@ function mergeChanges(changes: readonly Change[]): Change[] {
       continue;
     }
     const effect = { ...known.effect };
-    for (const key of ['cash', 'happiness', 'knowledge', 'tokens'] as const) {
+    for (const key of ['cash', 'love', 'rest', 'knowledge', 'tokens'] as const) {
       const sum = (effect[key] ?? 0) + (change.effect[key] ?? 0);
       if (sum !== 0) effect[key] = sum;
       else delete effect[key];

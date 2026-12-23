@@ -4,6 +4,7 @@ import {
   chooseForBot,
   type Decision,
   type DecisionOption,
+  type Effect,
   type GameView,
 } from '@paths/engine';
 
@@ -32,6 +33,8 @@ const HOBBIES: Readonly<Record<Focus, readonly string[]>> = {
   HAPPINESS: ['garden', 'ceramics'],
   KNOWLEDGE: ['indie', 'tutoring'],
 };
+/** Pokryje i nejdražší vylepšení, takže se strategie nevrací s prázdnou. */
+const RENOVATION_RESERVE = 120;
 const RENOVATION: Readonly<Record<Focus, string>> = {
   WEALTH: 'SOLAR',
   HAPPINESS: 'GARDEN',
@@ -75,12 +78,16 @@ function forcedChoice(decision: Decision, force: Forced | undefined): string | u
   }
 }
 
+function pillarPoints(effect: Effect | undefined, focus: Focus): number {
+  if (focus === 'KNOWLEDGE') return effect?.knowledge ?? 0;
+  return (effect?.love ?? 0) + (effect?.rest ?? 0);
+}
+
 /** Zisk ve sledovaném pilíři; u bodových pilířů peníze jen rozhodují shodu. */
 function gain(option: DecisionOption, focus: Focus): number {
   const cash = option.preview?.cash ?? 0;
   if (focus === 'WEALTH') return cash;
-  const points = focus === 'HAPPINESS' ? option.preview?.happiness : option.preview?.knowledge;
-  return (points ?? 0) + cash / 10_000;
+  return pillarPoints(option.preview, focus) + cash / 10_000;
 }
 
 function best(options: readonly DecisionOption[], value: (option: DecisionOption) => number) {
@@ -115,13 +122,16 @@ function focused(
       const worth =
         focus === 'WEALTH'
           ? (card.reward.cash ?? 0) - card.cost > 10
-          : ((focus === 'HAPPINESS' ? card.reward.happiness : card.reward.knowledge) ?? 0) > 0;
+          : pillarPoints(card.reward, focus) > 0;
       if (!worth) return has(open, 'alone');
       return open.find((option) => option.id !== 'alone')?.id ?? has(open, 'alone');
     }
-    case 'FAMILY':
-      if (focus === 'WEALTH') return has(open, 'no');
+    case 'CLINIC':
+      if (focus === 'WEALTH') return has(open, 'help');
       return focus === 'HAPPINESS' ? has(open, 'child') : undefined;
+    case 'SHELTER':
+      if (focus === 'WEALTH') return has(open, 'help');
+      return best(open, (option) => gain(option, focus));
     case 'WEDDING':
       if (focus === 'HAPPINESS') return has(open, 'yes');
       return has(open, 'no');
@@ -140,10 +150,17 @@ function focused(
       if (me.hobbyId && HOBBIES[focus].includes(me.hobbyId)) return has(open, 'keep');
       return wanted?.id ?? has(open, 'keep');
     }
+    case 'DUEL':
+      // Riziko se vyplatí tomu, kdo sbírá peníze; odpočinek z hlediště tomu, kdo sbírá štěstí.
+      return focus === 'WEALTH' ? undefined : has(open, 'watch');
     case 'PREP': {
-      const mode = focus === 'HAPPINESS' ? 'FLEX_HAPPINESS' : 'FULL';
-      return me.workMode !== mode && me.career ? has(open, `mode:${mode}`) : has(open, 'spin');
+      const mode = focus === 'HAPPINESS' ? 'FLEX_REST' : 'FULL';
+      if (me.workMode !== mode && me.career) return has(open, `mode:${mode}`);
+      if (focus === 'WEALTH' && view.round <= 10 && has(open, 'number')) return 'number';
+      if (me.cash >= RENOVATION_RESERVE && has(open, 'renovate')) return 'renovate';
+      return has(open, 'spin');
     }
+    case 'RENOVATE':
     case 'HOUSE': {
       const renovation = open.find(
         (option) =>
@@ -155,16 +172,14 @@ function focused(
           option.id.startsWith('buy:') && Number(option.params?.price ?? 0) <= me.cash + 50,
       );
       const points = (option: DecisionOption) =>
-        (focus === 'WEALTH'
+        focus === 'WEALTH'
           ? Number(option.params?.price ?? 0)
-          : focus === 'HAPPINESS'
-            ? (option.preview?.happiness ?? 0)
-            : (option.preview?.knowledge ?? 0)) ?? 0;
+          : pillarPoints(option.preview, focus);
       const home = best(
         homes.filter((option) => points(option) > 0),
         points,
       );
-      return home ?? renovation?.id ?? has(open, 'done');
+      return home ?? renovation?.id ?? has(open, 'done') ?? has(open, 'back');
     }
     default:
       return undefined;

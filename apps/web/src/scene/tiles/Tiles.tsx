@@ -10,7 +10,7 @@ import {
 } from 'three';
 import { Kit } from '../kit/Kit.ts';
 import { shared } from '../kit/materials.ts';
-import { TILE_HEX } from '../palette.ts';
+import { TILE_HEX, TILE_RIM } from '../palette.ts';
 import { layoutOf, placed } from '../road/layout.ts';
 import { ATLAS_COLUMNS, atlasCell, iconAtlas, symbolOf, tileNodes } from './tiles.ts';
 
@@ -31,9 +31,9 @@ function disc(bottom: number, top: number, height: number, segments: number, tur
 }
 
 const plate = disc(RADIUS, RADIUS, HEIGHT, ROUND);
-const rim = disc(RADIUS + 0.13, RADIUS + 0.09, HEIGHT * 0.7, ROUND);
+const rim = disc(RADIUS + 0.09, RADIUS + 0.06, HEIGHT * 0.7, ROUND);
 const stopPlate = disc(RADIUS, RADIUS, HEIGHT, 8, Math.PI / 8);
-const stopRim = disc(RADIUS + 0.13, RADIUS + 0.09, HEIGHT * 0.7, 8, Math.PI / 8);
+const stopRim = disc(RADIUS + 0.09, RADIUS + 0.06, HEIGHT * 0.7, 8, Math.PI / 8);
 
 /** Materiál, který desku zvětšuje podle vzdálenosti kamery. */
 function plateLike(material: MeshLambertMaterial): MeshLambertMaterial {
@@ -47,7 +47,7 @@ function plateLike(material: MeshLambertMaterial): MeshLambertMaterial {
 }
 
 const plateMaterial = plateLike(new MeshLambertMaterial());
-const rimMaterial = plateLike(new MeshLambertMaterial({ color: '#ffffff' }));
+const rimMaterial = plateLike(new MeshLambertMaterial({ color: TILE_RIM }));
 const stopMaterial = plateLike(new MeshLambertMaterial({ color: TILE_HEX.STOP }));
 const helper = new Object3D();
 const color = new Color();

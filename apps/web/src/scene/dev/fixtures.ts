@@ -36,13 +36,13 @@ const COLORS: readonly PlayerColor[] = [
 ];
 const KINDS: readonly VehicleKind[] = ['ev', 'wagon', 'van', 'coupe', 'scooter'];
 const CREW: readonly (readonly Passenger[])[] = [
-  ['PARTNER', 'CHILD', 'PET'],
+  ['PARTNER', 'CHILD', 'dog'],
   ['PARTNER'],
   [],
-  ['PARTNER', 'CHILD', 'CHILD', 'CHILD', 'PET', 'PET', 'PET'],
-  ['PET'],
+  ['PARTNER', 'CHILD', 'CHILD', 'CHILD', 'dog', 'cat', 'parrot'],
+  ['turtle'],
   ['PARTNER', 'CHILD', 'CHILD'],
-  ['CHILD', 'PET'],
+  ['CHILD', 'cat'],
   [],
 ];
 
@@ -112,7 +112,7 @@ const PLOT_FIXTURES = Object.fromEntries(
 );
 
 const showroom = (progress = 0.4) =>
-  stage(['COAST:13'], { mode: 'TILE', node: 'COUNTRY:08' }, progress, []);
+  stage(['ISLAND:32'], { mode: 'TILE', node: 'COUNTRY:08' }, progress, []);
 
 const halfGrown = (level: PillarLevel): Growth => ({
   pillars: { wealth: level, happiness: level, knowledge: level },
@@ -156,7 +156,18 @@ export const fixtures: Readonly<Record<string, () => Fixture>> = {
   'follow-party': () => stage(['WIND:23', 'LAKE:23'], { mode: 'FOLLOW', playerId: 'p0' }, 0.75),
   'junction-second': () =>
     stage(['CROSS:03', 'CROSS:03'], { mode: 'JUNCTION', node: 'CROSS:03' }, 0.65),
+  clinic: () => stage(['FAMILY:01', 'FAMILY:03'], { mode: 'FOLLOW', playerId: 'p0' }, 0.45),
+  'clinic-evening': () => stage(['FAMILY:01'], { mode: 'FOLLOW', playerId: 'p0' }, 0.97),
+  shelter: () => stage(['FAMILY:12', 'FAMILY:14'], { mode: 'FOLLOW', playerId: 'p0' }, 0.45),
+  'clinic-city': () => stage(['CITY1:11'], { mode: 'FOLLOW', playerId: 'p0' }, 0.3),
+  'shelter-lake': () => stage(['LAKE:10'], { mode: 'FOLLOW', playerId: 'p0' }, 0.6),
+  arena: () => stage(['CITY1:06', 'CITY1:08'], { mode: 'DICE', playerId: 'p0' }, 0.4),
+  'arena-evening': () => stage(['CITY1:06', 'CITY1:08'], { mode: 'DICE', playerId: 'p0' }, 0.97),
   'follow-evening': () => stage(['COAST:08', 'COAST:10'], { mode: 'FOLLOW', playerId: 'p0' }, 0.97),
+  bridge: () => stage(['ISLAND:03', 'ISLAND:05'], { mode: 'FOLLOW', playerId: 'p0' }, 0.6),
+  'follow-island': () => stage(['ISLAND:24', 'ISLAND:31'], { mode: 'FOLLOW', playerId: 'p0' }, 0.7),
+  'island-evening': () =>
+    stage(['ISLAND:14', 'ISLAND:31'], { mode: 'FOLLOW', playerId: 'p0' }, 0.97),
   'junction-route': () =>
     stage(['CITY2:11', 'CITY2:11'], { mode: 'JUNCTION', node: 'CITY2:11' }, 0.45),
   ...PLOT_FIXTURES,
@@ -168,6 +179,6 @@ export const fixtures: Readonly<Record<string, () => Fixture>> = {
   'houses-4': () => showroom(),
   'houses-5': () => showroom(),
   'houses-evening': () => showroom(0.97),
-  finish: () => stage(same('COAST:13'), { mode: 'FINISH' }, 1),
+  finish: () => stage(same('ISLAND:32'), { mode: 'FINISH' }, 1),
   title: () => stage(['COAST:04', 'JOB:05', 'CITY1:03'], { mode: 'TITLE' }, 0.9),
 };

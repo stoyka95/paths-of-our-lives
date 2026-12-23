@@ -81,7 +81,7 @@ export function toGame(
   };
 }
 
-const MINUTES: Readonly<Record<number, number>> = { 2: 20, 3: 31, 4: 42 };
+const MINUTES: Readonly<Record<number, number>> = { 2: 24, 3: 36, 4: 49 };
 
 /** Odhad délky z RULES.md kap. 16. */
-export const minutesFor = (count: number): number => MINUTES[count] ?? 18;
+export const minutesFor = (count: number): number => MINUTES[count] ?? 22;

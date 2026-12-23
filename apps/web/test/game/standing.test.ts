@@ -35,9 +35,11 @@ function resultOf(view: GameView, seats: number[], winners: number[], totals: nu
       {
         netWorth: 0,
         wealthPoints: 0,
-        happiness: 0,
+        love: 0,
+        rest: 0,
         knowledge: 0,
-        awards: [],
+        prizes: [],
+        prizePoints: 0,
         dreamId: 'zoo' as const,
         dreamDone: false,
         dreamPoints: 0,

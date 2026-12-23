@@ -22,7 +22,7 @@ describe('6 výplata', () => {
   test('student bere stipendium bez ohledu na tempo', () => {
     const ctx = sandbox();
     const player = seat(ctx);
-    player.workMode = 'FLEX_HAPPINESS';
+    player.workMode = 'FLEX_REST';
     payday(ctx, player, 'UNI:05');
     expect(player.cash).toBe(70);
     expect(player.flexPaydays).toBe(0);
@@ -30,10 +30,10 @@ describe('6 výplata', () => {
 
   test('flexibilní tempo dá 80 %, u TECH 90 % a odměnu', () => {
     const plain = worker('sales', 2);
-    plain.player.workMode = 'FLEX_HAPPINESS';
+    plain.player.workMode = 'FLEX_REST';
     payday(plain.ctx, plain.player, 'JOB:01');
     expect(plain.player.cash).toBe(50 + 36);
-    expect(plain.player.happiness).toBe(1);
+    expect(plain.player.rest).toBe(1);
 
     const tech = worker('swarch', 1);
     tech.player.workMode = 'FLEX_TOKEN';
@@ -59,17 +59,17 @@ describe('6 výplata', () => {
     expect(player.cash).toBe(50 + 20 + 10);
     player.hobbyId = 'garden';
     payday(ctx, player, 'JOB:01');
-    expect(player.happiness).toBe(1);
+    expect(player.rest).toBe(1);
     payday(ctx, player, 'JOB:01');
-    expect(player.happiness).toBe(1);
+    expect(player.rest).toBe(1);
   });
 });
 
 describe('9 bonusy oborů', () => {
-  test('MED každou třetí výplatu +1 H a +1 K', () => {
+  test('MED každou třetí výplatu +1 lásku a +1 K', () => {
     const { ctx, player } = worker('surgeon');
     for (let i = 0; i < 3; i++) payday(ctx, player, 'JOB:01');
-    expect([player.happiness, player.knowledge]).toEqual([1, 1]);
+    expect([player.love, player.knowledge]).toEqual([1, 1]);
   });
 
   test('SCI +1 K, když výplata není dělitelná třemi', () => {
@@ -78,11 +78,11 @@ describe('9 bonusy oborů', () => {
     expect(player.knowledge).toBe(4);
   });
 
-  test('ART při hodu 9 dostane +50K a +1 H, při 8 nic', () => {
+  test('ART při hodu 9 dostane +50K a +1 lásku, při 8 nic', () => {
     const { ctx, player } = worker('architect');
     rigSpin(ctx, player, 9);
     payday(ctx, player, 'JOB:01');
-    expect([player.cash, player.happiness]).toEqual([50 + 40 + 50, 1]);
+    expect([player.cash, player.love]).toEqual([50 + 40 + 50, 1]);
     rigSpin(ctx, player, 8);
     payday(ctx, player, 'JOB:01');
     expect(player.cash).toBe(140 + 40);
@@ -90,13 +90,13 @@ describe('9 bonusy oborů', () => {
 });
 
 describe('10 bonusy profesí', () => {
-  test('PAYDAY_H a PAYDAY_K v sudé výplatě', () => {
+  test('PAYDAY_REST a PAYDAY_K v sudé výplatě', () => {
     const barista = worker('barista');
     const aero = worker('aero');
     for (const { ctx, player } of [barista, aero]) {
       for (let i = 0; i < 4; i++) payday(ctx, player, 'JOB:01');
     }
-    expect(barista.player.happiness).toBe(2);
+    expect(barista.player.rest).toBe(2);
     expect(aero.player.knowledge).toBe(2);
   });
 
@@ -113,16 +113,18 @@ describe('10 bonusy profesí', () => {
     expect(player.cash).toBe(50 + 25 + 80);
   });
 
-  test('PROMO_H, PROMO_K a povýšení v ART', () => {
+  test('PROMO_LOVE, PROMO_K a povýšení v ART', () => {
     const vet = worker('vet');
     promote(vet.ctx, vet.player);
-    expect([vet.player.happiness, vet.player.knowledge]).toEqual([2, 2]);
+    expect([vet.player.love, vet.player.knowledge]).toEqual([2, 2]);
     const judge = worker('judge');
     promote(judge.ctx, judge.player);
-    expect([judge.player.happiness, judge.player.knowledge]).toEqual([0, 4]);
+    expect([judge.player.love, judge.player.knowledge]).toEqual([0, 4]);
     const producer = worker('producer');
     promote(producer.ctx, producer.player);
-    expect([producer.player.happiness, producer.player.knowledge]).toEqual([3, 2]);
+    expect([producer.player.love, producer.player.rest, producer.player.knowledge]).toEqual([
+      2, 1, 2,
+    ]);
   });
 });
 
@@ -198,11 +200,11 @@ describe('5 a 11 žetony, styl a trendy', () => {
     expect(player.tokens).toBe(0);
   });
 
-  test('Technologický skok zdvojnásobí Znalosti, Štěstí ne', () => {
+  test('Technologický skok zdvojnásobí Znalosti, Lásku a Odpočinek ne', () => {
     const ctx = sandbox();
     ctx.state.trend = { id: 'TECH_LEAP', endsAfterRound: 9 };
-    change(ctx, seat(ctx), { knowledge: 3, happiness: 3 }, 'card');
-    expect([seat(ctx).knowledge, seat(ctx).happiness]).toEqual([6, 3]);
+    change(ctx, seat(ctx), { knowledge: 3, love: 3, rest: 2 }, 'card');
+    expect([seat(ctx).knowledge, seat(ctx).love, seat(ctx).rest]).toEqual([6, 3, 2]);
   });
 
   test('třetí bod stylu odemkne perk a další už ne', () => {
@@ -217,7 +219,7 @@ describe('5 a 11 žetony, styl a trendy', () => {
 });
 
 describe('13 mentor', () => {
-  test('úspěch svěřence dá mentorovi nejvýš 1 H za kolo', () => {
+  test('úspěch svěřence dá mentorovi nejvýš 1 lásku za kolo', () => {
     const ctx = sandbox();
     const [mentor, pupil] = [seat(ctx, 0), seat(ctx, 1)];
     mentor.retirement = {
@@ -229,7 +231,7 @@ describe('13 mentor', () => {
     };
     success(ctx, pupil);
     success(ctx, pupil);
-    expect(mentor.happiness).toBe(1);
+    expect(mentor.love).toBe(1);
   });
 });
 

@@ -10,19 +10,30 @@ interface StatProps {
   value: number;
   /** Na malém štítku změna na chvíli nahradí číslo, vedle není místo. */
   isShort?: boolean | undefined;
+  /** Hráč tu vede před ostatními. */
+  isBest?: boolean | undefined;
 }
 
 const COUNT_MS = 600;
 const SHOW_CHANGE_MS = 1200;
 
 /** Hodnota hráče; číslo dojede na nový stav a změna se na chvíli ukáže vedle. */
-export function Stat({ pillar, value, isShort }: StatProps) {
+export function Stat({ pillar, value, isShort, isBest }: StatProps) {
   const text = useText();
   const { icon, name, tone, unit } = PILLARS[pillar];
   const { shown, change } = useCounting(value);
   return (
     <span className="relative flex items-center gap-[0.25em] font-semibold tabular-nums">
-      <Icon name={icon} label={text(name)} className={`size-[0.9em] ${tone}`} />
+      <span className="relative flex">
+        <Icon name={icon} label={text(name)} className={`size-[0.9em] ${tone}`} />
+        {isBest && (
+          <Icon
+            name="crown"
+            label={text('prize.leads')}
+            className="absolute -top-[0.42em] left-1/2 size-[0.62em] -translate-x-1/2 text-brass"
+          />
+        )}
+      </span>
       {!(isShort && change !== 0) && <span className="pt-[0.12em]">{`${shown}${unit}`}</span>}
       {change !== 0 && (
         <span

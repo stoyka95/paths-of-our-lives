@@ -12,17 +12,23 @@ export const PLAYER_HEX: Readonly<Record<PlayerColor, string>> = {
   pink: '#e560a8',
 };
 
+/** Tytéž barvy mají znaky na kartách (`--color-tone-*`), shodu hlídá test. */
 export const TILE_HEX: Readonly<Record<NodeType, string>> = {
-  START: '#0a5aa8',
-  PAYDAY: '#1f7a4d',
-  ACTION: '#0a5aa8',
-  HOUSE: '#a2642a',
-  CAREER: '#54657a',
-  FAMILY: '#d2543f',
-  LOTTERY: '#6b46b8',
-  EXPENSE: '#1f2a37',
-  STOP: '#c81e2b',
+  START: '#265f9e',
+  PAYDAY: '#22714c',
+  ACTION: '#265f9e',
+  HOUSE: '#8f5a2b',
+  CAREER: '#4d6580',
+  CLINIC: '#b5402f',
+  SHELTER: '#17707a',
+  DUEL: '#80590c',
+  LOTTERY: '#8d3f72',
+  EXPENSE: '#46525f',
+  STOP: '#b3262f',
 };
+
+/** Okraj desky políčka; bílá na slunci přezářila znak. */
+export const TILE_RIM = '#dde2e6';
 
 /** Světla aut; podle barvy je pozná i model načtený ze souboru. */
 export const CAR_LIGHTS = { front: '#fff8e4', rear: '#d8322a' } as const;
@@ -49,21 +55,23 @@ export const PAVEMENT = {
   outskirts: '#d3cab6',
   country: '#d2c39c',
   coast: '#e3cfa4',
+  island: '#e6d8b8',
 } as const;
 
 export const GROUND = {
-  campus: '#84a95c',
+  campus: '#7f9a62',
   center: '#cfccc4',
   finance: '#c3c6c6',
-  suburb: '#7ea655',
-  techpark: '#8bb068',
-  outskirts: '#8dab5b',
-  country: '#a7b062',
-  coast: '#a2b56c',
-  forest: '#6c924a',
+  suburb: '#7a9859',
+  techpark: '#85a06b',
+  outskirts: '#879c61',
+  country: '#a0a567',
+  coast: '#9aa870',
+  island: '#7d9f61',
+  forest: '#65824c',
   /** Louka není jednolitá: šťavnatá místa a vyschlé pruhy. */
-  lush: '#749f4e',
-  dry: '#cdb96a',
+  lush: '#709152',
+  dry: '#c2b274',
   rock: '#b9bdb6',
   snow: '#f4f7f8',
   sand: '#f3dfae',
@@ -100,7 +108,9 @@ export const LANDING: Readonly<Partial<Record<NodeType, readonly string[]>>> = {
   ACTION: ['#ffffff', '#6fb4f2'],
   HOUSE: ['#e0703c', '#c8552e'],
   CAREER: ['#ffffff', '#ffc93c'],
-  FAMILY: ['#e8506a', '#ff96a8'],
+  CLINIC: ['#e8506a', '#ff96a8'],
+  SHELTER: ['#ffffff', '#5fd0cf'],
+  DUEL: ['#ffffff', '#f2c75c'],
   LOTTERY: ['#ffd34d', '#b98cf2', '#7fd6ff'],
   EXPENSE: ['#ffffff', '#f1e9d8'],
 };
@@ -112,10 +122,43 @@ export const PARTY = {
 
 export const WINDOW = { top: '#9db8c9', bottom: '#5d778c', glow: '#ffd489' } as const;
 
-/** Podnos na kostky: světlá plsť, na které vynikne všech osm barev hráčů. */
+/** Hrací stůl: tlumené plátno, na kterém vynikne všech osm barev hráčů, a rám s mosaznou linkou. */
 export const DICE_TRAY = {
-  felt: '#e2d2b4',
-  wood: '#9a5a2c',
+  felt: '#5f7480',
+  frame: '#39424e',
   paper: '#ffffff',
   ink: '#1f2a37',
+} as const;
+
+/** Porodnice a útulek: barvy jejich políček, aby stavba a deska patřily k sobě. */
+export const FAMILY_LOOK = {
+  coral: '#b5402f',
+  coralGlow: '#ee5b52',
+  teal: '#17707a',
+  tealGlow: '#1d9aa3',
+  white: '#f6f5f0',
+  paving: '#dcd8cd',
+  wood: '#c79a6b',
+  darkWood: '#5d4632',
+  rail: '#6d7680',
+} as const;
+
+/** Ostrov: most, hotel a přístav drží světlý beton, sklo a jeden teplý odstín dřeva. */
+export const ISLAND_LOOK = {
+  deck: '#dfe2e1',
+  steel: '#eef2f3',
+  cable: '#f7f9f9',
+  light: '#ffdca0',
+  glass: '#5f8fa6',
+  shell: '#f6f5f0',
+  pool: '#58c4d6',
+  teak: '#b98d61',
+} as const;
+
+/** Aréna na kostky: světlý kámen, tmavý kov a teplé světlo. */
+export const ARENA_LOOK = {
+  stone: '#d5d6d3',
+  slab: '#a9afb3',
+  frame: '#2f3843',
+  light: '#ffdca0',
 } as const;

@@ -172,8 +172,8 @@ function Turbines() {
 const turbineYaw = (x: number) => 0.35 + x * 0.01;
 
 const SAILS = [
-  { x: 24, z: 194, radius: 7, sail: '#d9826f' },
-  { x: 78, z: 199, radius: 9, sail: '#6fa3a8' },
+  { x: 24, z: 188, radius: 5, sail: '#d9826f' },
+  { x: -34, z: 208, radius: 8, sail: '#6fa3a8' },
   { x: -46, z: 132, radius: 10, sail: '#d8b262' },
   { x: -52, z: 82, radius: 8, sail: '#7f98b8' },
   { x: 158, z: 177, radius: 5, sail: '#d9826f' },

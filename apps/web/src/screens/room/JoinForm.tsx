@@ -64,7 +64,7 @@ export function JoinForm({ room, lobby }: { room: Room; lobby: LobbyState }) {
           <button
             type="submit"
             disabled={isSending}
-            className="key key-main mb-2 min-h-16 rounded-button bg-sign-yellow px-6 pt-1 font-extrabold text-choice text-ink disabled:opacity-60"
+            className="key key-main mb-2 min-h-16 rounded-button bg-brass px-6 pt-1 font-extrabold text-choice text-ink disabled:opacity-60"
           >
             {text('join.go')}
           </button>

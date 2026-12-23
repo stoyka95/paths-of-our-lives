@@ -15,7 +15,7 @@ interface MenuDialogProps {
 }
 
 const BUTTON =
-  'min-h-14 cursor-pointer rounded-button bg-sign-blue px-6 pt-1 font-semibold text-body text-paper hover:bg-ink';
+  'min-h-14 cursor-pointer rounded-button bg-lacquer px-6 pt-1 font-semibold text-body text-on-color hover:bg-ink-soft';
 
 export function MenuDialog(props: MenuDialogProps) {
   const { onClose, onLeave, leaveHow = 'menu.leave.how', onPause } = props;

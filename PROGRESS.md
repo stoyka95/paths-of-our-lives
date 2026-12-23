@@ -4,9 +4,9 @@ Slouží k návratu do práce po `/clear`. Drž ho krátký: část **Teď** se 
 
 ## Teď
 
-- **Fáze:** 10, skutečnější svět, hotová a sloučená do `main`
-- **Další úkol:** žádný otevřený kromě výkonu v centru města (T10.2, KB8, KB10; P3) a ověření uživatelem
-- **Stav `pnpm check`:** prochází, 477 testů; `pnpm balance` bez ukazatele mimo pásmo
+- **Fáze:** 11 je hotová a sloučená do `main`
+- **Další úkol:** žádný otevřený; rozhodnou poznámky uživatele ze hry
+- **Stav `pnpm check`:** prochází, 508 testů; `pnpm balance` 14 ze 14 ukazatelů v pásmu
 - **Co potřebuje vědět další session:**
   1. Celé partie dohrají skripty `pnpm play`, `pnpm online map 2 1 80` a `pnpm online tv 2 6 80`; stavy místnosti fotí `pnpm rooms cs`.
   2. Návod pro hráče je v `README.md`.
@@ -24,21 +24,23 @@ Slouží k návratu do práce po `/clear`. Drž ho krátký: část **Teď** se 
 - 2026-12-23: Velmi bohatá a krásná grafika (fáze 8) a ukrajinština jako třetí jazyk (fáze 7); plán, fáze, úkoly a pokračovat.
 
 - 2026-12-23: 3D svět hezčí, modernější a bližší skutečnosti (GTA V, NFS Payback), realističtější hod kostkami, hezčí a veselejší barvy. Nic se nestahuje, vše vzniká kódem, a hra musí běžet na každém počítači i na mobilech (fáze 10).
+- 2026-12-23: V loterii točí kolem ten, kdo na ni přijel, dokud někdo nevyhraje; zážitek jako The Game of Life 2 s více možnostmi; přehled, co mám a vlastním; vážnější a modernější vzhled; kostky mají stálé místo na mapě (fáze 11).
+- 2026-12-23: Vidět, kde se rodí děti a berou mazlíčci; body za vzdělání, lásku a odpočinek s penězi pro nejlepšího na konci; delší cesta na větší mapě; vymyslet, čím hru udělat zajímavější; síla hodu kostkami (T11.7 až T11.11).
 
 ## Otevřené otázky pro uživatele
 
 | Č.  | Otázka                                                                     | Výchozí, nerozhodne-li uživatel | Nejpozději |
 | :-- | :------------------------------------------------------------------------- | :------------------------------ | :--------- |
-| O4  | Partie 5 až 8 hráčů vychází odhadem na 18 minut, zadání chce aspoň 20. Vadí to? | nevadí, ověří se hraním | KB6 |
+| O4  | Vyřešeno T11.10: partie 5 až 8 hráčů vychází odhadem na 22 minut (zadání chce aspoň 20) | ověří se hraním | – |
 
 ## Známé problémy
 
 | Č.  | Popis       | Dopad | Úkol |
 | :-- | :---------- | :---- | :--- |
 | P1 | Node 24.15 na Windows občas sám spadne s kódem 3221226505 nebo 0xC0000409, i v testech (`Worker exited unexpectedly`) | test se pustí znovu; server má zálohy | T5.8 |
-| P2 | Úvodní mapa se v novém prohlížeči ukáže v `medium` za 2,4 až 4,8 s a v `high` za 3,8 až 8,4 s podle vytížení počítače; limit jsou 3 s | nabídka funguje hned, čeká jen obraz za ní | KB8 |
-| P3 | Centrum města má na integrované grafice v plném rozlišení 14,9 ms, cíl je 14 ms. Nepomohlo méně vzorků stínu ani nižší ostrost povrchů | 60 snímků/s se vejde (16,7 ms); když ne, hra sama ubere rozlišení na 85 % (11,6 ms) | KB10 |
-| P4 | `pnpm online map 2 6 80` jednou z pěti běhů skončil chybou; příčina se nezachytila a pád se už nezopakoval | celé partie se jinak dohrávají | KB10 |
+| P2 | Úvodní mapa se v novém prohlížeči ukáže v `medium` za 2,5 až 2,7 s, v `high` za 4,3 až 6,2 s; limit jsou 3 s | `medium` limit plní; v `high` funguje nabídka hned, čeká jen obraz za ní | KB8, KB11 |
+| P3 | Na integrované grafice v plném rozlišení má předměstí 14,4 až 15,4 ms, aréna 14,5, cíl 14,4 a centrum 14,1 ms; cíl je 14 ms. Nepomohlo méně vzorků stínu ani nižší ostrost povrchů | 60 snímků/s se vejde (16,7 ms); když ne, hra sama ubere rozlišení na 85 % (9 až 12 ms) | KB10, KB11 |
+| P4 | `pnpm online map 2 6 80` jednou z pěti běhů skončil chybou; příčina se nezachytila a pád se už nezopakoval ani v KB11 | celé partie se jinak dohrávají | KB10 |
 | P4 | Časy snímků v záznamech do 2026-12-23 (T2.17, T5.4 až KB6) jsou nízké, `pnpm perf` měřil chybně. Skutečnost před opravou byla 15,6 až 20,9 ms | opraveno, platí jen tabulka níže od řádku „Časovač karty“ | KB8 |
 
 ## Technická rozhodnutí
@@ -83,6 +85,10 @@ Zásadní rozhodnutí z návrhu jsou v `ARCHITECTURE.md` kap. 11 a `RULES.md` ka
 | 2026-12-23 | KB10 první mapa, `medium` / `high` | fáze 9: 4,8 / 8,4 s; fáze 10 před opravou 14,2 / 18,7 s, po ní 4,8 / 7,3 s | stejné podmínky, počítač zároveň vytížený jinou prací |
 | 2026-12-23 | KB10 `medium`, šest scén | 12,3 až 14,9 ms, nejvýš 122 volání a 289 tisíc trojúhelníků | Intel UHD, 1920×1080 |
 | 2026-12-23 | KB10 `low` na displeji telefonu | 2,2 až 4,1 ms, nejvýš 89 volání a 221 tisíc trojúhelníků | Intel UHD, 390×844 s dvojnásobnou hustotou; skutečný telefon nezměřen |
+| 2026-12-23 | KB11 první mapa, `medium` / `high` | 2,5 až 2,7 s / 4,3 až 6,2 s | čtyři běhy, vždy nový prohlížeč |
+| 2026-12-23 | KB11 `medium`, sedm scén | 12,1 až 15,4 ms, nejvýš 128 volání a 299 516 trojúhelníků | Intel UHD, 1920×1080 |
+| 2026-12-23 | KB11 `low` na displeji telefonu | 1,6 až 2,5 ms, nejvýš 89 volání a 246 tisíc trojúhelníků | Intel UHD, 390×844 s dvojnásobnou hustotou; skutečný telefon nezměřen |
+| 2026-12-23 | KB11 celé partie | `play 2 2` 155 kliknutí, `online map 2 6 80` 157, `online tv 2 1 80` 143 | dohrané do výsledků |
 
 ## Log
 
@@ -95,6 +101,49 @@ Ověřeno: které testy a snímky, s výsledkem.
 Odchylky: co je jinak než v zadání a proč; jinak "žádné".
 Dál: co by měl vědět další úkol.
 ```
+
+### 2026-12-23  KB11  Hra jako zážitek
+
+Hotovo: celá fáze 11. Partie se dohrály na jednom zařízení, online s mapou i na televizi s telefony; vyvážení má 14 ze 14 ukazatelů v pásmu.
+Odchylky: čtyři scény jsou o 0,1 až 1,4 ms nad cílem 14 ms (P3), první mapa v `high` nad 3 s (P2). Skutečný telefon, zvuk a hru s lidmi ověří uživatel.
+
+### 2026-12-23  T11.12  Nový návrh kostek
+
+Uživateli vadily díry v rozích kostek na telefonu. Vznikaly ze šesti plochých stěn se zaoblenými rohy. Kostku teď kreslí malý shader jako jedno zaoblené těleso s důlky, lakem a stínem, bez Three.js; stejně vypadá i na kartě televize, kde se dřív střídaly ploché obrázky. Bez WebGL zůstávají ploché kostky.
+Ověřeno: test, že po hodu je k hráči stěna, která padla; snímky karet a arény.
+Oprava z téhož dne: tlačítko hodu bylo na telefonu pod okrajem karty, když bylo víc možností před hodem; teď je vždy vidět. `pnpm online` má delší limit, protože trasa je delší.
+
+### 2026-12-23  T11.4  Vážnější a modernější vzhled
+
+Karty, lišty, okna, úvod i mobil mají tmavý lak, jeden mosazný akcent a klidné světlé plochy; stejné materiály má kolo a stůl na kostky. Zmizely kreslené obrázky na kartách (`ui/pictures/`, 850 řádků), barevná záhlaví, modrá lišta a tlačítka s hranou. Barvy témat jsou tlumenější a políčko na mapě má přesně tutéž barvu jako znak na kartě. Test `picture.test.ts` hlídal obrázky, které už nejsou; nahradil ho `tones.test.ts`, který hlídá kontrast a shodu barev s mapou. Tráva je méně křiklavá. Odhad délky partie v lobby počítá s delší trasou.
+
+### 2026-12-23  T11.10  Delší cesta a ostrov
+
+Trasa má 167 až 174 políček (dřív 135 až 142) a končí na novém ostrově ve volném moři, takže celá mapa zůstala v záběru stejně velká. Přibyl obloukový most, hotel ve tvaru plachty a přístav. První verze mostu s pylony a lany zakrývala auto, proto je nízký. Delší hra zvedla Bohatství na 88 bodů a univerzitu na 61 % duelů; dorovnaly to řidší výplaty na konci trasy, nové školné, dražší svatba, čtyři karty ve prospěch Znalostí a menší ceny za Lásku a Odpočinek. `pnpm balance`: poprvé od T11.9 všech 14 ukazatelů v pásmu, 28 až 29 kol (pásmo je nově 22 až 33). Uložené hry ze starší verze se zahodí (`schemaVersion` 4). Větší mapa přetáhla limit trojúhelníků (307 tisíc), vzdálený les je proto řidší: přehled mapy má 299,5 tisíce a 13,4 ms na Intel UHD. `pnpm play 2 2` partii dohrál.
+
+### 2026-12-23  T11.5 a T11.6  Možnosti před hodem, průchod kartami
+
+Před hodem jde koupit číslo 2 až 12 (padne-li komukoli, majitel vydělá; v průměru 5K za kolo), žeton za 30K a vylepšení domu. Výnosy se vyplácejí po hodech celé dávky, protože v párty režimu by jinak rozhodovalo pořadí kliknutí; to našel test nezávislosti na pořadí. U zamčených voleb je napsané, kolik peněz chybí, a test hlídá, že žádná nemlčí. Limit na přípravu je delší (45 s, v párty 15 s). `pnpm balance`: 5 ze 14 těsně mimo (UNI 57,3 %, COURSE 42,3 %, pilíře 2,04 až 2,06); T11.5 se zaškrtne po vyvážení v T11.10.
+
+### 2026-12-23  T11.11  Souboj v aréně
+
+Nové políčko `D`: hráč vyzve soupeře, oba hodí v aréně a vyšší součet bere 40K z hotovosti soupeře; vyhraje-li vyzyvatel, přidá banka 60K. Vyzvaný hází druhý a podle toho si volí sílu, vyzyvatel bere remízu, takže má šanci 48 %. Kdo nechce riskovat, dívá se a má +1 odpočinku. Zatím leží na šesti místech trasy, konečné rozložení udělá T11.10. `pnpm balance`: poměr Bohatství ke Znalostem 2,01 při mezi 2,00, dorovná se po T11.5 a T11.10.
+
+### 2026-12-23  T11.9  Láska, odpočinek, vzdělání
+
+Štěstí se rozpadlo na Lásku (lidé a zvířata) a Odpočinek (domov, koníčky, volno). Nejlepší v majetku, lásce, odpočinku a vzdělání dostane na konci 150K, v párty režimu 150K, 100K a 50K prvním třem. Kdo právě vede, má na štítku korunku; přehled cen je pod společnými cíli. `pnpm balance`: 0 ze 14 mimo pásmo, průměr lásky 25 a odpočinku 21 bodů. K doladění po dalších změnách pravidel: MED 59 % a pozdní studium 59 % v duelu.
+
+### 2026-12-23  T11.8  Porodnice a útulek
+
+Políčko Rodina se rozdělilo na dvě a každé má na mapě vlastní stavbu. V útulku se vybírá ze dvou ze čtyř mazlíčků, kteří mají jiný přínos i podobu v autě. Kdo rodinu nerozšíří, může pomoct za 15K nebo žeton. Stav hry má nové `schemaVersion` 3, rozehrané partie ze starší verze se nenačtou.
+
+### 2026-12-23  T11.7  Síla hodu
+
+Tlačítko se podrží a pustí. Zlehka a vší silou vybírá ze dvou dvojic kostek podle vzdálenosti od 7, průměr zůstává 7. Síla vybírá i spočítaný let kostek.
+
+### 2026-12-23  T11.1 až T11.3  Loterie, aréna, přehled majetku
+
+V loterii se točí, dokud někdo nevyhraje. Kostky mají stálou arénu uprostřed mapy. Vlevo je vidět, co hráč na tahu má a vlastní, štítky ukazují domy a rodinu.
 
 ### 2026-12-23  Oprava  Karta nemovitostí
 Hotovo: uživatel nerozuměl kartě po koupi domu. Věta teď říká jen to, co jde právě udělat (koupit, vylepšit, nebo že na vylepšení chybí peníze), vylepšení nového domu je první a „Jet dál“ zůstává viditelné dole.

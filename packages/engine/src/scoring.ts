@@ -1,5 +1,5 @@
 import { CASH_PER_POINT } from './constants.ts';
-import { loansTotal } from './context.ts';
+import { happinessOf, loansTotal } from './context.ts';
 import { dreamProgress } from './dreams.ts';
 import { bankPrice, marketPrice } from './houses.ts';
 import type {
@@ -7,13 +7,26 @@ import type {
   DreamId,
   FinalResult,
   GameState,
-  Pillar,
   Player,
   PlayerId,
   PlayerResult,
+  Prize,
 } from './types.ts';
 
-const AWARDS = { INTIMATE: [8], PARTY: [8, 5, 3] } as const;
+/** Ceny pro nejlepší v každé oblasti (RULES.md kap. 15). */
+export const PRIZES: readonly Prize[] = ['WEALTH', 'LOVE', 'REST', 'EDUCATION'];
+
+type Mode = GameState['config']['mode'];
+type PrizeAmounts = Readonly<Record<Mode, readonly number[]>>;
+const WHOLE_PILLAR: PrizeAmounts = { INTIMATE: [150], PARTY: [150, 100, 50] };
+/** Láska a Odpočinek jsou dvě ceny jednoho pilíře, proto je každá menší. */
+const HALF_PILLAR: PrizeAmounts = { INTIMATE: [100], PARTY: [100, 50, 25] };
+export const PRIZE_CASH: Readonly<Record<Prize, PrizeAmounts>> = {
+  WEALTH: WHOLE_PILLAR,
+  LOVE: HALF_PILLAR,
+  REST: HALF_PILLAR,
+  EDUCATION: WHOLE_PILLAR,
+};
 
 export function finalNetWorth(content: Content, state: GameState, player: Player): number {
   const houses = player.houses.reduce(
@@ -24,18 +37,11 @@ export function finalNetWorth(content: Content, state: GameState, player: Player
 }
 
 export function scoreGame(content: Content, state: GameState): FinalResult {
-  // Štěstí za rodinu se připočítává před vyhodnocením snů (RULES.md kap. 15).
-  const players = state.players.map((player) => ({
-    ...player,
-    happiness: player.happiness + (player.partner ? 1 : 0) + player.children + player.pets,
-  }));
-  const situation = { config: state.config, players };
-
   const results: Record<PlayerId, PlayerResult> = {};
-  for (const player of players) {
+  for (const player of state.players) {
     const netWorth = finalNetWorth(content, state, player);
     const dreamId = (player.dream.chosen ?? player.dream.offered[0]) as DreamId;
-    const { done } = dreamProgress(content, situation, player, dreamId);
+    const { done } = dreamProgress(content, state, player, dreamId);
     const dreamPoints = done ? (content.dreams.find((d) => d.id === dreamId)?.points ?? 0) : 0;
     const wealthPoints = Math.floor(netWorth / CASH_PER_POINT);
     const goalPoints = state.goals
@@ -45,47 +51,54 @@ export function scoreGame(content: Content, state: GameState): FinalResult {
     results[player.id] = {
       netWorth,
       wealthPoints,
-      happiness: player.happiness,
+      love: player.love,
+      rest: player.rest,
       knowledge: player.knowledge,
-      awards: [],
+      prizes: [],
+      prizePoints: 0,
       dreamId,
       dreamDone: done,
       dreamPoints,
       goalPoints,
-      total: wealthPoints + player.happiness + player.knowledge + dreamPoints + goalPoints,
+      total: wealthPoints + happinessOf(player) + player.knowledge + dreamPoints + goalPoints,
     };
   }
   const all = Object.values(results);
-  giveAwards(all, 'WEALTH', (result) => result.netWorth, AWARDS[state.config.mode]);
-  giveAwards(all, 'HAPPINESS', (result) => result.happiness, AWARDS[state.config.mode]);
-  giveAwards(all, 'KNOWLEDGE', (result) => result.knowledge, AWARDS[state.config.mode]);
+  const { mode } = state.config;
+  givePrizes(all, 'WEALTH', mode, (result) => result.netWorth);
+  givePrizes(all, 'LOVE', mode, (result) => result.love);
+  givePrizes(all, 'REST', mode, (result) => result.rest);
+  givePrizes(all, 'EDUCATION', mode, (result) => result.knowledge);
   return { players: results, ...rank(state, results) };
 }
 
-function giveAwards(
+function givePrizes(
   results: PlayerResult[],
-  pillar: Pillar,
+  prize: Prize,
+  mode: Mode,
   measure: (result: PlayerResult) => number,
-  points: readonly number[],
 ): void {
+  const amounts = PRIZE_CASH[prize][mode];
   const values = [...new Set(results.map(measure))].sort((a, b) => b - a);
   for (const result of results) {
-    const award = points[values.indexOf(measure(result))];
-    if (award === undefined) continue;
-    result.awards.push({ pillar, points: award });
-    result.total += award;
+    const cash = amounts[values.indexOf(measure(result))];
+    if (cash === undefined) continue;
+    const points = cash / CASH_PER_POINT;
+    result.prizes.push({ prize, cash });
+    result.prizePoints += points;
+    result.total += points;
   }
 }
 
-/** Skóre, body za ocenění, splněné sny, Štěstí; úplná shoda znamená sdílené vítězství. */
+/** Skóre, získané ceny, splněné sny, Štěstí; úplná shoda znamená sdílené vítězství. */
 function tieBreakers(results: readonly PlayerResult[]): number[] {
   const sum = (measure: (result: PlayerResult) => number) =>
     results.reduce((total, result) => total + measure(result), 0);
   return [
     sum((result) => result.total),
-    sum((result) => result.awards.reduce((total, award) => total + award.points, 0)),
+    sum((result) => result.prizePoints),
     sum((result) => (result.dreamDone ? 1 : 0)),
-    sum((result) => result.happiness),
+    sum(happinessOf),
   ];
 }
 

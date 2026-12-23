@@ -37,9 +37,11 @@ const BY_KIND: Partial<Record<DecisionKind, Pair>> = {
   HOBBY_SWAP: [15, 10],
   HOUSE_BID: [5, 5],
   LOTTERY: [15, 10],
+  LOTTERY_SPIN: [10, 6],
+  DUEL_THROW: [15, 8],
 };
 const SETUP: Pair = [60, 45];
-const PREP: Pair = [30, 10];
+const PREP: Pair = [45, 15];
 const RESOLVE: Pair = [45, 20];
 
 export function limitMs(state: Pick<GameState, 'phase' | 'config'>, kind: DecisionKind): number {

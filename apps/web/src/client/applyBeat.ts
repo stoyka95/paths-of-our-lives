@@ -17,7 +17,8 @@ export function applyChange(view: GameView, { playerId, effect, loans }: Change)
   return withPlayer(view, playerId, (player) => ({
     ...player,
     cash: player.cash + (effect.cash ?? 0) + LOAN_SIZE * Math.max(0, loans),
-    happiness: player.happiness + (effect.happiness ?? 0),
+    love: player.love + (effect.love ?? 0),
+    rest: player.rest + (effect.rest ?? 0),
     knowledge: player.knowledge + (effect.knowledge ?? 0),
     tokens: player.tokens + (effect.tokens ?? 0),
     loans:
@@ -34,8 +35,15 @@ function applyNews(view: GameView, { event, count, changes }: NewsItem): GameVie
       ...player,
       partner: player.partner || event.passenger === 'PARTNER',
       children: player.children + (event.passenger === 'CHILD' ? count : 0),
-      pets: player.pets + (event.passenger === 'PET' ? 1 : 0),
+      pets:
+        event.passenger === 'PARTNER' || event.passenger === 'CHILD'
+          ? player.pets
+          : [...player.pets, event.passenger],
     }));
+  }
+  if (event.type === 'NUMBER_BOUGHT') {
+    const { number } = event;
+    return withPlayer(next, event.playerId, (player) => ({ ...player, number }));
   }
   if (event.type === 'HOUSE_BOUGHT') {
     const { houseId, price } = event;

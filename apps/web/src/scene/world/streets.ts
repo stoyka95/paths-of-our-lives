@@ -69,6 +69,7 @@ const INNER: Partial<Record<Region, number>> = {
   suburb: VERGE,
   outskirts: VERGE,
   coast: VERGE,
+  island: VERGE,
 };
 /** Venkov má místo chodníku ohrady. */
 export const hasPavement = (region: Region): boolean => INNER[region] !== undefined;

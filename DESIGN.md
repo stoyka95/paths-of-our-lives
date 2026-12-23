@@ -7,7 +7,7 @@
 Z toho plynou tři pravidla:
 
 1. **Svět je slunný a veselý, hráči jsou nejvýraznější.** Krajina a domy mají živé, ale skutečné barvy. Nejsytější zůstávají vozidla, políčka a UI, aby se v obraze neztratily.
-2. **Rozhraní mluví jazykem dopravního značení.** Karty jsou cedule, křižovatka je portál nad silnicí, písmo vychází z dálničního písma. Je to čitelné z gauče a patří to k tématu.
+2. **Rozhraní je klidné jako palubní deska.** Tmavý lak, jeden mosazný akcent a světlá plocha pro volby; stejné materiály má kolo štěstí a stůl na kostky. Písmo vychází z dálničního písma, takže je čitelné z gauče. Žádné kreslené obrázky ani plastická tlačítka (uživatel 23. 12. 2026).
 3. **Odvážné je světlo, zbytek je klidný.** Krása vzniká světlem, materiály, kompozicí a živým městem, ne množstvím efektů. Každý efekt musí nést informaci nebo oživovat mapu.
 
 Laťka: kterýkoli snímek hry má obstát jako obrázek na titulní stránce. Vzorem jsou slunné hry o městech a autech (GTA V, NFS Payback): skutečné proporce, povrchy s reliéfem, odrazy oblohy. Hračkový vzhled z fází 2 až 9 uživatel 23. 12. 2026 opustil.
@@ -20,38 +20,45 @@ Laťka: kterýkoli snímek hry má obstát jako obrázek na titulní stránce. V
 
 | Token         | Hodnota   | Použití                                 |
 | :------------ | :-------- | :-------------------------------------- |
-| `ink`         | `#1F2A37` | text, tmavé ikony                       |
-| `ink-soft`    | `#54657A` | vedlejší text (kontrast 5,2 na `sky`)   |
-| `sky`         | `#E8F0F5` | pozadí obrazovek                        |
-| `paper`       | `#FFFFFF` | panely, text na modré                   |
-| `mist`        | `#EAF1F6` | podklad voleb uvnitř karty              |
-| `sign-blue`   | `#1560BD` | cedule, portál nad mapou (bílý text 6,1) |
-| `sign-yellow` | `#FFC933` | právě teď hraje, výběr (text `ink` 9,5) |
+| `ink`         | `#1B2430` | text, tmavé ikony                       |
+| `ink-soft`    | `#55616F` | vedlejší text (na `sky` aspoň 4,5)      |
+| `sky`         | `#E3E8ED` | pozadí obrazovek                        |
+| `paper`       | `#FFFFFF` | volby a panely                          |
+| `mist`        | `#F0F3F6` | podklad voleb uvnitř karty              |
+| `line`        | `#CCD4DD` | tenký okraj tlačítek a voleb            |
+| `lacquer`     | `#18212E` | záhlaví karet, lišty, vybraná záložka   |
+| `brass`       | `#E9BD5B` | jediný akcent: hlavní krok, výběr, kdo je na tahu |
+| `brass-deep`  | `#80590C` | tatáž mosaz na světlé ploše (bílý text aspoň 4,5) |
+
+Tmavá lišta (`.deck`) má tytéž názvy barev se světlými protějšky, prvky se proto nemění.
 
 ### Tóny karet
 
-Záhlaví karty má barvu podle toho, čeho se týká; stejný tón mají políčka na mapě. Bílý text má na všech kontrast aspoň 4,5.
+Barvu tématu nese jen znak karty a tenká linka pod záhlavím; stejný tón má políčko na mapě. Bílý znak má na všech kontrast aspoň 4,5. Obojí hlídá `tones.test.ts`.
 
 | Token         | Hodnota   | Použití                         |
 | :------------ | :-------- | :------------------------------ |
-| `tone-sky`    | `#1560BD` | cesta, akce, kostky             |
-| `tone-home`   | `#A35A22` | nemovitosti                     |
-| `tone-family` | `#CC3F2C` | rodina, svatba                  |
-| `tone-work`   | `#47627F` | kariéra                         |
-| `tone-money`  | `#1B7D50` | výplata                         |
-| `tone-study`  | `#6D47C0` | studium, sen                    |
-| `tone-free`   | `#0C7680` | volný čas, setkání              |
-| `tone-sunset` | `#B9500C` | důchod, pauza, výsledky         |
-| `tone-bill`   | `#43536A` | výdaje, půjčky                  |
+| `tone-sky`    | `#265F9E` | cesta, akce                     |
+| `tone-home`   | `#8F5A2B` | nemovitosti                     |
+| `tone-family` | `#B5402F` | rodina, svatba                  |
+| `tone-work`   | `#4D6580` | kariéra                         |
+| `tone-money`  | `#22714C` | výplata                         |
+| `tone-study`  | `#6449A8` | studium, sen                    |
+| `tone-free`   | `#17707A` | volný čas, setkání, mazlíčci    |
+| `tone-sunset` | `#A5551C` | důchod, pauza, výsledky         |
+| `tone-bill`   | `#46525F` | výdaje, půjčky                  |
+| `tone-luck`   | `#8D3F72` | loterie                         |
+| `tone-duel`   | `#80590C` | kostky, souboj                  |
 
 ### Pilíře
 
-Každý pilíř má barvu, ikonu a slovo, nikdy jen barvu.
+Každá oblast má barvu, ikonu a slovo, nikdy jen barvu. Pilíř Štěstí tvoří Láska a Odpočinek; kde se mluví o celém pilíři (cíle, stavba na mapě), má srdce.
 
 | Pilíř     | Token       | Hodnota   | Kontrast na bílé | Ikona |
 | :-------- | :---------- | :-------- | ---------------: | :---- |
 | Bohatství | `wealth`    | `#1F7A4D` |              5,3 | mince |
-| Štěstí    | `happiness` | `#C2412D` |              5,1 | srdce |
+| Láska     | `love`      | `#C2412D` |              5,1 | srdce |
+| Odpočinek | `rest`      | `#0C7680` |              5,4 | slunečník |
 | Znalosti  | `knowledge` | `#6B46B8` |              6,6 | kniha |
 
 ### Hráči
@@ -73,16 +80,20 @@ Barva je vždy doplněná číslem a tvarem, aby byla rozlišitelná i při poru
 
 | Typ       | Barva desky | Ikona                                |
 | :-------- | :---------- | :----------------------------------- |
-| `PAYDAY`  | `#1F7A4D`   | mince                                |
-| `ACTION`  | `#0A5AA8`   | karta                                |
-| `HOUSE`   | `#A2642A`   | dům                                  |
-| `CAREER`  | `#54657A`   | kufřík                               |
-| `FAMILY`  | `#D2543F`   | dvě postavy                          |
-| `LOTTERY` | `#6B46B8`   | kolo štěstí                          |
-| `EXPENSE` | `#1F2A37`   | účtenka                              |
-| `STOP`    | `#C81E2B`   | osmiúhelník přes celou šířku silnice |
+| `PAYDAY`  | `#22714C`   | mince                                |
+| `ACTION`  | `#265F9E`   | karta                                |
+| `HOUSE`   | `#8F5A2B`   | dům                                  |
+| `CAREER`  | `#4D6580`   | kufřík                               |
+| `CLINIC`  | `#B5402F`   | dítě                                 |
+| `SHELTER` | `#17707A`   | tlapka                               |
+| `DUEL`    | `#80590C`   | kostky                               |
+| `LOTTERY` | `#8D3F72`   | kolo štěstí                          |
+| `EXPENSE` | `#46525F`   | účtenka                              |
+| `STOP`    | `#B3262F`   | osmiúhelník přes celou šířku silnice |
 
-Bonus `A1` a `A2` ukazuje malá kniha s číslem na desce.
+Okraj desky je světle šedý (`TILE_RIM`), bílý na slunci přezářil znak. Bonus `A1` a `A2` ukazuje malá kniha s číslem na desce.
+
+Porodnice a útulek mají u svého políčka i stavbu ve stejné barvě: bílý dům se srdcem a nízký dřevěný dům s tlapkou a výběhem (`world/family.ts`). Mazlíčci v autě i ve výběhu mají stejný tvar (`vehicles/pets.ts`).
 
 ### Krajina a čtvrti
 
@@ -90,14 +101,15 @@ Platné odstíny terénu a dlažby jsou v `palette.ts` (`GROUND`, `PAVEMENT`), f
 
 | Čtvrť              | Úseky                  | Terén     | Budovy                       | Poznávací znak              |
 | :----------------- | :--------------------- | :-------- | :--------------------------- | :-------------------------- |
-| Kampus             | `JOB`, `COURSE`, `UNI` | `#84A95C` | `#F1E4DC` cihlový nádech     | knihovna s věží, hřiště     |
+| Kampus             | `JOB`, `COURSE`, `UNI` | `#7F9A62` | `#F1E4DC` cihlový nádech     | knihovna s věží, hřiště     |
 | Centrum            | `CITY1`                | `#CFCCC4` | `#F3F5F6`                    | radnice, tramvaj            |
 | Finanční čtvrť     | `CITY2`                | `#C3C6C6` | `#DCE7EE` sklo               | tři věže                    |
-| Předměstí          | `FAMILY`               | `#7EA655` | `#F6EFE3`, střechy `#D9A38F` | řadové domky, park          |
-| Technologický park | `URBAN`                | `#8BB068` | `#E6EEF0`                    | nízké haly, solární střechy |
-| Příměstí           | `MID`, `STUDY`, `WORK` | `#8DAB5B` | `#EFEFEA`                    | škola, nádraží              |
-| Venkov             | `CROSS`, `LAKE`, `WIND`, `COUNTRY` | `#A7B062` | `#F4EBDD`                    | pole, stodola, větrník      |
-| Pobřeží            | `COAST`                | `#A2B56C` | `#FFFFFF`                    | maják, molo, voda `#1FA9C4` |
+| Předměstí          | `FAMILY`               | `#7A9859` | `#F6EFE3`, střechy `#D9A38F` | řadové domky, park          |
+| Technologický park | `URBAN`                | `#85A06B` | `#E6EEF0`                    | nízké haly, solární střechy |
+| Příměstí           | `MID`, `STUDY`, `WORK` | `#879C61` | `#EFEFEA`                    | škola, nádraží              |
+| Venkov             | `CROSS`, `LAKE`, `WIND`, `COUNTRY` | `#A0A567` | `#F4EBDD`                    | pole, stodola, větrník      |
+| Pobřeží            | `COAST`                | `#9AA870` | `#FFFFFF`                    | maják, molo, voda `#1FA9C4` |
+| Ostrov             | `ISLAND`               | `#7D9F61` | `#F6F5F0` a sklo `#5F8FA6`   | obloukový most, hotel Plachta, přístav |
 
 Silnice `#5B5E63`, čáry `#FFFFFF`, parkovací stání světlá dlažba `#94989B`; tmavá stání dělala ze silnice řadu křížů.
 
@@ -154,7 +166,7 @@ Přehled mapy má vždy světlo 13:00. V párty režimu se bere průměr `t` akt
 
 ### Souřadnice a měřítko
 
-`x` na východ, `z` na jih, `y` nahoru. Mapa zabírá přibližně 280 × 210 jednotek. Auto je dlouhé 1,45 a široké 0,7 (plánovač jízdy počítá s 0,75). Přízemní domek má výšku asi 2, věž nejvýš 18.
+`x` na východ, `z` na jih, `y` nahoru. Mapa zabírá přibližně 280 × 220 jednotek. Auto je dlouhé 1,45 a široké 0,7 (plánovač jízdy počítá s 0,75). Přízemní domek má výšku asi 2, věž nejvýš 18.
 
 ```text
  z=30                                              FAMILY (předměstí)
@@ -167,15 +179,17 @@ START-COURSE-+----. (centrum)                        '---------'    \
   \___JOB___/      '--'                                             MID
                                                           WORK ___ /
  moře                                                   .-----' LEARNING
- důchod ~~~ COAST ~~~~--.          .-----.            .-'---STUDY--'
- z=170                   \        ( jezero \----------< SECOND_ROUTE
-                          \        '----.   LAKE       \----.
-                       COUNTRY           \                   WIND (větrná farma)
- z=230                      '-------------+--- CELEBRATION --'
+ .-- most --- COAST ----.          .-----.            .-'---STUDY--'
+ z=170   záliv            \       ( jezero \----------< SECOND_ROUTE
+ |  ISLAND (ostrov) .-.   \        '----.   LAKE       \----.
+ |  důchod --------'  |  COUNTRY          \                   WIND (větrná farma)
+ z=230 --------------'      '-------------+--- CELEBRATION --'
  x=0                                                                x=260
 ```
 
-Trasa končí na jihozápadě, na dohled od startu. Z terasy důchodového domu je vidět kampus, kde cesta začala.
+Trasa končí na jihozápadě na ostrově, na dohled od startu: přes záliv je vidět celé město, kde cesta začala.
+
+**Ostrov** `ISLAND` leží ve volném moři, takže delší trasa nezvětšila záběr celé mapy. Vede na něj nízký obloukový most; vysoké pylony a lana kameře zakrývaly auto. Dominantou je hotel ve tvaru plachty na severním břehu, kde nestojí před žádným políčkem, a přístav s jachtami v zálivu (`world/island.ts`).
 
 #### Druhá půlka života
 
@@ -185,7 +199,7 @@ Hra má jednu délku a jednu mapu (rozhodnutí uživatele 23. 12. 2026). Za krá
 - **Větrná farma** `WIND` (východní oblouk): velké větrné turbíny, solární pole, výzkumná stanice s kopulí. Stožár smí před silnicí stát jen mezi políčky, aby nezakryl auto (hlídá test).
 - **Oslava**: louka se stanem, slunečníky a girlandou s praporky mezi oběma cestami.
 - Železnice vede východně od farmy a břeh ustupuje na jihovýchod.
-- **Společné cíle** jsou tři piktogramy v barvě pilíře vedle čísla kola; klepnutí ukáže podmínku a kdo ji splnil. Splněný cíl má u piktogramu fajfku. Na telefonu jsou na obrazovce čekání i s vlastním pokrokem.
+- **Společné cíle** jsou tři piktogramy v barvě pilíře vedle čísla kola; klepnutí ukáže podmínku a kdo ji splnil. Splněný cíl má u piktogramu fajfku. Pod cíli jsou **ceny na konci hry**: v čem, za kolik a kdo teď vede; na štítku má vedoucí hráč nad ikonou zlatou korunku (`game/prizes.ts`). Na telefonu jsou na obrazovce čekání i s vlastním pokrokem.
 
 ### Silnice jako křivky
 
@@ -196,10 +210,10 @@ Každý úsek je `CatmullRomCurve3` typu `centripetal` s těmito body `[x, z]`:
 | `JOB`     |      10 | [14,120] [30,138] [54,139] [74,120]                                  |
 | `COURSE`  |      10 | [14,120] [34,116] [54,116] [74,120]                                  |
 | `UNI`     |      14 | [14,120] [10,94] [32,80] [60,86] [74,120]                            |
-| `CITY1`   |      15 | [74,120] [96,126] [114,114] [110,92] [92,78] [94,58] [112,46]        |
+| `CITY1`   |      20 | [74,120] [96,126] [114,114] [110,92] [92,78] [94,58] [112,46]        |
 | `CITY2`   |      11 | [112,46] [134,38] [154,46] [164,66]                                  |
-| `FAMILY`  |      16 | [164,66] [176,44] [198,30] [222,30] [238,46] [236,66] [226,84]       |
-| `URBAN`   |      16 | [164,66] [150,84] [148,104] [164,119] [186,116] [202,100] [226,84]   |
+| `FAMILY`  |      19 | [164,66] [176,44] [198,30] [222,30] [238,46] [236,66] [226,84]       |
+| `URBAN`   |      19 | [164,66] [150,84] [148,104] [164,119] [186,116] [202,100] [226,84]   |
 | `MID`     |       9 | [226,84] [246,92] [256,110] [250,130]                                |
 | `STUDY`   |       8 | [250,130] [257,146] [244,158] [228,161] [212,152]                    |
 | `WORK`    |       5 | [250,130] [232,136] [212,152]                                        |
@@ -207,7 +221,8 @@ Každý úsek je `CatmullRomCurve3` typu `centripetal` s těmito body `[x, z]`:
 | `LAKE` | 24 | [205,174] [199,184] [187,188.5] [176,179] [166,160] [150,154] [137,166] [138,184] [152,195] [172,198] [185,208] [186,224] |
 | `WIND` | 24 | [205,174] [212,184] [226,190] [244,184] [259,192] [262,208] [252,222] [236,225] [220,219] [204,226] [186,224] |
 | `COUNTRY` | 21 | [186,224] [168,229] [150,220] [136,208] [123,196] [119,180] [116,164] [102,152] [86,158] |
-| `COAST`   |      13 | [86,158] [66,166] [44,160] [22,166] [4,158]                          |
+| `COAST`   |      13 | [86,158] [66,166] [44,160] [24,166] [6,162]                          |
+| `ISLAND`  |      32 | [6,162] [-5,166] [-9,177] [-8,192] [0,207] [3,222] [15,234] [36,239] [58,236] [76,238] [92,232] [94,217] [80,208] [68,209] [56,215] [40,219] [26,214] |
 
 Tyto body jsou spočítané: rozteč políček vychází 6,2 až 9 jednotek, nejmenší poloměr zatáčky 6 a úseky, které na sebe nenavazují, mají mezi osami víc než 13 jednotek. Test rozvržení hlídá rozteč 6 až 9, poloměr nejméně 6 a odstup nejméně 12.
 
@@ -303,8 +318,9 @@ Perspektivní, zorný úhel 35°. Stavy řídí jediný `CameraDirector` podle f
 | `GROUP`    | simultánní pohyb                              | rámuje všechna jedoucí auta; je-li potřebný záběr větší než 140 jednotek, přejde do `OVERVIEW` |
 | `JUNCTION` | rozhodnutí na zastávce s volbou trasy         | sklon 42°, obě větve v záběru, na nich ukazatele                                              |
 | `TILE`     | vyhodnocení políčka                           | přiblížení na 19, sklon od 26°, políčko v levé třetině, vpravo je cedule                                     |
-| `WHEEL`    | hod                                           | scéna zůstává, kolo štěstí se vysune zdola                                                     |
-| `FINISH`   | vyhlášení                                     | pobřeží při západu slunce, pomalý oblouk                                                       |
+| `DICE`     | než hráč na tahu hodí a než kostky dopadnou   | přelet do arény uprostřed mapy, stůl mezi panelem majetku a kartou; po výsledku zpět k autu    |
+| `WHEEL`    | loterie a rozstřel                            | scéna zůstává, kolo štěstí se vysune s kartou                                                  |
+| `FINISH`   | vyhlášení                                     | cíl na ostrově při západu slunce, pomalý oblouk; za ním hotel, most a město                                                       |
 
 Pravidla:
 
@@ -323,18 +339,18 @@ Pravidla:
 
 | Prvek          | Popis                                                                                         |
 | :------------- | :-------------------------------------------------------------------------------------------- |
-| `Sign`         | karta: obrázek podle znaku, barevné záhlaví (tón, ikona v kroužku) a světlé tělo s volbami, poloměr 26 |
-| `Picture`      | barevný obrázek ze světa hry (`ui/pictures/`), jeden pro každý druh rozhodnutí; barvy jen z `paints.ts`. Je to ozdoba: když volbám dochází výška, zmenší se a zmizí jako první |
-| `Gantry`       | portál se dvěma cedulemi vedle sebe pro volbu trasy; šipky míří tam, kam cesta opravdu vede   |
-| `ChoiceButton` | bílá klávesa s viditelnou hranou, při stisku se zamáčkne. Vlevo ikona, text volby, dopady ve štítcích (ikona, znaménko, číslo). Vybraná má žlutý okraj |
-| `Stat`         | ikona pilíře, číslo; změna se na 1,2 s ukáže vedle čísla se znaménkem                         |
+| `Sign`         | karta: tmavé záhlaví se znakem v barvě tématu, pod ním světlé tělo s volbami, poloměr 16 |
+| `Gantry`       | dvě cesty vedle sebe pro volbu trasy; šipky míří tam, kam cesta opravdu vede   |
+| `ChoiceButton` | bílá plocha s tenkým okrajem. Vlevo znak, text volby, dopady ve štítcích (ikona, znaménko, číslo): zisk je plný, cena jen obrys. Vybraná má mosazný okraj |
+| `Stat`         | ikona oblasti, číslo, u vedoucího hráče korunka; změna se na 1,2 s ukáže vedle čísla se znaménkem                         |
 | `PlayerPlate`  | „registrační značka" hráče: tvar s číslem, jméno, hodnoty                                     |
 | `DayArc`       | oblouk slunce od rána do večera, na něm značky hráčů; ukazuje postup životem                  |
 | `Timer`        | ubývající linka na okraji cedule; posledních 5 s i číslo                                      |
-| `FlatDice`     | dvě kostky v barvě hráče; na kartě letí velké, po dopadu se zmenší vedle součtu               |
-| `Wheel`        | kolo 1 až 10; jen loterie, povýšení, dítě a setkání                                           |
+| `ThrowButton`  | podržením roste výplň zleva, puštění hodí: zlehka, normálně, vší silou; klepnutí je normální hod |
+| `FlatDice`     | dvě zaoblené kostky v barvě hráče (`ui/dice/`, vlastní shader bez Three.js); po dopadu ploché vedle součtu |
+| `Wheel`        | kolo 1 až 10 v tmavém laku a mosazi; loterie, povýšení, dítě a důchod. Svítí jen dílky, na kterých záleží: v loterii barvou sázejícího hráče, jinde zlatě. Zhaslá čísla ztmavnou. Točí se tlačítkem uprostřed, mezerníkem i tažením |
 
-Karta má jeden měkký stín, který ji odlepí od mapy; uvnitř karty stíny nejsou. Tlačítka mají místo stínu tmavší spodní hranu jako klávesa. Poloměry: karta 26, tlačítko 18, značka hráče 11.
+Karta má jeden měkký stín, který ji odlepí od mapy; tlačítka mají jen tenký okraj a při stisku se nepatrně zmenší. Mosazné tlačítko (`key-main`) je na obrazovce nejvýš jedno: hlavní krok. Poloměry: karta 16, tlačítko 10, štítek 7.
 
 ### Hlavní obrazovka (TV, PC)
 
@@ -358,8 +374,9 @@ Strom rolí shora dolů:
 1. Horní pruh: `DayArc`, číslo kola.
 2. Scéna.
 3. Cedule vpravo, jen když se něco děje. Při hře s mobily volby pouze ukazuje, při lokální hře jsou to tlačítka.
-4. Spodní řada `PlayerPlate` (2 až 8). Hráč na tahu má žlutý podklad. Od 5 hráčů se zkrátí na tvar, jméno a tři čísla, ve dvou řadách po čtyřech.
-5. Vpravo dole aktivní trend s počtem zbývajících kol.
+4. Spodní řada `PlayerPlate` (2 až 8). Štítek je tmavý, hráč na tahu má zlatý obrys. Třetí řádek říká profesi s úrovní, počet domů a spolucestujících. Od 5 hráčů se zkrátí na tvar, jméno, domy s rodinou a tři čísla, ve dvou řadách po čtyřech.
+5. Vlevo nahoře `AssetPanel`: co má hráč na tahu (na vlastním zařízení jeho majitel). Práce a plat, kolik políček chybí do výplaty, každý dům s cenou, rodina, dluhy a celkové jmění. Klepnutí otevře celý život; na mobilu je týž panel nahoře na kartě Život.
+6. Vpravo dole aktivní trend s počtem zbývajících kol.
 
 V párty fázi `RESOLVE` se místo jedné cedule ukáže přehled všech hráčů: kdo ještě vybírá a kdo je hotový. Obsah tajných voleb se nezobrazuje.
 
@@ -377,7 +394,7 @@ Kdo zrovna nehraje, vidí, kdo je na tahu a kdy přijde sám, svou nejbližší 
 |                      |   | Padlo 6              |   | Letní festival       |
 |     [ kostky ]       |   |                      |   |                      |
 |                      |   | [5] Výdaje           |   | [ Koupit lístek    ] |
-| Tempo: plné nasazení |   | [6] Akce             |   | [ -20K  +3 štěstí  ] |
+| Tempo: plné nasazení |   | [6] Akce             |   | [ -20K  +3 odpoč.  ] |
 | [ Upravit ]          |   | [7] Výplatní den     |   |                      |
 |                      |   | [ Hodit znovu ]      |   | [ Prodávat tam     ] |
 | [ Hodit kostkami   ] |   | [ Jet o 6 políček  ] |   | [ +35K             ] |
@@ -392,7 +409,7 @@ Strom rolí: záhlaví s hodnotami a žetony, tělo podle aktuálního `Decision
 - **Můj život:** profese a plat, dluhy, domy, rodina, koníček, rys. Prázdné položky říkají, jak je získat, například „Zatím bez koníčku. Nabídne ti ho akční karta."
 - **Sen:** zakrytý, odkryje se podržením, ukazuje postup.
 
-Dotykové plochy mají nejméně 48 × 48 px s mezerou 8. Kostky se hodí tahem i tlačítkem. Záhlaví má barvu hráče a přechází do světlé lišty s hodnotami. Nový úkol ohlásí krátká vibrace. Obrazovka nezhasíná, pokud to prohlížeč dovolí (Wake Lock).
+Dotykové plochy mají nejméně 48 × 48 px s mezerou 8. Kostky se hodí tahem i tlačítkem. Záhlaví je tmavá lišta s pruhem v barvě hráče. Nový úkol ohlásí krátká vibrace. Obrazovka nezhasíná, pokud to prohlížeč dovolí (Wake Lock).
 
 ### Další obrazovky
 
@@ -402,7 +419,7 @@ Dotykové plochy mají nejméně 48 × 48 px s mezerou 8. Kostky se hodí tahem 
 | Lobby na TV     | QR kód, čitelný kód a adresa, seznam hráčů, nastavení hry, „Začít hru"                           |
 | Lobby na mobilu | jméno, barva (obsazené jsou nedostupné), vozidlo, „Jsem připraven/a"                             |
 | Příprava        | výběr snu, startovní cesty, oboru, profese; každý krok jedna cedule                              |
-| Výsledky        | postupné odkrývání: majetek, rodina, sny, ocenění, pořadí, potom časová osa života každého hráče |
+| Výsledky        | postupné odkrývání: majetek, láska, odpočinek, znalosti, ceny a cíle, sny, pořadí, potom časová osa života každého hráče |
 
 ### Stavy, které musí mít každá obrazovka
 
@@ -439,9 +456,9 @@ Rozhraní je česky, anglicky a ukrajinsky, jazyk se volí na úvodu a na mobilu
 | Vysunutí cedule                         |                             0,25 s |
 | Změna čísla                             |                              0,6 s |
 | Povýšení, nový člen rodiny, splněný sen | 1,5 s, jediné „slavnostní" animace |
-| Hod kostkami                            | 2 s let, 0,9 s na přečtení výsledku |
+| Hod kostkami                            | 2 s let, 1,2 s na výsledek a návrat záběru |
 
-**Kostky** padají do dřevěného podnosu se světlou plstí vlevo dole, aby nezakryly auto na tahu. Let je simulace tuhých těles (`dice/physics.ts`): zaoblené rohy, tření, odrazy od dna, stěn a druhé kostky. Hra střídá 64 spočítaných hodů, všechny prochází test. Výsledek určuje engine: kostka se předem natočí tak, aby dopadla správnou stěnou nahoru. Zvuk zní přesně při nárazech ze simulace. Kostky mají vlastní světlo a spočítaný stín (`dice/studio.ts`), takže jsou čitelné i večer.
+**Kostky** mají stálé místo uprostřed mapy: arénu s hledištěm, vlajkami v barvách hráčů a tmavým stolem s mosaznou linkou (`world/arena.ts`). Poslední hod na stole zůstane ležet. Záběr tam přeletí už na začátku tahu, takže hod nezdrží. Let je simulace tuhých těles (`dice/physics.ts`): zaoblené rohy, tření, odrazy od dna, stěn a druhé kostky. Hra střídá 64 spočítaných hodů, všechny prochází test. Výsledek určuje engine: kostka se předem natočí tak, aby dopadla správnou stěnou nahoru. Zvuk zní přesně při nárazech ze simulace. Kostky mají vlastní světlo a spočítaný stín (`dice/studio.ts`), takže jsou čitelné i večer.
 
 Výsledek kola určuje engine předem, animace k němu jen dojede. Slavnostní okamžik oslaví i mapa: konfety nad autem (povýšení, diplom, výhoda, důchod), srdíčka (nový člen rodiny) a ohňostroj nad pobřežím v závěru. Karta má zlatou medaili. Při omezeném pohybu zůstane jen medaile.
 

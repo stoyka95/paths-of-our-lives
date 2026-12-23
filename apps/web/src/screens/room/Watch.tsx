@@ -13,7 +13,7 @@ import { Icon } from '../../ui/Icon.tsx';
 import type { IconName } from '../../ui/icons.ts';
 import { PlayerBadge } from '../../ui/PlayerBadge.tsx';
 import { Sign } from '../../ui/Sign.tsx';
-import { GoalList } from '../table/Goals.tsx';
+import { GoalList, PrizeList } from '../table/Goals.tsx';
 
 /** Mobil toho, kdo zrovna nehraje: kdo je na tahu a co čeká jeho samotného. */
 export function Watch({ view, player }: { view: GameView; player: PlayerView }) {
@@ -62,6 +62,8 @@ export function Watch({ view, player }: { view: GameView; player: PlayerView }) 
       </ul>
       <h2 className="font-semibold text-body">{text('goals.title')}</h2>
       <GoalList view={view} player={player} />
+      <h2 className="font-semibold text-body">{text('prizes.title')}</h2>
+      <PrizeList view={view} />
     </Sign>
   );
 }
@@ -76,7 +78,7 @@ interface RowProps {
 function Row({ icon, title, detail, children }: RowProps) {
   return (
     <li className="flex items-center gap-3.5 rounded-button bg-paper px-4 py-3">
-      <Icon name={icon} className="size-[1.4em] shrink-0 text-choice text-sign-blue" />
+      <Icon name={icon} className="size-[1.4em] shrink-0 text-choice text-brass-deep" />
       <div className="min-w-0 flex-1">
         <p className="font-semibold text-body leading-snug">{title}</p>
         {detail && <p className="text-detail text-ink-soft tabular-nums">{detail}</p>}
@@ -100,7 +102,7 @@ function DreamRow({ value, target }: { value: number; target: number }) {
         aria-valuemax={100}
         className="mt-2 h-3 overflow-hidden rounded-full bg-sky"
       >
-        <div className="h-full rounded-full bg-sign-blue" style={{ width: `${percent}%` }} />
+        <div className="h-full rounded-full bg-brass-deep" style={{ width: `${percent}%` }} />
       </div>
     </Row>
   );

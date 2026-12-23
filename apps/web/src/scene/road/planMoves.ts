@@ -247,6 +247,7 @@ const SEGMENT_RANK: Readonly<Record<string, number>> = {
   WIND: 8,
   COUNTRY: 9,
   COAST: 10,
+  ISLAND: 11,
 };
 
 function rankOf(layout: Layout, id: NodeId): number {

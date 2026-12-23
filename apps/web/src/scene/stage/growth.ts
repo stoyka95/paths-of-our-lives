@@ -20,6 +20,7 @@ const everywhere = (level: DistrictLevel): Growth['districts'] => ({
   outskirts: level,
   country: level,
   coast: level,
+  island: level,
 });
 
 export const FIRST_ROUND: Growth = {

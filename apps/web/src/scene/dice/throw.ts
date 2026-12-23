@@ -1,7 +1,8 @@
+import type { ThrowForce } from '@paths/engine';
 import { MathUtils, Quaternion, Vector3 } from 'three';
 import { seeded } from '../kit/random.ts';
 import { type Body, STEPS_PER_SECOND, step, TRAY } from './physics.ts';
-import { FLIGHT_SECONDS, PICK_UP_SECONDS } from './timing.ts';
+import { FLIGHT_SECONDS, forceOfThrow, PICK_UP_SECONDS, THROW_COUNT } from './timing.ts';
 
 /** Směr stěny s daným počtem ok; protilehlé stěny dávají součet 7 jako u skutečné kostky. */
 export const FACES: Readonly<Record<number, Vector3>> = {
@@ -20,12 +21,14 @@ export interface DiePose {
   rotation: Quaternion;
 }
 
-/** Kolik různých hodů hra střídá. Všechny prochází test. */
-export const THROW_COUNT = 64;
-
 /** Snímky pohybu za sekundu; mezi nimi se prolíná. */
 const FRAME_RATE = 60;
-const SHORTEST = 1.1;
+/** Jak rychle kostky vyletí a kolik děje hod musí mít, aby nebyl odbytý. */
+const FORCES: Readonly<Record<ThrowForce, { power: number; shortest: number }>> = {
+  SOFT: { power: 0.5, shortest: 0.6 },
+  NORMAL: { power: 1, shortest: 1.1 },
+  HARD: { power: 2.0, shortest: 1.25 },
+};
 const TRIES = 400;
 /** Hlubší průnik by byl vidět. */
 const DEEPEST = 0.07;
@@ -48,7 +51,7 @@ const poseOf = ({ position, rotation }: DiePose): DiePose => ({
 });
 
 /** Kostky vylétnou z ruky vpředu vlevo, každá trochu jinak a s vlastní rotací. */
-function launch(random: () => number): [Body, Body] {
+function launch(random: () => number, power: number): [Body, Body] {
   const between = (low: number, high: number) => MathUtils.lerp(low, high, random());
   const die = (side: number): Body => ({
     position: new Vector3(
@@ -62,9 +65,9 @@ function launch(random: () => number): [Body, Body] {
       between(-1, 1),
       between(-1, 1),
     ).normalize(),
-    speed: new Vector3(between(3.4, 6.2), between(-1.5, 1.2), between(-7.4, -4.8)),
+    speed: new Vector3(between(3.4, 6.2) * power, between(-1.5, 1.2), between(-7.4, -4.8) * power),
     // Osa rotace leží napříč letem, kostka se proto valí dopředu.
-    spin: new Vector3(between(-19, -9), between(-7, 7), between(-15, -6)),
+    spin: new Vector3(between(-19, -9) * power, between(-7, 7) * power, between(-15, -6) * power),
   });
   return [die(-1), die(1)];
 }
@@ -77,8 +80,9 @@ function upward(rotation: Quaternion): Vector3 | null {
 
 const isStill = ({ speed, spin }: Body): boolean => speed.length() < 0.12 && spin.length() < 0.16;
 
-function record(random: () => number): Recording | null {
-  const bodies = launch(random);
+function record(random: () => number, force: ThrowForce): Recording | null {
+  const { power, shortest } = FORCES[force];
+  const bodies = launch(random, power);
   const frames: [DiePose[], DiePose[]] = [[poseOf(bodies[0])], [poseOf(bodies[1])]];
   const every = STEPS_PER_SECOND / FRAME_RATE;
   const hits: { at: number; force: number }[] = [];
@@ -100,7 +104,7 @@ function record(random: () => number): Recording | null {
     const seconds = i / STEPS_PER_SECOND;
     // Výsledek musí jít přečíst: kostky leží naplocho a vedle sebe, a hod měl nějaký děj.
     const isReadable = Math.abs(a.position.x - b.position.x) > 1.15;
-    if (!upA || !upB || !isReadable || seconds < SHORTEST) return null;
+    if (!upA || !upB || !isReadable || seconds < shortest) return null;
     return { seconds, hits, frames, settled: [upA, upB] };
   }
   return null;
@@ -115,7 +119,7 @@ export function recordingOf(seed: number): Recording {
   if (known) return known;
   const random = seeded(variant * 7919 + 17);
   for (let i = 0; i < TRIES; i++) {
-    const made = record(random);
+    const made = record(random, forceOfThrow(variant));
     if (!made) continue;
     recordings.set(variant, made);
     return made;

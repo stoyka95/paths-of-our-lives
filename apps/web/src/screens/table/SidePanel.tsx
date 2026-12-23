@@ -3,7 +3,7 @@ import { isSimultaneous } from '@paths/engine';
 import { type Roll, SECONDS, secondsOf } from '@paths/protocol';
 import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { useGame } from '../../client/gameStore.ts';
-import { ownDecision, shownDecision, type Viewer } from '../../client/shown.ts';
+import { isThrow, ownDecision, shownDecision, type Viewer } from '../../client/shown.ts';
 import { keyOf, useText } from '../../i18n/index.ts';
 import { THROW_SECONDS } from '../../scene/dice/timing.ts';
 import { DieFace } from '../../ui/DieFace.tsx';
@@ -12,6 +12,7 @@ import { PlayerBadge } from '../../ui/PlayerBadge.tsx';
 import { Sign } from '../../ui/Sign.tsx';
 import { DecisionSign } from './DecisionSign.tsx';
 import { DicePanel } from './DicePanel.tsx';
+import { LotteryPanel } from './LotteryPanel.tsx';
 import { NewsSign } from './NewsSign.tsx';
 import { WheelPanel } from './WheelPanel.tsx';
 
@@ -26,6 +27,7 @@ interface SidePanelProps {
 
 /** Zastavení kola a chvíle, kdy je vidět výsledek. */
 const WHEEL_REST = 0.5;
+const LOTTERY_REST = 0.9;
 const DICE_REST = SECONDS.spin - THROW_SECONDS;
 
 /** Pravá strana hlavní obrazovky: ukazuje vždy jen to, co se právě děje. */
@@ -80,7 +82,25 @@ function PanelContent({ view, viewer, timer, hasOwnDice, onChoose }: SidePanelPr
     decision && decision === ownDecision(view, viewer)
       ? (optionId: string) => onChoose(decision.playerId, decision.id, optionId)
       : undefined;
-  if (spin && spin.purpose !== 'MOVE') {
+  // Stejný klíč po celou loterii: kolo se mezi točeními nevrací na začátek.
+  const [turn] = spin?.spins ?? [];
+  const table = turn?.lottery ?? decision?.data.lottery;
+  const spinnerId = turn?.playerId ?? decision?.playerId;
+  if (table && spinnerId) {
+    const seconds = SECONDS.spinLottery - LOTTERY_REST;
+    return (
+      <LotteryPanel
+        key="lottery"
+        view={view}
+        spinnerId={spinnerId}
+        table={table}
+        spin={turn ? { key: String(beatId), value: turn.value, seconds } : null}
+        timer={turn ? undefined : timer}
+        onSpin={choose && (() => choose('spin'))}
+      />
+    );
+  }
+  if (spin && !turn?.dice) {
     const seconds = secondsOf(spin, { isSimultaneous: isSimultaneous(view) }) - WHEEL_REST;
     return (
       <WheelPanel
@@ -92,7 +112,7 @@ function PanelContent({ view, viewer, timer, hasOwnDice, onChoose }: SidePanelPr
       />
     );
   }
-  if (spin || decision?.kind === 'PREP') {
+  if (spin || isThrow(decision)) {
     // Klíč podle hráče: karta zůstane na místě od čekání až po výsledek.
     const [roll] = spin?.spins ?? [];
     const seconds = spin ? secondsOf(spin, { isSimultaneous: isSimultaneous(view) }) : 0;
@@ -102,6 +122,7 @@ function PanelContent({ view, viewer, timer, hasOwnDice, onChoose }: SidePanelPr
         view={view}
         decision={decision}
         roll={roll ? { ...roll, key: String(beatId), seconds: seconds - DICE_REST } : null}
+        isDuel={spin?.purpose === 'DUEL' || decision?.kind === 'DUEL_THROW'}
         timer={timer}
         hasOwnDice={hasOwnDice}
         onChoose={choose}
@@ -153,7 +174,7 @@ function Handoff({ view, playerId, children }: HandoffProps) {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="key key-main min-h-18 rounded-button bg-sign-yellow px-6 pt-1 font-extrabold text-choice text-ink"
+        className="key key-main min-h-18 rounded-button bg-brass px-6 pt-1 font-extrabold text-choice text-ink"
       >
         {text('handoff.show')}
       </button>
@@ -220,7 +241,7 @@ function WaitingBoard({ view, timer }: { view: GameView; timer: ReactNode }) {
             </span>
             <Icon
               name={waiting.has(id) ? 'card' : 'check'}
-              className={`size-[1.1em] ${waiting.has(id) ? 'choosing text-sign-blue' : 'text-wealth'}`}
+              className={`size-[1.1em] ${waiting.has(id) ? 'choosing text-brass-deep' : 'text-wealth'}`}
             />
           </li>
         ))}

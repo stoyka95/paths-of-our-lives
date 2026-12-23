@@ -21,13 +21,13 @@ export { boardFor, buildBoard, distanceToEnd, nodeOf, walk } from './board.ts';
 export { chooseForBot } from './bots.ts';
 export { careerOf, salaryOf } from './careers.ts';
 export * from './constants.ts';
-export { careerDef, houseDef, isSimultaneous, loansTotal } from './context.ts';
+export { careerDef, happinessOf, houseDef, isSimultaneous, loansTotal } from './context.ts';
 export { type DreamProgress, dreamProgress } from './dreams.ts';
 export { goalProgress } from './goals.ts';
 export { marketPrice, netWorth } from './houses.ts';
-export { lotteryDistance } from './interactions.ts';
 export { pct } from './money.ts';
-export { teamsOf } from './scoring.ts';
+export { numberPay } from './numbers.ts';
+export { PRIZE_CASH, PRIZES, teamsOf } from './scoring.ts';
 export type * from './types.ts';
 export { viewFor } from './view.ts';
 

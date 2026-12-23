@@ -15,6 +15,8 @@ interface ChoiceButtonProps {
   hotkey?: string | undefined;
   isSelected?: boolean;
   isLocked?: boolean;
+  /** Proč volba nejde, třeba kolik peněz chybí. */
+  lockNote?: string | undefined;
   isCompact?: boolean;
   /** Na výšku, když stojí víc podobných voleb vedle sebe. */
   isTile?: boolean;
@@ -22,9 +24,9 @@ interface ChoiceButtonProps {
   onChoose?: (() => void) | undefined;
 }
 
-/** Volba jako plastické tlačítko: obrázek, co se stane, a co to přinese nebo stojí. */
+/** Volba: znak, co se stane, a co to přinese nebo stojí. */
 export function ChoiceButton(props: ChoiceButtonProps) {
-  const { title, detail, effect, icon, badge, hotkey, onChoose } = props;
+  const { title, detail, effect, icon, badge, hotkey, lockNote, onChoose } = props;
   const { isSelected = false, isLocked = false, isCompact = false, isTile = false } = props;
   const layout = isTile
     ? 'flex-col items-start gap-2 px-2 py-3'
@@ -36,7 +38,7 @@ export function ChoiceButton(props: ChoiceButtonProps) {
       aria-pressed={isSelected}
       onClick={onChoose}
       data-locked={isLocked}
-      className={`choice relative flex w-full shrink-0 rounded-button border-4 text-left text-ink ${layout}`}
+      className={`choice relative flex w-full shrink-0 rounded-button text-left text-ink ${layout}`}
       style={{ '--tone': toneColor(toneOf(icon)) }}
     >
       {badge ??
@@ -57,11 +59,19 @@ export function ChoiceButton(props: ChoiceButtonProps) {
         </span>
         {detail && <span className="text-detail text-ink-soft leading-snug">{detail}</span>}
         {effect && <Effects effect={effect} className="mt-1 text-detail" />}
+        {lockNote && (
+          <span className="mt-1 flex items-center gap-1.5 font-semibold text-detail text-ink-soft">
+            <Icon name="lock" className="size-[1em] shrink-0" />
+            {lockNote}
+          </span>
+        )}
       </span>
-      {isLocked && <Icon name="lock" className="size-[1em] text-choice text-ink-soft" />}
+      {isLocked && !lockNote && (
+        <Icon name="lock" className="size-[1em] text-choice text-ink-soft" />
+      )}
       {hotkey && !isLocked && (
         <kbd
-          className={`hotkey flex size-[1.55em] shrink-0 items-center justify-center rounded-plate border-2 border-mist pt-[0.14em] font-bold font-sans text-detail text-ink-soft ${
+          className={`hotkey flex size-[1.55em] shrink-0 items-center justify-center rounded-plate border border-line pt-[0.14em] font-bold font-sans text-detail text-ink-soft ${
             isTile ? 'absolute top-3 right-3' : ''
           }`}
         >

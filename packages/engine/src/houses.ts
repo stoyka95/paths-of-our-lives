@@ -41,7 +41,7 @@ function renovationPrice(ctx: Context, player: Player, houseId: string, kind: Re
 /** Tržní cena; v závěrečném vyúčtování se trend ignoruje. */
 export function marketPrice(
   content: Content,
-  state: GameState,
+  state: Pick<GameState, 'round' | 'trend'>,
   house: OwnedHouse,
   ignoreTrend = false,
 ): number {
@@ -56,7 +56,11 @@ export function bankPrice(content: Content, player: Pick<Player, 'career'>, pric
   return careerOf(content, player)?.field === 'ECON' ? pct(price, 110) : price;
 }
 
-export function netWorth(content: Content, state: GameState, player: Player): number {
+export function netWorth(
+  content: Content,
+  state: Pick<GameState, 'config' | 'round' | 'trend'>,
+  player: Pick<Player, 'cash' | 'houses' | 'loans' | 'retirement'>,
+): number {
   const houses = player.houses.reduce((sum, house) => sum + marketPrice(content, state, house), 0);
   return player.cash + houses - loansTotal(state, player);
 }
@@ -75,6 +79,45 @@ export function startHouseTile(ctx: Context, player: Player): void {
   askHouse(ctx, player, { offers: sample(ctx.state.rng, seatStream(player), pool, 2) });
 }
 
+function renovationOptions(ctx: Context, player: Player, house: OwnedHouse): DecisionOption[] {
+  if (house.renovation !== null) return [];
+  const { houseId } = house;
+  return RENOVATIONS.map((kind) => {
+    const price = renovationPrice(ctx, player, houseId, kind);
+    return {
+      id: `renovate:${houseId}:${kind}`,
+      params: {
+        houseId,
+        renovation: kind,
+        price,
+        value: pct(houseDef(ctx.content, houseId).price, 40),
+      },
+      preview: { cash: -price, ...renovationEffect(kind) },
+      ...(player.cash >= price ? {} : { locked: true as const }),
+    };
+  });
+}
+
+/** Vylepšit dům jde i před hodem, nejen na políčku Nemovitost. */
+export function prepRenovation(ctx: Context, player: Player): DecisionOption[] {
+  const options = player.houses.flatMap((house) => renovationOptions(ctx, player, house));
+  if (options.length === 0) return [];
+  const from = Math.min(...options.map(({ params }) => Number(params?.price)));
+  return [
+    { id: 'renovate', params: { from }, ...(player.cash >= from ? {} : { locked: true as const }) },
+  ];
+}
+
+export function askRenovation(ctx: Context, player: Player): void {
+  const options = player.houses.flatMap((house) => renovationOptions(ctx, player, house));
+  ask(ctx, player, 'RENOVATE', [...options, { id: 'back' }], 'back');
+}
+
+export function decideRenovation(ctx: Context, player: Player, optionId: string): void {
+  const [verb, houseId = '', kind] = optionId.split(':');
+  if (verb === 'renovate') renovate(ctx, player, houseId, kind as Renovation);
+}
+
 /** Otázka se opakuje se zbylými možnostmi, dokud hráč nezvolí „Hotovo". */
 export function askHouse(ctx: Context, player: Player, data: DecisionData): void {
   const options: DecisionOption[] = [];
@@ -85,29 +128,14 @@ export function askHouse(ctx: Context, player: Player, data: DecisionData): void
       options.push({
         id: `buy:${houseId}`,
         params: { houseId, price },
-        preview: { cash: -price, happiness: house.happiness, knowledge: house.knowledge },
+        preview: { cash: -price, rest: house.rest, knowledge: house.knowledge },
         ...(canAfford(player, price) ? {} : { locked: true as const }),
       });
     }
   }
   for (const house of player.houses) {
     if (house.houseId === data.selling) continue;
-    if (house.renovation === null) {
-      for (const kind of RENOVATIONS) {
-        const price = renovationPrice(ctx, player, house.houseId, kind);
-        options.push({
-          id: `renovate:${house.houseId}:${kind}`,
-          params: {
-            houseId: house.houseId,
-            renovation: kind,
-            price,
-            value: pct(houseDef(ctx.content, house.houseId).price, 40),
-          },
-          preview: { cash: -price, ...renovationEffect(kind) },
-          ...(player.cash >= price ? {} : { locked: true as const }),
-        });
-      }
-    }
+    options.push(...renovationOptions(ctx, player, house));
     if (!data.selling && house.houseId !== data.bought) {
       const price = marketPrice(ctx.content, ctx.state, house);
       options.push({
@@ -122,7 +150,7 @@ export function askHouse(ctx: Context, player: Player, data: DecisionData): void
 }
 
 function renovationEffect(kind: Renovation) {
-  if (kind === 'GARDEN') return { happiness: 4 };
+  if (kind === 'GARDEN') return { rest: 4 };
   return kind === 'LIBRARY' ? { knowledge: 4 } : {};
 }
 
@@ -137,12 +165,7 @@ export function acquireHouse(
   player.houses.push({ houseId, paidPrice: price, boughtAtRound: ctx.state.round, renovation });
   ctx.events.push({ type: 'HOUSE_BOUGHT', playerId: player.id, houseId, price });
   milestone(ctx, player, 'HOUSE', houseId);
-  change(
-    ctx,
-    player,
-    { cash: -price, happiness: house.happiness, knowledge: house.knowledge },
-    'house',
-  );
+  change(ctx, player, { cash: -price, rest: house.rest, knowledge: house.knowledge }, 'house');
   success(ctx, player);
 }
 

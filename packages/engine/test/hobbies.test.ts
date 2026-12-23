@@ -11,9 +11,9 @@ import { answer, optionIds, sandbox, seat } from './helpers.ts';
 /** Zisk navíc oproti stipendiu za první a druhou výplatu (RULES.md kap. 11). */
 const HOBBIES: [string, Effect, Effect][] = [
   ['podcast', { cash: 10 }, { cash: 10 }],
-  ['garden', {}, { happiness: 1 }],
+  ['garden', {}, { rest: 1 }],
   ['indie', {}, { knowledge: 1 }],
-  ['ceramics', {}, { happiness: 1 }],
+  ['ceramics', {}, { rest: 1 }],
   ['tutoring', {}, { knowledge: 1 }],
   ['investblog', { cash: 10 }, { cash: 10 }],
 ];
@@ -49,11 +49,11 @@ describe('11 koníčky', () => {
     const player = seat(ctx);
     player.hobbyId = id;
     for (const expected of [first, second]) {
-      const before = [player.cash, player.happiness, player.knowledge];
+      const before = [player.cash, player.rest, player.knowledge];
       payday(ctx, player, 'JOB:01');
-      expect([player.cash, player.happiness, player.knowledge]).toEqual([
+      expect([player.cash, player.rest, player.knowledge]).toEqual([
         (before[0] ?? 0) + 20 + (expected.cash ?? 0),
-        (before[1] ?? 0) + (expected.happiness ?? 0),
+        (before[1] ?? 0) + (expected.rest ?? 0),
         (before[2] ?? 0) + (expected.knowledge ?? 0),
       ]);
     }

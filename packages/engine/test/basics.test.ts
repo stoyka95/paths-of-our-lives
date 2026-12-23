@@ -39,17 +39,17 @@ describe('1 konvence', () => {
 describe('3 herní plán', () => {
   const board = boardFor(content);
 
-  test('210 políček a START, nejkratší cesta 135', () => {
-    expect(board.order).toHaveLength(211);
-    expect(distanceToEnd(board, 'START')).toBe(135);
+  test('242 políček a START, nejkratší cesta 167', () => {
+    expect(board.order).toHaveLength(243);
+    expect(distanceToEnd(board, 'START')).toBe(167);
   });
 
-  test('nejdelší cesta má 142 políček a každé políčko vede do důchodu', () => {
+  test('nejdelší cesta má 174 políček a každé políčko vede do důchodu', () => {
     const longest = (id: string): number => {
       const next = board.nodes[id]?.next ?? [];
       return next.length === 0 ? 0 : 1 + Math.max(...next.map(longest));
     };
-    expect(longest('START')).toBe(142);
+    expect(longest('START')).toBe(174);
     for (const node of Object.values(board.nodes)) {
       if (node.next.length === 0) expect(node.stop).toBe('RETIREMENT');
     }

@@ -25,9 +25,9 @@ function Notice({ icon, children }: { icon: IconName; children: string }) {
   return (
     <p
       role="status"
-      className="enter fixed top-3 left-1/2 z-20 flex w-max max-w-[92vw] -translate-x-1/2 items-center gap-3 rounded-button border-2 border-ink bg-sign-yellow px-4 py-2.5 font-semibold text-body text-ink"
+      className="deck enter fixed top-3 left-1/2 z-20 flex w-max max-w-[92vw] -translate-x-1/2 items-center gap-3 rounded-button px-4 py-2.5 font-semibold text-body"
     >
-      <Icon name={icon} className="size-[1.3em] shrink-0" />
+      <Icon name={icon} className="size-[1.3em] shrink-0 text-brass-deep" />
       <span className="pt-[0.12em] leading-snug">{children}</span>
     </p>
   );
@@ -51,7 +51,7 @@ export function PausedSign({ room }: { room: Room | null }) {
           <button
             type="button"
             onClick={() => void room?.ask('game:pause', { paused: false })}
-            className="key key-main min-h-18 rounded-button bg-sign-yellow px-6 pt-1 font-extrabold text-choice text-ink"
+            className="key key-main min-h-18 rounded-button bg-brass px-6 pt-1 font-extrabold text-choice text-ink"
           >
             {text('menu.unpause')}
           </button>

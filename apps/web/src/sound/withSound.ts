@@ -3,6 +3,7 @@ import { SECONDS } from '@paths/protocol';
 import type { StageDriver } from '../client/EventPlayer.ts';
 import { useGame } from '../client/gameStore.ts';
 import { shownDecision, type Viewer } from '../client/shown.ts';
+import { throwFor } from '../scene/dice/timing.ts';
 import { REGION_OF, type Region } from '../scene/world/terrain.ts';
 import type { CueName } from './cues.ts';
 import { cueOf, cueOfChange } from './score.ts';
@@ -38,8 +39,10 @@ export function withSound(
       output.setRegion(regionOf(board, view));
       if (beat) {
         const cue = cueOf(beat);
-        // Stejné číslo scény dostane i 3D hod, zvuk proto sedí na dopady.
-        if (cue) output.play(cue, WHEEL_SECONDS, useGame.getState().beatId);
+        // Stejný hod vybere i 3D scéna, zvuk proto sedí na dopady.
+        const force = beat.kind === 'spin' ? beat.spins[0]?.force : undefined;
+        const { beatId } = useGame.getState();
+        if (cue) output.play(cue, WHEEL_SECONDS, force ? throwFor(beatId, force) : beatId);
         return;
       }
       const decision = choice ? null : shownDecision(view, viewer);

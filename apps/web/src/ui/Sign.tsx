@@ -1,13 +1,12 @@
 import type { ReactNode } from 'react';
 import { Icon } from './Icon.tsx';
 import type { IconName } from './icons.ts';
-import { Picture, sceneOf } from './Picture.tsx';
 import { toneColor, toneOf } from './tones.ts';
 
 interface SignProps {
   title: string;
   body?: string | undefined;
-  /** Určuje i barvu karty: stejný znak a barvu má políčko na mapě. */
+  /** Určuje i barvu znaku: stejnou má políčko na mapě. */
   icon?: IconName | undefined;
   /** Hráč, kterého se karta týká. */
   badge?: ReactNode;
@@ -20,23 +19,16 @@ interface SignProps {
 }
 
 /**
- * Herní karta: obrázek, pod ním barevné záhlaví s velkým znakem a světlá plocha s obsahem.
- * Obrázek ustoupí jako první, takže nikdy nevezme místo volbám.
+ * Herní karta: tmavé záhlaví se znakem v barvě tématu a světlá plocha s obsahem.
  */
 export function Sign(props: SignProps) {
   const { title, body, icon, badge, timer, children, isHero, className = '' } = props;
-  const scene = isHero ? undefined : sceneOf(icon);
   return (
     <section
       className={`card relative flex min-h-0 flex-col overflow-hidden rounded-sign bg-mist text-ink ${className}`}
       style={{ '--tone': toneColor(toneOf(icon)) }}
     >
-      {scene && (
-        <div className="card-picture relative min-h-0 overflow-hidden">
-          <Picture scene={scene} className="absolute inset-x-0 bottom-0 h-full w-full" />
-        </div>
-      )}
-      <header className="card-head relative shrink-0 px-6 py-5 text-paper portrait:px-5 portrait:py-4">
+      <header className="card-head relative shrink-0 px-6 py-5 portrait:px-5 portrait:py-4">
         <div className={`relative flex gap-5 ${body ? 'items-start' : 'items-center'}`}>
           {(icon || badge) && <Medal icon={icon} badge={badge} isHero={isHero} />}
           <div className="min-w-0 flex-1">
@@ -62,12 +54,12 @@ interface MedalProps {
   isHero: boolean | undefined;
 }
 
-/** Kruh s bílým okrajem jako políčko na silnici; hráč je připnutý v rohu. */
+/** Znak karty; hráč je připnutý v rohu. */
 function Medal({ icon, badge, isHero }: MedalProps) {
   if (!icon) return badge;
   return (
     <span className={`relative shrink-0 ${isHero ? 'text-hero' : 'text-title'}`}>
-      <span className="medal flex size-[1.9em] items-center justify-center rounded-full border-[0.11em] border-paper">
+      <span className="medal flex size-[1.9em] items-center justify-center rounded-plate">
         <Icon name={icon} className="size-[1.1em]" />
       </span>
       {badge && (

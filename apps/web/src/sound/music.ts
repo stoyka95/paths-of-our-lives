@@ -110,6 +110,18 @@ export const THEMES: Readonly<Record<Region, Theme>> = {
     answer: [null, null, 2, null, null, 3, null, null],
     lead: 'keys',
   },
+  island: {
+    tempo: 80,
+    chords: [
+      [43, 59, 62, 66],
+      [48, 60, 64, 67],
+      [50, 62, 66, 69],
+      [43, 59, 62, 67],
+    ],
+    motif: [2, null, 3, null, 1, null, 2, null],
+    answer: [1, null, 2, 3, null, null, 1, null],
+    lead: 'pluck',
+  },
 };
 
 export const BEATS = 4;
