@@ -143,7 +143,7 @@ function focused(
       return has(open, 'RESORT');
     case 'CAREER_TILE':
       if (focus === 'KNOWLEDGE') return has(open, 'course') ?? has(open, 'promote');
-      if (focus === 'WEALTH') return has(open, 'business') ?? has(open, 'promote');
+      if (focus === 'WEALTH') return has(open, 'promote');
       return undefined;
     case 'HOBBY_OFFER': {
       const wanted = open.find((option) => HOBBIES[focus].includes(option.id));

@@ -1,5 +1,6 @@
 import { content } from '@paths/content';
 import { type Board, happinessOf, houseDef, type PlayerView } from '@paths/engine';
+import { ownsFirm } from '../game/career.ts';
 import type { DistrictLevel, Growth, PillarLevel } from '../scene/stage/growth.ts';
 import type { Region } from '../scene/world/terrain.ts';
 import { progressAt } from './shown.ts';
@@ -36,7 +37,7 @@ const DISTRICT_DRIVE: Readonly<Record<Region, readonly [measure: Measure, full: 
   center: [({ careersHeld }) => careersHeld.length, 1.3],
   finance: [worth, 1400],
   suburb: [family, 2.4],
-  techpark: [({ projectsDone, hasBusiness }) => projectsDone + (hasBusiness ? 1 : 0), 1.4],
+  techpark: [(player) => player.projectsDone + (ownsFirm(player) ? 1 : 0), 1.4],
   outskirts: [({ houses }) => houses.length, 1.3],
   country: [family, 2.4],
   coast: [happinessOf, 36],

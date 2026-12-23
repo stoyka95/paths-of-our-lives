@@ -53,7 +53,22 @@ export interface Board {
 }
 
 export type PetId = 'dog' | 'cat' | 'parrot' | 'turtle';
-export type FieldId = 'DIRECT' | 'COURSE' | 'MED' | 'TECH' | 'ECON' | 'ART' | 'SCI';
+export type FieldId =
+  | 'DIRECT'
+  | 'CRAFT'
+  | 'GASTRO'
+  | 'RESCUE'
+  | 'MED'
+  | 'TECH'
+  | 'ENG'
+  | 'ECON'
+  | 'LAW'
+  | 'ART'
+  | 'SCI'
+  | 'EDU';
+/** Jak moc firmě kolísají tržby (RULES.md kap. 10). */
+export type FirmRisk = 'STEADY' | 'NORMAL' | 'WILD';
+export type FirmYear = 'CRISIS' | 'WEAK' | 'NORMAL' | 'GREAT';
 export type StyleTag = 'SAVER' | 'WORK' | 'ADVENTURE' | 'SOCIAL';
 export type WorkMode = 'FULL' | 'FLEX_REST' | 'FLEX_TOKEN';
 export type Renovation = 'SOLAR' | 'GARDEN' | 'LIBRARY';
@@ -101,12 +116,14 @@ export interface Effect {
 
 // ---- Obsah hry (data z packages/content) ----
 
+/** Zaměstnání, nebo vlastní firma: ta má místo platu tržby, které závisí na tom, jaký byl rok. */
 export interface CareerDef {
   id: string;
   field: FieldId;
-  base: Thousands;
-  step: Thousands;
+  /** Plat na úrovních 1 až 6. */
+  pay: readonly [Thousands, Thousands, Thousands, Thousands, Thousands, Thousands];
   bonus: CareerBonus;
+  firm: { price: Thousands; risk: FirmRisk } | null;
 }
 
 export interface CardOption {
@@ -208,6 +225,8 @@ export interface OwnedHouse {
 export interface CareerState {
   careerId: string;
   level: number;
+  /** Výplaty na současné pozici; zvyšují šanci na povýšení. */
+  practice: number;
 }
 
 export type RetirementStyle = 'RESORT' | 'VILLA';
@@ -245,6 +264,7 @@ export interface Player {
   nextNode: NodeId | null;
   studying: FieldId | null;
   degrees: FieldId[];
+  doctorates: FieldId[];
   career: CareerState | null;
   careersHeld: string[];
   workMode: WorkMode;
@@ -256,7 +276,6 @@ export interface Player {
   pets: PetId[];
   houses: OwnedHouse[];
   hobbyId: string | null;
-  hasBusiness: boolean;
   /** Součet kostek, který hráči vydělává, ať padne komukoli. */
   number: number | null;
   projectsDone: number;
@@ -337,6 +356,7 @@ export type MilestoneType =
   | 'CAREER'
   | 'PROMOTED'
   | 'DEGREE'
+  | 'DOCTORATE'
   | 'WEDDING'
   | 'SINGLE'
   | 'CHILD'
@@ -364,7 +384,7 @@ export interface Milestone {
 }
 
 export interface GameState {
-  schemaVersion: 4;
+  schemaVersion: 5;
   config: GameConfig;
   phase: Phase;
   /** V přípravě: false = sny a cesty, true = první profese. */
@@ -427,13 +447,12 @@ export type DecisionKind =
   | 'MENTEE'
   | 'TEASE_TARGET';
 
-export type CareerOfferReason = 'START' | 'COURSE' | 'DEGREE' | 'STUDY' | 'CHANGE';
+export type CareerOfferReason = 'START' | 'COURSE' | 'DEGREE' | 'STUDY' | 'CHANGE' | 'FIRM';
 
 /** Souvislosti rozhodnutí pro rozhraní i pro pokračování v enginu. */
 export interface DecisionData {
   cardId?: string;
   reason?: CareerOfferReason | 'START_FIELD' | 'LATE_FIELD';
-  level?: number;
   offers?: string[];
   bought?: string;
   selling?: string;
@@ -486,6 +505,7 @@ export type SpinPurpose = DicePurpose | WheelPurpose;
 export type Reason =
   | 'payday'
   | 'promotion'
+  | 'interview'
   | 'topLevel'
   | 'studentBonus'
   | 'tuition'
@@ -541,6 +561,8 @@ export type GameEvent =
       dice?: [number, number];
       force?: ThrowForce;
       lottery?: LotteryTable;
+      /** Od kterého čísla pohovor vyjde. */
+      need?: number;
     }
   | { type: 'SPIN_ADJUSTED'; playerId: PlayerId; value: number }
   | { type: 'MOVED'; playerId: PlayerId; path: NodeId[] }
@@ -552,7 +574,9 @@ export type GameEvent =
   | { type: 'EXPENSE_WAIVED'; playerId: PlayerId }
   | { type: 'PROMOTED'; playerId: PlayerId; level: number }
   | { type: 'CAREER_SET'; playerId: PlayerId; careerId: string; level: number }
-  | { type: 'GRADUATED'; playerId: PlayerId; field: FieldId }
+  /** Neobvyklý rok firmy; `level` je úroveň po něm, krize ji sníží. */
+  | { type: 'FIRM_YEAR'; playerId: PlayerId; year: FirmYear; level: number }
+  | { type: 'GRADUATED'; playerId: PlayerId; field: FieldId; isDoctorate: boolean }
   | { type: 'HOUSE_BOUGHT'; playerId: PlayerId; houseId: string; price: Thousands }
   | {
       type: 'HOUSE_SOLD';

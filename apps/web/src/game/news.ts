@@ -1,8 +1,10 @@
-import type { GameEvent, GameView, Reason } from '@paths/engine';
+import { content } from '@paths/content';
+import { careerDef, type GameEvent, type GameView, type Reason } from '@paths/engine';
 import type { NewsItem } from '@paths/protocol';
 import { cardKey, keyOf, type Text } from '../i18n/index.ts';
 import { money } from '../ui/format.ts';
 import type { IconName } from '../ui/icons.ts';
+import { rankName } from './career.ts';
 
 export interface NewsText {
   title: string;
@@ -19,6 +21,7 @@ const REASON_ICONS: Partial<Record<Reason, IconName>> = {
   startJob: 'briefcase',
   hobby: 'leaf',
   career: 'briefcase',
+  interview: 'briefcase',
   course: 'book',
   business: 'briefcase',
   fullCar: 'family',
@@ -36,6 +39,8 @@ const REASON_ICONS: Partial<Record<Reason, IconName>> = {
 /** Text zprávy na ceduli. Neznámý důvod změny má aspoň své jméno a minci. */
 export function describeNews(text: Text, view: GameView, { event, count }: NewsItem): NewsText {
   const nameOf = (id: string | null) => view.players.find((player) => player.id === id)?.name ?? '';
+  const careerIn = (id: string) =>
+    view.players.find((player) => player.id === id)?.career?.careerId ?? null;
   const named = (ids: readonly string[]) => ids.map(nameOf).join(', ');
   const say = (title: string, icon: IconName, detail?: string, isBig = false): NewsText => ({
     title,
@@ -47,16 +52,37 @@ export function describeNews(text: Text, view: GameView, { event, count }: NewsI
   switch (event.type) {
     case 'CHANGED':
       return say(text(keyOf('reason', event.reason)), REASON_ICONS[event.reason] ?? 'coin');
-    case 'PROMOTED':
-      return say(text('news.PROMOTED', { level: event.level }), 'briefcase', undefined, true);
-    case 'CAREER_SET':
+    case 'PROMOTED': {
+      const career = careerIn(event.playerId);
+      const rank = career ? rankName(text, career, event.level) : String(event.level);
+      const isFirm = career !== null && careerDef(content, career).firm !== null;
+      const title = text(isFirm ? 'news.PROMOTED.firm' : 'news.PROMOTED', { rank });
+      return say(title, isFirm ? 'trend' : 'medal', undefined, true);
+    }
+    case 'CAREER_SET': {
+      const isFirm = careerDef(content, event.careerId).firm !== null;
+      const career = text(keyOf('career', event.careerId));
       return say(
-        text('news.CAREER_SET', { career: text(keyOf('career', event.careerId)) }),
+        text(isFirm ? 'news.CAREER_SET.firm' : 'news.CAREER_SET', { career }),
         'briefcase',
+        rankName(text, event.careerId, event.level),
       );
+    }
+    case 'FIRM_YEAR': {
+      const id = careerIn(event.playerId);
+      const how = {
+        career: id ? text(keyOf('career', id)) : '',
+        rank: id ? rankName(text, id, event.level) : '',
+      };
+      const key = keyOf('news', 'FIRM_YEAR', event.year);
+      const icon = event.year === 'GREAT' ? 'trend' : 'receipt';
+      return say(text(key), icon, text(keyOf(key, 'how'), how));
+    }
     case 'GRADUATED':
       return say(
-        text('news.GRADUATED', { field: text(keyOf('field', event.field)) }),
+        text(event.isDoctorate ? 'news.DOCTORATE' : 'news.GRADUATED', {
+          field: text(keyOf('field', event.field)),
+        }),
         'cap',
         undefined,
         true,

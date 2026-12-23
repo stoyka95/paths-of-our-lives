@@ -1,15 +1,13 @@
-import type { GameView, SpinPurpose } from '@paths/engine';
+import type { GameView } from '@paths/engine';
 import type { Beat } from '@paths/protocol';
 import { keyOf, useText } from '../../i18n/index.ts';
 import { PlayerBadge } from '../../ui/PlayerBadge.tsx';
 import { Sign } from '../../ui/Sign.tsx';
 import { Wheel } from '../../ui/Wheel.tsx';
 
-/** Čísla, která rozhodnou o povýšení a o dvojčatech. */
-const LUCKY: Partial<Record<SpinPurpose, readonly number[]>> = {
-  PROMOTION: [6, 7, 8, 9, 10],
-  CHILD: [10],
-};
+const NUMBERS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+/** Desítka znamená dvojčata. */
+const TWINS = 10;
 
 interface WheelPanelProps {
   view: GameView;
@@ -24,17 +22,18 @@ export function WheelPanel({ view, beat, beatId, seconds }: WheelPanelProps) {
   const [spin] = beat.spins;
   const player = view.players.find((candidate) => candidate.id === spin?.playerId);
   if (!player || !spin || beat.purpose === 'MOVE' || beat.purpose === 'DUEL') return null;
+  const need = spin.need ?? (beat.purpose === 'CHILD' ? TWINS : null);
   return (
     <div className="flex min-h-0 flex-col items-center gap-5">
       <Sign
         className="w-full"
-        title={text(keyOf('wheel', beat.purpose), { name: player.name })}
+        title={text(keyOf('wheel', beat.purpose), { name: player.name, need: need ?? '' })}
         icon="wheel"
         badge={<PlayerBadge color={player.color} seat={player.seat} className="size-[1.5em]" />}
       />
       <Wheel
         className="enter w-[26rem] max-w-[min(100%,62vw)]"
-        lucky={LUCKY[beat.purpose]}
+        lucky={need === null ? undefined : NUMBERS.filter((number) => number >= need)}
         spin={{ key: String(beatId), value: spin.value, seconds }}
       />
     </div>

@@ -1,13 +1,19 @@
 import { nodeId } from './board.ts';
-import { offerCareers } from './careers.ts';
-import { START_CASH, START_TOKENS, UNIVERSITY_FIELDS } from './constants.ts';
+import { offerCareers, offerFirms } from './careers.ts';
+import {
+  COURSE_FIELDS,
+  START_BONUS,
+  START_CASH,
+  START_TOKENS,
+  UNIVERSITY_FIELDS,
+} from './constants.ts';
 import { addStyle, ask, type Context, change } from './context.ts';
 import { dealGoals } from './goals.ts';
 import { createRng, shuffle } from './rng.ts';
 import type {
-  CareerOfferReason,
   Content,
   Decision,
+  DecisionData,
   DreamId,
   FieldId,
   GameOptions,
@@ -30,7 +36,7 @@ export function createState(
   const dreams = dealDreams(rng, content, seats.length);
 
   return {
-    schemaVersion: 4,
+    schemaVersion: 5,
     config: { ...options, mode: seats.length >= PARTY_FROM ? 'PARTY' : 'INTIMATE' },
     phase: 'SETUP',
     setupCareers: false,
@@ -97,6 +103,7 @@ function createPlayer(seat: SeatInput, index: number, dreams: DreamId[]): Player
     nextNode: null,
     studying: null,
     degrees: [],
+    doctorates: [],
     career: null,
     careersHeld: [],
     workMode: 'FULL',
@@ -107,7 +114,6 @@ function createPlayer(seat: SeatInput, index: number, dreams: DreamId[]): Player
     pets: [],
     houses: [],
     hobbyId: null,
-    hasBusiness: false,
     number: null,
     projectsDone: 0,
     stylePoints: { SAVER: 0, WORK: 0, ADVENTURE: 0, SOCIAL: 0 },
@@ -127,33 +133,43 @@ export function askSetup(ctx: Context): void {
 
 export function decideDream(ctx: Context, player: Player, optionId: string): void {
   player.dream.chosen = optionId as DreamId;
-  const { tuition } = ctx.content;
-  const cheapest = Math.min(...UNIVERSITY_FIELDS.map((field) => tuition[field]));
+  const { careers, tuition } = ctx.content;
+  const cheapest = (fields: readonly FieldId[]) =>
+    Math.min(...fields.map((field) => tuition[field]));
+  const firms = careers.flatMap(({ field, firm }) =>
+    field === 'DIRECT' && firm ? [firm.price] : [],
+  );
   ask(
     ctx,
     player,
     'START_PATH',
     [
-      { id: 'JOB', preview: { tokens: 1, love: 2, rest: 2 } },
-      { id: 'COURSE', preview: { cash: -tuition.COURSE } },
-      { id: 'UNI', params: { from: cheapest } },
+      { id: 'JOB', preview: START_BONUS.JOB },
+      { id: 'COURSE', params: { from: cheapest(COURSE_FIELDS) } },
+      { id: 'UNI', params: { from: cheapest(UNIVERSITY_FIELDS) } },
+      { id: 'FIRM', params: { from: Math.min(...firms) }, preview: START_BONUS.FIRM },
     ],
     'JOB',
   );
 }
 
 export function decideStartPath(ctx: Context, player: Player, optionId: string): void {
-  if (optionId === 'UNI') {
-    const options = UNIVERSITY_FIELDS.map((field) => ({
+  if (optionId === 'UNI' || optionId === 'COURSE') {
+    const fields: readonly FieldId[] = optionId === 'UNI' ? UNIVERSITY_FIELDS : COURSE_FIELDS;
+    const options = fields.map((field) => ({
       id: field,
       params: { field },
       preview: { cash: -ctx.content.tuition[field] },
     }));
-    return ask(ctx, player, 'FIELD', options, 'TECH', { reason: 'START_FIELD' });
+    const fallback = optionId === 'UNI' ? 'TECH' : 'CRAFT';
+    return ask(ctx, player, 'FIELD', options, fallback, { reason: 'START_FIELD' });
   }
-  if (optionId === 'COURSE') return startStudy(ctx, player, 'COURSE');
   player.nextNode = nodeId('JOB', 0);
-  change(ctx, player, { tokens: 1, love: 2, rest: 2 }, 'startJob');
+  if (optionId === 'FIRM') {
+    change(ctx, player, START_BONUS.FIRM, 'startJob');
+    return offerFirms(ctx, player, false);
+  }
+  change(ctx, player, START_BONUS.JOB, 'startJob');
 }
 
 export function decideField(
@@ -169,17 +185,23 @@ export function decideField(
 
 function startStudy(ctx: Context, player: Player, field: FieldId): void {
   player.studying = field;
-  player.nextNode = nodeId(field === 'COURSE' ? 'COURSE' : 'UNI', 0);
+  const isCourse = COURSE_FIELDS.some((course) => course === field);
+  player.nextNode = nodeId(isCourse ? 'COURSE' : 'UNI', 0);
   change(ctx, player, { cash: -ctx.content.tuition[field] }, 'tuition');
 }
 
 /** Po volbě cest dostanou zájemci o práci nabídky v pořadí míst. */
 export function askFirstCareers(ctx: Context): void {
   for (const player of ctx.state.players) {
-    if (player.studying === null) offerCareers(ctx, player, ['DIRECT'], 1, 'START', false);
+    if (player.studying !== null || player.career !== null) continue;
+    offerCareers(ctx, player, 'START', { fields: ['DIRECT'], level: 1 });
   }
 }
 
-export function onCareerChanged(ctx: Context, player: Player, reason: CareerOfferReason): void {
-  if (reason === 'CHANGE') addStyle(ctx, player, 'ADVENTURE');
+export function onCareerChanged(
+  ctx: Context,
+  player: Player,
+  reason: DecisionData['reason'],
+): void {
+  if (reason === 'CHANGE' || reason === 'FIRM') addStyle(ctx, player, 'ADVENTURE');
 }

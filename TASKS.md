@@ -331,3 +331,21 @@ Zadání uživatele z 23. 12. 2026: v loterii točí kolem ten, kdo na ni přije
 - [x] **T11.12 Nový návrh kostek.** Kostky na mobilu a na kartě jako jedno zaoblené těleso bez děr v rozích, se stejným lakem a důlky jako v aréně. Závisí: T11.7.
 
 - [x] **KB11.** Celé partie na všech třech způsobech hraní, výkon, první mapa a sloučení do `main`.
+
+## Fáze 12: Obory, kariéra a podnikání
+
+Přání uživatele z 23. 12. 2026: víc oborů a profesí, povýšení od začátečníka až po vysokou pozici, kam se nedostane každý, podnikání, které je někdy lepší než zaměstnání a někdy ne, platy podle evropských údajů a přehlednější telefony při hře na televizi.
+
+- [x] **T12.1 [A] Platy a pravidla.** Evropské platy podle oborů a praxe, přežití firem, návrh oborů, pohovorů a firem.
+  - DoD: `RULES.md` kap. 6, 8.4, 8.8, 9 a 10 se zdroji čísel.
+- [x] **T12.2 [A] Obory a profese.** 3 odborné kurzy, 8 univerzitních oborů, 78 profesí s vlastní platovou křivkou a názvy pozic, doktorát. Závisí: T12.1.
+  - DoD: obsah odpovídá tabulkám v `RULES.md` (test); texty česky, anglicky a ukrajinsky; výběr oboru se vejde na telefon i televizi.
+- [x] **T12.3 [A] Pohovory o povýšení.** Šance z praxe, znalostí a diplomu místo jistého povýšení. Závisí: T12.2.
+  - DoD: hráč vidí šanci a z čeho se skládá; úroveň 6 dosáhne v simulaci 15 až 40 % hráčů; testy hranic.
+- [x] **T12.4 [A] Vlastní firma.** 14 firem se třemi druhy rizika; začít jde na startu, na políčku Kariéra a na zastávce Vzdělávání. Závisí: T12.2.
+  - DoD: špatný i skvělý rok je ve hře vidět; `pnpm balance`: podnikání v duelu proti zaměstnání 43 až 57 %.
+- [ ] **T12.5 [A] Vyvážení.** Školné a platy podle simulace. Závisí: T12.2 až T12.4.
+  - DoD: `pnpm balance` v pásmech, i jednotlivé obory v duelu 40 až 60 %; čísla v `RULES.md` kap. 16.
+- [ ] **T12.6 Telefon při hře na televizi.** Stálá lišta s tím, kdo je na tahu, a výrazný signál, že má hrát majitel telefonu. Závisí: T11.4.
+  - DoD: na telefonu je na první pohled jasné, kdo hraje a co se děje; signál obrazem, zvukem a vibrací, jde vypnout; tři jazyky; snímky z partie.
+- [ ] **KB12.** Celé partie na všech třech způsobech hraní, výkon a sloučení do `main`.

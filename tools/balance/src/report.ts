@@ -2,6 +2,13 @@ import type { GameRecord, PlayerRecord } from './game.ts';
 import { COUNTS, DUELS, FOCUSES } from './jobs.ts';
 import type { Focus } from './strategies.ts';
 
+/** Volby, které mají být v duelu rovnocenné: název kontroly a povolená odchylka od poloviny. */
+const BANDS: Readonly<Record<string, readonly [string, number]>> = {
+  path: ['Startovní cesta', 0.07],
+  field: ['Univerzitní obor', 0.1],
+  course: ['Odborný kurz', 0.1],
+  learning: ['Vzdělávání', 0.1],
+};
 const FOCUS_NAMES: Readonly<Record<Focus, string>> = {
   WEALTH: 'jen peníze',
   HAPPINESS: 'jen štěstí',
@@ -140,6 +147,19 @@ export function report(records: readonly GameRecord[]): Check[] {
       metric('Hráči s půjčkou', (games) =>
         percent(mean(players(games).map((p) => (p.everLoan ? 1 : 0)))),
       ),
+      metric(
+        'Konečná pozice (1 až 6)',
+        avg((p) => p.level),
+      ),
+      metric('Vysoká pozice (5 a víc)', (games) =>
+        percent(mean(players(games).map((p) => (p.topLevel >= 5 ? 1 : 0)))),
+      ),
+      metric('Vrchol (pozice 6)', (games) =>
+        percent(mean(players(games).map((p) => (p.topLevel >= 6 ? 1 : 0)))),
+      ),
+      metric('Měli vlastní firmu', (games) =>
+        percent(mean(players(games).map((p) => (p.hadFirm ? 1 : 0)))),
+      ),
     ],
   );
   console.log('(* jen z partií, které do toho kola došly)');
@@ -172,6 +192,8 @@ export function report(records: readonly GameRecord[]): Check[] {
   };
   console.log('\nFérový podíl: 2 hráči 50 %, 4 hráči 25 %, 8 hráčů 12,5 %.');
   winTable('startovní cesty (volná hra)', (p) => [p.path]);
+  winTable('firmy', (p) => [p.hadFirm ? 'podnikal' : 'nepodnikal']);
+  winTable('nejvyšší pozice', (p) => [`pozice ${p.topLevel}`]);
   winTable('pořadí místa', (p) => [`místo ${p.seat + 1}`]);
   winTable('snu', (p) => [p.dream]);
   table(
@@ -233,8 +255,9 @@ export function report(records: readonly GameRecord[]): Check[] {
         return percent(share);
       });
       const total = mean(shares);
-      if (duel.id === 'path')
-        check(`Startovní cesta ${mine.label} (duel)`, total, 0.43, 0.57, 'pct');
+      const band = BANDS[duel.id];
+      if (band)
+        check(`${band[0]} ${mine.label} (duel)`, total, 0.5 - band[1], 0.5 + band[1], 'pct');
       return [mine.label, percent(total), ...against];
     });
     table(
@@ -247,6 +270,8 @@ export function report(records: readonly GameRecord[]): Check[] {
   for (const n of COUNTS) {
     const games = of(`base:${n}`);
     const all = players(games);
+    const top = mean(all.map((p) => (p.topLevel >= 6 ? 1 : 0)));
+    check(`Vrchol kariéry, ${n} hráči`, top, 0.15, 0.4, 'pct');
     const pillars = [
       mean(all.map((p) => p.wealth)),
       mean(all.map((p) => p.love + p.rest)),

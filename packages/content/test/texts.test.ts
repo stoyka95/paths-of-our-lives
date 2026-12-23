@@ -37,11 +37,24 @@ test('10 profese patří do oboru podle tabulky, pod níž jsou v pravidlech', (
     const id = /^\| `([a-z]+)`/.exec(line)?.[1];
     if (id) found.set(id, field);
   }
-  for (const career of content.careers) expect(found.get(career.id), career.id).toBe(career.field);
+  // Obor firmy je přímo v jejím řádku, hlídá ho rules.test.ts.
+  for (const { id, field: own, firm } of content.careers) {
+    if (!firm) expect(found.get(id), id).toBe(own);
+  }
 });
 
 test('10 každá profese má text v obou jazycích', () => {
   expectTexts(content.careers.map((career) => `career.${career.id}`));
+});
+
+test('9 a 10 každý obor má název, bonus a šest pozic, firma také', () => {
+  const fields = Object.keys(content.tuition);
+  expectTexts([
+    ...fields.flatMap((field) => [`field.${field}`, `field.${field}.how`]),
+    ...[...fields, 'FIRM'].flatMap((id) =>
+      [1, 2, 3, 4, 5, 6].map((level) => `rank.${id}.${level}`),
+    ),
+  ]);
 });
 
 test('14 pět projektů odpovídá tabulce', () => {

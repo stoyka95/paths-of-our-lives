@@ -3,7 +3,7 @@ import type { DreamDef, ExpenseDef, GoalDef, HobbyDef, HouseDef, PetDef } from '
 /** RULES.md kap. 18. */
 export const goals: readonly GoalDef[] = [
   { id: 'homes', pillar: 'WEALTH', target: 2 },
-  { id: 'toplevel', pillar: 'WEALTH', target: 6 },
+  { id: 'toplevel', pillar: 'WEALTH', target: 5 },
   { id: 'savings', pillar: 'WEALTH', target: 500 },
   { id: 'fullcar', pillar: 'HAPPINESS', target: 3 },
   { id: 'joy', pillar: 'HAPPINESS', target: 38 },
@@ -66,7 +66,7 @@ export const dreams: readonly DreamDef[] = [
   { id: 'bigfamily', points: 16 },
   { id: 'twodegrees', points: 8 },
   { id: 'debtfree', points: 18 },
-  { id: 'top', points: 10 },
+  { id: 'top', points: 16 },
   { id: 'flexlife', points: 8 },
   { id: 'zoo', points: 14 },
   { id: 'networker', points: 10 },

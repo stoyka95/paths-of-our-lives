@@ -24,14 +24,44 @@ function row(id: string, columns: number): string[] {
 const amount = (text = '') => Number.parseInt(text, 10);
 
 test('10 profese odpovídají tabulkám', () => {
-  expect(content.careers).toHaveLength(40);
-  for (const career of content.careers) {
-    const cells = row(career.id, 9);
-    const salaries = cells.slice(2, 8).map(Number);
-    expect(salaries, career.id).toEqual(
-      [0, 1, 2, 3, 4, 5].map((i) => career.base + career.step * i),
-    );
-    expect(cells[8]).toBe(`\`${career.bonus}\``);
+  const [jobs, firms] = [true, false].map((isJob) =>
+    content.careers.filter(({ firm }) => (firm === null) === isJob),
+  );
+  expect(jobs).toHaveLength(78);
+  for (const { id, pay, bonus } of jobs ?? []) {
+    const cells = row(id, 9);
+    expect(cells.slice(2, 8).map(Number), id).toEqual(pay);
+    expect(cells[8]).toBe(`\`${bonus}\``);
+  }
+  expect(firms).toHaveLength(14);
+  for (const { id, field, pay, firm } of firms ?? []) {
+    const cells = row(id, 11);
+    expect(cells.slice(2, 5), id).toEqual([`\`${field}\``, `${firm?.price}K`, `\`${firm?.risk}\``]);
+    expect(cells.slice(5).map(Number), id).toEqual(pay);
+  }
+});
+
+test('10 plat na vyšší pozici nikdy neklesne a každý obor má z čeho vybírat', () => {
+  for (const { id, pay } of content.careers) {
+    expect(
+      [...pay].sort((a, b) => a - b),
+      id,
+    ).toEqual(pay);
+  }
+  for (const field of Object.keys(content.tuition)) {
+    const own = content.careers.filter((career) => career.field === field);
+    expect(own.filter(({ firm }) => !firm).length, field).toBeGreaterThanOrEqual(6);
+    expect(
+      own.some(({ firm }) => firm),
+      field,
+    ).toBe(true);
+  }
+});
+
+test('9 školné odpovídá tabulce oborů', () => {
+  for (const [field, price] of Object.entries(content.tuition)) {
+    const line = rules.split('\n').find((text) => text.includes(`| \`${field}\` |`)) ?? '';
+    expect(amount(line.split('|')[4]?.trim()), field).toBe(price);
   }
 });
 

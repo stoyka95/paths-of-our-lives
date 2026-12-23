@@ -19,7 +19,7 @@ import type {
 
 export { boardFor, buildBoard, distanceToEnd, nodeOf, walk } from './board.ts';
 export { chooseForBot } from './bots.ts';
-export { careerOf, salaryOf } from './careers.ts';
+export { careerOf, type PromotionOdds, payAt, promotionOdds, salaryOf } from './careers.ts';
 export * from './constants.ts';
 export { careerDef, happinessOf, houseDef, isSimultaneous, loansTotal } from './context.ts';
 export { type DreamProgress, dreamProgress } from './dreams.ts';

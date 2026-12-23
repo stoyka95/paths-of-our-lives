@@ -1,3 +1,4 @@
+import { UNIVERSITY_FIELDS } from './constants.ts';
 import { happinessOf, houseDef } from './context.ts';
 import type { Content, DreamId, GameState, Player, PlayerView } from './types.ts';
 
@@ -11,6 +12,8 @@ type Subject = Player | PlayerView;
 type Situation = Pick<GameState, 'config'> & { players: readonly Subject[] };
 
 const bool = (value: boolean): number => (value ? 1 : 0);
+const hasUniversity = ({ degrees }: Subject): boolean =>
+  UNIVERSITY_FIELDS.some((field) => degrees.includes(field));
 
 export function reach(value: number, target: number, extra = true): DreamProgress {
   return { value: Math.min(value, target), target, done: value >= target && extra };
@@ -30,9 +33,9 @@ export function dreamProgress(
     case 'threejobs':
       return reach(player.careersHeld.length, 3);
     case 'bigfamily':
-      return reach(player.children, 3, !player.degrees.some((field) => field !== 'COURSE'));
+      return reach(player.children, 3, !hasUniversity(player));
     case 'twodegrees':
-      return reach(player.degrees.length, 2);
+      return reach(player.degrees.length + player.doctorates.length, 2);
     case 'debtfree': {
       const better = new Set(
         state.players.map(happinessOf).filter((happiness) => happiness > happinessOf(player)),

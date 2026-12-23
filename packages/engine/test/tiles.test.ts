@@ -3,7 +3,7 @@ import { describe, expect, test } from 'vitest';
 import { setCareer } from '../src/careers.ts';
 import type { Context } from '../src/context.ts';
 import { askHouse, marketPrice, startHouseTile } from '../src/houses.ts';
-import type { Player } from '../src/index.ts';
+import { careerDef, type Player } from '../src/index.ts';
 import { advance } from '../src/machine.ts';
 import { createRng } from '../src/rng.ts';
 import { enterTile, optionEffect } from '../src/tiles.ts';
@@ -167,14 +167,20 @@ describe('8.3 nemovitosti', () => {
     expect(ctx.state.pending).toHaveLength(0);
   });
 
-  test('SCI má solární panely za polovinu', () => {
+  test('ENG má solární panely za polovinu, CRAFT každé vylepšení', () => {
     const ctx = sandbox();
     const player = seat(ctx);
-    setCareer(ctx, player, 'climate', 1);
+    setCareer(ctx, player, 'power', 1);
     player.houses = [{ houseId: 'loft', paidPrice: 160, boughtAtRound: 1, renovation: null }];
     askHouse(ctx, player, { offers: [] });
     answer(ctx, player, 'renovate:loft:SOLAR');
     expect(player.cash).toBe(50 - 16);
+    const mason = seat(ctx, 1);
+    setCareer(ctx, mason, 'mason', 1);
+    mason.houses = [{ houseId: 'loft', paidPrice: 160, boughtAtRound: 1, renovation: null }];
+    askHouse(ctx, mason, { offers: [] });
+    answer(ctx, mason, 'renovate:loft:GARDEN');
+    expect(mason.cash).toBe(50 - 16);
   });
 
   test('tržní cena roste 2 % za kolo, nejvýš o 25 %', () => {
@@ -218,7 +224,7 @@ describe('8.3 nemovitosti', () => {
   test('při shodě rozhodne pořadí, bez zájemce kupuje banka a ECON dostane 110 %', () => {
     const tie = sale({ 3: 'yes', 2: 'yes', 1: 'no' });
     expect(seat(tie, 2).houses).toHaveLength(1);
-    const bank = sale({ 1: 'no', 2: 'no', 3: 'no' }, (c) => setCareer(c, seat(c), 'lawyer', 1));
+    const bank = sale({ 1: 'no', 2: 'no', 3: 'no' }, (c) => setCareer(c, seat(c), 'banker', 1));
     expect(seat(bank, 0).cash).toBe(50 + 88);
   });
 
@@ -246,40 +252,55 @@ describe('8.4 kariéra', () => {
     return { ctx, player };
   }
 
-  test('žádost o povýšení: 6 uspěje, 5 dá +1 K', () => {
+  test('žádost o povýšení rozhodne kolo podle šance, kterou karta ukázala', () => {
     const good = onCareer('sales', 1);
-    rigSpin(good.ctx, good.player, 6);
+    const option = pendingOf(good.ctx, good.player).options.find(({ id }) => id === 'promote');
+    expect(option?.params).toMatchObject({ chance: 60, need: 5 });
+    rigSpin(good.ctx, good.player, 5);
     answer(good.ctx, good.player, 'promote');
     expect([good.player.career?.level, good.player.stylePoints.WORK]).toEqual([2, 1]);
     const bad = onCareer('sales', 1);
-    rigSpin(bad.ctx, bad.player, 5);
+    rigSpin(bad.ctx, bad.player, 4);
     answer(bad.ctx, bad.player, 'promote');
     expect([bad.player.career?.level, bad.player.knowledge]).toEqual([1, 2]);
   });
 
-  test('změna profese sníží úroveň o 1 a nenabídne obsazenou', () => {
-    const { ctx, player } = onCareer('sales', 3);
+  test('změna profese: ve svém oboru úroveň zůstane, jinde klesne; obsazená se nenabídne', () => {
+    const { ctx, player } = onCareer('surgeon', 3);
+    player.degrees = ['MED'];
     setCareer(ctx, seat(ctx, 1), 'barista', 1);
     answer(ctx, player, 'change');
-    const offers = pendingOf(ctx, player).data.offers ?? [];
+    const { options, data } = pendingOf(ctx, player);
+    const offers = data.offers ?? [];
     expect(offers).toHaveLength(2);
     expect(offers).not.toContain('barista');
-    expect(offers).not.toContain('sales');
-    answer(ctx, player, offers[0] as string);
-    expect(player.career).toEqual({ careerId: offers[0], level: 2 });
+    expect(offers).not.toContain('surgeon');
+    for (const { id, params } of options.filter(({ id }) => id !== 'keep')) {
+      expect(params?.level, id).toBe(careerDef(content, id).field === 'MED' ? 3 : 2);
+    }
+    const [first = ''] = offers;
+    answer(ctx, player, first);
+    expect(player.career).toMatchObject({ careerId: first, practice: 0 });
     expect(player.careersHeld).toHaveLength(2);
     expect(player.stylePoints.ADVENTURE).toBe(1);
   });
 
-  test('kurz a firma mají podmínky', () => {
-    const poor = onCareer('chef', 1, 19);
-    expect(optionIds(poor.ctx, poor.player)).toEqual(['promote', 'change']);
-    const rich = onCareer('chef', 1, 60);
-    expect(optionIds(rich.ctx, rich.player)).toContain('business');
-    answer(rich.ctx, rich.player, 'business');
-    expect([rich.player.cash, rich.player.hasBusiness]).toEqual([0, true]);
-    const other = onCareer('sales', 1, 100);
-    expect(optionIds(other.ctx, other.player)).not.toContain('business');
+  test('firma: nabídne svůj obor i firmy bez školy, drahé zamkne a vezme založení', () => {
+    const poor = onCareer('surgeon', 3, 79);
+    expect(optionIds(poor.ctx, poor.player)).toEqual(['promote', 'change', 'course']);
+    const { ctx, player } = onCareer('surgeon', 3, 100);
+    answer(ctx, player, 'firm');
+    const { options, defaultOptionId } = pendingOf(ctx, player);
+    expect(defaultOptionId).toBe('keep');
+    expect(options).toHaveLength(4);
+    expect(options[0]).toMatchObject({ id: 'practice', locked: true, params: { level: 2 } });
+    const open = options.find(({ id, locked }) => !locked && id !== 'keep');
+    const price = careerDef(content, open?.id ?? '').firm?.price ?? 0;
+    answer(ctx, player, open?.id ?? '');
+    expect(player.career).toEqual({ careerId: open?.id, level: 2, practice: 0 });
+    expect(player.cash).toBe(100 - price);
+    land(ctx, player, TILE.career);
+    expect(optionIds(ctx, player)).not.toContain('firm');
   });
 
   test('na úrovni 6 je výchozí kurz, bez peněz +1 K; student dostane +3 K', () => {
@@ -511,8 +532,7 @@ describe('8.8 zastávky', () => {
     player.degrees = ['SCI'];
     land(ctx, player, TILE.learning);
     answer(ctx, player, 'study');
-    expect([player.cash, player.loans.length]).toEqual([10, 2]);
-    expect(optionIds(ctx, player)).not.toContain('SCI');
+    expect([player.cash, player.loans.length]).toEqual([20, 3]);
     answer(ctx, player, 'MED');
     expect(player.nextNode).toBe('STUDY:01');
     land(ctx, player, 'STUDY:08');
@@ -523,15 +543,49 @@ describe('8.8 zastávky', () => {
     expect(player.career?.level).toBe(3);
   });
 
+  test('doktorát ve svém oboru: víc znalostí, profese zůstane a podruhé už nejde', () => {
+    const ctx = sandbox();
+    const player = seat(ctx);
+    setCareer(ctx, player, 'climate', 4);
+    player.degrees = ['SCI'];
+    player.cash = 400;
+    land(ctx, player, TILE.learning);
+    answer(ctx, player, 'study');
+    answer(ctx, player, 'SCI');
+    land(ctx, player, 'STUDY:08');
+    expect([player.degrees, player.doctorates]).toEqual([['SCI'], ['SCI']]);
+    expect([player.knowledge, player.career?.careerId]).toEqual([9, 'climate']);
+    expect(ctx.state.pending).toHaveLength(0);
+    land(ctx, player, TILE.learning);
+    answer(ctx, player, 'study');
+    expect(optionIds(ctx, player)).not.toContain('SCI');
+  });
+
+  test('místo studia jde začít podnikat, kdo firmu má, tu volbu nevidí', () => {
+    const ctx = sandbox();
+    const player = seat(ctx);
+    setCareer(ctx, player, 'sales', 3);
+    player.cash = 100;
+    land(ctx, player, TILE.learning);
+    answer(ctx, player, 'firm');
+    expect([player.nextNode, player.knowledge]).toEqual(['WORK:01', 2]);
+    answer(ctx, player, pendingOf(ctx, player).defaultOptionId);
+    expect(careerDef(content, player.career?.careerId ?? '').firm).not.toBeNull();
+    land(ctx, player, TILE.learning);
+    expect(optionIds(ctx, player)).toEqual(['study', 'work']);
+  });
+
   test('promoce po kurzu a univerzitě', () => {
     const ctx = sandbox();
     const [course, uni] = [seat(ctx, 0), seat(ctx, 1)];
-    course.studying = 'COURSE';
+    const levels = (player: Player) =>
+      pendingOf(ctx, player).options.map(({ params }) => params?.level);
+    course.studying = 'GASTRO';
     land(ctx, course, 'COURSE:10');
-    expect([course.knowledge, pendingOf(ctx, course).data.level]).toEqual([4, 2]);
+    expect([course.knowledge, course.degrees, levels(course)]).toEqual([4, ['GASTRO'], [2, 2]]);
     uni.studying = 'ART';
     land(ctx, uni, 'UNI:14');
-    expect([uni.knowledge, pendingOf(ctx, uni).data.level]).toEqual([5, 1]);
+    expect([uni.knowledge, levels(uni)]).toEqual([5, [1, 1]]);
   });
 });
 

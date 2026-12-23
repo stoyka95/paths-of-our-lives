@@ -21,10 +21,10 @@ interface GantryProps {
   onChoose?: ((id: string) => void) | undefined;
 }
 
-/** Dvě cesty vedle sebe; šipka míří tam, kam větev na mapě. */
+/** Cesty vedle sebe, lichá na celou šířku; šipka míří tam, kam větev na mapě. */
 export function Gantry({ roads, selectedId, hotkeys = false, onChoose }: GantryProps) {
   return (
-    <div className="grid grid-cols-2 gap-4">
+    <div className="grid grid-cols-2 gap-4 *:last:odd:col-span-2">
       {roads.map((road, i) => (
         <button
           key={road.id}

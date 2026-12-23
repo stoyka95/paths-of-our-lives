@@ -93,6 +93,11 @@ Zásadní rozhodnutí z návrhu jsou v `ARCHITECTURE.md` kap. 11 a `RULES.md` ka
 
 ## Log
 
+### 2026-12-23  T12.1 až T12.4  Obory, pohovory, vlastní firmy
+
+11 oborů (3 kurzy, 8 univerzitních), 78 profesí s vlastní platovou křivkou, 14 firem se třemi druhy rizika, doktorát. Povýšení je pohovor se šancí z praxe, znalostí a diplomu; vrcholu dosáhne v simulaci asi pětina hráčů, dřív skoro všichni. Platy vycházejí z Eurostatu, StepStone a Eurydice, zdroje jsou v `RULES.md` kap. 10. Rozehrané partie z dřívějška se neotevřou (`schemaVersion` 5).
+Ověřeno: 521 testů, tabulky v pravidlech hlídá test proti obsahu; všechny karty prohlédnuté česky; `pnpm balance` 32 z 32 ukazatelů v pásmu.
+
 ### Šablona záznamu
 
 ```text

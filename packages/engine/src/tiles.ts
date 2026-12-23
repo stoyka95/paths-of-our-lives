@@ -2,25 +2,27 @@ import { nodeId } from './board.ts';
 import {
   availableCareers,
   careerOf,
-  missingDegrees,
+  interview,
+  lateStudies,
   offerCareers,
-  promote,
+  offerFirms,
+  promotionOdds,
   salaryOf,
 } from './careers.ts';
 import {
   BABY_GIFT,
   BABYSITTING,
-  BUSINESS_PRICE,
   CELEBRATION,
   CHILD_LOVE,
+  COURSE_FIELDS,
   COURSE_PRICE,
+  FIRM_CASH,
   KEEP_HOBBY,
   KEEP_WORKING,
   LATE_TUITION,
-  MAX_LEVEL,
+  LEARNING_KNOWLEDGE,
   MAX_PASSENGERS,
   PROJECT_DECLINED,
-  PROMOTION_ROLL,
   SHELTER_OFFER,
   VOLUNTEERING,
   WEDDING_GIFT,
@@ -45,15 +47,7 @@ import { startHouseTile } from './houses.ts';
 import { pct } from './money.ts';
 import { arrive } from './retirement.ts';
 import { nextInt, sample, shuffle } from './rng.ts';
-import type {
-  CardOption,
-  Decision,
-  DecisionOption,
-  Effect,
-  FieldId,
-  GameState,
-  Player,
-} from './types.ts';
+import type { CardOption, Decision, DecisionOption, Effect, GameState, Player } from './types.ts';
 
 export function enterTile(ctx: Context, player: Player): void {
   const node = nodeAt(ctx, player);
@@ -61,7 +55,7 @@ export function enterTile(ctx: Context, player: Player): void {
     case 'START':
       return;
     case 'PAYDAY':
-      return promote(ctx, player);
+      return interview(ctx, player);
     case 'ACTION':
       change(ctx, player, { knowledge: node.bonusKnowledge }, 'tile');
       return drawAction(ctx, player);
@@ -170,50 +164,41 @@ function careerTile(ctx: Context, player: Player): void {
   }
   change(ctx, player, { knowledge: 1 }, 'career');
   const options: DecisionOption[] = [];
-  const isTop = player.career.level >= MAX_LEVEL;
-  if (!isTop) options.push({ id: 'promote', params: { roll: PROMOTION_ROLL } });
-  if (availableCareers(ctx, player, changeFields(player)).length > 0) {
-    options.push({ id: 'change', params: { level: Math.max(1, player.career.level - 1) } });
-  }
+  const odds = promotionOdds(ctx.content, player);
+  if (odds) options.push({ id: 'promote', params: { ...odds } });
+  if (availableCareers(ctx, player).length > 0) options.push({ id: 'change' });
+  if (!careerOf(ctx.content, player)?.firm) options.push(firmOption(player));
   options.push({
     id: 'course',
     preview: { cash: -COURSE_PRICE, knowledge: 3 },
     ...(player.cash >= COURSE_PRICE ? {} : { locked: true as const }),
   });
-  if (careerOf(ctx.content, player)?.field === 'COURSE' && !player.hasBusiness) {
-    options.push({
-      id: 'business',
-      params: { price: BUSINESS_PRICE },
-      preview: { cash: -BUSINESS_PRICE },
-      ...(player.cash >= BUSINESS_PRICE ? {} : { locked: true as const }),
-    });
-  }
-  if (isTop) options.push({ id: 'rest', preview: { knowledge: 1 } });
+  if (!odds) options.push({ id: 'rest', preview: { knowledge: 1 } });
   const topDefault = player.cash >= COURSE_PRICE ? 'course' : 'rest';
-  ask(ctx, player, 'CAREER_TILE', options, isTop ? topDefault : 'promote');
+  ask(ctx, player, 'CAREER_TILE', options, odds ? 'promote' : topDefault);
 }
 
-function changeFields(player: Player): FieldId[] {
-  return ['DIRECT', ...player.degrees];
+/** Začít podnikat jde na políčku Kariéra i na zastávce Vzdělávání. */
+function firmOption(player: Player): DecisionOption {
+  const canStart = player.cash >= FIRM_CASH;
+  return {
+    id: 'firm',
+    params: { from: FIRM_CASH },
+    ...(canStart ? {} : { locked: true as const }),
+  };
 }
 
 export function decideCareerTile(ctx: Context, player: Player, optionId: string): void {
   switch (optionId) {
     case 'promote':
       addStyle(ctx, player, 'WORK');
-      if (spin(ctx, player, 'PROMOTION') >= PROMOTION_ROLL) promote(ctx, player);
-      else change(ctx, player, { knowledge: 1 }, 'career');
-      return;
-    case 'change': {
-      const level = Math.max(1, (player.career?.level ?? 1) - 1);
-      return offerCareers(ctx, player, changeFields(player), level, 'CHANGE', true);
-    }
+      return interview(ctx, player);
+    case 'change':
+      return offerCareers(ctx, player, 'CHANGE');
+    case 'firm':
+      return offerFirms(ctx, player, true);
     case 'course':
       return change(ctx, player, { cash: -COURSE_PRICE, knowledge: 3 }, 'course');
-    case 'business':
-      player.hasBusiness = true;
-      milestone(ctx, player, 'BUSINESS', player.career?.careerId ?? null);
-      return change(ctx, player, { cash: -BUSINESS_PRICE }, 'business');
     default:
       return change(ctx, player, { knowledge: 1 }, 'career');
   }
@@ -341,10 +326,14 @@ function stopTile(ctx: Context, player: Player): void {
       return ask(ctx, player, 'ROUTE', [{ id: 'FAMILY' }, { id: 'URBAN' }], 'URBAN');
     case 'LEARNING': {
       const options: DecisionOption[] = [
-        { id: 'work', preview: { cash: KEEP_WORKING, knowledge: 2 } },
+        { id: 'work', preview: { cash: KEEP_WORKING, knowledge: LEARNING_KNOWLEDGE } },
       ];
-      if (missingDegrees(player).length > 0) {
+      if (lateStudies(player).length > 0) {
         options.unshift({ id: 'study', preview: { cash: -LATE_TUITION } });
+      }
+      const career = careerOf(ctx.content, player);
+      if (career && !career.firm) {
+        options.push({ ...firmOption(player), preview: { knowledge: LEARNING_KNOWLEDGE } });
       }
       return ask(ctx, player, 'LEARNING', options, 'work');
     }
@@ -368,19 +357,21 @@ function stopTile(ctx: Context, player: Player): void {
 }
 
 function graduate(ctx: Context, player: Player): void {
-  const field = player.studying ?? 'COURSE';
-  const segment = nodeAt(ctx, player).segment;
-  if (!player.degrees.includes(field)) player.degrees.push(field);
+  const { segment } = nodeAt(ctx, player);
+  const field = player.studying ?? (segment === 'COURSE' ? COURSE_FIELDS[0] : 'TECH');
+  const isDoctorate = player.degrees.includes(field);
+  (isDoctorate ? player.doctorates : player.degrees).push(field);
   player.studying = null;
-  ctx.events.push({ type: 'GRADUATED', playerId: player.id, field });
-  milestone(ctx, player, 'DEGREE', field);
-  const knowledge = segment === 'COURSE' ? 4 : segment === 'UNI' ? 5 : 6;
+  ctx.events.push({ type: 'GRADUATED', playerId: player.id, field, isDoctorate });
+  milestone(ctx, player, isDoctorate ? 'DOCTORATE' : 'DEGREE', field);
+  const knowledge = isDoctorate ? 9 : segment === 'COURSE' ? 4 : segment === 'UNI' ? 5 : 6;
   change(ctx, player, { knowledge }, 'graduation');
   success(ctx, player);
-  if (segment === 'COURSE') return offerCareers(ctx, player, ['COURSE'], 2, 'COURSE', false);
-  if (segment === 'UNI') return offerCareers(ctx, player, [field], 1, 'DEGREE', false);
-  const level = Math.max(1, (player.career?.level ?? 1) - 1);
-  offerCareers(ctx, player, [field], level, 'STUDY', player.career !== null);
+  if (isDoctorate) return;
+  if (segment === 'COURSE')
+    return offerCareers(ctx, player, 'COURSE', { fields: [field], level: 2 });
+  if (segment === 'UNI') return offerCareers(ctx, player, 'DEGREE', { fields: [field], level: 1 });
+  offerCareers(ctx, player, 'STUDY', { fields: [field] });
 }
 
 export function decideWedding(ctx: Context, player: Player, optionId: string): void {
@@ -419,21 +410,21 @@ export function decideCelebration(
 }
 
 export function decideLearning(ctx: Context, player: Player, optionId: string): void {
-  if (optionId === 'work') {
+  if (optionId !== 'study') {
     player.nextNode = nodeId('WORK', 0);
-    return change(ctx, player, { cash: KEEP_WORKING, knowledge: 2 }, 'work');
+    if (optionId === 'work') {
+      return change(ctx, player, { cash: KEEP_WORKING, knowledge: LEARNING_KNOWLEDGE }, 'work');
+    }
+    change(ctx, player, { knowledge: LEARNING_KNOWLEDGE }, 'work');
+    return offerFirms(ctx, player, false);
   }
   player.nextNode = nodeId('STUDY', 0);
   addStyle(ctx, player, 'ADVENTURE');
   milestone(ctx, player, 'LATE_STUDY', null);
   change(ctx, player, { cash: -LATE_TUITION }, 'tuition');
-  const fields = missingDegrees(player);
-  ask(
-    ctx,
-    player,
-    'FIELD',
-    fields.map((field) => ({ id: field, params: { field } })),
-    fields[0] as string,
-    { reason: 'LATE_FIELD' },
-  );
+  const options = lateStudies(player).map(({ field, isDoctorate }) => ({
+    id: field,
+    params: { field, ...(isDoctorate ? { doctorate: 1 } : {}) },
+  }));
+  ask(ctx, player, 'FIELD', options, (options[0] as DecisionOption).id, { reason: 'LATE_FIELD' });
 }

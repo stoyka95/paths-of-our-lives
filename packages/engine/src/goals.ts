@@ -34,7 +34,7 @@ export function goalProgress({ id, target }: GoalDef, player: Player | PlayerVie
     case 'wisdom':
       return reach(player.knowledge, target);
     case 'degrees':
-      return reach(player.degrees.length, target);
+      return reach(player.degrees.length + player.doctorates.length, target);
     case 'careers':
       return reach(player.careersHeld.length, target);
   }

@@ -1,6 +1,7 @@
+import { content } from '@paths/content';
 import * as fc from 'fast-check';
 import { expect, test } from 'vitest';
-import type { Decision } from '../src/index.ts';
+import { careerDef, type Decision } from '../src/index.ts';
 import { newGame, playOut } from './helpers.ts';
 
 test('hotovost nikdy záporná, H a K neklesají, profese v komorní hře unikátní', () => {
@@ -18,7 +19,10 @@ test('hotovost nikdy záporná, H a K neklesají, profese v komorní hře uniká
           expect(player.children + player.pets.length).toBeLessThanOrEqual(6);
         });
         if (n <= 4) {
-          const jobs = state.players.flatMap((p) => (p.career ? [p.career.careerId] : []));
+          // Stejnou firmu smí mít víc hráčů (RULES.md kap. 10), profesi jen jeden.
+          const jobs = state.players
+            .flatMap((p) => (p.career ? [p.career.careerId] : []))
+            .filter((id) => !careerDef(content, id).firm);
           expect(new Set(jobs).size).toBe(jobs.length);
         }
         previous = state.players;

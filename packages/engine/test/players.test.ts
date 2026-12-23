@@ -1,5 +1,13 @@
+import { content } from '@paths/content';
 import { describe, expect, test } from 'vitest';
-import { promote, setCareer } from '../src/careers.ts';
+import {
+  firmYear,
+  interview,
+  promote,
+  promotionOdds,
+  salaryOf,
+  setCareer,
+} from '../src/careers.ts';
 import { addStyle, change, loansTotal, success } from '../src/context.ts';
 import { payday } from '../src/payday.ts';
 import { answer, NO_RULES, pendingOf, rigSpin, sandbox, seat } from './helpers.ts';
@@ -15,7 +23,8 @@ describe('6 výplata', () => {
   test('plat roste s úrovní', () => {
     const { ctx, player } = worker('sales', 3);
     payday(ctx, player, 'JOB:01');
-    expect(player.cash).toBe(50 + 55);
+    expect(player.cash).toBe(50 + 55); // obchodní zástupce na 3. pozici
+    expect(player.career?.practice).toBe(1);
     expect(player.paydays).toBe(1);
   });
 
@@ -32,23 +41,22 @@ describe('6 výplata', () => {
     const plain = worker('sales', 2);
     plain.player.workMode = 'FLEX_REST';
     payday(plain.ctx, plain.player, 'JOB:01');
-    expect(plain.player.cash).toBe(50 + 36);
+    expect(plain.player.cash).toBe(50 + 32);
     expect(plain.player.rest).toBe(1);
 
     const tech = worker('swarch', 1);
     tech.player.workMode = 'FLEX_TOKEN';
     for (let i = 0; i < 3; i++) payday(tech.ctx, tech.player, 'JOB:01');
-    expect(tech.player.cash).toBe(50 + 3 * 50); // 49,5 se zaokrouhlí na 50
+    expect(tech.player.cash).toBe(50 + 3 * 45);
     expect(tech.player.tokens).toBe(4);
   });
 
-  test('inflace, děti a firma v předepsaném pořadí', () => {
+  test('inflace a děti v předepsaném pořadí', () => {
     const { ctx, player } = worker('electrician', 1);
     ctx.state.trend = { id: 'INFLATION', endsAfterRound: 9 };
     player.children = 2;
-    player.hasBusiness = true;
     payday(ctx, player, 'JOB:01');
-    expect(player.cash).toBe(50 + 48 - 10 + 15);
+    expect(player.cash).toBe(50 + 48 - 10);
   });
 
   test('koníčky', () => {
@@ -89,15 +97,32 @@ describe('9 bonusy oborů', () => {
   });
 });
 
+test('9 kurzy a nové obory: přivýdělky v sudé výplatě, ostatní v každé třetí', () => {
+  const after = (careerId: string, paydays: number) => {
+    const { ctx, player } = worker(careerId);
+    const pay = salaryOf(content, player) * paydays;
+    for (let i = 0; i < paydays; i++) payday(ctx, player, 'JOB:01');
+    const { cash, love, rest, knowledge, tokens } = player;
+    return { extra: cash - 50 - pay, love, rest, knowledge, tokens };
+  };
+  const none = { extra: 0, love: 0, rest: 0, knowledge: 0, tokens: 3 };
+  expect(after('welder', 2)).toEqual({ ...none, extra: 20 });
+  expect(after('chef', 2)).toEqual({ ...none, extra: 15 });
+  expect(after('paramedic', 3)).toEqual({ ...none, love: 1 });
+  expect(after('cardesign', 3)).toEqual({ ...none, knowledge: 1 });
+  expect(after('lawyer', 3)).toEqual({ ...none, tokens: 4 });
+  expect(after('teacher', 2)).toEqual({ ...none, rest: 1 });
+});
+
 describe('10 bonusy profesí', () => {
   test('PAYDAY_REST a PAYDAY_K v sudé výplatě', () => {
     const barista = worker('barista');
-    const aero = worker('aero');
-    for (const { ctx, player } of [barista, aero]) {
+    const pilot = worker('drone');
+    for (const { ctx, player } of [barista, pilot]) {
       for (let i = 0; i < 4; i++) payday(ctx, player, 'JOB:01');
     }
     expect(barista.player.rest).toBe(2);
-    expect(aero.player.knowledge).toBe(2);
+    expect(pilot.player.knowledge).toBe(2);
   });
 
   test('TOKEN_3 každou třetí výplatu', () => {
@@ -110,7 +135,7 @@ describe('10 bonusy profesí', () => {
     const { ctx, player } = worker('influencer');
     rigSpin(ctx, player, 10);
     payday(ctx, player, 'JOB:01');
-    expect(player.cash).toBe(50 + 25 + 80);
+    expect(player.cash).toBe(50 + 20 + 80);
   });
 
   test('PROMO_LOVE, PROMO_K a povýšení v ART', () => {
@@ -133,6 +158,7 @@ describe('6 povýšení', () => {
     const full = worker('sales');
     promote(full.ctx, full.player);
     expect([full.player.career?.level, full.player.cash]).toEqual([2, 100]);
+    expect(full.player.career?.practice).toBe(0);
 
     const flex = worker('sales');
     flex.player.workMode = 'FLEX_TOKEN';
@@ -147,11 +173,76 @@ describe('6 povýšení', () => {
 
   test('úroveň 6 dá jen 20K, student také', () => {
     const { ctx, player } = worker('sales', 6);
-    promote(ctx, player);
+    interview(ctx, player);
     expect([player.career?.level, player.cash, player.knowledge]).toEqual([6, 70, 0]);
     const student = seat(ctx, 1);
-    promote(ctx, student);
+    interview(ctx, student);
     expect(student.cash).toBe(70);
+  });
+});
+
+describe('6 pohovor', () => {
+  test('šanci zvedá praxe, znalosti a diplom, ale jen po strop', () => {
+    const { player } = worker('surgeon', 4);
+    const odds = () => promotionOdds(content, player);
+    expect(odds()).toMatchObject({ chance: 10, need: 10 }); // -30 se zvedne na nejmenší šanci
+    player.career = { careerId: 'surgeon', level: 4, practice: 9 };
+    player.knowledge = 100;
+    expect(odds()).toEqual({ chance: 40, need: 7, practice: 40, knowledge: 30, degree: 0 });
+    player.degrees = ['TECH', 'MED'];
+    expect(odds()).toMatchObject({ chance: 50, degree: 10 });
+    player.doctorates = ['MED'];
+    expect(odds()).toMatchObject({ chance: 60, need: 5, degree: 20 });
+    player.career = { careerId: 'surgeon', level: 1, practice: 4 };
+    expect(odds()).toMatchObject({ chance: 90, need: 2 });
+    player.career = { careerId: 'surgeon', level: 6, practice: 4 };
+    expect(odds()).toBeNull();
+  });
+
+  test('hranici splní přesně to číslo, které hráč viděl; neúspěch dá +1 K a praxe zůstane', () => {
+    const { ctx, player } = worker('sales'); // 60 %, tedy od 5 výš
+    player.career = { careerId: 'sales', level: 1, practice: 0 };
+    rigSpin(ctx, player, 4);
+    interview(ctx, player);
+    expect([player.career.level, player.knowledge]).toEqual([1, 1]);
+    rigSpin(ctx, player, 5);
+    interview(ctx, player);
+    expect([player.career.level, player.career.practice]).toEqual([2, 0]);
+  });
+});
+
+describe('10 vlastní firma', () => {
+  test('rok podle rizika a hodu', () => {
+    const years = (risk: 'STEADY' | 'NORMAL' | 'WILD') =>
+      [1, 2, 3, 4, 5, 7, 8, 9, 10].map((roll) => firmYear(risk, roll).percent);
+    expect(years('STEADY')).toEqual([60, 60, 100, 100, 100, 100, 100, 140, 140]);
+    expect(years('NORMAL')).toEqual([0, 50, 50, 100, 100, 100, 100, 180, 180]);
+    expect(years('WILD')).toEqual([0, 40, 40, 40, 100, 100, 180, 180, 300]);
+  });
+
+  test('krize sebere tržby i stupeň, na prvním už není kam klesnout', () => {
+    const { ctx, player } = worker('transport', 3);
+    player.cash = 0;
+    rigSpin(ctx, player, 1);
+    payday(ctx, player, 'JOB:01');
+    expect([player.cash, player.career?.level]).toEqual([0, 2]);
+    expect(ctx.events.at(-1)).toMatchObject({ type: 'FIRM_YEAR', year: 'CRISIS', level: 2 });
+    player.career = { careerId: 'transport', level: 1, practice: 2 };
+    rigSpin(ctx, player, 1);
+    payday(ctx, player, 'JOB:01');
+    expect(player.career.level).toBe(1);
+  });
+
+  test('skvělý rok zvedne tržby, běžný se neohlašuje', () => {
+    const { ctx, player } = worker('eshop', 2);
+    player.cash = 0;
+    rigSpin(ctx, player, 10);
+    payday(ctx, player, 'JOB:01');
+    expect(player.cash).toBe(150);
+    rigSpin(ctx, player, 6);
+    payday(ctx, player, 'JOB:01');
+    expect(player.cash).toBe(200);
+    expect(ctx.events.filter(({ type }) => type === 'FIRM_YEAR')).toHaveLength(1);
   });
 });
 
